@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Amit Merchant
+В продължение на десетилетия програмните интерфейси (API) бяха проектирани за напълно предвидима аудитория: от едната страна стои софтуерно приложение и разработчикът, който г..."><title>API интерфейси за автономни системи: Как агентното планиране трансформира софтуерната архитектура - Светни.ме</title><meta property="og:title" content="API интерфейси за автономни системи: Как агентното планиране трансформира софтуерната архитектура - Светни.ме"><meta property="og:description" content="Снимка: Amit Merchant
+В продължение на десетилетия програмните интерфейси (API) бяха проектирани за напълно предвидима аудитория: от едната страна стои софтуерно приложение и разработчикът, който г..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/11/29/apis-for-autonomous-planning-systems/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/11/29/apis-for-autonomous-planning-systems/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>API интерфейси за автономни системи: Как агентното планиране трансформира софтуерната архитектура</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 ноември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/11/29/apis-for-autonomous-planning-systems/hero.png" alt=""><br><small>Снимка: Amit Merchant</small></p>
+<p>В продължение на десетилетия програмните интерфейси (API) бяха проектирани за напълно предвидима аудитория: от едната страна стои софтуерно приложение и разработчикът, който го е написал, а от другата – крайна точка (endpoint), изпълняваща точно заложената в кода инструкция [1]. В този класически модел приложението предварително знае кой адрес да извика, какви параметри да подаде и как да интерпретира върнатия JSON отговор.</p>
+<p>С навлизането на автономните <a href="/pages/ai-agents.html">ИИ агенти</a> обаче фундаментално се променя природата на клиента, който консумира тези интерфейси. Както подчертава софтуерният инженер и технологичен автор Амит Мърчант в своя архитектурен анализ [1], съвременният потребител на едно API вече не е непременно програма с фиксиран, предварително компилиран алгоритъм. Все по-често това е система, която получава желания краен резултат и сама трябва да състави план за неговото постигане.</p>
+<p>Тази трансформация поставя пред системните архитекти нов клас инженерни изисквания: един програмен интерфейс може да бъде технически извиваем (callable), без да е семантично разбираем (understandable) за агент, който трябва автономно да открива функционалности, да преценява техните странични ефекти и да ги подрежда в безопасна последователност [1].</p>
+<h2>От детерминистични заявки към автономно планиране на цели</h2>
+<p>Традиционната REST архитектура остава оптимален избор, когато дадено приложение се нуждае от прецизен, детерминистичен контрол върху предварително известна операция [1]. Когато разработчикът пише извикване като <code>fetch(&#39;/api/products/123&#39;)</code>, целият работен поток е експлицитно дефиниран от човека по време на разработката.</p>
+<p>Един автономен агент стартира от съвсем различна отправна точка. Вместо последователност от HTTP заявки, той получава цел на високо ниво – например: <em>„Създай стартов маркетингов пакет за новия продукт и експортирай адаптирани версии за социалните мрежи&quot;</em> [1]. За да изпълни тази задача, системата трябва да открие продукта, да генерира базово изображение, да създаде няколко дизайна, да ги преоразмери за различните канали и да експортира финалните файлове.</p>
+<p>Една подобна инструкция оставя отворени множество критични въпроси по време на изпълнение (runtime) [1]:</p>
+<ul>
+<li>Кой инструмент за дизайн от наличния каталог трябва да бъде избран?</li>
+<li>Какви входни данни са задължителни преди стартиране на операцията?</li>
+<li>Синхронно ли е изпълнението, или изисква периодично проверяване на статуса (polling)?</li>
+<li>Разполага ли текущият потребителски контекст с права за достъп до брандовите активи на организацията?</li>
+</ul>
+<p>Нито един от тези въпроси не се решава чрез простото публикуване на REST крайна точка в мрежата. Тяхното решаване изисква описание на системните възможности по начин, който позволява на агента динамично да ги инспектира, валидира и комбинира [1].</p>
+<h2>Семантична гранулярност и ролята на Model Context Protocol</h2>
+<p>За да се преодолее пропастта между суровите HTTP адреси и автономното планиране, индустрията все по-активно стандартизира интеракционния слой чрез отворения протокол <a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a> [1, 2]. Спецификацията на MCP дефинира сървъри, които експортират ресурси, шаблони за инструкции (prompts) и инструменти (tools), където всеки инструмент представлява изпълнима функция с богата метаинформация, без самият протокол да замества подлежащата бизнес логика [2].</p>
+<p>За разлика от обикновен URL адрес със списък от query параметри, един MCP инструмент предоставя структурирано име, семантично описание на естествен език и строга JSON схема на входните данни (<code>inputSchema</code>) [1]. Концептуалният пример, който Мърчант анализира, илюстрира как интерфейсът очертава границата на действие:</p>
+<pre><code class="hljs language-javascript"><span class="hljs-keyword">const</span> tool = {
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;create_campaign&#x27;</span>,
+  <span class="hljs-attr">description</span>: <span class="hljs-string">&#x27;Create an editable product launch campaign&#x27;</span>,
+  <span class="hljs-attr">inputSchema</span>: {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;object&#x27;</span>,
+    <span class="hljs-attr">properties</span>: {
+      <span class="hljs-attr">productId</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;string&#x27;</span> },
+      <span class="hljs-attr">formats</span>: {
+        <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;array&#x27;</span>,
+        <span class="hljs-attr">items</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;string&#x27;</span> }
+      }
+    },
+    <span class="hljs-attr">required</span>: [<span class="hljs-string">&#x27;productId&#x27;</span>, <span class="hljs-string">&#x27;formats&#x27;</span>]
+  }
+};</code></pre><p>Тук се проявява един от най-важните архитектурни компромиси при проектирането на агентни интерфейси: <strong>нивото на гранулярност и намерение (intent boundary)</strong> [1]. Ако една платформа експортира единствено нискобюджетни атомарни операции като <code>create_page</code>, <code>insert_text</code>, <code>upload_asset</code> и <code>update_element</code>, тя предоставя висока теоретична гъвкавост, но принуждава езиковия модел сам да реконструира вътрешната бизнес логика на продукта стъпка по стъпка. Обратно, дефинирането на целенасочена операция като <code>create_campaign</code> задава ясна функционална граница, която намалява вероятността от грешки в планирането [1]. Това не означава всяка крайна точка да се превръща в монолитен „магически&quot; инструмент, а интерфейсът да отразява правилното ниво на абстракция спрямо намерението на повикващия.</p>
+<pre><code class="hljs language-plaintext">+--------------------------------------------------------------------+
+|<span class="hljs-string">                   ПОВЪРХНОСТИ ЗА ВЗАИМОДЕЙСТВИЕ                    </span>|
+|<span class="hljs-string">                                                                    </span>|
+|<span class="hljs-string">  +--------------------+  +------------------+  +----------------+  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string">     MCP Сървър     </span>|<span class="hljs-string">  </span>|<span class="hljs-string">   CLI Интерфейс  </span>|<span class="hljs-string">  </span>|<span class="hljs-string">    REST API    </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> (Откриване и план  </span>|<span class="hljs-string">  </span>|<span class="hljs-string"> (Кодови агенти и </span>|<span class="hljs-string">  </span>|<span class="hljs-string"> (Предвидим код </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string">  с потреб. права)  </span>|<span class="hljs-string">  </span>|<span class="hljs-string">  пакетни задачи) </span>|<span class="hljs-string">  </span>|<span class="hljs-string">  и сървис акаунт)</span>|
+|<span class="hljs-string">  +---------+----------+  +--------+---------+  +-------+--------+  </span>|
++------------|<span class="hljs-string">----------------------</span>|<span class="hljs-string">--------------------</span>|<span class="hljs-string">-----------+
+             </span>|<span class="hljs-string">                      </span>|<span class="hljs-string">                    </span>|
+             v                      v                    v
++--------------------------------------------------------------------+
+|<span class="hljs-string">           ОБЩА ГРАНИЦА НА СИГУРНОСТ И СЪРВИСЕН СЛОЙ                </span>|
+|<span class="hljs-string">  - Авторизация, валидация на схеми и одит лог (Agent API Keys)     </span>|
+|<span class="hljs-string">  - Изолирани тестови среди (Sandboxes) и двустранно одобрение      </span>|
+|<span class="hljs-string">  - Единна бизнес логика и структурирани отговори за грешки         </span>|
++--------------------------------------------------------------------+</code></pre><h2>Един продукт, три интерфейсни повърхности: Архитектурният модел на Canva</h2>
+<p>В реалните производствени системи агентните протоколи не изместват съществуващите интерфейси, а съжителстват с тях върху общо ядро. Показателен пример е обявлението за разработчици на <a href="/pages/canva.html">Canva</a> от 24 ноември 2026 г., с което компанията пусна в обща достъпност (General Availability) своя MCP сървър паралелно с нови REST API интерфейси, разширен интерфейс за команден ред (CLI) и сервизни акаунти (service accounts) [1, 3].</p>
+<p>Архитектурата на Canva разпределя отговорностите между трите повърхности според типа на клиента [3]:</p>
+<ol>
+<li><strong>MCP интерфейс:</strong> Позволява на агентите да откриват и избират подходящите инструменти за постигане на краен резултат.</li>
+<li><strong>REST API:</strong> Осигурява на традиционните софтуерни приложения прецизен и предвидим програмен контрол.</li>
+<li><strong>CLI (Команден ред):</strong> Предоставя фокусиран интерфейс за кодови агенти и автоматизирани скриптови потоци.</li>
+</ol>
+<p>Особено показателен е емпиричният показател, споделен от Canva: <strong>72% от всички команди, въведени в техния CLI през октомври 2026 г., са били генерирани от ИИ агенти</strong> [1, 3]. Макар да е вътрешна метрика на компанията, този факт разкрива важна тенденция – интерфейс за команден ред, първоначално създаден за хора, често се оказва най-ефективният канал за автономни агенти при повтарящи се или масови операции, без да е необходимо зареждането на огромен каталог от MCP схеми [1].</p>
+<p>Ключовият архитектурен принцип обаче гласи, че <strong>повърхността за взаимодействие може да варира, но границата на сигурност трябва да остане единна</strong> [1]. В документацията на Canva това разграничение е строго формализирано: MCP интеграцията работи изцяло през личния акаунт и правата на конкретния потребител и изрично не поддържа автентикация на организационно ниво или чрез сервизни акаунти [4]. За контролиран бекенд достъп от машина към машина (без интерактивен вход на краен потребител) са предназначени новите сервизни акаунти в REST API слоя [5].</p>
+<h2>Контролирани среди за грешки и двустранно одобрение: Моделът на Stripe</h2>
+<p>Колкото по-автономен става повикващият клиент, толкова по-критични стават механизмите за ограничаване на щетите при грешно планиране. Агент, който генерира маркетингова визия в графичен редактор, носи минимален оперативен риск в сравнение с агент, който може да възстановява суми (refunds), да променя абонаментни планове или да прехвърля реални парични средства [1].</p>
+<p>По време на годишната си конференция Sessions 2026 <a href="/pages/stripe.html">Stripe</a> демонстрира референтна архитектура за управление на този риск, комбинираща MCP, специализирани агентни умения (Stripe skills), Stripe CLI и изолирани тестови среди (sandboxes) [1, 6]. В демонстрирания работен поток агентът използва MCP, за да избере правилния модел на интеграция, след което извиква Stripe CLI за автоматично провизиране на изолиран sandbox и изгражда интеграцията срещу тази защитена среда [6]. По този начин тестовата среда престава да бъде просто удобство за разработчика и се превръща в задължителен буфер, в който агентът изпробва реалното поведение на API отговорите, без да засяга продукционни данни или финанси [1].</p>
+<p>Наред с изолацията, Stripe въвежда два фундаментални механизма за управление на агентния достъп [1, 6, 8]:</p>
+<ul>
+<li><strong>Маркирани за агенти API ключове (Agent-tagged API keys):</strong> Системата третира агента като отделен, ясно разпознаваем субект (actor), чиито действия подлежат на специфично наблюдение, телеметрия и регулация [1, 6].</li>
+<li><strong>Правила за двустранно одобрение (Two-party approvals):</strong> Документацията на Stripe дефинира правила на ниво сървър, които автоматично поставят на пауза чувствителни операции – като връщане на средства, създаване на платежни нареждания (payment intents) или модификации на абонаменти – до изрично одобрение от оторизиран човек рецензент, или ги блокират напълно [8].</li>
+</ul>
+<p>Тук се откроява и критичната разлика между одобрение в клиентското приложение (MCP клиента) и одобрение, принудително наложено от самия доставчик на услугата [1, 7]. Ако една операция носи висок финансов или правен риск, защитата трябва да живее на реалната граница на действието в сървисния слой – така че правилото да се задейства независимо дали заявката пристига през MCP, REST API, CLI или уеб таблото за управление [1].</p>
+<p>Същевременно самите отговори при грешка или пауза стават активна част от интерфейса [1]:</p>
+<ul>
+<li>Изискването за човешко одобрение трябва да връща структуриран статус обект, а не неясен HTTP код за отказ.</li>
+<li>Грешката при липсващи права трябва точно да указва кое разрешение липсва.</li>
+<li>Дълго изпълняваните асинхронни процеси трябва да предоставят индикатор за прогрес или ясен механизъм за проверка на състоянието.</li>
+<li>Операции, които не са идемпотентни и не могат да бъдат безопасно повторени (retried), трябва изрично да декларират това ограничение в отговора си [1].</li>
+</ul>
+<h2>Системни, архитектурни и макроикономически импликации за софтуерната индустрия</h2>
+<p>Преходът към системи, които сами съставят своите планове за изпълнение, не прави класическите REST интерфейси остарели и не изисква всяка крайна точка да бъде обвита в разговорен интерфейс [1]. Той обаче пренарежда из основи дефиницията за качество на софтуерната инфраструктура и концепцията за Developer Experience (DX).</p>
+<p>На първо място, <strong>Developer Experience се разширява до Agent Experience (AX)</strong>. В продължение на години доброто потребителско изживяване за разработчици означаваше четима документация, удобни SDK библиотеки, примерен код и предвидими отговори [1]. Днес към тази аудитория се присъединява машинен консуматор, който чете семантичните описания на инструментите в реално време, сам избира операцията, конструира аргументите и реагира на върнатия резултат без човешка намеса между стъпките. Всяка неяснота в имената на полетата, скритите предварителни условия (hidden prerequisites), непоследователните кодове за грешки и недокументираните странични ефекти, които традиционно са затруднявали хората разработчици, при агентите водят до каскадни сривове в много по-голям мащаб и за милисекунди [1].</p>
+<p>На второ място, <strong>архитектурната консолидация около споделения сървисен слой става императив за киберсигурността</strong>. Опитът на платформи като Canva и Stripe показва, че опитите да се поддържат отделни имплементации на бизнес правила за REST, CLI и MCP неизбежно водят до пробиви в сигурността и разминаване в правата за достъп [1, 3, 7]. Устойчивата корпоративна архитектура изисква тънки, специализирани адаптерни повърхности (MCP за автономно откриване, CLI за скриптови и кодови агенти, REST за детерминистични интеграции), които се вливат в единен сървисен слой за автентикация, валидация, одит логване и политики за одобрение.</p>
+<p>На трето място, <strong>икономическата стойност на B2B SaaS платформите все повече ще се определя от тяхната „агентна управляемост&quot;</strong>. В екосистема, в която корпоративните работни потоци се оркестрират от автономни системи, софтуерните продукти, които предоставят само нискобюджетни CRUD крайни точки без семантични схеми, без режим за симулация (dry-run / sandbox) и без вградени механизми за двустранно одобрение, ще бъдат заобикаляни поради висок оперативен риск. Следващото голямо подобрение в един програмен интерфейс вече не е добавянето на още един REST адрес, а по-прецизното формално описание на съществуващите възможности, гарантирането на безопасна среда за тяхното извикване и структурирането на отговорите така, че следващото решение на автономната система да бъде детерминистично и проверимо [1].</p>
+<p><img src="/articles/2026/11/29/apis-for-autonomous-planning-systems/infographic.png" alt=""><br><small>Инфографика: Светни.ме / Анализ на ключовите стълбове</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.amitmerchant.com/apis-for-systems-that-make-their-own-plans/">Amit Merchant — APIs for Systems That Make Their Own Plans</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18">Model Context Protocol — Specification (2025-06-18)</a></li>
+<li><a href="https://www.canva.com/newsroom/news/canva-mcp-update/">Canva Newsroom — Building the design layer of the internet (Canva MCP Update, Nov 24, 2026)</a></li>
+<li><a href="https://www.canva.dev/blog/developers/canva-mcp-ga/">Canva Developers — How to use Canva MCP in your AI application</a></li>
+<li><a href="https://www.canva.dev/blog/developers/canva-service-accounts/">Canva Developers — Service accounts for controlled backend access</a></li>
+<li><a href="https://stripe.com/en-jp/sessions/2026/developer-keynote">Stripe Sessions 2026 — Developer Keynote</a></li>
+<li><a href="https://docs.stripe.com/mcp">Stripe Documentation — Model Context Protocol (MCP)</a></li>
+<li><a href="https://docs.stripe.com/account/approvals">Stripe Documentation — Two-party approvals and account governance</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a><p>Model Context Protocol (MCP) е отворен стандарт, който позволява на разработчиците да изграждат сигурни и тип-безопасни (type-safe) връзки между ИИ мо...</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/canva.html">Canva</a><p>Canva е онлайн платформа за графичен дизайн и визуална комуникация, предлагаща широк спектър от готови шаблони и инструменти за създаване на презентац...</p></li><li><a href="/pages/stripe.html">Stripe</a><p>Stripe е технологична компания, която изгражда икономическа инфраструктура за интернет.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

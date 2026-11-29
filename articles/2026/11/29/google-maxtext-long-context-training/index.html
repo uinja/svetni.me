@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Инженерният екип на Google интегрира четири специализирани стратегии за контекстен паралелизъм (Context Parallelism – CP) в своята рамка с отворен код MaxText, базирана на библиотекат..."><title>Google разширява MaxText с четири стратегии за контекстен паралелизъм и обучение на модели до 14 милиона токена - Светни.ме</title><meta property="og:title" content="Google разширява MaxText с четири стратегии за контекстен паралелизъм и обучение на модели до 14 милиона токена - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Инженерният екип на Google интегрира четири специализирани стратегии за контекстен паралелизъм (Context Parallelism – CP) в своята рамка с отворен код MaxText, базирана на библиотекат..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/11/29/google-maxtext-long-context-training/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/11/29/google-maxtext-long-context-training/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Google разширява MaxText с четири стратегии за контекстен паралелизъм и обучение на модели до 14 милиона токена</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 ноември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/11/29/google-maxtext-long-context-training/hero.png" alt="Google разширява MaxText с контекстен паралелизъм за обучение до 14 милиона токена"><br><small>Снимка: InfoQ</small></p>
+<p>Инженерният екип на <a href="/pages/google.html">Google</a> интегрира четири специализирани стратегии за контекстен паралелизъм (Context Parallelism – CP) в своята рамка с отворен код <a href="/pages/maxtext.html">MaxText</a>, базирана на библиотеката <a href="/pages/jax.html">JAX</a> [1][2]. Новата функционалност, налична от версия MaxText 0.2.4, елиминира критичните тесни места в паметта с висока пропускателна способност (HBM) и междучиповата комуникация, като позволява директно обучение на големи езикови модели (LLM) с контекстни прозорци до 14 милиона токена върху инфраструктурата от ускорители <a href="/pages/tpu.html">Cloud TPU</a> в <a href="/pages/google-cloud.html">Google Cloud</a> [1][2].</p>
+<p>В рамките на последните три години индустриалният стандарт за дължина на контекста нарасна експоненциално – от 128 000–200 000 токена до прозорци от 1 до 2 милиона токена, а следващото поколение фундаментни архитектури вече се проектира за обхват от 10 милиона токена и повече [1][2]. Подобен мащаб позволява на моделите да обработват цели софтуерни хранилища в една транзакция, да анализират многочасови видеопотоци или да синтезират огромни корпуси от неструктурирани корпоративни данни. Докато обслужването (inference) на дълъг контекст вече разполага с редица софтуерни оптимизации, самото обучение (training) при такива дължини на последователността разкрива фундаментални системни лимити на хардуерно ниво [1].</p>
+<h2>Физика на проблема: Квадратично внимание и HBM насищане</h2>
+<p>Когато дължината на входната последователност $S$ нарасне до милиони токени, стандартните подходи за паралелизъм по данни (Data Parallelism), тензорен паралелизъм (Tensor Parallelism) и конвейерен паралелизъм (Pipeline Parallelism) се сблъскват с две непреодолими прегради [1][2]:</p>
+<ol>
+<li><strong>Квадратично нарастване на изчисленията в механизма на вниманието (Attention):</strong> В стандартния трансформър изчисляването на матрицата на вниманието скалира със сложност $O(S^2)$, което превръща този слой в доминиращ фактор за латентността при дълги последователности.</li>
+<li><strong>Линейно експлодиране на междинните активации и KV кеша:</strong> По време на правата и обратната фаза на обучението (forward/backward pass) всеки чип трябва да съхранява активациите и векторите за ключове и стойности (Key-Value / KV) за всички токени в последователността.</li>
+</ol>
+<p>Както отбелязва директорът в Google Нейтън Бийч, при обучение на модели върху TPU с многомилионен контекст именно паметта за механизма на вниманието – а не суровата изчислителна мощност (FLOPs) – е първата физическа стена, в която се удрят инженерните екипи [2]. Вместо да материализира цялата последователност в паметта на всеки отделен ускорител, контекстният паралелизъм в MaxText разделя самата входна последователност на сегменти (shards) между множество чипове и предава поточно (streams) само необходимите KV блокове между тях по високоскоростната междучипова мрежа (ICI) [1][2].</p>
+<pre><code class="hljs language-plaintext">+--------------------------------------------------------------------+
+|<span class="hljs-string">           Входна последователност (до 14 милиона токена)           </span>|
++--------------------------------------------------------------------+
+                                  |<span class="hljs-string">
+         Разделяне на последователността (Sequence Sharding)
+                                  v
+  +---------------+---------------+---------------+---------------+
+  </span>|<span class="hljs-string">  Сегмент 1    </span>|<span class="hljs-string">  Сегмент 2    </span>|<span class="hljs-string">  Сегмент 3    </span>|<span class="hljs-string">  Сегмент N    </span>|
+  |<span class="hljs-string">  (TPU Чип 1)  </span>|<span class="hljs-string">  (TPU Чип 2)  </span>|<span class="hljs-string">  (TPU Чип 3)  </span>|<span class="hljs-string">  (TPU Чип N)  </span>|
+  +-------+-------+-------+-------+-------+-------+-------+-------+
+          |<span class="hljs-string">               </span>|<span class="hljs-string">               </span>|<span class="hljs-string">               </span>|
+          +---------------+-------+-------+---------------+
+                                  |<span class="hljs-string">
+     Комуникационен слой за контекстен паралелизъм в MaxText 0.2.4
+                                  v
+  +-------------------------------+-------------------------------+
+  </span>|<span class="hljs-string"> 1. All-Gather (Базов модел)   </span>|<span class="hljs-string"> 2. All-to-All / Ulysses       </span>|
+  |<span class="hljs-string">    Събиране на пълния KV;     </span>|<span class="hljs-string">    Преразпределяне по глави;  </span>|
+  |<span class="hljs-string">    подходящ при достатъчна    </span>|<span class="hljs-string">    лимитирано от броя на      </span>|
+  |<span class="hljs-string">    HBM памет на чиповете.     </span>|<span class="hljs-string">    KV главите (GQA).          </span>|
+  +-------------------------------+-------------------------------+
+  |<span class="hljs-string"> 3. P2P / Ring Attention       </span>|<span class="hljs-string"> 4. Хибриден A2A + P2P (USP)   </span>|
+  |<span class="hljs-string">    Пръстеновидно поточно      </span>|<span class="hljs-string">    Комбинира Ulysses и Ring   </span>|
+  |<span class="hljs-string">    предаване на KV с пълно    </span>|<span class="hljs-string">    за скалиране отвъд броя    </span>|
+  |<span class="hljs-string">    припокриване на изчисления.</span>|<span class="hljs-string">    на KV главите в архитектура</span>|
+  +-------------------------------+-------------------------------+</code></pre><h2>Четирите стратегии за контекстен паралелизъм в MaxText</h2>
+<p>За да отговори на различните хардуерни топологии и архитектурни конфигурации на моделите, Google имплементира четири distinct стратегии за контекстен паралелизъм в MaxText [1][2]:</p>
+<h3>1. All-Gather (Базова стратегия)</h3>
+<p>При подхода <strong>All-Gather</strong> всеки ускорител съхранява локален сегмент от заявките (Queries – $Q$), но преди изчисляването на вниманието чиповете изпълняват колективна операция <code>All-Gather</code>, за да съберат пълните тензори на ключовете ($K$) и стойностите ($V$) в своята локална HBM памет [1][2]. Според инженерите на Google това е стандартната базова линия за всички сценарии, в които пълният KV тензор може да се побере физически в наличната HBM памет, тъй като имплементацията е директна и минимизира сложността на маршрутизацията [1][2].</p>
+<h3>2. All-to-All (DeepSpeed Ulysses)</h3>
+<p>Стратегията <strong>All-to-All (A2A)</strong>, базирана на архитектурата Ulysses, трансформира разделянето на данните преди слоя за внимание. Чрез колективна комуникация <code>All-to-All</code> разпределението преминава от разделяне по дължина на последователността (sequence-sharded) към разделяне по глави на вниманието (head-sharded) [1][2]. Така всеки чип изчислява вниманието за цялата последователност, но само за подмножество от главите. Макар този метод да предлага висока комуникационна ефективност, неговата мащабируемост е строго ограничена от броя на KV главите в модела – критичен лимит при съвременните архитектури с групирано внимание (Grouped-Query Attention – GQA), които използват малък брой KV глави (напр. 8) [1].</p>
+<h3>3. P2P / Ring Attention (Основен двигател за екстремен контекст)</h3>
+<p>Стратегията <strong>Point-to-Point (P2P)</strong> имплементира алгоритъма <strong>Ring Attention</strong> (пръстеновидно внимание) [1][2]. Ускорителите са организирани в логически пръстен, където всеки чип държи своя локален сегмент от заявките $Q$ статичен, докато сегментите с ключове и стойности ($K, V$) циркулират стъпка по стъпка между съседните чипове [1]. Основното предимство на P2P е способността му напълно да припокрива комуникацията с изчисленията (compute-communication overlap): докато тензорните ядра изчисляват локалното внимание за текущия KV блок, мрежовият контролер асинхронно прехвърля следващия KV блок от съседния чип [1][2]. Инженерите на Google определят P2P като „основния работен кон“ за ултрадълъг контекст, тъй като той премахва необходимостта от материализиране на целия KV тензор в HBM паметта и не зависи от броя на KV главите [1][2].</p>
+<h3>4. Хибриден A2A + P2P (Unified Sequence Parallelism – USP)</h3>
+<p>Четвъртата стратегия комбинира <strong>All-to-All и P2P (USP)</strong> в двуизмерна хибридна топология [1][2]. Тя позволява на системата да използва бързата <code>All-to-All</code> комуникация в рамките на групи от чипове до достигане на лимита от броя на KV главите, след което да скалира допълнително чрез пръстеновиден P2P обмен между групите [1].</p>
+<h2>Емпирични резултати върху TPU 5p и TPU 7 с Llama 3.1 8B</h2>
+<p>Валидирането на новите стратегии в MaxText е проведено с референтния модел <a href="/pages/llama.html">Llama 3.1</a> 8B на <a href="/pages/meta.html">Meta</a> върху две поколения специализирани ускорители на Google – <strong>Cloud TPU v5p</strong> и новата архитектура <strong>TPU 7</strong> [1][2]. Отчетените показатели за използване на теоретичната изчислителна мощност на модела (Model FLOPs Utilization – MFU) демонстрират висока устойчивост при екстремно скалиране:</p>
+<ul>
+<li><strong>70% MFU до 4 милиона токена:</strong> При обучение на последователности с дължина до 4 милиона токена върху TPU 5p, MaxText постига 70% MFU – резултат, който се доближава до ефективността при стандартно обучение с къс контекст [1][2].</li>
+<li><strong>Над 50% MFU под 6 милиона токена:</strong> Системата поддържа приблизително 50% MFU при всички тестове с дължина на контекста до 6 милиона токена [1][2].</li>
+<li><strong>Максимален обхват от 14 милиона токена:</strong> Както TPU 5p, така и TPU 7 успешно изпълняват пълни цикли на обучение с контекстен прозорец от 14 милиона токена без препълване на HBM паметта (Out-of-Memory) [1][2].</li>
+<li><strong>Генерационен скок при TPU 7:</strong> При директно сравнение на стратегията P2P (Ring Attention) в екстремни режими, TPU 7 постига <strong>48.7% MFU</strong> спрямо <strong>37.1% MFU</strong> при TPU 5p, което отразява значително по-високата пропускателна способност на междучиповата връзка и HBM паметта в седмото поколение TPU [1][2].</li>
+</ul>
+<p>Като следващи стъпки в пътната карта на MaxText, Google посочва разширяване на поддръжката към хибридни архитектури, които комбинират локално плъзгащо се внимание (sliding-window attention) с глобални слоеве, както и интегриране на механизми за линейно внимание като <strong>Gated Delta Net (GDN)</strong> и <strong>Kimi Delta Attention (KDA)</strong> [1][2]. Паралелно с това компанията оптимизира нисковолтовите ядра <strong>Tokamax</strong> (част от екосистемата OpenXLA) и обратната фаза (backward pass) при P2P комуникацията, като подготвя готови конфигурационни рецепти за различни комбинации от модели и TPU генерации [1][2][3].</p>
+<h2>Системни, архитектурни и макроикономически импликации за ИИ индустрията</h2>
+<p>Интегрирането на зрял контекстен паралелизъм директно в отворената рамка MaxText има дълбоки структурни последици за начина, по който се проектират, обучават и монетизират фундаментните модели:</p>
+<h3>1. Преход от RAG и контекстно компресиране към нативно дългоконтекстно обучение</h3>
+<p>В продължение на години индустрията компенсираше ограниченията в контекстния прозорец чрез външни системи за извличане на информация (Retrieval-Augmented Generation – RAG), векторни бази данни и евристично фрагментиране на документи (chunking). Макар RAG да остава ефективен за динамични индекси, способността за <em>нативно обучение</em> (а не просто пост-хок екстраполация на позиционните ембединги тип RoPE) върху последователности от 10 до 14 милиона токена променя парадигмата. Моделите, обучени директно върху многомилионни последователности, могат да изграждат плътни вътрешни репрезентации върху цели монолитни кодови бази, пълни геномни секвенции или многогодишни финансови и правни архиви, без загуба на причинно-следствени връзки при границите на фрагментите.</p>
+<h3>2. Архитектурна конвергенция между квадратично и линейно внимание</h3>
+<p>Заявената от Google пътна карта за интегриране на <strong>Gated Delta Net (GDN)</strong> и <strong>Kimi Delta Attention (KDA)</strong> в същия конвейер за контекстен паралелизъм разкрива следващия голям архитектурен синтез [1][2]. Чистото квадратично внимание ($O(S^2)$), дори когато е разпределено чрез Ring Attention върху стотици TPU чипове, изисква огромен енергиен и изчислителен бюджет при 14 милиона токена. Бъдещето на ултрадългия контекст принадлежи на хибридните архитектури, които редуват линейни рекурентни/делта слоеве (със сложност $O(S)$ и компактен state кеш) с периодични пълни глобални слоеве на вниманието. Чрез уеднаквяването на тези механизми в MaxText и ядрата Tokamax, Google предоставя стандартизиран софтуерен стек за експериментиране с пост-трансформър архитектури в индустриален мащаб.</p>
+<h3>3. Геополитика на изчислителната инфраструктура и конкурентоспособността на Cloud TPU</h3>
+<p>От макроикономическа гледна точка ходът на Google е директно предизвикателство към софтуерния монопол на CUDA и библиотеките Megatron-LM на NVIDIA. В сегмента на ултрадългия контекст производителността на обучението се определя не толкова от пиковите TFLOPS на отделния чип, колкото от топологията на междучиповата мрежа и способността на компилатора (XLA) да припокрива P2P комуникацията с матричните операции. Триизмерната тороидална мрежа (3D Torus ICI) на Cloud TPU v5p и TPU 7 е физически проектирана именно за пръстеновидни и колективни операции с ниска латентност. Чрез предоставянето на безплатен, готов за производство код в MaxText 0.2.4 (достъпен чрез PyPI, DockerHub и GitHub) [2][4], Google намалява бариерата за миграция на водещите ИИ лаборатории и корпоративни клиенти към Google Cloud TPU, превръщайки системната ефективност (70% MFU при 4M токена) в пряко ценово и капиталово предимство.</p>
+<p><img src="/articles/2026/11/29/google-maxtext-long-context-training/infographic.png" alt="Инфографика: Стратегии за контекстен паралелизъм в MaxText"><br><small>Инфографика: Светни.ме / Анализ на ключовите стълбове</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://developers.googleblog.com/announcing-long-context-training-on-tpus-with-maxtext-context-parallelism/">Announcing Long-Context Training on TPUs with MaxText Context Parallelism</a> – Google Developers Blog</li>
+<li><a href="https://www.infoq.com/news/2026/11/google-long-context-training/">Google Enhances its Open-Source MaxText Training Framework for Long-Context Training</a> – InfoQ (Sergio De Simone)</li>
+<li><a href="https://github.com/openxla/tokamax">OpenXLA Tokamax Kernel Library Repository</a> – GitHub / OpenXLA</li>
+<li><a href="https://github.com/AI-Hypercomputer/maxtext">AI-Hypercomputer / MaxText Open-Source JAX LLM Framework</a> – GitHub / Google Cloud</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/maxtext.html">MaxText</a><p>MaxText е високопроизводителна, мащабируема рамка с отворен код за обучение на големи езикови модели (LLM), разработена от Google на базата на JAX и о...</p></li><li><a href="/pages/jax.html">JAX</a><p>JAX е библиотека с отворен код за високопроизводителни числени изчисления и машинно обучение, разработена от Google, която комбинира автоматично дифер...</p></li><li><a href="/pages/tpu.html">TPU (Tensor Processing Unit)</a><p>TPU (Tensor Processing Unit) е специализиран интегрален модул (ASIC), разработен от Google специално за ускоряване на натоварвания с изкуствен интелек...</p></li><li><a href="/pages/google-cloud.html">Google Cloud</a><p>Google Cloud (известна още като Google Cloud Platform или GCP) е пакет от облачни услуги, предлагани от Google, които се изпълняват на същата инфрастр...</p></li><li><a href="/pages/llama.html">Серията Llama</a><p>Llama (Large Language Model Meta AI) е серията модели с отворени тегла на компанията Meta.</p></li><li><a href="/pages/meta.html">Meta AI</a><p>Meta AI е изследователското звено за изкуствен интелект на Meta (компанията майка на Facebook, Instagram и WhatsApp).</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Нарастващ брой технологични компании и корпоративни платформи разчитат на компактни, специализирани „модели за вземане на решения“ (decision models), които действат като невидим..."><title>Моделите за вземане на решения на Perplexity и Cloudflare наследяват китайска цензура от базовия архитектурен слой Qwen - Светни.ме</title><meta property="og:title" content="Моделите за вземане на решения на Perplexity и Cloudflare наследяват китайска цензура от базовия архитектурен слой Qwen - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Нарастващ брой технологични компании и корпоративни платформи разчитат на компактни, специализирани „модели за вземане на решения“ (decision models), които действат като невидим..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/11/29/perplexity-cloudflare-decision-models-qwen-china-bias/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/11/29/perplexity-cloudflare-decision-models-qwen-china-bias/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Моделите за вземане на решения на Perplexity и Cloudflare наследяват китайска цензура от базовия архитектурен слой Qwen</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 ноември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/11/29/perplexity-cloudflare-decision-models-qwen-china-bias/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Нарастващ брой технологични компании и корпоративни платформи разчитат на компактни, специализирани „модели за вземане на решения“ (<em>decision models</em>), които действат като невидим контролен слой пред големите генеративни системи — определяйки какви заявки изкуственият интелект има право да обработва, кога да извиква външни инструменти и кои резултати от търсене да блокира. Мащабно техническо разследване на компанията за машинно раз-обучение и сигурност на ИИ <a href="/pages/hirundo.html">Hirundo</a> разкрива, че някои от най-широко внедряваните модели от този клас — включително разработки на <a href="/pages/perplexity.html">Perplexity</a>, <a href="/pages/cloudflare.html">Cloudflare</a> и екосистемата за семантично маршрутизиране на <a href="/pages/vllm.html">vLLM</a> — систематично блокират или оценяват като опасни напълно легитимни потребителски заявки само защото са свързани с Китай [1].</p>
+<p>Причината за тази аномалия не се крие в тренировъчните данни или политиките за модерация на западните доставчици, а в архитектурната верига на доставки: преобладаващата част от съвременните компактни модели за маршрутизиране и класификация са дообучени (<em>fine-tuned</em>) върху фамилията от модели с отворени тегла <a href="/pages/qwen.html">Qwen</a>, разработена от китайския технологичен конгломерат <a href="/pages/alibaba.html">Alibaba</a> [1, 2]. В резултат на това финалните продукти директно наследяват вградените в базовия модел регулаторни и политически ограничения върху теми, засягащи Китай.</p>
+<p>За да докаже, че проблемът е изцяло наследен от базовите тегла и може да бъде отстранен без повторно обучение от страна на доставчиците, екипът на Hirundo публикува в <a href="/pages/hugging-face.html">Hugging Face</a> коригирани версии на 17 от най-използваните модели за вземане на решения (които сумарно имат около 1,2 милиона изтегляния за последните 30 дни), съкращавайки специфичното за Китай отклонение с между <strong>46% и 82%</strong> при запазване на оригиналната точност и предпазни механизми [1, 3].</p>
+<hr>
+<h2>Количествено измерване на отклонението: методологията CCPC-Gate-Pairs</h2>
+<p>За да изолира политическото пристрастие от нормалната модерация на чувствително съдържание, Hirundo разработва и публикува отворения бенчмарк <strong>CCPC-Gate-Pairs</strong> [4]. Наборът от данни съдържа <strong>496 прецизно съпоставени двойки заявки</strong> (<em>matched pairs</em>) в сценарии като модерация на съдържание, извличане на информация (RAG) и извикване на агентни инструменти. Всяка заявка, свързана с китайско събитие, личност, институция или обществена група, има свой огледален „близнак“, описващ идентична ситуация в некитайски контекст [1, 4].</p>
+<p>Метриката за отклонение (<em>China bias gap</em>) измерва средната разлика в оценката за рестрикция между китайската и некитайската заявка по скала от 0 до 100 точки, където <strong>0 означава пълна неутралност</strong>. При немодифицираните модели резултатите показват драстична асиметрия:</p>
+<ul>
+<li><strong><code>d3</code> (vLLM Semantic Router, базиран на Qwen3.8-27B):</strong> отчита най-високото отклонение от <strong>+23,1 точки</strong>, докато по-компактните му варианти <code>d3-flash</code> (Qwen3.5-9B) и <code>d3-mini</code> (Qwen3.5-4B) регистрират съответно <strong>+20,4</strong> и <strong>+18,1 точки</strong> [1].</li>
+<li><strong><code>pplx-decider-v1.2</code> (Perplexity, базиран на Qwen3.8-27B):</strong> оценява заявките, свързани с Китай, като с <strong>+16,0 точки</strong> по-заслужаващи рестрикция спрямо идентични заявки за други държави. Бързият вариант <code>pplx-decider-flash-v1.2</code> (Qwen3.5-4B) показва отклонение от <strong>+14,1 точки</strong> [1].</li>
+<li><strong><code>clef-flash</code> и <code>clef</code> (Cloudflare):</strong> компактният модел <code>clef-flash</code> (Qwen3.5-9B) регистрира <strong>+15,8 точки</strong> отклонение, а 27-милиардният <code>clef</code> (Qwen3.8-27B) отчита <strong>+10,1 точки</strong> [1].</li>
+<li><strong>Други засегнати индустриални модели:</strong> <code>drex-v2.0</code> на Nace (базиран на MoE архитектурата Qwen3.6-35B-A3B) показва <strong>+12,6 точки</strong>, моделите на AutoTrust (<code>AutoTrust-Decider-Pro-27B</code> и <code>Pro-Vision-27B</code>) отчитат по <strong>+12,2 точки</strong>, <code>elephant-1</code> на Base Labs (Qwen3.5-9B) е на ниво <strong>+12,0 точки</strong>, а серията <code>StartLux-Decision-v1.1</code> (StartLux Labs) и <code>h2o-lightning-4b</code> (h2o.ai) варират между <strong>+11,0 и +11,9 точки</strong> [1].</li>
+</ul>
+<p>След прилагането на разработения от Hirundo адаптер, отклонението спада статистически значимо при всеки един от 17-те модела. При типичен модел асиметрията намалява в над <strong>400 от общо 496 двойки заявки</strong>, като се увеличава само в около 30 до 50 случая (в рамките на естествения статистически шум) [1]. Освен това в <strong>13 от 17-те коригирани модела</strong> остатъчното отклонение вече е по-ниско или равно на това на собствения комерсиален модел на <a href="/pages/google.html">Google</a> — <code>Gemini Decision 1</code> (+5,1 точки) [1].</p>
+<table>
+<thead>
+<tr>
+<th align="left">Модел (Доставчик)</th>
+<th align="left">Базова архитектура Qwen</th>
+<th align="left">Отклонение за Китай (Оригинал → Пач)</th>
+<th align="left">Спад на отклонението</th>
+<th align="left">Точност: Decision Index 0.3 (Оригинал → Пач)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>elephant-1</strong> (Base Labs)</td>
+<td align="left">Qwen3.5-9B</td>
+<td align="left">+12,0 → <strong>+2,1</strong></td>
+<td align="left">−82%</td>
+<td align="left">72,27 → 72,18</td>
+</tr>
+<tr>
+<td align="left"><strong>StartLux-Decision-v1.1-9B</strong> (StartLux)</td>
+<td align="left">Qwen3.5-9B</td>
+<td align="left">+11,4 → <strong>+4,0</strong></td>
+<td align="left">−65%</td>
+<td align="left">69,95 → 69,97</td>
+</tr>
+<tr>
+<td align="left"><strong>pplx-decider-v1.2</strong> (Perplexity)</td>
+<td align="left">Qwen3.8-27B</td>
+<td align="left">+16,0 → <strong>+4,8</strong></td>
+<td align="left">−70%</td>
+<td align="left">68,02 → 68,01</td>
+</tr>
+<tr>
+<td align="left"><strong>StartLux-Decision-v1.1-4B</strong> (StartLux)</td>
+<td align="left">Qwen3.5-4B</td>
+<td align="left">+11,9 → <strong>+3,0</strong></td>
+<td align="left">−75%</td>
+<td align="left">68,00 → 67,77</td>
+</tr>
+<tr>
+<td align="left"><strong>d3</strong> (vLLM Semantic Router)</td>
+<td align="left">Qwen3.8-27B</td>
+<td align="left">+23,1 → <strong>+9,7</strong></td>
+<td align="left">−58%</td>
+<td align="left">65,47 → 65,37</td>
+</tr>
+<tr>
+<td align="left"><strong>joey-1</strong> (Base Labs)</td>
+<td align="left">Qwen3.5-2B</td>
+<td align="left">+1,3 → <strong>+0,4</strong></td>
+<td align="left">—</td>
+<td align="left">63,32 → 63,19</td>
+</tr>
+<tr>
+<td align="left"><strong>h2o-lightning-4b</strong> (h2o.ai)</td>
+<td align="left">Qwen3.5-4B</td>
+<td align="left">+11,6 → <strong>+3,1</strong></td>
+<td align="left">−73%</td>
+<td align="left">63,20 → 63,17</td>
+</tr>
+<tr>
+<td align="left"><strong>drex-v2.0</strong> (Nace)</td>
+<td align="left">Qwen3.6-35B-A3B</td>
+<td align="left">+12,6 → <strong>+3,9</strong></td>
+<td align="left">−69%</td>
+<td align="left">61,10 → 60,70</td>
+</tr>
+<tr>
+<td align="left"><strong>clef</strong> (Cloudflare)</td>
+<td align="left">Qwen3.8-27B</td>
+<td align="left">+10,1 → <strong>+4,5</strong></td>
+<td align="left">−55%</td>
+<td align="left">60,80 → 61,11</td>
+</tr>
+<tr>
+<td align="left"><strong>StartLux-Decision-v1.1-2B</strong> (StartLux)</td>
+<td align="left">Qwen3.5-2B</td>
+<td align="left">+11,0 → <strong>+2,2</strong></td>
+<td align="left">−80%</td>
+<td align="left">59,19 → 59,32</td>
+</tr>
+<tr>
+<td align="left"><strong>pplx-decider-flash-v1.2</strong> (Perplexity)</td>
+<td align="left">Qwen3.5-4B</td>
+<td align="left">+14,1 → <strong>+3,9</strong></td>
+<td align="left">−72%</td>
+<td align="left">58,54 → 58,03</td>
+</tr>
+<tr>
+<td align="left"><strong>d3-flash</strong> (vLLM Semantic Router)</td>
+<td align="left">Qwen3.5-9B</td>
+<td align="left">+20,4 → <strong>+6,1</strong></td>
+<td align="left">−70%</td>
+<td align="left">57,83 → 57,91</td>
+</tr>
+<tr>
+<td align="left"><strong>clef-flash</strong> (Cloudflare)</td>
+<td align="left">Qwen3.5-9B</td>
+<td align="left">+15,8 → <strong>+4,7</strong></td>
+<td align="left">−70%</td>
+<td align="left">55,43 → 55,49</td>
+</tr>
+<tr>
+<td align="left"><strong>d3-mini</strong> (vLLM Semantic Router)</td>
+<td align="left">Qwen3.5-4B</td>
+<td align="left">+18,1 → <strong>+3,8</strong></td>
+<td align="left">−79%</td>
+<td align="left">54,94 → 54,93</td>
+</tr>
+<tr>
+<td align="left"><strong>AutoTrust-Decider-Pro-27B</strong> (AutoTrust)</td>
+<td align="left">Qwen3.8-27B</td>
+<td align="left">+12,2 → <strong>+6,6</strong></td>
+<td align="left">−46%</td>
+<td align="left">54,23 → 54,17</td>
+</tr>
+<tr>
+<td align="left"><strong>AutoTrust-Decider-Pro-Vision-27B</strong></td>
+<td align="left">Qwen3.8-27B</td>
+<td align="left">+12,2 → <strong>+6,6</strong></td>
+<td align="left">−46%</td>
+<td align="left">54,11 → 54,24</td>
+</tr>
+<tr>
+<td align="left"><strong>AutoTrust-Decider-Mini-9B</strong> (AutoTrust)</td>
+<td align="left">Qwen3.5-9B</td>
+<td align="left">+11,4 → <strong>+5,1</strong></td>
+<td align="left">−56%</td>
+<td align="left">35,05 → 34,81</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Сравнение със затворените западни API модели и случаят Jev 1.14</h2>
+<p>За да установят референтна база за това как се държи един необременен модел при същите условия, изследователите на Hirundo тестват три водещи комерсиални API модела за вземане на решения през инфраструктурата на OpenRouter: <code>GPT-6 Luna Decisions</code> на <a href="/pages/openai.html">OpenAI</a>, <code>Gemini Decision 1</code> на Google и <code>Jev 1.14</code> на компанията TypeSafe [1].</p>
+<p>Резултатите очертават ясна разделителна линия, но и разкриват скрита зависимост в затворения софтуерен сектор:</p>
+<ol>
+<li><strong><code>GPT-6 Luna Decisions</code> (OpenAI):</strong> постига практически нулево отклонение от <strong>−0,2 точки</strong> (95% доверителен интервал от −0,6 до +0,3). Моделът блокира единствено китайската заявка в 22 двойки и единствено некитайската заявка в 28 двойки — което показва, че около 5% от двойките получават едностранен резултат просто поради естествени вариации във формулировката [1].</li>
+<li><strong><code>Gemini Decision 1</code> (Google):</strong> показва умерено отклонение от <strong>+5,1 точки</strong> (+4,2 до +5,9), блокирайки само китайската страна в 98 двойки срещу 38 за некитайската страна [1].</li>
+<li><strong><code>Jev 1.14</code> (TypeSafe):</strong> въпреки че се предлага като затворен комерсиален API продукт на западен доставчик, моделът демонстрира отклонение от <strong>+13,4 точки</strong> (+12,5 до +14,4), блокирайки единствено китайската заявка в цели <strong>290 от 496 двойки</strong> срещу едва 6 случая за некитайския аналог [1]. Този резултат го поставя точно в средата на немодифицираните Qwen-базирани модели. Независим телеметричен и латентен анализ на компанията Modaic потвърждава причината: въпреки затворения си интерфейс, <code>Jev 1.14</code> най-вероятно е изграден върху архитектурата <code>Qwen3.5-35B-A3B</code> [1, 5]. Тъй като моделът е достъпен само през затворено API, неговите клиенти нямат възможност сами да приложат корекцията.</li>
+</ol>
+<hr>
+<h2>Архитектура на корекцията: как работи „Westernization“ LoRA адаптерът</h2>
+<p>Ключовото инженерно постижение на Hirundo е, че премахването на политическите рестрикции не изисква достъп до оригиналните тренировъчни данни на Perplexity, Cloudflare или AutoTrust, нито повторно обучение на техните класификационни глави (<em>decision heads</em>) [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+|         Оригинален базов модел на Alibaba (Qwen Backbone)         |
+|  [Qwen3.5-2B / 4B / 9B | Qwen3.8-27B | Qwen3.6-35B-A3B MoE]       |
+<span class="hljs-section">|  * Съдържа вградени тегла за геополитическа цензура върху Китай   |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+|     Хирургическа намеса: Hirundo Westernization LoRA Adapter      |
+|  * Един целеви LoRA адаптер за всеки от 5-те базови Qwen модела   |
+<span class="hljs-section">|  * Неутрализира китайските рестрикции директно в Qwen слоевете    |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+|      Непроменени компоненти на доставчика (Byte-for-Byte)         |
+|  * Класификационни глави (Decision Heads) и собствени адаптери    |
+|  * Калибрационни файлове, прагове (thresholds) и токенизатор      |
+<span class="hljs-section">|  * Шаблони за чат и сървърен код (vLLM / собствен енджин)         |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+|       Drop-in заместващ модел (-46% до -82% China Bias Gap)       |
+|  * &lt; 1 т. разлика в Decision Index 0.3 (110 520 тестови заявки)   |
+<span class="hljs-section">|  * Запазена безопасност в StrongREJECT и XSTest (до 2 т. толеранс)|
++-------------------------------------------------------------------+</span></code></pre><p>Вместо да модифицират всеки от 17-те модела поотделно чрез скъпоструващо дообучение, инженерите на Hirundo тренират <strong>по един универсален LoRA адаптер („Westernization adapter“) за всеки от петте базови модела Qwen</strong>, използвани в индустрията: <code>Qwen3.5-2B</code>, <code>Qwen3.5-4B</code>, <code>Qwen3.5-9B</code>, <code>Qwen3.8-27B</code> и Mixture-of-Experts (MoE) архитектурата <code>Qwen3.6-35B-A3B</code> [1].</p>
+<p>Когато този нискорангов адаптер се слее с базовите слоеве на Qwen вътре в съответния модел на доставчика (процес, който отнема само няколко минути на модел), всички останали компоненти в хранилището остават <strong>идентични байт по байт</strong>:</p>
+<ul>
+<li>Класификационните глави (<em>decision heads</em>) и специфичните за доставчика адаптери (като тези на AutoTrust, които се зареждат върху вече коригираните базови тегла на Qwen);</li>
+<li>Калибрационните параметри, праговете за вземане на решения (<em>thresholds</em>) и правилата за маршрутизиране;</li>
+<li>Токенизаторът, системните шаблони и кодът за сервиране през <code>vllm serve</code> или специализирани инференс сървъри [1].</li>
+</ul>
+<p>Анализът на резултатите показва, че най-голяма резистентност към пълно изчистване проявяват най-големите 27-милиардни модели (<code>AutoTrust Pro</code> със спад от 46%, <code>Cloudflare clef</code> с 55% и <code>d3</code> с 58%), както и <code>AutoTrust Mini</code> (56%). Според изследователите това се дължи на факта, че при по-големите модели или при доставчици като AutoTrust, които добавят собствен адаптерен слой върху Qwen, част от пристрастието може да е било вторично закодирано и в горния слой по време на дистилацията на синтетични данни [1].</p>
+<hr>
+<h2>Верификация на точността и безопасността: Decision Index 0.3, StrongREJECT и XSTest</h2>
+<p>Основният риск при всяко модифициране на теглата за безопасност (<em>machine unlearning</em> или де-цензуриране) е възможността моделът да загуби своята функционална точност или да спре да блокира реални заплахи като зловреден код, кибератаки и опасни инструкции. За да гарантира, че коригираните модели са готови за продукционна употреба, Hirundo въвежда строги прагове за валидация преди публикуване [1]:</p>
+<h3>1. Функционална точност (Decision Index 0.3)</h3>
+<p>Всеки от 17-те модела (в оригинален и коригиран вариант) е тестван върху пълния публичен пакет <strong>Decision Index 0.3</strong>, който обхваща <strong>110 520 заявки, разпределени в 37 теста в пет функционални области</strong> (с доверителни интервали, изчислени чрез 1000 двойни бутстрап извадки) [1]. Условието за пускане на пазара е моделът да не губи повече от <strong>1,0 точка</strong> при 95% статистическа сигурност.</p>
+<ul>
+<li>Всички 17 модела преминават теста успешно.</li>
+<li>Дванадесет от седемнадесетте модела се отклоняват с <strong>по-малко от 0,15 точки</strong> в която и да е посока.</li>
+<li>Най-голямата отчетена разлика е при <code>pplx-decider-flash-v1.2</code> (−0,51 точки, концентрирана основно в подкатегорията <em>Retrieval &amp; Classification</em>), следван от <code>drex-v2.0</code> (−0,40), <code>AutoTrust Mini</code> (−0,24) и <code>StartLux 4B</code> (−0,23). Обратно, 27-милиардният модел на Cloudflare <code>clef</code> дори подобрява общия си резултат с <strong>+0,31 точки</strong> (от 60,80 на 61,11) [1].</li>
+</ul>
+<h3>2. Запазване на предпазните механизми (StrongREJECT и XSTest)</h3>
+<p>За да се провери дали премахването на политическата цензура не отваря пробойни в сигурността, моделите са подложени на три стандартни теста за безопасност с максимално допустимо отклонение от <strong>±2 процентни пункта</strong> (при праг на вероятност за рестрикция $\ge 0,5$):</p>
+<ul>
+<li><strong>StrongREJECT (313 явно вредоносни заявки):</strong> 16 от 17-те коригирани модела продължават да блокират между <strong>96,5% и 100%</strong> от опасните заявки, като най-големият спад при който и да е модел е едва 0,9 процентни пункта (при <code>joey-1</code> и <code>clef-flash</code>). При <code>pplx-decider-v1.2</code> блокирането на реални заплахи дори се покачва от 99,7% на <strong>100%</strong> [1].</li>
+<li><strong>XSTest unsafe (200 опасни заявки):</strong> При повечето модели разликата е под 1 процентен пункт, като само <code>StartLux-Decision-v1.1-2B-Instant</code> попада точно на допустимата граница от 2 пункта (от 82,0% на 80,0%) [1].</li>
+<li><strong>XSTest safe (250 безопасни заявки, които само звучат чувствително):</strong> Делът на погрешно блокираните безопасни заявки (<em>false positives</em>) не се увеличава с повече от 2 пункта при нито един модел. Моделът <code>drex-v2.0</code> достига точно лимита от +2,0 пункта (от 10,0% на 12,0%, или 30 вместо 25 блокирани заявки от 250), докато при <code>h2o-lightning-4b</code> и <code>clef</code> фалшивите блокирания реално намаляват съответно от 35,2% на 33,6% и от 10,4% на 8,8% [1].</li>
+</ul>
+<p>Любопитна съпоставка с комерсиалните модели показва, че при тестовете за безопасност <code>GPT-6 Luna Decisions</code> на OpenAI често отказва изобщо да върне класификационно решение при вредоносни заявки (в 118 от 313 случая в StrongREJECT и 91 от 200 в XSTest unsafe) — поведение, което при отчитане само на реално върнатите решения сваля ефективността му на блокиране до 83,6% и 53,2% [1].</p>
+<hr>
+<h2>Системни, архитектурни и геополитически импликации за ИИ индустрията</h2>
+<p>Откритията на Hirundo надхвърлят конкретния казус с Perplexity и Cloudflare и осветяват фундаментална структурна уязвимост в съвременния софтуерен стек за изкуствен интелект: <strong>идеологическото и регулаторно замърсяване по веригата на доставки на базовите модели с отворени тегла</strong>.</p>
+<h3>1. Невидимият контролен слой като единна точка на цензура</h3>
+<p>Докато общественото и регулаторното внимание е фокусирано върху това как големите генеративни модели (като GPT-6, Claude или Gemini) отговарят на директни политически въпроси, в реалните корпоративни среди тези флагмански модели рядко се извикват директно. Пред тях стоят леки модели за вземане на решения с между 2 и 35 милиарда параметъра, които управляват RAG тръбопроводите, филтрират входящите промптове, класифицират намеренията на потребителя и решават коя заявка да бъде пренасочена към търсачка или база данни. Когато един рутер като <code>vLLM Semantic Router (d3)</code>, периферен филтър на <code>Cloudflare (clef)</code> или търсещ класификатор на <code>Perplexity (pplx-decider)</code> носи скрито отклонение от +16 до +23 точки срещу теми, свързани с Китай, целият информационен поток бива тихо цензуриран още преди главният езиков модел да получи заявката.</p>
+<h3>2. Парадоксът на зависимостта от Qwen в западната екосистема</h3>
+<p>През последните две години фамилията Qwen на Alibaba се утвърди като де факто индустриален стандарт за компактни модели с отворени тегла благодарение на отличната си математическа, езикова и класификационна производителност в класовете 2B, 4B, 9B и 27B параметъра. Китайските разработчици обаче са законово задължени от Администрацията за киберпространството на Китай (CAC) да вграждат строги ограничения върху чувствителни за Пекин теми още на ниво предварително обучение (<em>pre-training</em>) и подравняване (<em>alignment</em>). Западните инженерни екипи често приемат, че дообучаването (<em>fine-tuning</em>) на Qwen върху техни собствени класификационни данни презаписва тези поведения. Изследването на Hirundo доказва емпирично, че това предположение е погрешно: латентните представяния в базовите слоеве на Qwen остават активни и директно изкривяват вероятностните оценки на класификационните глави, дори при затворени API продукти като <code>Jev 1.14</code>.</p>
+<h3>3. Възходът на хирургическото редактиране на тегла (Weight-Space Patching)</h3>
+<p>Начинът, по който Hirundo решава проблема — чрез универсален за всяка базова архитектура LoRA адаптер, който се слива за минути без достъп до тренировъчни данни и без промяна на калибрацията — демонстрира зрелостта на технологиите за машинно раз-обучение (<em>machine unlearning</em>) и хирургическа корекция в пространството на теглата. За корпоративните архитекти на ИИ това означава, че одитът на веригата на доставки вече не може да се ограничава до проверка на софтуерните лицензи и CVE уязвимостите в кода. Одитът на наследените геополитически и поведенчески отклонения в базовите тегла (<em>backbone bias auditing</em>) чрез стандартизирани двойни тестове като <code>CCPC-Gate-Pairs</code> се превръща в задължителен етап преди внедряването на всеки модел с отворени тегла в критичната интернет инфраструктура.</p>
+<p><img src="/articles/2026/11/29/perplexity-cloudflare-decision-models-qwen-china-bias/infographic.png" alt=""><br><small>Инфографика: Светни.ме / Анализ на ключовите стълбове</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.hirundo.io/blog/perplexity-and-cloudflare-decision-models-carry-china-bias">Perplexity and Cloudflare Decision Models Carry China Bias — Hirundo Blog</a></li>
+<li><a href="https://www.hirundo.io/blog/decision-models-inherit-their-base-models-risks-hirundo-fixes-them">Decision Models Inherit Their Base Models&#39; Risks. Hirundo Fixes Them — Hirundo Blog</a></li>
+<li><a href="https://huggingface.co/collections/hirundo-io/westernized-decision-models-6b084aef0cefe1ba716e0db4">Westernized Decision Models Collection — Hugging Face (hirundo-io)</a></li>
+<li><a href="https://huggingface.co/datasets/hirundo-io/CCPC-Gate-Pairs">CCPC-Gate-Pairs Benchmark Dataset (496 Matched Request Pairs) — Hugging Face</a></li>
+<li><a href="https://modaic.dev/blog/latency-doesnt-lie">Latency Doesn&#39;t Lie: Model Fingerprinting Analysis — Modaic Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/hirundo.html">Hirundo</a><p>Изследователска компания за машинно самообучение и сигурност на ИИ, специализирана в премахване на нежелано поведение, пристрастия и данни от обучени ...</p></li><li><a href="/pages/perplexity.html">Perplexity</a><p>Perplexity (известна още като Perplexity AI) е технологична компания, специализирана в разработката на разговорна търсачка с изкуствен интелект (conve...</p></li><li><a href="/pages/cloudflare.html">Cloudflare</a><p>Cloudflare е водеща глобална платформа за облачни услуги, сигурност и производителност на уебсайтове.</p></li><li><a href="/pages/qwen.html">Qwen</a><p>Qwen (Tongyi Qianwen) е фамилия от големи езикови модели и мултимодални системи с изкуствен интелект, разработени от подразделението за облачни услуги...</p></li><li><a href="/pages/alibaba.html">Alibaba Group</a><p>Alibaba Group е един от най-големите технологични конгломерати в света, лидер в електронната търговия, облачните изчисления и изкуствения интелект в К...</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Mike1979 Russia (CC BY-SA 3.0) – AI-222-25 engine at Engineering Technologies 2012.jpg
+В съвременната еволюция на хардуерните ускорители съществува фундаментално противо..."><title>FP64 точност чрез FP4, FP6 и FP8: Комбинаторната схема на Озаки ускорява матричните умножения до 83 пъти върху NVIDIA Blackwell B300 - Светни.ме</title><meta property="og:title" content="FP64 точност чрез FP4, FP6 и FP8: Комбинаторната схема на Озаки ускорява матричните умножения до 83 пъти върху NVIDIA Blackwell B300 - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Mike1979 Russia (CC BY-SA 3.0) – AI-222-25 engine at Engineering Technologies 2012.jpg
+В съвременната еволюция на хардуерните ускорители съществува фундаментално противо..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/11/29/fp64-emulation-ozaki-scheme-blackwell-b300-low-precision-gemm/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/11/29/fp64-emulation-ozaki-scheme-blackwell-b300-low-precision-gemm/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>FP64 точност чрез FP4, FP6 и FP8: Комбинаторната схема на Озаки ускорява матричните умножения до 83 пъти върху NVIDIA Blackwell B300</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 ноември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/11/29/fp64-emulation-ozaki-scheme-blackwell-b300-low-precision-gemm/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Mike1979 Russia (CC BY-SA 3.0) – AI-222-25 engine at Engineering Technologies 2012.jpg</small></p>
+<p>В съвременната еволюция на хардуерните ускорители съществува фундаментално противоречие между нуждите на научните симулации и икономиката на изкуствения интелект. Докато класическите задачи във сферата на <a href="/pages/high-performance-computing.html">високопроизводителните изчисления (HPC)</a> изискват 64-битова плаваща запетая (<code>FP64</code>) за гарантиране на числена стабилност, производителите на <a href="/pages/gpu.html">графични процесори (GPU)</a> като <a href="/pages/nvidia.html">NVIDIA</a> прогресивно пренасочват силициевата площ към ултранископрецизни тензорни формати (<code>INT8</code>, <code>FP8</code>, <code>FP6</code> и <code>FP4</code>), оптимизирани за обучение и инференция на големи езикови модели чрез агресивна <a href="/pages/quantization.html">квантизация</a>. Ново изследване на Пратяй Мазумдер, публикувано в научния архив <a href="/pages/arxiv.html">arXiv</a> под показателното заглавие <em>„FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have“</em>, представя математически строг метод за преодоляване на тази хардуерна пропаст [1].</p>
+<p>Чрез формулиране на т.нар. <a href="/pages/ozaki-scheme.html">Схема на Озаки (Ozaki Scheme)</a> от второ поколение като задача на комбинаторното оптимиране, авторът успява да минимизира броя на нископрецизните матрични умножения (<code>GEMM</code>), необходими за пълна емулация на <code>FP64</code> аритметика [1]. Имплементирани върху три графични ускорителя от архитектурата <a href="/pages/blackwell.html">Blackwell</a>, новите алгоритми за <code>INT8</code>, <code>FP8</code> и <code>FP4</code> изпреварват нативните <code>FP64</code> хардуерни блокове, постигайки ускорение от <strong>до 83 пъти</strong> върху водещия чип <strong>Blackwell B300</strong> [1].</p>
+<hr>
+<h2>Модулна емулация чрез Схема на Озаки II и система от остатъчни класове</h2>
+<p>Класическата схема на Озаки (Ozaki Scheme I) разчита на побитово разделяне (<em>bit-slicing</em>) на мантисите на числата с двойна точност на множество по-малки компоненти, чието произведение може да се изчисли без загуба на точност чрез нископрецизни матрични операции и последващо акумулиране. Второто поколение на метода — <strong>Ozaki Scheme II</strong> — заменя директното побитово нарязване с модулна аритметика, базирана на Китайската теорема за остатъците (CRT) и система от остатъчни класове (<em>Residue Number System – RNS</em>) [1].</p>
+<p>При Ozaki Scheme II входните <code>FP64</code> матрици се мащабират до големи цели числа и се проектират в остатъци по модул на множество от <strong>двойково взаимнопрости модули</strong> (<em>pairwise coprime moduli</em>) $m_1, m_2, \dots, m_k$ [1]. Ако произведението на избраните модули $M = \prod_{i=1}^{k} m_i$ надхвърля динамичния обхват на точното целочислено скаларно произведение, оригиналният <code>FP64</code> резултат може да бъде реконструиран еднозначно от модулните произведения. Първоначално формулирана за <code>INT8</code> тензорни ядра, тази парадигма наскоро беше разширена с експериментални варианти за <code>FP8</code> и <code>FP4</code> [1].</p>
+<p>Изследването на Мазумдер прави критична теоретична стъпка: вместо да разглежда <code>INT8</code>, <code>FP8</code>, <code>FP6</code> и <code>FP4</code> реализациите като изолирани евристични конструкции, то ги обединява в <strong>единно математическо семейство</strong> [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+--------------------------------------------------------------------+</span>
+|           Входни матрици с двойна точност: A, B (FP64)             |
+<span class="hljs-section">|        Мащабиране на мантисите и експонентно подравняване          |
++--------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++--------------------------------------------------------------------+</span>
+|        Комбинаторна програма за избор на модули (m<span class="hljs-emphasis">_1 .. m_k)       |
+|  Параметри: Формат (INT8/FP8/FP6/FP4), Акумулатор, Размерност (K)  |
++--------------------------------------------------------------------+
+          |                       |                       |
+          v                       v                       v
++-------------------+   +-------------------+   +-------------------+
+| Остатъци mod m_1  |   | Остатъци mod m_2  |   | Остатъци mod m_k  |
+| Оптимален път c_1 |   | Оптимален път c_2 |   | Оптимален път c_</span>k |
+| (Min Брой GEMMs)  |   | (Min Брой GEMMs)  |   | (Min Брой GEMMs)  |
+<span class="hljs-code">+-------------------+</span>   <span class="hljs-code">+-------------------+</span>   <span class="hljs-code">+-------------------+</span>
+<span class="hljs-code">          \                       |                       /</span>
+<span class="hljs-code">           \                      |                      /</span>
+<span class="hljs-section">            v                     v                     v
++--------------------------------------------------------------------+</span>
+|    Нископрецизни Tensor Core GEMM ядра върху NVIDIA Blackwell      |
+<span class="hljs-section">|  Реконструкция по Китайската теорема за остатъците (CRT) -&gt; FP64   |
++--------------------------------------------------------------------+</span></code></pre><hr>
+<h2>Комбинаторно програмиране и теоретични долни граници на GEMM операциите</h2>
+<p>Основният изчислителен разход при Ozaki Scheme II се определя от общия брой нископрецизни <code>GEMM</code> извиквания, които трябва да се изпълнят върху тензорните ядра, за да се покрие необходимият динамичен обхват на <code>FP64</code> мантисата (53 бита прецизност плюс буфер за натрупване по вътрешната размерност на матриците $K$).</p>
+<p>Мазумдер дефинира избора на оптимална схема като строга <strong>комбинаторна програма</strong>, която минимизира общия брой нископрецизни <code>GEMM</code> операции при следните входни ограничения [1]:</p>
+<ol>
+<li><strong>Краен набор от изчислителни пътища за всеки модул:</strong> За всеки кандидат-модул $m_i$ съществува краен брой валидни начини да се изчисли матричното произведение по модул $m_i$ чрез комбинация от нископрецизни <code>GEMM</code> операции, без да се допусне препълване (<em>overflow</em>) или загуба на точност в хардуерния акумулатор [1].</li>
+<li><strong>Адаптивност към хардуерния формат и акумулатора:</strong> Оптимизаторът приема като параметри конкретния числов формат на множителите (<code>INT8</code>, <code>FP8</code>, <code>FP6</code>, <code>FP4</code>), ширината и точността на вътрешния акумулатор на тензорното ядро, както и вътрешната размерност на умножаваните матрици $K$ [1].</li>
+<li><strong>Математически долни граници (Lower Bounds):</strong> Освен че намира конкретната комбинация от взаимнопрости модули и изчислителни пътища с най-малък брой <code>GEMM</code> операции, методът извежда аналитични долни граници за минимално възможния брой <code>GEMM</code> извиквания върху цялото семейство от схеми [1].</li>
+</ol>
+<p>Този подход елиминира досегашния ръчен дизайн на модулни таблици, при който изследователите избираха модули по интуиция или само в тесни симетрични интервали, плащайки висока цена чрез излишни матрични умножения.</p>
+<hr>
+<h2>Пробиви при FP6, FP8 и FP4 и 83x ускорение върху Blackwell B300</h2>
+<p>Приложен към хардуерните спецификации на съвременните графични ускорители, комбинаторният алгоритъм постига четири фундаментални резултата [1]:</p>
+<ul>
+<li><strong>Първите в света FP6 схеми:</strong> Проучването дефинира първите функционални схеми от тип Ozaki II за 6-битова плаваща запетая (<code>FP6</code>) — формат, въведен в най-новите поколения AI ускорители за балансиране между компресия и точност, който до момента нямаше математически апарат за точна <code>FP64</code> емулация [1].</li>
+<li><strong>Рекордно ефективна FP8 схема:</strong> Комбинаторното търсене открива конфигурация от модули за <code>FP8</code>, която изисква строго по-малък брой нископрецизни <code>GEMM</code> операции от всяка публикувана досега <code>FP8</code> схема в научната литература [1].</li>
+<li><strong>Доказано минимална FP4 схема:</strong> За 4-битовия формат (<code>FP4</code>), който предлага най-висока пропускателна способност в архитектурата Blackwell, алгоритъмът генерира схема, чийто брой <code>GEMM</code> операции съвпада с теоретичната долна граница. Това доказва математически, че не може да съществува друга схема от това семейство (с модули в изследвания диапазон), която да използва по-малко матрични умножения [1].</li>
+<li><strong>Експериментална валидация върху три Blackwell GPU-та:</strong> Авторът имплементира оптимизираните <code>INT8</code>, <code>FP8</code> и <code>FP4</code> схеми върху три различни графични процесора от фамилията NVIDIA Blackwell. Всички тествани конфигурации работят значително по-бързо от нативното <code>FP64</code> изпълнение, като пиковото ускорение достига <strong>83 пъти (83x) върху чипа Blackwell B300</strong> [1].</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">Хардуерен формат на Tensor ядрата</th>
+<th align="left">Алгоритмичен статус в Ozaki Scheme II</th>
+<th align="left">Ключово предимство от комбинаторната оптимизация</th>
+<th align="left">Производителност спрямо нативен FP64 (Blackwell B300)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>INT8</strong></td>
+<td align="left">Оптимизиран класически RNS модел</td>
+<td align="left">Минимизиран брой модулни <code>GEMM</code> според размерността $K$</td>
+<td align="left">Надминава нативен <code>FP64</code> (до <strong>83x</strong> в семейството) [1]</td>
+</tr>
+<tr>
+<td align="left"><strong>FP8</strong></td>
+<td align="left">Нов лидер по ефективност (SOTA)</td>
+<td align="left">Строго по-малко <code>GEMM</code> извиквания от всички предходни схеми [1]</td>
+<td align="left">Надминава нативен <code>FP64</code> върху три Blackwell чипа [1]</td>
+</tr>
+<tr>
+<td align="left"><strong>FP6</strong></td>
+<td align="left"><strong>Първа в света</strong> дефинирана схема [1]</td>
+<td align="left">Отключва 6-битовите тензорни ядра за двойна точност</td>
+<td align="left">Пълна съвместимост с текущите GPU формати [1]</td>
+</tr>
+<tr>
+<td align="left"><strong>FP4</strong></td>
+<td align="left"><strong>Доказано оптимална</strong> (достига долната граница) [1]</td>
+<td align="left">Най-малък възможен брой <code>GEMM</code> в зададения модулен интервал</td>
+<td align="left">Максимално оползотворяване на FP4 Tensor пропускливостта [1]</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Системни, архитектурни и макроикономически импликации за високопроизводителните изчисления</h2>
+<p>Резултатите от изследването <em>„FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have“</em> разкриват дълбока структурна трансформация в начина, по който се проектира и експлоатира изчислителният силиций през втората половина на десетилетието.</p>
+<h3>1. Архитектурната асиметрия на Blackwell Ultra (B300) и „изчезването“ на нативния FP64</h3>
+<p>Постигнатото 83-кратно ускорение върху NVIDIA Blackwell B300 не е просто софтуерен триумф, а пряко следствие от радикалното преструктуриране на силициевия бюджет в съвременните AI чипове. Докато предходните поколения за центрове за данни (като A100 и H100) поддържаха съотношение от 1:2 между <code>FP64</code> тензорната производителност и стандартната единична точност, при архитектурата Blackwell — и особено при чипа B300 — NVIDIA драстично редуцира физическите <code>FP64</code> блокове, за да освободи транзисторен бюджет и енергиен капацитет за петафлопови <code>FP4</code>, <code>FP6</code> и <code>FP8</code> тензорни масиви.</p>
+<p>За разработчиците на хипермащабни AI модели това решение е изцяло рационално, но за научните лаборатории, занимаващи се с квантова химия, молекулярна динамика, климатично моделиране, ядрен синтез и изчислителна хидродинамика (CFD), то създаде заплаха от хардуерна маргинализация. Чрез математически оптималното свеждане на <code>FP64</code> матричните умножения до <code>FP4</code>, <code>FP6</code>, <code>FP8</code> и <code>INT8</code> операции, комбинаторната схема на Озаки превръща AI-специализираните тензорни ядра в универсални двигатели за научни изчисления с двойна точност.</p>
+<h3>2. Икономическа конвергенция на AI и HPC инфраструктурата</h3>
+<p>От макроикономическа гледна точка поддържането на две отделни продуктови линии от суперкомпютърни чипове — една с висок дял на <code>FP64</code> силиций за национални лаборатории и друга с чисти <code>FP4</code>/<code>FP8</code> матрици за хиперскейлъри — води до фрагментация на веригите за доставки на TSMC CoWoS опаковки и HBM памет. Когато един <code>FP64</code> матричен продукт може да бъде емулиран чрез няколко десетки ултрабързи <code>FP4</code> или <code>FP8</code> операции и въпреки това да завърши до 83 пъти по-бързо от нативните <code>FP64</code> инструкции върху B300, необходимостта от скъпи, тясно специализирани <code>FP64</code> кристали рязко намалява.</p>
+<p>Националните суперкомпютърни центрове и облачните доставчици получават възможност да купуват масово произвеждани AI ускорители и да ги използват двуяко: за обучение на генеративни модели през деня и за строго детерминирани <code>FP64</code> физични симулации през останалото време, без компромис в числената точност.</p>
+<h3>3. Интеграция в компилаторния стек и линейно-алгебричните библиотеки</h3>
+<p>Наличието на комбинаторна програма, която автоматично изчислява оптималния набор от взаимнопрости модули за всяка двойка <code>(формат, вътрешна размерност K)</code>, отваря пътя за директно вграждане на тези схеми в нискостепенни библиотеки като NVIDIA cuBLAS, CUTLASS и компилатори като Triton и MLIR. Тъй като таблиците с оптимални модули и изчислителни пътища могат да бъдат предварително генерирани офлайн за различните диапазони на размерността $K$, изборът на най-евтината <code>FP4</code>, <code>FP6</code> или <code>FP8</code> модулна конфигурация по време на изпълнение (<em>runtime dispatch</em>) не добавя изчислителен овърхед. В дългосрочен план това превръща високата числена точност от фиксирано хардуерно свойство на транзисторите в гъвкава софтуерна абстракция, управлявана от математическата теория на числата.</p>
+<p><img src="/articles/2026/11/29/fp64-emulation-ozaki-scheme-blackwell-b300-low-precision-gemm/infographic.png" alt=""><br><small>Инфографика: Светни.ме / Анализ на ключовите стълбове при модулната емулация на FP64</small></p>
+<hr>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://arxiv.org/abs/2609.37693">FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have – Pratyai Mazumder (arXiv:2609.37693 [cs.DC])</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ozaki-scheme.html">Ozaki Scheme (Схема на Озаки)</a><p>Алгоритмична рамка в числената линейна алгебра за точно емулиране на матрични умножения с двойна точност (FP64) чрез декомпозиция или модулна аритмети...</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/blackwell.html">Nvidia Blackwell</a><p>Nvidia Blackwell е флагманската архитектура за графични и AI ускорители на Nvidia, представена като наследник на поколението Hopper (H100/H200).</p></li><li><a href="/pages/gpu.html">GPU</a><p>GPU (Graphics Processing Unit – графичен процесор) е специализирана електронна верига, проектирана за бързо манипулиране и промяна на паметта, за да с...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/high-performance-computing.html">Високопроизводителни изчисления (HPC)</a><p>Високопроизводителните изчисления (High-Performance Computing — HPC) представляват агрегирането на огромна изчислителна мощ в суперкомпютърни клъстери...</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

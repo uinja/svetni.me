@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / OnkelDagobert (CC BY-SA 3.0) – Akteur-beobachter-ansatz.jpg
+Фундаментално изследване на екип от Google DeepMind и Meta AI, представено на конференцията ICLR под заглавие..."><title>Езиковото моделиране като компресия: Как фундаментните модели на Google DeepMind надминават PNG и FLAC - Светни.ме</title><meta property="og:title" content="Езиковото моделиране като компресия: Как фундаментните модели на Google DeepMind надминават PNG и FLAC - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / OnkelDagobert (CC BY-SA 3.0) – Akteur-beobachter-ansatz.jpg
+Фундаментално изследване на екип от Google DeepMind и Meta AI, представено на конференцията ICLR под заглавие..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/11/29/language-modeling-is-compression/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/11/29/language-modeling-is-compression/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Езиковото моделиране като компресия: Как фундаментните модели на Google DeepMind надминават PNG и FLAC</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 ноември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/11/29/language-modeling-is-compression/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / OnkelDagobert (CC BY-SA 3.0) – Akteur-beobachter-ansatz.jpg</small></p>
+<p>Фундаментално изследване на екип от <a href="/pages/google-deepmind.html">Google DeepMind</a> и <a href="/pages/meta-ai.html">Meta AI</a>, представено на конференцията <a href="/pages/iclr.html">ICLR</a> под заглавието <em>„Language Modeling Is Compression&quot;</em>, формализира и доказва емпирично една от най-дълбоките теореми в информационната теория: прогнозирането на следващия символ и компресията на данни без загуби са математически еквивалентни процеси [1]. Авторите – сред които Грегоар Делетанг, Аниан Руос, Маркъс Хутер и Джоел Венес – демонстрират, че съвременните <a href="/pages/llm.html">големи езикови модели (LLM)</a>, обучени предимно върху текст, функционират като универсални компресори, способни да победят специализирани алгоритми като PNG при изображенията и FLAC при аудиото [1].</p>
+<p>Отвъд впечатляващите емпирични рекорди, трудът предлага нов аналитичен инструментариум за разбиране на <a href="/pages/llm-scaling.html">законите за мащабиране</a>, ролята на токенизацията, обучението в контекст (in-context learning) и физическите граници на компресиране на информация в параметрите на невронните мрежи [1].</p>
+<h2>Математическата еквивалентност: Теоремата на Шанън и аритметичното кодиране</h2>
+<p>В основата на изследването стои класическата теорема на Клод Шанън за кодиране на източника (source coding theorem), според която оптималната дължина на кодовата дума за дадено събитие $x$ при вероятностно разпределение $\rho(x)$ е $-\log_2 \rho(x)$ бита [1]. Когато един авторегресивен модел се обучава чрез минимизиране на крос-ентропийната загуба (или максимизиране на логаритмичното правдоподобие $\sum \log_2 \hat{\rho}(x_i | x_{&lt;i})$), той директно минимизира очаквания брой битове, необходими за кодиране на потока от данни чрез ентропиен кодер [1].</p>
+<p>За да превърнат вероятностните прогнози на архитектурата <a href="/pages/transformer.html">Transformer</a> в реален битов поток без загуби, изследователите интегрират модела с <strong>аритметично кодиране</strong> (arithmetic coding). Аритметичният кодер картографира цялата входна последователност от символи в един-единствен двоичен интервал в полуотворения диапазон $[0, 1)$, чиято ширина е пропорционална на условната вероятност на последователността според езиковия модел [1].</p>
+<pre><code class="hljs language-plaintext">+--------------------------------------------------------------------+
+|<span class="hljs-string">           КОНВЕЙЕР ЗА НЕВРОННА КОМПРЕСИЯ БЕЗ ЗАГУБИ                </span>|
++--------------------------------------------------------------------+
+|<span class="hljs-string">                                                                    </span>|
+|<span class="hljs-string">  Суров поток байтове (Текст / Аудио PCM / Пиксели)                 </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                          </span>|
+|<span class="hljs-string">         v                                                          </span>|
+|<span class="hljs-string">  +--------------------------------------------------------------+  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> Токенизатор / Байтово разделяне (x_1, x_2, ..., x_n)         </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  +--------------------------------------------------------------+  </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                          </span>|
+|<span class="hljs-string">         v                                                          </span>|
+|<span class="hljs-string">  +--------------------------------------------------------------+  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> Авторегресивен модел (Chinchilla 70B / Transformer)          </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> Изчислява условно разпределение: P(x_t </span>|<span class="hljs-string"> x_1, ..., x_{t-1})  </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  +--------------------------------------------------------------+  </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                          </span>|
+|<span class="hljs-string">         v                                                          </span>|
+|<span class="hljs-string">  +--------------------------------------------------------------+  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> Аритметичен енкодер (Свиване на интервал в [0, 1))           </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> Генерира оптимален битов поток с дължина ~ -log2 P(x) бита   </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  +--------------------------------------------------------------+  </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                          </span>|
+|<span class="hljs-string">         v                                                          </span>|
+|<span class="hljs-string">  Компресиран бинарен архив (100% обратима декомпресия със същия)   </span>|
+|<span class="hljs-string">                            (детерминистичен модел и декодер)       </span>|
++--------------------------------------------------------------------+</code></pre><p>Тъй като декодирането изисква абсолютно идентични вероятностни разпределения на всяка стъпка, моделът трябва да работи в строго детерминистичен режим при фиксиран контекстен прозорец. Колкото по-точно моделът предсказва следващия байт или токен, толкова по-широк остава подинтервалът в аритметичния кодер и толкова по-малко битове са нужни за неговото дефиниране [1].</p>
+<h2>Мултимодална компресия: Chinchilla 70B срещу PNG, FLAC и LZMA2</h2>
+<p>Най-изненадващият емпиричен резултат в статията идва от прилагането на фамилията модели <a href="/pages/chinchilla.html">Chinchilla</a> (от 1 милиард до 70 милиарда параметъра) и модели от класа на <a href="/pages/llama.html">Llama</a> върху данни, за които те никога не са били специално проектирани – сурови изображения и аудио потоци, подадени като последователности от байтове в контекстния прозорец [1].</p>
+<p>Изследователите тестват компресията върху три фундаментални домейна (текст от <code>enwik9</code>, пачове от изображения от <code>ImageNet</code> и аудио записи от <code>LibriSpeech</code>), съпоставяйки невронните модели с индустриалните стандарти с общо предназначение (<code>gzip</code>, <code>LZMA2</code>) и специализираните кодеци без загуби (<code>PNG</code>, <code>FLAC</code>) [1]:</p>
+<ul>
+<li><strong>Изображения (ImageNet пачове):</strong> Докато универсалният <code>gzip</code> свива суровите пикселни данни до <strong>70.2%</strong> от оригиналния им обем, а специализираният графичен формат <code>PNG</code> постига <strong>58.5%</strong>, текстово обученият модел <code>Chinchilla 70B</code> с аритметично кодиране компресира същите изображения до <strong>43.4%</strong> от първоначалния размер [1].</li>
+<li><strong>Аудио потоци (LibriSpeech):</strong> При некомпресирано аудио <code>gzip</code> достига едва <strong>56.3%</strong>, а специализираният аудио кодек без загуби <code>FLAC</code> редуцира обема до <strong>30.3%</strong>. <code>Chinchilla 70B</code> постига компресия до <strong>16.4%</strong> от суровия размер – почти двойно по-висока плътност на кодиране от водещия индустриален стандарт за аудио без загуби [1].</li>
+<li><strong>Текст (enwik9):</strong> Върху класическия 1-гигабайтов бенчмарк от Уикипедия (<code>enwik9</code>), където <code>gzip</code> постига <strong>32.3%</strong>, а <code>LZMA2</code> – <strong>23.0%</strong>, <code>Chinchilla 70B</code> свива текста до едва <strong>8.3%</strong> от оригиналния му размер (сурова степен на компресия без отчитане на размера на теглата) [1].</li>
+</ul>
+<p>Тези резултати доказват, че обучението в контекст (in-context learning) позволява на достатъчно голям Transformer динамично да разпознава пространствени и честотни корелации в сурови байтови потоци – като локална плавност на пикселите или периодичност на звуковите вълни – и да адаптира вероятностното си разпределение в реално време по-ефективно от ръчно проектираните линейни предиктори в PNG и FLAC [1].</p>
+<h2>Коригирана компресия, закони за мащабиране и парадоксът на токенизацията</h2>
+<p>Авторите правят критично разграничение между две метрики за оценка на компресията [1]:</p>
+<ol>
+<li><strong>Некоригирана степен на компресия (Unadjusted Compression Rate):</strong> Отчита само размера на генерирания битов поток спрямо оригиналния файл, приемайки, че приемникът вече разполага с предварително обучения модел.</li>
+<li><strong>Коригирана степен на компресия (Adjusted Compression Rate):</strong> Включва размера на самия компресиран модел (броя параметри, кодирани във <code>float16</code> или квантизирани формати) в общия информационен бюджет, съгласно принципа на минималната дължина на описанието (Minimum Description Length – MDL) и сложността по Колмогоров [1].</li>
+</ol>
+<p>Когато моделът се обучава от нулата директно върху целевия набор от данни (например <code>enwik7</code>, <code>enwik8</code> от $10^8$ байта и <code>enwik9</code> от $10^9$ байта), коригираната степен на компресия разкрива физическата основа на законите за мащабиране на Chinchilla [1]. Ако моделът е твърде малък, неговата ентропийна грешка при прогнозиране остава висока и битовият поток на данните е голям. Ако моделът е твърде голям спрямо набора от данни, разходът за съхранение на неговите собствени параметри надхвърля спестените битове от по-точното кодиране. По този начин оптималният размер на модела за даден обем обучаващи данни се дефинира строго като точката на минимална обща дължина на двукомпонентния код (модел + кодирани данни) [1].</p>
+<p>Изследването хвърля нова светлина и върху <strong>токенизацията</strong> (Byte-Pair Encoding / SentencePiece). Обикновено се смята, че по-големият речник от суб-думи ускорява моделирането чрез съкращаване на дължината на последователността. От гледна точка на информационната теория обаче, токенизацията е просто предварителна статична компресия. Експериментите показват, че при малки модели по-големият речник подобрява крайната компресия на байт, но при увеличаване на капацитета на Transformer архитектурата моделите, работещи директно върху сурови байтове (ASCII/UTF-8), настигат или дори изпреварват токенизираните варианти, тъй като не страдат от изкуствено фрагментиране на морфологични и байтови модели [1].</p>
+<p>Обратната посока на еквивалентността също е валидирана: авторите конструират генеративни модели директно от класически компресори като <code>gzip</code> и <code>PPM</code> (Prediction by Partial Matching), избирайки на всяка стъпка символа, който води до най-малко увеличение на компресирания размер на контекста [1].</p>
+<h2>Системни, архитектурни и макроикономически импликации за ИИ индустрията</h2>
+<p>Теоретичната и експериментална рамка, изложена от Google DeepMind и Meta AI в <em>„Language Modeling Is Compression&quot;</em>, има дългосрочни последици за архитектурата на изкуствения интелект, оценяването на моделите и икономиката на изчислителната инфраструктура.</p>
+<h3>1. Унифицирана информационна метрика за общ изкуствен интелект (AGI)</h3>
+<p>В продължение на десетилетия оценяването на езиковите модели разчиташе на фрагментирани бенчмаркове (MMLU, GSM8K, HumanEval), които бързо се насищат или страдат от изтичане на данни в обучаващите корпуси (data contamination). Свързването на езиковото моделиране с формалната рамка на Маркъс Хутер за универсален индуктивен извод (AIXI и Hutter Prize) превръща <strong>битовете на байт (bits-per-byte)</strong> при компресия на непознати мултимодални потоци в обективен, математически строг измерител на интелигентността. Способността да компресираш свят от данни до минимално описание означава, че моделът е извлякъл истинските каузални и структурни закономерности, вместо да запаметява повърхностни шаблони.</p>
+<h3>2. Архитектурен преход към байтови и нативно мултимодални фундаментни модели</h3>
+<p>Фактът, че текстовият модел Chinchilla 70B успява да компресира изображения и аудио по-добре от PNG и FLAC само чрез обучение в контекст върху сурови байтове, поставя под въпрос необходимостта от сложни, ръчно конструирани модални адаптери и фиксирани BPE токенизатори. Това открива пътя към следващо поколение <strong>byte-level фундаментни архитектури</strong> (като MegaByte, MambaByte и динамични латентни патч-модели), които приемат произволни бинарни потоци – геномни секвенции, телеметрия от сензори, мрежови пакети, аудио и видео – в единно вероятностно пространство.</p>
+<h3>3. Икономика на невронните кодеци и компромисът „изчисления срещу честотна лента&quot;</h3>
+<p>Макар Chinchilla 70B да постига 43.4% компресия при изображения и 16.4% при аудио, използването на 70-милиарден модел за архивиране на файлове днес е икономически нерентабилно за масовия потребител поради огромната латентност и енергийната цена на матричните умножения при всеки байт. Въпреки това, в специализирани сценарии с екстремна стойност на честотната лента – като дълбококосмически комуникации, подводни телекомуникационни канали, архивиране на петабайти научни данни от CERN или синхронизация между хипермащабни центрове за данни, където и двете страни вече разполагат със заредени в паметта идентични базови тегла – невронната аритметична компресия може да намали трафика с 30% до 50% спрямо всички съществуващи класически алгоритми.</p>
+<h3>4. Правна и регулаторна дефиниция на „обучението&quot; при авторското право</h3>
+<p>Дебатът около авторското право върху обучаващите данни често се върти около въпроса дали големите езикови модели са „бази данни, съдържащи компресирани копия на интернет&quot;. Математическият анализ на коригираната степен на компресия в статията дава точен инженерен отговор: един модел от 70 милиарда параметъра (около 140 GB във <code>float16</code>), обучен върху десетки терабайти текст, физически не може да съхрани без загуби оригиналните произведения сам по себе си. Моделът съхранява само <strong>условното вероятностно разпределение (правилата на езика и знанията за света)</strong>, докато възстановяването на конкретен защитен текст без загуби изисква подаването на самия специфичен аритметичен битов поток на този документ. Това разграничение между <em>модела като вероятностен предиктор</em> и <em>аритметичния код като носител на конкретния файл</em> ще бъде фундаментален аргумент в регулаторните рамки за генеративния ИИ.</p>
+<p><img src="/articles/2026/11/29/language-modeling-is-compression/infographic.png" alt=""><br><small>Инфографика: Светни.ме / Анализ на ключовите стълбове</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">Language Modeling Is Compression (ICLR 2024 Conference Paper – Grégoire Delétang, Anian Ruoss, Paul-Ambroise Duquenne, Elliot Catt, Tim Genewein, Christopher Mattern, Jordi Grau-Moya, Li Kevin Wenliang, Matthew Aitchison, Laurent Orseau, Marcus Hutter, Joel Veness)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/google-deepmind.html">Google DeepMind</a><p>Google DeepMind е подразделението за изкуствен интелект на Google (Alphabet), създадено след сливането на лондонската лаборатория DeepMind и Google Br...</p></li><li><a href="/pages/chinchilla.html">Chinchilla</a><p>Фамилия от изчислително оптимални големи езикови модели (до 70 милиарда параметъра), разработена от Google DeepMind, която дефинира съвременните закон...</p></li><li><a href="/pages/iclr.html">ICLR (International Conference on Learning Representations)</a><p>Международната конференция за репрезентативно обучение (ICLR) е един от най-престижните научни форуми в областта на дълбокото обучение и изкуствения и...</p></li><li><a href="/pages/transformer.html">Архитектурата Transformer</a><p>Трансформаторът (Transformer) е архитектура на невронни мрежи, представена за първи път от изследователи на Google през 2017 г.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/llm-scaling.html">Скалиране на езикови модели (LLM Scaling)</a><p>Скалирането на езикови модели (LLM Scaling) описва емпиричните закони, свързващи изчислителната мощ, обема на данните и броя параметри с точността на ...</p></li><li><a href="/pages/meta-ai.html">Meta AI</a><p>Meta AI е пакет от инструменти и асистенти с изкуствен интелект, разработени от компанията Meta.</p></li><li><a href="/pages/llama.html">Серията Llama</a><p>Llama (Large Language Model Meta AI) е серията модели с отворени тегла на компанията Meta.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
