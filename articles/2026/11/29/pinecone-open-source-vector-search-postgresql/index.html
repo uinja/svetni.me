@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Компанията Pinecone, известна със своята управляема векторна база данни за приложения с изкуствен интелект, обяви пускането на pg_pinecone – разширение с отворен код под лиценз Apache..."><title>Pinecone пуска pg_pinecone: разширение с отворен код за векторно търсене в PostgreSQL с RaBitQ квантизация - Светни.ме</title><meta property="og:title" content="Pinecone пуска pg_pinecone: разширение с отворен код за векторно търсене в PostgreSQL с RaBitQ квантизация - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Компанията Pinecone, известна със своята управляема векторна база данни за приложения с изкуствен интелект, обяви пускането на pg_pinecone – разширение с отворен код под лиценз Apache..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/11/29/pinecone-open-source-vector-search-postgresql/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/11/29/pinecone-open-source-vector-search-postgresql/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Pinecone пуска pg_pinecone: разширение с отворен код за векторно търсене в PostgreSQL с RaBitQ квантизация</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 ноември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/11/29/pinecone-open-source-vector-search-postgresql/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Компанията <a href="/pages/pinecone.html">Pinecone</a>, известна със своята управляема векторна база данни за приложения с изкуствен интелект, обяви пускането на <code>pg_pinecone</code> – разширение с отворен код под лиценз Apache 2.0 за <a href="/pages/postgresql.html">PostgreSQL</a> [1, 2]. Инструментът добавя високопроизводително векторно търсене директно върху вече съществуващи колони на <a href="/pages/pgvector.html">pgvector</a>, без да изисква миграция на схемата на данните или регистрация в облачната платформа на Pinecone [1, 2].</p>
+<p>В основата на <code>pg_pinecone</code> стои локален двигател за търсене, който комбинира инвертиран файлов индекс (IVF) с алгоритъм за битова квантизация RaBitQ и прилага метаданни филтри по време на самото обхождане на индекса, а не след извличането на кандидатите [1, 2]. Този архитектурен подход адресира едно от най-сериозните ограничения на графовите HNSW (Hierarchical Navigable Small World) индекси в <code>pgvector</code> при силно селективни заявки и многоклиентски (multi-tenant) среди [1].</p>
+<h2>Архитектура на индексиране: IVF клъстеризация и RaBitQ компресия</h2>
+<p>Традиционните реализации на векторно търсене в релационни бази данни разчитат основно на HNSW графове, които са проектирани за статични натоварвания с висок брой заявки в секунда (QPS), но изискват съхранението на тежки графови структури в оперативната памет и извършват множество случайни обръщения към паметта при преминаване през възлите [1, 3]. Според продуктовия мениджър в Pinecone Харшита Дадала и софтуерния инженер Антъни Махана, <code>pg_pinecone</code> заменя графовата топология с компактно обобщение на всеки вектор, което позволява бързо изграждане на индекса и минимален отпечатък в RAM паметта [1, 2].</p>
+<p>Механизмът на локалния двигател функционира на два етапа:</p>
+<ul>
+<li><strong>IVF (Inverted File) клъстеризация:</strong> Векторното пространство се разделя на клъстери от сходни вектори около центроиди, което позволява при търсене да се четат последователни (contiguous) страници от паметта вместо хаотично обхождане на указатели между графови възли [1, 3].</li>
+<li><strong>RaBitQ квантизация:</strong> Векторите се компресират до приблизително един бит на измерение, придружен от компактни корекционни стойности за запазване на точността при изчисляване на разстоянията [1, 2].</li>
+</ul>
+<p>Резултатът от тази комбинация е драстично свиване на необходимите системни ресурси. В публикуваните от Pinecone вътрешни тестове върху набор от един милион 768-измерни вектора, индексът на <code>pg_pinecone</code> заема едва <strong>136 MB</strong>, докато еквивалентен HNSW индекс в <code>pgvector</code>, използващ вектори с половин точност (half-precision / <code>halfvec</code>), изисква <strong>2 GB</strong> памет – разлика от близо 15 пъти [1, 2].</p>
+<h2>Филтриране по време на търсене срещу пост-филтриране в HNSW</h2>
+<p>Един от критичните проблеми при внедряването на RAG (Retrieval-Augmented Generation) системи в продукционни PostgreSQL среди е комбинирането на векторно сходство със структурирани SQL предикати (<code>WHERE tenant_id = ...</code>). Стандартният подход в <code>pgvector</code> прилага филтрите след извличането на най-близките съседи от графа (post-filtering) [1]. Когато филтърът е силно селективен и отхвърля по-голямата част от записите, заявката или връща по-малко редове от поисканите (<code>LIMIT k</code>), или принуждава двигателя да прави итеративни повторни сканирания, които увеличават латентността и влошават точността (recall) [1].</p>
+<p><code>pg_pinecone</code> решава този проблем чрез вграждане на метаданните директно в структурата на индекса:</p>
+<ol>
+<li><strong>Колокация на филтъра и вектора:</strong> Двигателят записва стойността на избрана колона за филтриране непосредствено до RaBitQ кода на всеки ред в индекса [1, 2].</li>
+<li><strong>Статистика на селективността при компилация:</strong> По време на изграждане на индекса системата преброява колко реда носят всяка конкретна стойност (кардиналност и разпределение) [1].</li>
+<li><strong>Адаптивен избор на стратегия:</strong> При изпълнение на заявка двигателят оценява селективността на предиката и избира оптималния план за филтриране по време на самото сканиране [1, 2].</li>
+</ol>
+<p>В бенчмарк със селективност от 10% (когато само една десета от редовете в таблицата отговарят на условието), локалният двигател на <code>pg_pinecone</code> използва еднофазно филтриране и постига <strong>1.000 recall (100% точност) за 12.3 милисекунди</strong> [1, 2]. При същите условия HNSW индексът с итеративни сканирания достига максимум <strong>0.920 recall за 5.9 милисекунди</strong>, жертвайки 8% от релевантните резултати [1].</p>
+<p>Независими експерти в общността вече отбелязват практическата стойност на този дизайн. Адам Хевънър, главен изпълнителен директор на hev min, посочва, че филтрирането по време на търсене без напускане на Postgres е изключително полезна комбинация за разработчиците [1]. Същевременно инженери като Халид Алхабиби обръщат внимание, че при реални многоклиентски архитектури размерите на отделните клиенти (tenants) варират силно, поради което независимата верификация при силно асиметрично разпределение на данните ще бъде ключов тест за технологията [1].</p>
+<h2>Хибриден режим и конкуренция в екосистемата на PostgreSQL</h2>
+<p>Освен изцяло локалния двигател, <code>pg_pinecone</code> запазва пълна съвместимост със съществуващите <code>pgvector</code> индекси и включва опционален отдалечен двигател (remote engine) [1, 3]. Чрез него екипите могат да пренасочат изчислително тежкото векторно търсене към управляемата облачна инфраструктура на Pinecone, без да променят нито един ред от своите SQL заявки или приложния код [1, 2]. Ръководителят на отдела за връзки с разработчиците в Pinecone Джена Педерсън демонстрира как този механизъм функционира прозрачно вътре в стандартна PostgreSQL сесия [1].</p>
+<p>Ходът на Pinecone се случва в момент на интензивна конкуренция за превръщането на PostgreSQL в универсална платформа за AI работни натоварвания:</p>
+<ul>
+<li><strong>VectorChord (TensorChord):</strong> Разширение с отворен код, което също използва IVF и RaBitQ квантизация за мащабиране на векторно търсене с нисък разход на памет в Postgres [1].</li>
+<li><strong>pg_vectorsearch (Tiger Data):</strong> Наскоро обявено разширение от екипа зад Timescale/Tiger Data, насочено към подобряване на ефективността на индексите и скоростта на векторните заявки [1].</li>
+<li><strong>Управляеми платформи като <a href="/pages/databricks.html">Databricks</a> Lakebase:</strong> Интегрирани корпоративни предложения, които сближават оперативните PostgreSQL бази данни с аналитичните и AI конвейери [1].</li>
+</ul>
+<p><img src="/articles/2026/11/29/pinecone-open-source-vector-search-postgresql/infographic.png" alt=""><br><small>Инфографика: Светни.ме / Анализ на ключовите стълбове</small></p>
+<h2>Системни, архитектурни и макроикономически импликации</h2>
+<p>Пускането на <code>pg_pinecone</code> под отворен лиценз бележи фундаментален стратегически завой на пазара за AI инфраструктура. В първата вълна на генеративния изкуствен интелект (2022–2024 г.) специализираните векторни бази данни като Pinecone, Weaviate, Qdrant и Milvus се позиционираха като задължителен нов слой в технологичния стек, твърдейки, че традиционните релационни системи не могат да се справят с високоизмерни влагания (embeddings). На практическо ниво обаче поддържането на отделна векторна база данни паралелно с основната транзакционна база (най-често PostgreSQL) създава сериозен оперативен дълг: двойни конвейери за синхронизация (CDC), проблеми с транзакционната консистентност (ACID), дублиране на метаданни за контрол на достъпа и фрагментирана сигурност.</p>
+<p>От архитектурна гледна точка преходът от HNSW графове в паметта към IVF индекси с RaBitQ квантизация променя икономиката на хардуера за AI приложения. HNSW налага стръмна крива на разходите, тъй като изисква целият граф да резидира в скъпа DRAM памет, за да се избегне срив в производителността при дискови операции. Свиването на индекса от 2 GB до 136 MB за милион вектора означава, че корпоративните екипи могат да обслужват десетки милиони вектори директно от буферния кеш на стандартни PostgreSQL инстанции, без да преминават към скъпи сървъри с терабайти оперативна памет. Добавянето на детерминистично еднофазно филтриране с 1.000 recall при 10% селективност премахва и един от основните аргументи срещу използването на Postgres за B2B SaaS платформи, където всяка RAG заявка е строго изолирана по <code>tenant_id</code> или ролеви права.</p>
+<p>На макроикономическо и бизнес ниво решението на Pinecone да отвори кода на локален PostgreSQL двигател е класическа стратегия за „прихващане при източника“ (product-led growth wedge). Вместо да убеждава разработчиците да изоставят PostgreSQL още на етапа на прототипиране – битка, която специализираните векторни бази данни все по-често губят заради гравитацията на <code>pgvector</code> – Pinecone влиза директно в екосистемата на Postgres. Чрез вградения опционален <code>remote engine</code> компанията превръща разширението с отворен код в безпроблемен мост към своята платена облачна услуга: стартиращите компании и корпоративните екипи започват локално в PostgreSQL с нулеви разходи, а когато обемът на векторите надхвърли капацитета на единния релационен възел, те могат да делегират индексирането към облака на Pinecone чрез конфигурационна промяна, запазвайки SQL интерфейса си непокътнат. Тази конвергенция доказва, че векторното търсене вече не е самостоятелна категория софтуер, а стандартна примитивна операция на модерните системи за управление на бази данни.</p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/11/pinecone-postgresql-vector/">InfoQ: Pinecone Introduces Open Source Vector Search Extension for PostgreSQL</a></li>
+<li><a href="https://www.pinecone.io/blog/introducing-pg-pinecone/">Pinecone Blog: Introducing pg_pinecone</a></li>
+<li><a href="https://github.com/pinecone-io/pg_pinecone">GitHub: pinecone-io/pg_pinecone Repository (Apache 2.0)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/pinecone.html">Pinecone</a><p>Pinecone е технологична компания, разработваща управляема векторна база данни и инфраструктура за семантично търсене, RAG архитектури и приложения с и...</p></li><li><a href="/pages/postgresql.html">PostgreSQL</a><p>PostgreSQL (често наричана просто Postgres) е мощна система за управление на релационни бази данни (RDBMS) с отворен код.</p></li><li><a href="/pages/pgvector.html">pgvector</a><p>pgvector е популярно разширение с отворен код за PostgreSQL, което добавя поддръжка за съхранение на векторни влагания (embeddings) и търсене по сходс...</p></li><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
