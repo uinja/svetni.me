@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Белгийската изследователска компания Belfort, технологичен спин-оф на лабораторията COSIC към университета KU Leuven, обяви пускането на Bel-0 — първата в света платформа за изк..."><title>Belfort демонстрира Bel-0: Първият голям езиков модел с изцяло хомоморфно шифриране при 1.7 токена в секунда - Светни.ме</title><meta property="og:title" content="Belfort демонстрира Bel-0: Първият голям езиков модел с изцяло хомоморфно шифриране при 1.7 токена в секунда - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Белгийската изследователска компания Belfort, технологичен спин-оф на лабораторията COSIC към университета KU Leuven, обяви пускането на Bel-0 — първата в света платформа за изк..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/01/belfort-bel-0-fhe-llama-3-1/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/01/belfort-bel-0-fhe-llama-3-1/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Belfort демонстрира Bel-0: Първият голям езиков модел с изцяло хомоморфно шифриране при 1.7 токена в секунда</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->1 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/01/belfort-bel-0-fhe-llama-3-1/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Белгийската изследователска компания <a href="/pages/belfort.html">Belfort</a>, технологичен спин-оф на лабораторията COSIC към университета KU Leuven, обяви пускането на Bel-0 — първата в света платформа за изкуствен интелект, изпълняваща голям езиков модел изцяло върху криптирани данни [1]. Системата превежда пълния архитектурен стек на отворения модел <a href="/pages/llama.html">Llama 3.1 8B</a> на <a href="/pages/meta.html">Meta</a> под пълно <a href="/pages/homomorphic-encryption.html">хомоморфно шифриране</a> (Fully Homomorphic Encryption – FHE), постигайки стабилна скорост на генериране от 1.7 токена в секунда при време до първия токен под 4.8 секунди.</p>
+<p>Постижението бележи преломен момент в приложната <a href="/pages/cryptography.html">криптография</a>. До този момент прилагането на FHE към съвременни невронни мрежи от трансформърен тип беше ограничено до академични прототипи с изключително висока латентност (десетки секунди за генериране на единичен токен) и огромен комуникационен овърхед между клиент и сървър. Bel-0 демонстрира над 20-кратно ускорение спрямо водещите академични разработки, превръщайки криптирания машинен инференс в практическа реалност за чувствителни корпоративни среди.</p>
+<h2>Механика на трансформърния инференс под FHE</h2>
+<p>Пълното хомоморфно шифриране предоставя математическа гаранция, че изчисления могат да се извършват директно върху шифротекст, без данните някога да бъдат дешифрирани в паметта на изчислителния възел. За разлика от класическите криптографски протоколи, които защитават данните при пренос (in transit) или в покой (at rest), FHE гарантира неприкосновеност по време на обработка (in use).</p>
+<p>При стандартните аритметични FHE схеми (като BFV или CKKS) естествено поддържаните операции са единствено поелементно събиране, умножение и циклични ротации на вектори. Архитектурата на съвременен трансформър като Llama 3.1 8B обаче съдържа 32 последователни слоя с 8 милиарда параметъра, разчитащи на тежки матрични умножения и непрекъснати неполиномни трансформации:</p>
+<ol>
+<li><strong>RMS нормализация (RMSNorm):</strong> Изисква пресмятане на обратен квадратен корен, който не съществува в полиномната база на FHE.</li>
+<li><strong>Механизъм на внимание (Attention):</strong> Използва матрично умножение на два шифротекста (Queries и Keys), последвано от Softmax функция (съдържаща експоненти и деление).</li>
+<li><strong>Активационни функции в предавателната мрежа (FFN):</strong> Llama 3.1 8B използва нелинейната функция SwiGLU, изискваща приближения без загуба на числова стабилност.</li>
+<li><strong>Избор на следващ токен (Argmax):</strong> Изходният слой сравнява получените логити спрямо пълния речник от 128 256 токена, за да избере най-вероятния следващ символ.</li>
+</ol>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+--------------------------------------------------------------------+</span>
+| 1. КЛИЕНТСКО УСТРОЙСТВО (Потребител)                               |
+|   [Входен текст] --&gt; [Токенизация] --&gt; [FHE Шифриране на токени]   |
+<span class="hljs-section">|   (Криптографският ключ остава единствено на клиентската машина)   |
++--------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-code">                                  | Шифротекст (Ciphertext)</span>
+<span class="hljs-section">                                  v
++--------------------------------------------------------------------+</span>
+| 2. ОБЛАЧЕН СЪРВЪР (Belfort Bel-0: Клъстер 8x NVIDIA B200)          |
+|   <span class="hljs-code">+------------------------------------------------------------+</span>   |
+|   | Динамични полиномни апроксимации (RMSNorm, SwiGLU, Softmax)|   |
+|   | 32 трансформърни слоя на Llama 3.1 8B директно върху шифър |   |
+|   | Оптимизирано FHE пакетиране и координиран буутстрапинг     |   |
+|   | Хомоморфно семплиране на токена без обратно питане         |   |
+<span class="hljs-section">|   +------------------------------------------------------------+   |
++--------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-code">                                  | Криптиран генериран токен</span>
+<span class="hljs-section">                                  v
++--------------------------------------------------------------------+</span>
+| 3. ОБРАТНО ДЕШИФРИРАНЕ (Клиент)                                    |
+|   [Криптиран токен] --&gt; [Локално FHE дешифриране] --&gt; [Открит текст]   |
+<span class="hljs-section">|   (Сървърът и облачният доставчик нямат достъп до отговора)        |
++--------------------------------------------------------------------+</span></code></pre><h3>Алгоритмични решения в Bel-0</h3>
+<p>За да преодолее тези фундаментални бариери, екипът на Belfort въвежда четири ключови инженерни иновации:</p>
+<ul>
+<li><strong>Прецизни полиномни апроксимации без преобучаване:</strong> Вместо да модифицира архитектурата на модела или да провежда скъпо дообучаване, Bel-0 изчислява полиномни приближения за Softmax, SwiGLU и RMSNorm, настроени конкретно спрямо реалния динамичен диапазон на активациите във всеки отделен слой на Llama 3.1 8B. Благодарение на това отклонението от модела в открит текст е сведено до статистически шум: Bel-0 избира различен токен спрямо стандартния модел само в 0.028% от случаите, като във всички тях разликата в логитите е под 0.015.</li>
+<li><strong>Координиран буутстрапинг (Bootstrapping):</strong> Всяко хомоморфно умножение акумулира математически шум в шифротекста. След определен брой операции шумът трябва да се изчисти чрез буутстрапинг — изключително бавна процедура, доминираща времето за изпълнение. В Bel-0 буутстрапингът е интегриран в графа на изчисленията на всеки слой, като се освежават единствено шифротекстовете, които реално се нуждаят от редукция на шума.</li>
+<li><strong>Премахване на двупосочния трафик при декодиране:</strong> Академичните прототипи досега прехвърляха изчислените шифровани логити обратно към клиента за всяка стъпка, където потребителят ги дешифрираше, избираше следващия токен и го шифрираше наново. Това генерираше десетки мегабайти мрежов трафик на токен и разкриваше вътрешните оценки на модела. Bel-0 изпълнява пълния изходен етикетиращ слой и избора на токен хомоморфно на сървъра, връщайки към клиента единствено шифрования нов символ.</li>
+<li><strong>32-битова аритметика на ускорители Blackwell:</strong> Цялата система работи с 32-битова точност, поддържайки криптографско ниво на сигурност от 128 бита. Изчисленията са разпределени върху клъстер от осем графични процесора <a href="/pages/nvidia-blackwell.html">NVIDIA Blackwell</a> B200, като ядрата са оптимизирани за минимален трансфер на масивни шифротекстове между паметите на отделните ускорители.</li>
+</ul>
+<h2>Сравнителен анализ: Bel-0 срещу академичните прототипи</h2>
+<p>В бенчмарк тестовете срещу най-близката академична разработка — системата Sylph (публикувана от изследователски колектив през 2026 г. [29]) — Bel-0 установява нови стандарти за скорост и разходна ефективност.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХОМОМОРФЕН ИНФЕРЕНС: BEL-0 СРЕЩУ SYLPH                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Сравнение на производителността при криптирано изпълнение на Llama  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">3.1 8B                                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">         BEL-0 (BELFORT)         </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    SYLPH (АКАДЕМИЧЕН ЕТАЛОН)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Скорост: 1.7 токена/сек при     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Скорост: 0.083 токена/сек (12    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   декодиране                      <span class="ai-frame">│</span>   сек/токен)                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Първи токен: под 4.8 секунди    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Първи токен: 20 секунди забавяне <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (prefill)                       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Инфраструктура: 8x RTX PRO / 4x  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Инфраструктура: 8x NVIDIA B200  <span class="ai-frame">│</span>   B200                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Разход: ~2 800 токена на долар  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Разход: ~87 токена на долар      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (batch)                         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изисква клиентско декодиране на  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Точност: 99.972% съвпадение с   <span class="ai-frame">│</span>   logits                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   открит текст                    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Висок комуникационен овърхед на  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Без връщане до клиента за всяка <span class="ai-frame">│</span>   токен                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   стъпка                          <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Bel-0 постига над 20-кратно ускорение и 32 пъти по-ниска       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">себестойност, доказвайки практическата приложимост на FHE за LLM.   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-footer">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ: криптиран срещу академичен инференс </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на оперативните характеристики между Bel-0 и предходния академичен прототип Sylph.</small></p>
+<p>Докато генерирането на стандартен отговор от около 100 токена в академичните прототипи отнема приблизително 20 минути, Bel-0 завършва задачата за около една минута. Времето за фазата на предварително зареждане (prefill), определящо реакцията до първия визуализиран символ, спада от 20 секунди на 4.8 секунди.</p>
+<h2>Системни, регулаторни и макроикономически последици</h2>
+<p>Появата на работещ хомоморфен инференс директно адресира най-голямото структурно противоречие при внедряването на изкуствен интелект: конфликта между необходимостта от мащабни изчислителни ресурси и защитата на <a href="/pages/data-privacy.html">поверителността на данните</a>.</p>
+<h3>Премахване на дилемата между публичен облак и локална инфраструктура</h3>
+<p>Досега организациите бяха принудени да избират между два компромисни модела:</p>
+<ul>
+<li><strong>Публичен облак:</strong> Осигурява достъп до модели от най-висок клас и еластичен хардуер, но изисква пълно доверие към облачния оператор, тъй като данните се обработват в открит вид в оперативната памет. Това автоматично изключваше използването на облачен ИИ за строго регулирани сектори.</li>
+<li><strong>Локална инфраструктура (On-premise):</strong> Гарантира пълен контрол върху данните, но изисква огромни капиталови разходи за специализиран хардуер, ограничава размера на използваните модели и носи риск от изтичане на самите моделни тегла.</li>
+</ul>
+<p>Хомоморфният инференс превръща публичния облак в изчислителна среда с нулево доверие (Zero-Trust Compute). Тъй като частният криптографски ключ никога не напуска устройството на потребителя, дори злонамерен администратор или външен нападател с пълен физически и софтуерен контрол върху сървърите вижда единствено безсмислен псевдослучаен шифротекст. По този начин операторът на инфраструктурата продава чисти изчислителни цикли, без да получава възможност за инспекция, индексиране или използване на клиентските заявки за дообучаване на модели.</p>
+<h3>Трансформация на регулаторния пейзаж</h3>
+<p>В контекста на европейския Общ регламент относно защитата на данните (GDPR), американския закон HIPAA за здравна информация и Закона за изкуствения интелект на ЕС (EU AI Act), FHE предоставя правна защита от нов порядък. Когато данните са хомоморфно шифрирани с 128-битова криптографска устойчивост, облачният хостинг доставчик технически не обработва лични или идентификационни данни в открит формат.</p>
+<p>Това отваря вратата за масово внедряване на генеративен ИИ в сфери, които до момента бяха правно блокирани:</p>
+<ul>
+<li><strong>Здравеопазване и клинична диагностика:</strong> Анализ на електронни здравни досиета, епикризи и генетични секвенции без риск от компрометиране на медицинската тайна.</li>
+<li><strong>Банково дело и финансови анализи:</strong> Обработка на трансакционни истории, вътрешни счетоводни регистри и кредитни портфейли в публични центрове за данни.</li>
+<li><strong>Отбранителен сектор и интелектуална собственост:</strong> Анализ на патентован програмен код, секретни инженерни чертежи и правителствени доклади без опасност от индустриален шпионаж.</li>
+</ul>
+<h3>Икономическата ножица и пътната карта до 2029 година</h3>
+<p>Въпреки огромния пробив, хомоморфното шифриране все още носи забележима изчислителна премия. Данните на Belfort показват, че при най-ефективната конфигурация с споделяне на GPU ресурси Bel-0 осигурява около 2 800 изходни токена на долар обща стойност на притежание (TCO). За сравнение, същият модел Llama 3.1 8B в открит текст, изпълняван локално върху работна станция с NVIDIA RTX PRO 6000, генерира около 5.6 милиона токена на долар — разлика от 2 000 пъти в ценовата ефективност.</p>
+<p>За да преодолее тази пропаст, Belfort следва тристепенна дългосрочна стратегия:</p>
+<ol>
+<li><strong>Bel-0 (2026 г.):</strong> Алгоритмични оптимизации и първи работещ публичен прототип върху стандартни графични процесори Blackwell.</li>
+<li><strong>Bel-1 (планиран за 2027 г.):</strong> Изграждане на собствен езиков модел, проектиран от самото начало за FHE изчисления. Моделът ще замени стандартните трансформърни операции с архитектурни блокове, съвместими с полиномната природа на криптираните изчисления, елиминирайки нуждата от тежки апроксимации.</li>
+<li><strong>Bel-2 (планиран за 2029 г.):</strong> Преминаване към специализирани интегрални схеми (ASIC) за FHE ускорение. Екипът на Belfort стъпва на дългогодишния си опит в разработката на хардуерни ускорители по програмата DPRIVE на DARPA и своя чип Velox, с цел хардуерният хомоморфен инференс да стане по-евтин от традиционните локални сървъри.</li>
+</ol>
+<p>Успешният публичен дебют на Bel-0 доказва, че криптираният изкуствен интелект вече не е абстрактна математическа концепция, а функциониращо инженерно решение, поставящо основите на фундаментално нов стандарт за сигурност в облачната епоха.</p>
+<h2>Източници</h2>
+<ol>
+<li>Belfort Team, &quot;Introducing Bel-0: A large language model that runs on encrypted data&quot;, Technical Whitepaper, Декември 2026. <a href="https://bel.belfortlabs.com/about">bel.belfortlabs.com/about</a></li>
+<li>J. Park et al., &quot;Scaling up FHE-based Privacy-Preserving ML: Higher Throughput, Longer Inputs for Llama-3-8B (Sylph)&quot;, arXiv:2601.18511v2, 2026. <a href="https://arxiv.org/abs/2601.18511v2">arxiv.org/abs/2601.18511v2</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/belfort.html">Belfort</a><p>Белгийска компания за изчисления върху криптирани данни и спин-оф на изследователската група COSIC в KU Leuven, разработваща хомоморфно шифриране за и...</p></li><li><a href="/pages/homomorphic-encryption.html">Хомоморфно шифриране</a><p>Хомоморфното шифриране (homomorphic encryption) е криптографски метод, който позволява извършването на математически операции директно върху шифровани...</p></li><li><a href="/pages/llama.html">Серията Llama</a><p>Llama (Large Language Model Meta AI) е серията модели с отворени тегла на компанията Meta.</p></li><li><a href="/pages/meta.html">Meta AI</a><p>Meta AI е изследователското звено за изкуствен интелект на Meta (компанията майка на Facebook, Instagram и WhatsApp).</p></li><li><a href="/pages/nvidia-blackwell.html">NVIDIA Blackwell (GB200)</a><p>NVIDIA Blackwell (GB200) е най-мощната изчислителна архитектура на NVIDIA към 2026 г.</p></li><li><a href="/pages/cryptography.html">Криптография (Cryptography)</a><p>Криптографията е наука за сигурната комуникация и защитата на информация чрез математически протоколи, шифри и дигитални подписи.</p></li><li><a href="/pages/data-privacy.html">Защита на данните (Data Privacy)</a><p>Защитата на данните (Data Privacy) гарантира правото на потребителите и организациите да контролират как се събират, обработват, съхраняват и споделят...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

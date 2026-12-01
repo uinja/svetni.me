@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: NVIDIA Blog
+По време на форума GTC във Вашингтон технологичната корпорация NVIDIA обяви официалното пускане на cuPlasma — специализирана софтуерна библиотека от семейството CUDA-X, разработ..."><title>NVIDIA представи cuPlasma: Изчислителен скок за термоядрения синтез и мисията Genesis - Светни.ме</title><meta property="og:title" content="NVIDIA представи cuPlasma: Изчислителен скок за термоядрения синтез и мисията Genesis - Светни.ме"><meta property="og:description" content="Снимка: NVIDIA Blog
+По време на форума GTC във Вашингтон технологичната корпорация NVIDIA обяви официалното пускане на cuPlasma — специализирана софтуерна библиотека от семейството CUDA-X, разработ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/01/nvidia-cuplasma-genesis-mission-fusion-energy/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/01/nvidia-cuplasma-genesis-mission-fusion-energy/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="active">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>NVIDIA представи cuPlasma: Изчислителен скок за термоядрения синтез и мисията Genesis</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->1 декември 2026 г.<!-- --> в <a href="/category/energy.html" class="category-pill">Енергетика</a></p><div><p><img src="/articles/2026/12/01/nvidia-cuplasma-genesis-mission-fusion-energy/hero.png" alt=""><br><small>Снимка: NVIDIA Blog</small></p>
+<p>По време на форума GTC във Вашингтон технологичната корпорация <a href="/pages/nvidia.html">NVIDIA</a> обяви официалното пускане на <a href="/pages/cuplasma.html">cuPlasma</a> — специализирана софтуерна библиотека от семейството <a href="/pages/cuda.html">CUDA</a>-X, разработена за драматично ускоряване на числените симулации при овладяването на <a href="/pages/nuclear-fusion.html">термоядрения синтез</a> [1]. Разработката е ключов технологичен компонент от приноса на компанията към мащабната инициатива Genesis Mission на <a href="/pages/us-department-of-energy.html">Министерството на енергетиката на САЩ</a> (DOE) и стъпва върху петгодишния ангажимент на NVIDIA за инвестиране на 1 милиард долара в американската фундаментална наука [1, 2].</p>
+<p>Новият инструмент обединява усилията на водещи държавни изследователски центрове и частни пионери в термоядрения сектор, сред които <a href="/pages/pacific-fusion.html">Pacific Fusion</a>, <a href="/pages/commonwealth-fusion-systems.html">Commonwealth Fusion Systems</a> (CFS), Inertia Enterprises, Националната лаборатория „Лорънс Ливърмор“ (<a href="/pages/llnl.html">LLNL</a>), Лабораторията по физика на плазмата в Принстън (PPPL), <a href="/pages/mit.html">Масачузетският технологичен институт</a> (MIT) и Националната лаборатория „Савана Ривър“ (SRNL) [1]. Софтуерната библиотека cuPlasma е проектирана да моделира поведението на високотемпературна плазма под въздействието на екстремни магнитни полета и радиационни потоци, премахвайки едно от основните изчислителни тесни места пред създаването на търговски реактори за <a href="/pages/fusion-energy.html">чиста енергия</a> [1].</p>
+<h2>Изчислителен скок: От месеци на суперкомпютърни CPU клъстери до дни на графични процесори</h2>
+<p>Физиката на термоядрения синтез възпроизвежда процесите в ядрото на Слънцето, където водородните изотопи се сливат в хелий под въздействието на гравитационни сили, невиждани на Земята. В лабораторни и реакторни условия това изисква нагряване на плазмата до над 100 милиона градуса по Целзий и нейното удържане чрез колосални магнитни полета или сгъстяване чрез свръхмощни лазерни импулси [1]. Досега цифровото моделиране на тези процеси изискваше месеци работа на конвенционални суперкомпютри, което драстично забавяше итерациите при проектирането на експериментални установки.</p>
+<p>Според представените технически данни cuPlasma осигурява до 60-кратно ускорение при двумерни (2D) плазмени симулации върху единичен графичен процесор [1]. В триизмерни (3D) модели, обхващащи над 2,2 милиарда изчислителни клетки, библиотеката редуцира времето за изчисление от четири месеца на 60 процесорни системи (CPU) до едва малко над четири дни върху клъстер от 60 графични ускорителя от ново поколение <a href="/pages/nvidia-vera-rubin.html">NVIDIA Vera Rubin</a> [1]. Това представлява 30-кратно свиване на цялостния времеви прозорец за симулация. Архитектурата демонстрира до 95% линейна ефективност при паралелно разгръщане върху множество сървърни възли, което позволява мащабиране към най-големите държавни и частни суперкомпютърни комплекси [1].</p>
+<pre><code class="hljs language-plaintext">+--------------------------------------------------------------------+
+|<span class="hljs-string">             NVIDIA cuPlasma &amp; Екосистема за Термоядрен Синтез      </span>|
++--------------------------------------------------------------------+
+                                  │
+         ┌────────────────────────┼────────────────────────┐
+         ▼                        ▼                        ▼
++-----------------+      +-----------------+      +------------------+
+|<span class="hljs-string">  Магнитно       </span>|<span class="hljs-string">      </span>|<span class="hljs-string">  Инерциално     </span>|<span class="hljs-string">      </span>|<span class="hljs-string">  Горивен Цикъл   </span>|
+|<span class="hljs-string">  Удържане (MCF) </span>|<span class="hljs-string">      </span>|<span class="hljs-string">  Удържане (ICF) </span>|<span class="hljs-string">      </span>|<span class="hljs-string">  &amp; Инженеринг    </span>|
++-----------------+      +-----------------+      +------------------+
+|<span class="hljs-string"> • SPARC / CFS   </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • LLNL (NIF)    </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • SRNL (FIRE)    </span>|
+|<span class="hljs-string"> • MIT (CATALYST)</span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • Pacific Fusion</span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • Тритиев цикъл  </span>|
+|<span class="hljs-string"> • PPPL (M3D-C1) </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • Лазерни форми </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • Радиационни    </span>|
+|<span class="hljs-string"> • Дигитален     </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • Импулсно магн.</span>|<span class="hljs-string">      </span>|<span class="hljs-string">   въздействия    </span>|
+|<span class="hljs-string">   близнак       </span>|<span class="hljs-string">      </span>|<span class="hljs-string">   свиване       </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> • Материали      </span>|
++-----------------+      +-----------------+      +------------------+
+         │                        │                        │
+         └────────────────────────┼────────────────────────┘
+                                  ▼
++--------------------------------------------------------------------+
+|<span class="hljs-string">               Изчислително Ядро: cuPlasma (CUDA-X)                 </span>|
+|<span class="hljs-string">  • Магнитна хидродинамика (MHD)  • Радиационен пренос              </span>|
+|<span class="hljs-string">  • Кинетични плазмени модели     • 2.2+ млрд. симулационни клетки  </span>|
++--------------------------------------------------------------------+
+                                  │
+                                  ▼
++--------------------------------------------------------------------+
+|<span class="hljs-string">          Хардуерна Инфраструктура и Визуализация                   </span>|
+|<span class="hljs-string">  • NVIDIA Rubin GPU клъстери (30x-60x ускорение, 95% мащабиране)   </span>|
+|<span class="hljs-string">  • Omniverse &amp; cuPhoton (3D фотореалистични симулации и контрол)   </span>|
++--------------------------------------------------------------------+</code></pre><h2>Партньорства в авангарда: От лазерно запалване до дигитални реактори</h2>
+<p>Интеграцията на cuPlasma обхваща най-широкия спектър от термоядрени концепции, разработвани в САЩ:</p>
+<ol>
+<li><strong>Инерциален синтез и лазерна физика в LLNL:</strong> В Националната лаборатория „Лорънс Ливърмор“, където през 2022 г. съоръжението National Ignition Facility (NIF) за първи път постигна термоядрено запалване с нетен енергиен добив, cuPlasma се прилага за прецизно изчисляване на разпространението на лазерните лъчи през създадената плазма [1]. Повишената резолюция позволява моделиране на по-комплексни физически взаимодействия и проектиране на оптимални профили на лазерните импулси за бъдещи реактори.</li>
+<li><strong>Импулсно магнитно свиване с Pacific Fusion:</strong> Компанията Pacific Fusion използва cuPlasma и свързаните библиотеки <a href="/pages/cuphoton.html">cuPhoton</a> и <a href="/pages/nvidia-omniverse.html">NVIDIA Omniverse</a> за симулиране на поведението на горивните мишени [1]. Инструментите трансформират суровите симулационни данни в подробни триизмерни визуализации, които помагат на инженерите да анализират хидродинамичните нестабилности при екстремни налягания.</li>
+<li><strong>Магнитна хидродинамика в MIT и Принстън:</strong> В Центъра за плазмени науки и термоядрен синтез към MIT, в рамките на проекта CATALYST, технологиите на NVIDIA ускоряват широко използвания симулатор с отворен код M3D-C1, запазвайки неговата максимална физическа прецизност [1, 3]. В Принстънската лаборатория PPPL симулациите се изпълняват върху изчислителния клъстер STELLAR-SI, съчетаващ изкуствен интелект и експериментални данни за прогнозиране и предотвратяване на плазмени смущения в токамаци [1].</li>
+<li><strong>Горивен цикъл в Savannah River National Laboratory:</strong> Лабораторията SRNL прилага библиотеката в инициативата Fuel Cycle FIRE за моделиране на взаимодействащите физически процеси в цикъла на тритиевото гориво, което е критично за безопасната и продължителна работа на промишлени електроцентрали [1].</li>
+<li><strong>Цифров двойник на реактора SPARC:</strong> Като част от втората фаза на Genesis (Genesis Phase II), Commonwealth Fusion Systems и NVIDIA изграждат пълен цифров двойник на експерименталния реактор SPARC в средата Omniverse [1]. Системата служи както за предварително обучение на операторите в контролната зала, така и за анализ и коригиране на параметрите в реално време между отделните плазмени импулси [1].</li>
+</ol>
+<h2>Системен и геоикономически анализ: Защо NVIDIA инвестира в термоядрен синтез</h2>
+<p>Ангажиментът на NVIDIA към термоядрените изследвания разкрива дълбока стратегическа взаимна зависимост между изкуствения интелект и енергийния сектор. От една страна, глобалното разгръщане на центрове за данни за обучение и изпълнение на автономни ИИ агенти поставя безпрецедентен натиск върху световната електрическа мрежа. Хиперскейлърите вече изпитват остър дефицит на базова мощност без въглеродни емисии. В този контекст термоядреният синтез не е просто научно упражнение, а единственият дългосрочен източник на неограничена, компактна и устойчива базова енергия, способен да захрани бъдещата изчислителна цивилизация.</p>
+<p>От друга страна, подходът на Дженсън Хуанг демонстрира формирането на затворен цикъл на иновации: изкуственият интелект и графичните ускорители осигуряват нужния изчислителен капацитет за решаване на физическите уравнения на термоядрения синтез, а овладеният синтез впоследствие ще осигури гигаватите електричество за следващото поколение суперкомпютри. Чрез мисията Genesis и библиотеката cuPlasma NVIDIA затвърждава водещата си роля не просто като производител на чипове, а като незаменим софтуерен и алгоритмичен фундамент за цялата американска енергийна и научна инфраструктура.</p>
+<p>Съкращаването на симулационните цикли от месеци на броени дни драматично променя икономиката на научноизследователската и развойна дейност (R&amp;D). Вместо да строят бавни и струващи десетки милиони долари хардуерни прототипи за тестване на всяка хипотеза, физиците могат да експериментират с хиляди вариации на геометрията на магнитните полета и лазерните импулси в цифрова среда. Това ускорява пътя към комерсиална термоядрена енергия с години и поставя американската екосистема в силна позиция спрямо глобалната конкуренция в областта на ядрените технологии.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">NVIDIA CUPLASMA: ИЗЧИСЛИТЕЛЕН СКОК В ТЕРМОЯДРЕНИЯ СИНТЕЗ            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Метрики за производителност и симулационни мащаби в рамките на      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">мисията Genesis                                                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          60x          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          30x          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          95%           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   Ускорение на 2D   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Ускорение на 3D модел</span> <span class="ai-frame">│</span> <span class="ai-subtitle">   Ефективност при    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   плазма с 1 GPU    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   с 60 Rubin GPU    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">      мащабиране      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Съкращава времето за изчисление на 3D симулации с над 2.2 милиарда  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    клетки от 4 месеца на CPU до едва 4 дни на GPU клъстер.             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Симулира с висока точност реакцията на плазмата под въздействието   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    на мощни магнитни полета и екстремно лазерно лъчение.               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Интегрира се в работните процеси на водещи лаборатории: LLNL        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    (NIF), Princeton (PPPL), MIT PSFC и Savannah River (SRNL).          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Подпомага частните инициативи Pacific Fusion и Commonwealth Fusion  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    Systems в изграждането на цифрови двойници на термоядрени           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    реактори.                                                           <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Анализ на изчислителните параметри на cuPlasma          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови изчислителни параметри и съкращаване на симулационния цикъл при cuPlasma в сравнение с класически CPU изчисления.</small></p>
+<h2>Източници</h2>
+<p>[1] NVIDIA Blog: NVIDIA Expands Its Genesis Mission Work With New Fusion Technology to Advance Discovery of New Energy Sources — <a href="https://blogs.nvidia.com/blog/genesis-mission-fusion-research/">https://blogs.nvidia.com/blog/genesis-mission-fusion-research/</a><br>[2] NVIDIA Press Room: NVIDIA Commits $1 Billion to Advance U.S. Science Over the Next Five Years — <a href="https://nvidianews.nvidia.com/news/nvidia-commits-1-billion-to-advance-us-science-over-the-next-five-years">https://nvidianews.nvidia.com/news/nvidia-commits-1-billion-to-advance-us-science-over-the-next-five-years</a><br>[3] MIT Plasma Science and Fusion Center: Accelerating Fusion Modeling Through the Genesis Mission — <a href="https://www.psfc.mit.edu/resources/news/genesis-catalyst-fusion-modeling/">https://www.psfc.mit.edu/resources/news/genesis-catalyst-fusion-modeling/</a>  </p>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/cuplasma.html">cuPlasma</a><p>Специализирана софтуерна библиотека от семейството CUDA-X на NVIDIA за ускорено симулиране на физиката на плазмата, магнитните полета и радиацията при...</p></li><li><a href="/pages/fusion-energy.html">Термоядрен синтез (Nuclear Fusion)</a><p>Термоядреният синтез е фундаменталният източник на енергия в Слънцето и звездите, считан за „светия граал“ на чистата и неограничена енергия на Земята...</p></li><li><a href="/pages/nuclear-fusion.html">Ядрен синтез</a><p>Ядреният синтез (термоядрен синтез) е физичен процес, при който две леки атомни ядра се сливат, за да образуват по-тежко ядро, отделяйки огромно колич...</p></li><li><a href="/pages/us-department-of-energy.html">Министерство на енергетиката на САЩ</a><p>Министерството на енергетиката на САЩ (U.</p></li><li><a href="/pages/llnl.html">LLNL</a><p>LLNL (Lawrence Livermore National Laboratory) е Националната лаборатория „Лорънс Ливърмор“ – водеща научноизследователска държавна институция на САЩ, ...</p></li><li><a href="/pages/pacific-fusion.html">Pacific Fusion</a><p>Pacific Fusion е американска компания за термоядрена енергия със седалище във Фримонт, Калифорния, основана през 2023 г.</p></li><li><a href="/pages/commonwealth-fusion-systems.html">Commonwealth Fusion Systems</a><p>Commonwealth Fusion Systems (CFS) е американска частна компания за термоядрена енергия, основана през 2018 г.</p></li><li><a href="/pages/mit.html">Масачузетски технологичен институт (MIT)</a><p>Масачузетският технологичен институт (Massachusetts Institute of Technology - MIT) е един от най-престижните частни изследователски университети в све...</p></li><li><a href="/pages/nvidia-vera-rubin.html">NVIDIA Vera Rubin</a><p>NVIDIA Vera Rubin е следващо поколение GPU архитектура на NVIDIA, представена през 2026 г.</p></li><li><a href="/pages/cuda.html">CUDA</a><p>CUDA (Compute Unified Device Architecture) е паралелна изчислителна платформа и приложно-програмен интерфейс (API), разработени от NVIDIA.</p></li><li><a href="/pages/nvidia-omniverse.html">NVIDIA Omniverse</a><p>NVIDIA Omniverse е изчислителна платформа, която позволява на физически лица и екипи да разработват 3D работни процеси, базирани на Universal Scene De...</p></li><li><a href="/pages/cuphoton.html">cuPhoton</a><p>cuPhoton е специализирана софтуерна библиотека на NVIDIA, разработена като част от CUDA-X екосистемата.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

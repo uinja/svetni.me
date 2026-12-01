@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Hugging Face публикува възпроизводима методология и серия от отворени LoRA адаптери, наречени „харнес адаптери“ (harness adapters), които специализират замразен базов езиков модел чре..."><title>Hugging Face пусна „харнес адаптери“ за специализация на отворени модели към конкретни AI агенти - Светни.ме</title><meta property="og:title" content="Hugging Face пусна „харнес адаптери“ за специализация на отворени модели към конкретни AI агенти - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Hugging Face публикува възпроизводима методология и серия от отворени LoRA адаптери, наречени „харнес адаптери“ (harness adapters), които специализират замразен базов езиков модел чре..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/01/huggingface-harness-adapters-agent-runtimes/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/01/huggingface-harness-adapters-agent-runtimes/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Hugging Face пусна „харнес адаптери“ за специализация на отворени модели към конкретни AI агенти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->1 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/01/huggingface-harness-adapters-agent-runtimes/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p><a href="/pages/hugging-face.html">Hugging Face</a> публикува възпроизводима методология и серия от отворени <a href="/pages/lora.html">LoRA</a> адаптери, наречени „харнес адаптери“ (harness adapters), които специализират замразен базов езиков модел чрез <a href="/pages/reinforcement-learning.html">обучение с подсилване</a> директно вътре в конкретния софтуерен агент, в който моделът ще работи, съобщава InfoQ [1]. Първото издание обхваща модела <a href="/pages/qwen-3-8.html">Qwen3.8-27B</a>, адаптиран за три отделни <a href="/pages/agent-harness.html">агентни харнеса</a> — <a href="/pages/pi-dev.html">Pi</a>, <a href="/pages/opencode.html">OpenCode</a> и <a href="/pages/hermes-agent.html">Hermes Agent</a> [1][2].</p>
+<p>В колекцията в Hugging Face са включени индивидуалните адаптери, обединен „супер-адаптер“, квантувани <a href="/pages/gguf.html">GGUF</a> компилации, тренировъчни задачи и плъгинът <code>safeagents</code>, както и подробна документация на експерименталната процедура [2][3].</p>
+<h2>Защо общите модели губят точност в конкретни агентни среди</h2>
+<p>Според екипа на Hugging Face моделите с общо предназначение системно оставят неизползвана точност и излишно разходват токени, когато бъдат поставени в специфичен програмен агент със собствени системни инструкции, дефиниции на инструменти и управление на контекста [1][2].</p>
+<p>При тестове в средата на Pi базовият Qwen3.8-27B постига 39% <code>pass@1</code> на бенчмарка <a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a> при среден разход от около 2,9 хил. токена на задача [1]. След обучение на LoRA адаптер директно в същия харнес резултатът скача до 55% при почти двойно по-нисък разход от 1,5 хил. токена на задача — основно благодарение на по-малко извиквания на инструменти и по-чест успех още от първия опит [1]. Подобен скок е отчетен и при 51-те най-трудни задачи от <a href="/pages/swe-bench.html">SWE-bench Pro</a> под Pi, където успеваемостта нараства от 39,2% на 64,7% [1].</p>
+<h2>Архитектура на обучението: прокси между харнеса и vLLM</h2>
+<p>За разлика от разпространените RL стекове като <code>verl</code>, <code>SkyRL-Gym</code>, <code>rLLM</code> и <code>ART</code>, които обикновено пренаписват агентния цикъл за тренировъчни цели, подходът на Hugging Face стартира непроменения продукционен харнес [1][2]. Между агента и сървъра за инференция <a href="/pages/vllm.html">vLLM</a> е поставено прокси, което записва обменяните токени и траектории за обучение с подсилване [1]. Подобна философия за запазване на реалната среда в цикъла следват също <code>Agent Lightning v1.0</code> и интеграцията на <code>SkyRL</code> с <code>Harbor</code> [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------+     заявка/отговор     +----------------------+
+|<span class="hljs-string">  Реален агентен   </span>|<span class="hljs-string"> &lt;====================&gt; </span>|<span class="hljs-string">  Прокси за запис на  </span>|
+|<span class="hljs-string">  харнес (Pi и др.)</span>|<span class="hljs-string">                        </span>|<span class="hljs-string">  токени и траектории </span>|
++-------------------+                        +----------------------+
+                                                        |<span class="hljs-string">
+                                                        v
++-------------------+     обновени тегла     +----------------------+
+</span>|<span class="hljs-string">  Замразен базов   </span>|<span class="hljs-string"> &lt;--------------------- </span>|<span class="hljs-string">  vLLM + TRL          </span>|
+|<span class="hljs-string">  модел + LoRA     </span>|<span class="hljs-string">                        </span>|<span class="hljs-string">  AsyncGRPO / OpenEnv </span>|
++-------------------+                        +----------------------+</code></pre><p>Самото обучение използва <code>AsyncGRPOTrainer</code> от библиотеката <a href="/pages/trl.html">TRL</a>, <a href="/pages/openenv.html">OpenEnv</a> и средата <code>Harbor</code> [1][4]. Задачите са подбрани от <code>SWE-smith</code>, <code>SWE-Gym</code> и конвейера <code>Tasksmith</code> на <code>Repo2RLEnv</code>, като преминават през валидация с <code>openenv validate</code> и филтър по трудност, който оставя единствено проблеми, решавани понякога от базовия модел [1][5]. Всеки от адаптерите е обучен на по два графични ускорителя <a href="/pages/nvidia-blackwell.html">NVIDIA B200</a> с изключен режим на разсъждение (<code>thinking off</code>) [1].</p>
+<h2>Обединеният „супер-адаптер“, компромисите и забележките от общността</h2>
+<p>Hugging Face прави експеримент и с обединяване на трите индивидуални адаптера (всеки с ранг 32) в общ супер-адаптер с ранг 96 [1][2]. Тъй като директното сумиране на теглата прави агентите прекалено лаконични и влошава работата в Pi, авторите мащабират комбинирания адаптер наполовина [1]. Въпреки че е обучен без активирано мислене, супер-адаптерът изравнява или надминава базовия модел с включено мислене при всички шест двойки от харнес и бенчмарк, като същевременно намалява броя на извикванията на инструменти [1]. Авторите уточняват, че резултатите на Terminal-Bench са леко оптимистични, защото теглото за сливане е подбрано именно спрямо този бенчмарк [1].</p>
+<p>В практиката обаче специализираните адаптери остават по-силни: в таблицата на публикацията при изключено мислене индивидуалният Pi адаптер достига 64% на <code>SWE-bench Pro hard-51</code> срещу 46% за супер-адаптера [1]. Както отбелязва потребителят <code>@MrNirmata</code> в X, конкатенацията е интересен експеримент, но не осигурява „безплатен обяд“ между различни харнеси [6]. В Hacker News коментаторът <code>Wheen</code> посочва и практическата полза за надеждността — базовият Qwen3.8-27B често се проваля при елементарни извиквания на инструменти в Pi, което адаптерът смекчава [7].</p>
+<p>Резултатите също така показват границите на обобщението и две важни особености:</p>
+<ul>
+<li><strong>Отсъствие на пренос извън обучените среди:</strong> При оценка върху 300 задачи от <code>AutomationBench</code>, изпълнени в собствения агентен цикъл на бенчмарка, адаптерите остават близо до нивото на базовия модел [1].</li>
+<li><strong>„Изтичане на разсъждения“ (reasoning leakage):</strong> Въпреки че са обучавани с изключено мислене, адаптерите понякога генерират кратък текст, наподобяващ верига на разсъждение, непосредствено преди извикване на инструмент [1].</li>
+<li><strong>Уточнение за контекста в Pi:</strong> Създателят на Pi Марио Цехнер коригира в X първоначалното твърдение на Hugging Face, че Pi не пази предишни стъпки на разсъждение за разлика от OpenCode и Hermes [8]. Според Цехнер Pi изпраща обратно всеки асистентски ход с неговото поле <code>reasoning_content</code>, а реалната разлика идва от автоматичната компакция на контекста — 16 от 51 публикувани стартирания на <code>SWE-bench Pro</code> с мислене са активирали компакция при препълване [8]. Самият екип на Hugging Face предупреждава резултатите да не се сравняват директно между харнесите именно защото Pi прилага компакция по подразбиране, докато OpenCode и Hermes — не [1].</li>
+</ul>
+<h2>Дългосрочни системни и икономически последици: от универсални модели към специализирани среди</h2>
+<p>Публикуването на методологията за харнес адаптери сигнализира структурен преход в начина, по който отворените езикови модели се адаптират за реална софтуерна работа. Досега индустрията третираше базовия модел и агентната обвивка като независимо оптимизирани слоеве: създателите на модели подобряваха общи способности за програмиране и работа с инструменти, докато разработчиците на агенти напасваха системни подкани (prompts), парсери и политики за памет около фиксирани тегла. Резултатите с Qwen3.8-27B показват, че значителна част от реалната производителност се губи именно в триенето на този интерфейс — моделите не познават диалекта, грешките на инструментите и ритъма на контекста на конкретния харнес.</p>
+<p>На архитектурно ниво преминаването от симулирани RL среди към обучение чрез прокси върху реалния агентен продукт решава хроничния проблем с разминаването между тренировка и инференция (train-serve skew). Когато даден RL стек пресъздава агентния цикъл наново, дори дребни разлики във форматирането на грешки от командния ред, последователността на инструментите или автоматичното свиване на историята водят до политики, които деградират в продукция. Замразяването на 27-милиардния базов модел и съхраняването на специализацията в компактни rank-32 LoRA модули позволява един и същ сървър с базови тегла да обслужва множество клиентски агенти чрез динамично превключване на адаптери, без да умножава разходите за видеопамет.</p>
+<p>От икономическа гледна точка най-същественият измерител не е само ръстът от 39% на 55% в <code>pass@1</code>, а свиването на разхода от 2,9 хил. на 1,5 хил. токена на задача в Terminal-Bench 2.1. В многостъпковите агентни работни потоци цената и латентността растат квадратично или линейно с дължината на историята и броя на неуспешните извиквания на инструменти. Адаптер, който уцелва правилната команда от първия опит и не раздува траекторията с излишни опити за корекция, на практика удвоява пропускателната способност на локални или наети GPU клъстери (в случая два B200 за обучението) и прави модели от клас ~27B конкурентни за автономни задачи, където доскоро се разчиташе на значително по-скъпи проприетарни API-та.</p>
+<p>Същевременно разминаването между индивидуалния Pi адаптер (64%) и обединения супер-адаптер (46%) на SWE-bench Pro очертава ясните граници пред идеята за „универсален“ LoRA слой. Агентните харнеси не са просто козметични обвивки — политики като автоматичната компакция на контекста в Pi коренно променят разпределението на състоянията, които моделът вижда по време на работа. Докато всяка среда оптимизира собствените си механизми за управление на прозореца на контекста и възстановяване от грешки, специализираните за конкретен харнес адаптери вероятно ще се наложат като стандартна стъпка при внедряване на локални AI агенти, измествайки фокуса от крехкия „prompt engineering“ към целенасочено поведенческо подравняване.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕФЕКТ НА HARNESS АДАПТЕРИТЕ (QWEN3.8-27B В PI)                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  TB 2.1: Базов модел      <span class="ai-frame">[</span><span class="ai-bar-low">█████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">39% | 2.9K ток.   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  TB 2.1: Pi LoRA          <span class="ai-frame">[</span><span class="ai-bar-mid">████████████</span><span class="ai-bar-empty">░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">55% | 1.5K ток.   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  SWE-Pro 51: Базов        <span class="ai-frame">[</span><span class="ai-bar-low">█████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">39.2%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  SWE-Pro 51: Pi LoRA      <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">64.7%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  SWE-Pro 51: Super-LoRA   <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">46% (без мислене) </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: TB 2.1 = Terminal-Bench 2.1; SWE-Pro 51 = 51 най-трудни    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">задачи в SWE-bench Pro. Източник: Hugging Face.                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на успеваемостта и разхода на токени за Qwen3.8-27B в агентния харнес Pi преди и след обучение на LoRA харнес адаптер.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/huggingface-harness-adapters/">InfoQ — Hugging Face Introduces Harness Adapters to Specialize Open Models for Agent Runtimes (Daniel Dominguez)</a></li>
+<li><a href="https://huggingface.co/blog/harness-adapters-at-scale">Hugging Face Blog — Harness Adapters at Scale</a></li>
+<li><a href="https://huggingface.co/collections/harness-hub/qwen38-27b-harness-adapters">Hugging Face Collection — Qwen3.8-27B Harness Adapters</a></li>
+<li><a href="https://huggingface.co/docs/trl/openenv">Hugging Face TRL Documentation — AsyncGRPOTrainer and OpenEnv</a></li>
+<li><a href="https://github.com/huggingface/Repo2RLEnv">GitHub — huggingface/Repo2RLEnv</a></li>
+<li><a href="https://x.com/MrNirmata/status/2123968653980774466">X (@MrNirmata) — Коментар за специализираните и обединените адаптери</a></li>
+<li><a href="https://news.ycombinator.com/item?id=50631033">Hacker News — Дискусия за поведението на Qwen3.8-27B в Pi</a></li>
+<li><a href="https://x.com/badlogicgames/status/2123923329035665496">X (Mario Zechner / @badlogicgames) — Разяснение за reasoning_content и авто-компакцията в Pi</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/qwen-3-8.html">Qwen 3.8</a><p>Qwen 3.</p></li><li><a href="/pages/lora.html">LoRA (Low-Rank Adaptation)</a><p>LoRA е техника за изключително ефективно фино настройване (fine-tuning) на огромни езикови модели.</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/agent-harness.html">AI Agent Harness (Тестови харнес за AI агенти)</a><p>Тестовият харнес за AI агенти (Agent Harness) е софтуерна рамка и тестова среда, която обвива езиковия модел с детерминистични инструменти за наблюден...</p></li><li><a href="/pages/pi-dev.html">Pi (pi.dev)</a><p>Pi (достъпен на pi.</p></li><li><a href="/pages/opencode.html">OpenCode</a><p>OpenCode е софтуерна рамка с отворен код за изграждане на автономни кодиращи ИИ агенти.</p></li><li><a href="/pages/hermes-agent.html">Hermes Agent</a><p>Hermes Agent е популярна автономна агентна рамка с отворен код, създадена от Nous Research.</p></li><li><a href="/pages/trl.html">TRL (Transformer Reinforcement Learning)</a><p>TRL (Transformer Reinforcement Learning) е библиотека с отворен код, разработена от Hugging Face, предназначена за последващо обучение (post-training)...</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/swe-bench.html">SWE-bench</a><p>SWE-bench е софтуерен бенчмарк за тестване на способностите на езиковите модели и автономните агенти да разрешават реални софтуерни проблеми (GitHub i...</p></li><li><a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a><p>Бенчмарк за оценка на автономни софтуерни и терминални AI агенти при реални задачи в команден ред и работни среди.</p></li><li><a href="/pages/openenv.html">OpenEnv</a><p>Отворена среда и спецификация за обучение с подсилване (RL) на AI агенти, интегрирана с библиотеката TRL на Hugging Face.</p></li><li><a href="/pages/gguf.html">GGUF (GPT-Generated Unified Format)</a><p>GGUF (GPT-Generated Unified Format) е бинарен файлов формат, проектиран за ефективно съхранение, квантизация и бързо зареждане на големи езикови модел...</p></li><li><a href="/pages/nvidia-blackwell.html">NVIDIA Blackwell (GB200)</a><p>NVIDIA Blackwell (GB200) е най-мощната изчислителна архитектура на NVIDIA към 2026 г.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
