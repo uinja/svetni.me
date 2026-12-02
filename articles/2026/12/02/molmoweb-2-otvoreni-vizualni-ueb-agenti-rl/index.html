@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Изследователският институт Ai2 представи MolmoWeb 2 — ново семейство от отворени визуални уеб агенти, проектирани да изпълняват дълги и многостъпкови задачи в реални бра..."><title>MolmoWeb 2 на Ai2: Отворени визуални уеб агенти с асинхронно RL обучение изпреварват комерсиални модели - Светни.ме</title><meta property="og:title" content="MolmoWeb 2 на Ai2: Отворени визуални уеб агенти с асинхронно RL обучение изпреварват комерсиални модели - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Изследователският институт Ai2 представи MolmoWeb 2 — ново семейство от отворени визуални уеб агенти, проектирани да изпълняват дълги и многостъпкови задачи в реални бра..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/02/molmoweb-2-otvoreni-vizualni-ueb-agenti-rl/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/02/molmoweb-2-otvoreni-vizualni-ueb-agenti-rl/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>MolmoWeb 2 на Ai2: Отворени визуални уеб агенти с асинхронно RL обучение изпреварват комерсиални модели</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/02/molmoweb-2-otvoreni-vizualni-ueb-agenti-rl/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Изследователският институт <a href="/pages/ai2.html">Ai2</a> представи <a href="/pages/molmoweb-2.html">MolmoWeb 2</a> — ново семейство от отворени визуални <a href="/pages/web-agents.html">уеб агенти</a>, проектирани да изпълняват дълги и многостъпкови задачи в реални браузърни среди без необходимост от специализирани приложни интерфейси [1]. Пълната публикация на автора Кайл Уигърс в платформата <a href="/pages/hugging-face.html">Hugging Face</a> разкрива, че организацията освобождава теглата на моделите, данните за обучение и пълната рецепта за три размера — от компактен 4B вариант до флагманския 27B модел [1][3].</p>
+<p>Докато повечето високопроизводителни уеб агенти остават затворени комерсиални продукти, MolmoWeb 2 демонстрира как комбинацията от двуетапно обучение с надзор (SFT), разширени многосайтови траектории и асинхронно <a href="/pages/reinforcement-learning.html">обучение с подсилване (RL)</a> върху живи уебсайтове позволява на отворен 27-милиарден модел да постигне 75.3% успеваемост на Online-Mind2Web и 46.0% перфектно изпълнение на Odysseys — резултати, които надминават посочените показатели на затворени системи като <a href="/pages/claude-opus.html">Claude Opus</a> 4.6 [1].</p>
+<h2>Визуално взаимодействие и архитектура на три мащаба</h2>
+<p>Подобно на <a href="/pages/gui-agents.html">GUI агентите</a>, MolmoWeb 2 оперира директно с уеб страниците и контролите, с които работят хората — кликане, въвеждане на текст, превъртане и визуална навигация [1]. Вместо да разчита на предварително дефинирани интеграции за конкретни сайтове, агентът може да изпълнява сложни потребителски заявки като намиране на два ресторанта в Сиатъл през Resy с налична маса за четирима в събота от 19:00 ч. и сравняване на техните кухни, ценови диапазони и рейтинги, или изследване на възможностите на отворен голям езиков модел и популярността на кода му в <a href="/pages/github.html">GitHub</a> [1].</p>
+<p>Семейството MolmoWeb 2 е изградено върху мултимодалния базов модел <a href="/pages/qwen3-5.html">Qwen3.5</a>, който обработва едновременно изображения и текст [1]. Подобно на предходните отворени агентни инициативи на Ai2 — DR Tulu за задълбочени изследвания и SERA за програмиране — проектът цели да трансформира общоприложим базов модел в специализиран агент чрез напълно възпроизводима методика [1]. Заедно с теглата и <a href="/pages/ai2.html">техническия доклад</a> [2], екипът публикува конвейера за генериране на данни, кода за обучение и рамката за оценка в <a href="/pages/github.html">GitHub хранилището на проекта</a> [4], както и интерактивна демонстрация [5].</p>
+<h2>Наборът MolmoWebMix 2 и двуетапното обучение с надзор</h2>
+<p>Първоначалният проект <a href="/pages/molmoweb-2.html">MolmoWeb</a> показа как визуалните уеб агенти могат да усвояват навигация чрез имитация на демонстрации [6]. За да подготви модела за ефективно обучение чрез собствен опит в MolmoWeb 2, Ai2 създава обновения набор от данни <strong>MolmoWebMix 2</strong>, съдържащ около <strong>34 000 траектории на сърфиране</strong>, които записват последователността от действия за завършване на дадена задача [1].</p>
+<pre><code class="hljs language-plaintext">+-----------------------------------------------------------------------+
+|<span class="hljs-string">             КОНВЕЙЕР ЗА ОБУЧЕНИЕ И ОЦЕНКА НА MOLMOWEB 2               </span>|
++-----------------------------------------------------------------------+
+|<span class="hljs-string">                                                                       </span>|
+|<span class="hljs-string">  [1] Базов модел: Qwen3.5 (мултимодална обработка: текст + екран)     </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                             </span>|
+|<span class="hljs-string">         v                                                             </span>|
+|<span class="hljs-string">  [2] SFT Етап 1: Фундаментални умения за кликане, скролиране и текст  </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                             </span>|
+|<span class="hljs-string">         v                                                             </span>|
+|<span class="hljs-string">  [3] SFT Етап 2 (MolmoWebMix 2: ~34 000 траектории + 4 000 отказа)    </span>|
+|<span class="hljs-string">      - Повече публични сайтове и непознати интерфейси                 </span>|
+|<span class="hljs-string">      - По-сложни задачи (чрез GLM-5.3-Flash) и многосайтови процеси   </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                             </span>|
+|<span class="hljs-string">         v                                                             </span>|
+|<span class="hljs-string">  [4] Асинхронно RL върху живи уебсайтове (~3x по-бърза стъпка)        </span>|
+|<span class="hljs-string">      - Агентът изпълнява самостоятелни опити в паралелни браузъри     </span>|
+|<span class="hljs-string">      - Обучението тече без изчакване на бавните или дълги сесии       </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                                             </span>|
+|<span class="hljs-string">         v                                                             </span>|
+|<span class="hljs-string">  [5] Моделен съдия (1 LLM извикване за цялата траектория) -&gt; Награда  </span>|
+|<span class="hljs-string">                                                                       </span>|
++-----------------------------------------------------------------------+</code></pre><p>Наборът MolmoWebMix 2 разширява първоначалната база данни в четири ключови направления [1]:</p>
+<ul>
+<li><strong>По-широко покритие на уебсайтове:</strong> Генерирани са задачи върху по-разнообразни публично достъпни сайтове, за да се изложи моделът на непознати потребителски интерфейси.</li>
+<li><strong>По-трудни сценарии:</strong> С помощта на модела <a href="/pages/glm-5-3-flash.html">GLM-5.3-Flash</a> изследователите преразглеждат задачи, с които оригиналният агент за генериране на данни не се е справил успешно.</li>
+<li><strong>Многосайтови работни процеси:</strong> Включени са задачи, изискващи събиране и синтез на информация от няколко отделни сайта при запазване на контекста на първоначалната заявка.</li>
+<li><strong>Примери за безопасност:</strong> Добавени са 4 000 едностъпкови примера за отказ на вредни заявки.</li>
+</ul>
+<p>Обучението с надзор е структурирано в два последователни етапа: първият изгражда базовите умения за взаимодействие с браузъра, а вторият въвежда по-сложните и многосайтови задачи заедно с примерите за отказ, разширявайки репертоара от умения преди преминаването към RL [1].</p>
+<h2>Асинхронно RL обучение върху реални сайтове и оценка с едно извикване</h2>
+<p>Изпълнението на уеб задачи често изисква десетки последователни действия — търсене, сравняване на резултати, преминаване към друг домейн и проследяване на ограниченията на заявката, като всяка допълнителна стъпка увеличава риска от грешка [1]. За да преодолее ограниченията на чистото имитационно учене, Ai2 прилага RL директно върху живи уебсайтове, където агентът сам опитва да реши задачите и получава обратна връзка от моделен съдия [1].</p>
+<p>Обучението в реална уеб среда обаче създава сериозно системно затруднение: страниците се зареждат с различна скорост, а времето за приключване на отделните задачи варира драстично. При синхронен подход целият процес трябва да изчаква най-бавната браузърна сесия. Ai2 решава проблема чрез <strong>асинхронна RL архитектура</strong>, при която моделът се обучава от вече приключилите опити, докато останалите браузърни сесии продължават да работят във фонов режим — подход, който ускорява всяка стъпка на обучение приблизителено <strong>три пъти</strong> спрямо синхронния вариант [1].</p>
+<p>Допълнителна оптимизация е въведена при самия механизъм за обратна връзка. Вместо да извършва отделно извикване на голям езиков модел за всяка екранна снимка поотделно, както правят много съществуващи съдии за уеб агенти, оценяващият модел на Ai2 анализира <strong>цялостния опит за сърфиране в рамките на едно-единствено извикване</strong> [1].</p>
+<p>Ефектът от RL етапа върху представянето на MolmoWeb 2 27B е значителен [1]:</p>
+<ul>
+<li>На <strong>Online-Mind2Web</strong> (задачи на живи сайтове) успеваемостта скача от <strong>64.8%</strong> след SFT до <strong>75.3%</strong> след RL.</li>
+<li>На <strong>Odysseys</strong> (по-дълги и сложни работни процеси) делът на перфектно изпълнените задачи нараства от <strong>37.8%</strong> до <strong>46.0%</strong>.</li>
+</ul>
+<h2>Запазване на безопасността и отказите по време на RL</h2>
+<p>Успоредно с автономността на агентите нараства и рискът от злоупотреба със задачи като улесняване на измами или разпространение на дезинформация [1]. Ключово наблюдение в публикацията за <a href="/pages/agent-safety.html">безопасността на агентите</a> е, че сравнително малък обем целенасочено обучение за отказ променя радикално поведението на модела, без да изисква сложни механизми за награждаване по време на RL [1].</p>
+<p>На бенчмарка <strong>WebTailBench-Refusals</strong> процентът на отказаните вредни заявки при MolmoWeb 2 27B се покачва от <strong>61.9%</strong> след първия етап на SFT до <strong>95.5%</strong> след втория етап, когато са добавени едва <strong>4 000 едностъпкови примера за отказ</strong> [1]. Показателно е, че това ниво от <strong>95.5%</strong> се запазва напълно непроменено и след RL обучението — въпреки че RL етапът награждава единствено успешното завършване на добронамерени задачи, без изрична награда за безопасно поведение [1]. Според авторите това доказва, че безопасността трябва да се оценява отделно от успеваемостта по задачи чрез възпроизводими методи [1].</p>
+<h2>Количествени сравнения и границата на Парето</h2>
+<p>В оценките на Ai2 моделът MolmoWeb 2 27B изпреварва всички предходни уеб агенти с отворени рецепти за обучение и надминава част от затворените комерсиални системи на отделни бенчмаркове [1]:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Бенчмарк / Метрика</th>
+<th align="center">MolmoWeb 2 27B</th>
+<th align="center">MolmoWeb 2 4B</th>
+<th align="center">GLM-5.3-Flash (320B)</th>
+<th align="center">Claude Opus 4.6 (на <a href="/pages/anthropic.html">Anthropic</a>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Online-Mind2Web</strong> <em>(съдия GPT-6 Luna)</em></td>
+<td align="center"><strong>75.3%</strong></td>
+<td align="center">60.3%</td>
+<td align="center">70.7%</td>
+<td align="center">65.8%</td>
+</tr>
+<tr>
+<td align="left"><strong>Odysseys</strong> <em>(перфектно изпълнение)</em></td>
+<td align="center"><strong>46.0%</strong></td>
+<td align="center">—</td>
+<td align="center">—</td>
+<td align="center">44.5%</td>
+</tr>
+<tr>
+<td align="left"><strong>WebVoyager</strong> <em>(ежедневни задачи)</em></td>
+<td align="center">94.2%</td>
+<td align="center">—</td>
+<td align="center"><strong>95.4%</strong></td>
+<td align="center">—</td>
+</tr>
+<tr>
+<td align="left"><strong>WebTailBench-Refusals</strong> <em>(отказ)</em></td>
+<td align="center"><strong>95.5%</strong></td>
+<td align="center">—</td>
+<td align="center">—</td>
+<td align="center">—</td>
+</tr>
+</tbody></table>
+<p>Трите модела от семейството MolmoWeb 2 (от 4B до 27B) формират <strong>границата на Парето</strong> сред тестваните системи с оповестен брой параметри както на Online-Mind2Web, така и на Odysseys — т.е. постигат най-висока успеваемост за своя изчислителен мащаб [1]. На WebVoyager 27-милиардният модел (94.2%) се доближава плътно до значително по-големия GLM-5.3-Flash с 320B общо параметри (95.4%), а техническият доклад разглежда допълнително и резултатите върху бенчмарка за онлайн пазаруване DeepShop [1][2].</p>
+<h2>Системни, архитектурни и пазарни последици: Защо 27B отворен агент променя икономиката на уеб автоматизацията</h2>
+<p>Появата на MolmoWeb 2 маркира съществена повратна точка в инженерството на автономни браузърни агенти, измествайки фокуса от мащабирането на броя параметри към качеството на траекториите, ефективността на асинхронната инфраструктура и откритостта на процеса по дообучение. Доскоро изграждането на надежден визуален уеб агент се считаше за привилегия на големи лаборатории със затворени модели, тъй като обучението с подсилване върху жива мрежа е скъпо, бавно и трудно за стабилизиране.</p>
+<p>Първото системно значение на публикацията е <strong>преодоляването на тясното място при RL върху реална мрежа</strong>. Живият уеб е среда с висока латентност, непредсказуемо състояние и променлива дължина на епизодите. Чрез съчетаване на асинхронно събиране на траектории (~3x по-бърза стъпка) и оценка на целия епизод в едно-единствено извикване на моделен съдия, Ai2 премахва две от най-големите оперативни спирачки пред обучението на уеб агенти: престоя на графичните ускорители в очакване на браузъри и експоненциалния разход на токени за покадрово оценяване. Този инженерен шаблон прави RL дообучението практически осъществимо не само за фундаментални изследователски институти, но и за продуктови екипи, които искат да адаптират агенти към вътрешни корпоративни портали, ERP интерфейси или специализирани уеб приложения.</p>
+<p>Второто ключово измерение е <strong>икономиката на параметрите и границата на Парето</strong>. Когато отворен 27B модел постига 75.3% на Online-Mind2Web и 46.0% на Odysseys — надминавайки GLM-5.3-Flash (320B общо параметри) и Claude Opus 4.6 в посочените тестови постановки — икономическият аргумент в полза на изпращането на всяка браузърна сесия към скъпи външни API услуги отслабва. Предприятията в регулирани сектори (финанси, здравеопазване, право, логистика) получават жизнеспособен път към локално или частно облачно хостване на визуални агенти с 4B до 27B параметри, при което чувствителните данни от екрана никога не напускат вътрешната инфраструктура. Компактният 4B вариант с 60.3% на Online-Mind2Web пък отваря врата към хибридни архитектури, при които по-лекият модел поема рутинните стъпки с ниска латентност, а по-големият се намесва само при сложни разклонения.</p>
+<p>Третото важно последствие засяга <strong>устойчивостта на подравняването и методологията за оценка</strong>. Фактът, че едва 4 000 едностъпкови примера за отказ в етапа на обучение с надзор вдигат нивото на отхвърляне до 95.5% и то се запазва непокътнато през целия RL цикъл, носи оптимистичен, но и предпазлив извод. От една страна, защитните бариери не се разрушават лесно от последващо обучение за полезност в добронамерени среди; от друга страна, самият екип на Ai2 подчертава, че живите сайтове се променят непрекъснато и различните съдии (като GPT-6 Luna или публичните настройки с o4-mini) водят до разлики между класациите [1]. Публикуването на целия код, данните и рамката за оценка е единственият надежден механизъм научната общност и индустрията да проверяват независимо както способностите, така и границите на безопасност на новите автономни агенти.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MOLMOWEB 2: ОСНОВНИ БЕНЧМАРК РЕЗУЛТАТИ                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Mind2Web: MolmoWeb2 27B  <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">75.3%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Mind2Web: GLM-5.3-Flash  <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">70.7%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Mind2Web: Opus 4.6       <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">65.8%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Mind2Web: MolmoWeb2 4B   <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">60.3%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Odysseys: MolmoWeb2 27B  <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">46.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Odysseys: Opus 4.6       <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">44.5%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  WebVoyager: MolmoWeb2    <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">94.2%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Refusals: MolmoWeb2 27B  <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">95.5%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Online-Mind2Web (съдия GPT-6 Luna), Odysseys, WebVoyager и </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">WebTailBench-Refusals                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни бенчмарк показатели на MolmoWeb 2 спрямо GLM-5.3-Flash и Claude Opus 4.6 по данни на Ai2.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/allenai/molmoweb2">Introducing MolmoWeb 2: Advancing open visual web agents with reinforcement learning — Kyle Wiggers / Ai2 on Hugging Face</a></li>
+<li><a href="https://allenai.org/papers/molmoweb2">MolmoWeb 2 Technical Report — Ai2</a></li>
+<li><a href="https://huggingface.co/collections/allenai/molmoweb2">MolmoWeb 2 Models and Data Collection — Hugging Face</a></li>
+<li><a href="https://github.com/allenai/molmoweb">MolmoWeb Codebase, Data Generation &amp; Evaluation Harness — GitHub</a></li>
+<li><a href="https://molmoweb.allen.ai/">MolmoWeb Interactive Demo — Ai2</a></li>
+<li><a href="https://allenai.org/blog/molmoweb">Introducing MolmoWeb — Ai2 Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a><p>Нестопански изследователски институт за изкуствен интелект, създаден от Пол Алън, фокусиран върху отворени модели, набори от данни и научни изследвани...</p></li><li><a href="/pages/molmoweb-2.html">MolmoWeb 2</a><p>Семейство от отворени визуални уеб агенти на Ai2 с размери от 4B до 27B параметъра, обучени чрез обучение с подсилване върху реални уебсайтове.</p></li><li><a href="/pages/qwen3-5.html">Qwen3.5</a><p>Мултимодален базов модел от семейството Qwen, обработващ изображения и текст, използван като основа за визуални уеб агенти като MolmoWeb 2.</p></li><li><a href="/pages/web-agents.html">Уеб агенти</a><p>Автономни агенти с изкуствен интелект, способни да възприемат уеб интерфейси, да навигират страници и да изпълняват многостъпкови задачи в браузър.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/glm-5-3-flash.html">GLM-5.3-Flash</a><p>GLM-5.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/claude-opus.html">Claude Opus</a><p>Claude Opus е най-високият клас изкуствен интелект в семейството модели Claude, разработвани от компанията Anthropic.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/agent-safety.html">Безопасност на софтуерните агенти (Agent Safety)</a><p>Безопасността на агентите (Agent Safety) изследва и внедрява механизми за контрол, верификация и ограничаване на автономните софтуерни системи с достъ...</p></li><li><a href="/pages/gui-agents.html">Графични AI агенти (GUI Agents)</a><p>Графичните AI агенти (GUI Agents) са интелигентни системи, способни да управляват софтуер по същия начин като човешки потребител – чрез възприемане на...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

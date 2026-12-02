@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Изследователският институт Allen Institute for AI (Ai2) представи DR Tulu 2 — напълно отворен агент за задълбочено изследване (Deep Research, DR), заедно с рамката DR-An..."><title>Ai2 представи DR Tulu 2: отворен изследователски агент с 4B параметъра, обучен в локални симулирани среди - Светни.ме</title><meta property="og:title" content="Ai2 представи DR Tulu 2: отворен изследователски агент с 4B параметъра, обучен в локални симулирани среди - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Изследователският институт Allen Institute for AI (Ai2) представи DR Tulu 2 — напълно отворен агент за задълбочено изследване (Deep Research, DR), заедно с рамката DR-An..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/02/ai2-dr-tulu-2-open-deep-research-agent/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/02/ai2-dr-tulu-2-open-deep-research-agent/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Ai2 представи DR Tulu 2: отворен изследователски агент с 4B параметъра, обучен в локални симулирани среди</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/02/ai2-dr-tulu-2-open-deep-research-agent/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Изследователският институт <a href="/pages/allen-institute-for-ai.html">Allen Institute for AI (Ai2)</a> представи <a href="/pages/dr-tulu-2.html">DR Tulu 2</a> — напълно отворен агент за задълбочено изследване (Deep Research, DR), заедно с рамката <a href="/pages/dr-anything.html">DR-Anything</a> за автоматично генериране и мащабиране на локални симулирани среди за обучение [1]. Публикацията в блога на <a href="/pages/hugging-face.html">Hugging Face</a> от 1 декември 2026 г. отбелязва второто от четирите планирани издания в рамките на инициативата <em>Beyond the Model</em>, насочена към по-висока прозрачност и отчетност в разработката на изкуствен интелект [1].</p>
+<p>Ключовият акцент в изданието е компактният модел <code>DR-Tulu2-4B</code>, изграден на базата на <a href="/pages/qwen3.html">Qwen3</a> (<code>Qwen3.5-4B</code>) само с 4 милиарда параметъра и <strong>без каквато и да е дистилация</strong> от по-големи модели-учители [1, 2]. Въпреки скромния си размер, агентът поставя нов връх сред отворените DR системи на 9 от 10 сложни теста за дълбоко изследване, изпреварва най-силния отворен базов модел на <a href="/pages/tongyi-lab.html">Tongyi Lab</a> (Tongyi DeepResearch със сумаризатор) средно с 9.7 точки и надминава агент, построен върху много по-големия <a href="/pages/nemotron.html">Nemotron</a> (<code>Nemotron 3 Super 120B-A12B</code>), с над 8 точки средно [1]. Ai2 публикува публично теглата на модела, методологията, инфраструктурата на <code>DR-Anything</code>, кода и симулираните среди [3, 4, 5].</p>
+<h2>Защо обучението на живо в мрежата се превръща в тясно място</h2>
+<p>Съвременните <a href="/pages/ai-agents.html">ИИ агенти</a> за дълбоко изследване решават сложни задачи чрез десетки последователни цикли на търсене, четене на страници и синтез на доказателства [1]. Повечето отворени DR системи, включително първото поколение DR Tulu, се обучават чрез <a href="/pages/reinforcement-learning.html">обучение с подсилване</a> (RL), при което агентът практикува реални изследователски задачи и получава награди според качеството на крайния отговор [1].</p>
+<p>Досега стандартната практика разчиташе на комерсиални API интерфейси за търсене на живо в интернет по време на самото RL обучение [1]. При дълги задачи един-единствен опит (rollout) често изисква над 100 търсения, което означава около 10 милиона заявки в рамките на един обучителен цикъл [1]. Според данните на Ai2:</p>
+<ul>
+<li>При оригиналния DR Tulu таксите само за API заявки за търсене са достигали около <strong>$5,000 на обучителен цикъл</strong> [1].</li>
+<li>В новите сравнителни експерименти разходите за търсене в симулирана среда са спаднали до <strong>$17.52</strong> (включващи предварителното изграждане на средата) спрямо <strong>$4,548</strong> при обучение на живо в мрежата [1].</li>
+<li>Средното време за изчакване на отговор от търсачката по време на ролаутите се е свило от <strong>186 секунди</strong> на живо (при моделиран лимит от 300 заявки в секунда) до едва <strong>0.8 секунди</strong> в локалната симулация [1].</li>
+</ul>
+<p>Премахването на външните лимити и мрежовата латентност позволява на изследователите да обучават агенти върху значително по-дълги хоризонти на разсъждение [1]. Докато предходните отворени DR агенти работеха с контекстни прозорци между 16 000 и 64 000 токена и понякога едва 10 извиквания на инструменти на опит, <code>DR-Tulu2-4B</code> е обучен с <strong>контекстен прозорец от 128 000 токена и до 150 извиквания на инструменти</strong> за една задача [1].</p>
+<h2>Архитектура на DR-Anything: автоматизирано изграждане на симулирани среди</h2>
+<p>Вместо да използва статични учебни набори или външни търсачки по време на RL фазата, рамката <code>DR-Anything</code> премества търсенето изцяло офлайн, като генерира персонализирани <a href="/pages/simulation-environments.html">симулирани среди</a> от произволна колекция документи и малък набор начални „семена“ (имена, факти или документи, посещавани от потребители) [1, 4].</p>
+<pre><code class="hljs language-text">+-----------------------------------------------------------------------+
+|                КОНВЕЙЕР НА DR-ANYTHING И RL ОБУЧЕНИЕ                  |
++-----------------------------------------------------------------------+
+|  [Колекция документи] + [Начални семена]                              |
+|          |                                                            |
+|          v                                                            |
+|  +-----------------------------------------------------------------+  |
+|  | 1. Предобучен DR агент търси факти -&gt; генерира въпрос + рубрика |  |
+|  | 2. Симулира заявки и извлича топ 10 уеб страници (+ шум)        |  |
+|  | 3. Индексира локално с BM25 (умишлено по-слаб извличач)         |  |
+|  +-----------------------------------------------------------------+  |
+|          |                                                            |
+|          v                                                            |
+|  +-----------------------------------------------------------------+  |
+|  | RL цикъл на DR-Tulu2-4B (Qwen3.5-4B, 128K контекст, 150 стъпки) |  |
+|  |  -&gt; search (топ 10 фрагмента) + webterminal (grep / head)       |  |
+|  |  -&gt; награда по еталонен отговор или изследователска рубрика     |  |
+|  +-----------------------------------------------------------------+  |
++-----------------------------------------------------------------------+</code></pre><p>Системата изгражда три ключови елемента за всяка среда [1]:</p>
+<ol>
+<li><strong>Въпроси за обучение и критерии за оценка.</strong> За всяко семе предобучен DR агент преглежда колекцията, събира подкрепящи факти и формулира изследователски въпрос, придружен от кратък еталонен отговор или детайлна рубрика за оценяване на дълги доклади [1]. В реален пример от научната среда за семето <em>„физиологични параметри на капибара“</em> агентът е извършил 35 търсения и е прочел 17 страници, извличайки 75 факта от 50 документа, за да създаде сложен аналитичен въпрос с 20 точки в рубриката за оценка [1].</li>
+<li><strong>Уеб-подобен корпус с реалистичен шум.</strong> Обучението само върху релевантни документи създава изкуствено стерилна среда [1]. Затова <code>DR-Anything</code> симулира вероятни търсения (в примера с капибарата — 11 заявки), извлича топ 10 уеб резултата за всяка заявка и добавя тези страници (73 извлечени страници в примера) към локалната колекция, включвайки и нерелевантни или подвеждащи страници [1].</li>
+<li><strong>Умишлено по-слаба търсачка чрез BM25.</strong> Средата използва класическия алгоритъм <a href="/pages/bm25.html">BM25</a> за локално индексиране и извличане [1]. Изборът на по-слаб, но изчислително лек извличач е преднамерен: когато търсачката не поднася готовия отговор на първия опит, RL агентът е принуден да развива по-упорити и прецизни стратегии за формулиране на заявки [1].</li>
+</ol>
+<p>По време на обучението агентът разполага с два инструмента: <code>search</code>, който връща фрагменти от първите 10 резултата, и <code>webterminal</code>, който извлича пълното съдържание на страниците и позволява на модела да ги изследва чрез стандартни команди от командния ред като <code>grep</code> и <code>head</code> [1].</p>
+<h2>Емпирични резултати: нулев разрив „симулация-реалност“ и пренос между области</h2>
+<p>Чрез <code>DR-Anything</code> екипът на Ai2 изгражда три отделни среди за обучение на различни изследователски умения: <em>General Web</em> (свързване на доказателства от множество източници), <em>Science</em> (синтез на научни открития в доклади) и <em>Finance</em> (откриване на данни в обемисти финансови документи) [1]. За разлика от конкурентните отворени DR агенти, които разчитат на контролирано дообучение (SFT) за дистилация от учителски траектории, <code>Qwen3.5-4B</code> преминава директно към RL обучение последователно в трите среди [1].</p>
+<p>Експериментите демонстрират пълно преодоляване на проблема за пренос от <a href="/pages/simulation-to-reality.html">симулация към реалност</a> (sim-to-real gap) [1]:</p>
+<ul>
+<li><strong>Симулацията съперничи и надминава обучението на живо.</strong> След 200 стъпки на обновяване върху едни и същи въпроси агентите, обучени изцяло в локална симулация, постигат по-висока точност при тестове на живо в интернет от агентите, тренирани директно с уеб търсене: <strong>37.3 срещу 34.4</strong> на <a href="/pages/browsecomp.html">BrowseComp</a>, <strong>53.5 срещу 49.1</strong> на FinSearchComp и <strong>23.7 срещу 22.7</strong> на FrontierScience-Research (средно <strong>38.2 срещу 35.4</strong>) [1].</li>
+<li><strong>Реалистичният шум в корпуса е решаващ.</strong> Обучението върху събрания от <code>DR-Anything</code> уеб корпус води до по-висока точност на BrowseComp спрямо обучение само върху Wikipedia или единствено върху подкрепящите документи [1].</li>
+<li><strong>Подобрението идва от уменията за търсене, а не от запаметяване.</strong> Без достъп до търсачка <code>DR-Tulu2-4B</code> постига едва 7.9 точки средно на девет теста (близо до базовия <code>Qwen3.5-4B</code> с 6.9) [1]. С включено търсене резултатът му скача до <strong>48.8</strong> спрямо <strong>31.4</strong> за базовия модел — ясен знак, че RL фазата изгражда способност за активно намиране и проверка на информация [1]. (За сравнение <code>GPT-6.1 Sol</code> отчита 37.3 без търсене и 65.7 с търсене [1].)</li>
+<li><strong>Кръстосан пренос на умения между домейни.</strong> Всеки следващ етап повишава общия среден резултат на всички 10 теста: от <strong>30.8</strong> при базовия модел до <strong>42.7</strong> след General Web, <strong>44.3</strong> след Science и <strong>49.3</strong> след Finance [1]. Показателно е, че финансовата среда подобрява не само FinSearchComp (от 52.4 на 57.8), но и всички останали девет бенчмарка, включително научния FrontierScience-Research (скок от 28.8 на 39.0) [1].</li>
+</ul>
+<p>При оценката на десетте теста (девет с търсене на живо, при изключен домейн на Hugging Face за предотвратяване на изтичане на данни, плюс офлайн теста BrowseComp-Plus) <code>DR-Tulu2-4B</code> изпреварва всички сравнени отворени DR агенти в 9 от 10 категории [1]. Единственото изключение е BrowseComp-Plus, където Tongyi DeepResearch с отделен сумаризиращ модел от 30 милиарда параметъра (<code>Qwen3-30B-A3B</code>) води с половин точка (<strong>53.6 срещу 53.1</strong>) [1]. При агентите със сходен 4B размер на базата на <code>Qwen3.5-4B</code> — <code>QUEST-4B</code> и <code>ABSeeker-4B</code> — средните резултати са съответно 32.4 и 24.2 без сумаризатор (и 35.4 и 35.9 със сумаризатор), докато <code>DR-Tulu2-4B</code> достига <strong>49.3</strong>, четейки страниците директно без помощен модел [1]. Особено впечатляваща е близостта до <code>Qwen3.5-397B-A17B</code> (<strong>49.3 срещу 50.2</strong>) — модел с почти 100 пъти повече общи параметри, когото <code>DR-Tulu2-4B</code> дори изпреварва на BrowseComp-Plus, FrontierScience-Research, DeepResearch Bench II и GAIA [1].</p>
+<p>В качествените примери на FrontierScience-Research моделът получава максимална оценка 10 от 10 точки и при петте пускания по въпрос за патологията на протеина TDP-43 при амиотрофична латерална склероза (ALS), извършвайки 24 търсения и прочитайки 26 страници преди да напише доклад от близо 3,200 думи [1]. По друга сложна биомедицинска задача за RAS-мутантни ракови клетки агентът изпълнява 22 търсения и чете 16 страници, постигайки 10 от 10 в четири от пет опита [1].</p>
+<h2>Системни, архитектурни и макроикономически последици за ИИ агентите</h2>
+<p>Публикуването на DR Tulu 2 и DR-Anything сигнализира фундаментално изместване в начина, по който се проектират и финансират автономните изследователски системи, излизайки далеч отвъд поредното подобрение в класациите за точност.</p>
+<p>Първата системна промяна засяга <strong>икономиката на обучението с подсилване (RL)</strong>. Досегашният консенсус в общността приемаше, че изчислителната мощност (GPU) е основното ограничение пред мащабирането на агенти. Данните на Ai2 показват обратното: при задачи с дълъг хоризонт външните API интерфейси за уеб търсене и техните ограничения на трафика се превръщат в истинското тясно място — както финансово (~$4,500+ на серия), така и времево (над 230 пъти по-бавен достъп до документи) [1]. Свиването на тези разходи до под $20 чрез локално индексирани среди демократизира дългохоризонтното RL обучение за академични лаборатории и по-малки инженерни екипи, които доскоро можеха да си позволят единствено евтина дистилация.</p>
+<p>Втората архитектурна последица е <strong>оспорването на зависимостта от дистилация</strong>. Значителна част от отворената екосистема през последните две години разчиташе на генериране на синтетични траектории от затворени гигантски модели и последващо имитационно обучение на по-малки архитектури. Успехът на 4-милиардния <code>DR-Tulu2-4B</code> без SFT дистилация, съчетан с елиминирането на външния 30B сумаризатор, доказва, че малките езикови модели притежават достатъчен латентен капацитет за сложно многостъпково разсъждение, стига да разполагат с достатъчен контекст (128K), гъвкави инструменти за работа с текст (<code>webterminal</code>) и достатъчно интерактивни цикли на практика в симулация [1]. Това открива път към много по-евтино локално изпълнение (inference), при което разходите за изследователски заявки спадат с порядъци.</p>
+<p>Третото направление, което придобива статут на самостоятелна научна дисциплина, е <strong>инженерингът на среди за обучение</strong>. Резултатите с BM25 и шумните уеб корпуси показват, че „по-лесната“ или „по-чистата“ среда всъщност влошава реалния агент [1]. Проектирането на умишлено несъвършени, но структурно достоверни симулатори — както и подборът на последователности от домейни като прехода от общо уеб търсене през наука към финанси — действа като своеобразна когнитивна закалка, пренасяща стриктните навици за проверка на факти от една индустрия в друга [1].</p>
+<p>Накрая, макроикономическият ефект за корпоративния и публичния сектор е свързан със <strong>суверенитета на данните и специализацията</strong>. Тъй като според експериментите на Ai2 едва около 100 целенасочени въпроса в <code>DR-Anything</code> са достатъчни за осезаемо подобрение в нова задача [1], организации в регулирани отрасли — финанси, биотехнологии, право, енергетика и отбрана — получават практичен механизъм да адаптират компактни локални изследователски агенти изцяло върху собствени поверителни документи. Без да изпращат чувствителни заявки към комерсиални търсачки и без да зависят от облачни мегамодели, тези институции могат да изградят възпроизводими, одитируеми агенти под пълен вътрешен контрол.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СРЕДНА ТОЧНОСТ НА 10 ТЕСТА ЗА ДЪЛБОКО ИЗСЛЕДВАНЕ                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Qwen3.5-4B (базов)       <span class="ai-frame">[</span><span class="ai-bar-mid">███████████</span><span class="ai-bar-empty">░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">30.8              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  QUEST-4B (+сумар.)       <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">35.4              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  ABSeeker-4B (+сумар.)    <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">35.9              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  DR-Tulu2 (Gen. Web)      <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">42.7              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  DR-Tulu2 (Science)       <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">44.3              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  DR-Tulu2-4B (финален)    <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">49.3              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Qwen3.5-397B-A17B        <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">50.2              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: DR-Tulu2-4B достига модела с ~100x повече параметри (49.3  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">срещу 50.2).                                                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на средната точност в десет теста за дълбоко изследване по етапи на обучение и спрямо базови модели (по данни на Ai2 [1]).</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/allenai/dr-tulu2">Introducing DR Tulu 2: An open deep research agent trained in diverse simulated environments — Hugging Face Blog (Ai2)</a></li>
+<li><a href="https://allenai.org/papers/dr-tulu2">DR Tulu 2 Technical Report — Allen Institute for AI</a></li>
+<li><a href="https://huggingface.co/allenai/DR-Tulu2-4B">DR-Tulu2-4B Model Card — Hugging Face</a></li>
+<li><a href="https://github.com/allenai/dr-tulu2">DR Tulu 2 &amp; DR-Anything Source Code — GitHub</a></li>
+<li><a href="https://huggingface.co/collections/allenai/dr-tulu2">DR Tulu 2 Collection (Models &amp; Training Environments) — Hugging Face</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/allen-institute-for-ai.html">Allen Institute for AI (Ai2)</a><p>Американски нестопански изследователски институт за изкуствен интелект, основан от Пол Алън и фокусиран върху напълно отворени модели, данни и инструм...</p></li><li><a href="/pages/dr-tulu-2.html">DR Tulu 2</a><p>Отворен агент за задълбочено изследване (Deep Research) с 4 милиарда параметъра (DR-Tulu2-4B), разработен от Ai2 и обучен чрез обучение с подсилване в...</p></li><li><a href="/pages/dr-anything.html">DR-Anything</a><p>Софтуерна рамка на Ai2 за автоматично генериране на локални симулирани среди за търсене, въпроси и критерии за оценяване при обучение на изследователс...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/bm25.html">BM25</a><p>BM25 (Best Matching 25) е класически алгоритъм за ранжиране на документи, използван в информационното търсене.</p></li><li><a href="/pages/browsecomp.html">BrowseComp</a><p>Специализиран бенчмарк на OpenAI за оценка на способността на езиковите модели и уеб агентите да откриват труднодостъпна информация и да решават сложн...</p></li><li><a href="/pages/simulation-environments.html">Симулационни среди</a><p>Симулационните среди (Simulation Environments) са изчислителни виртуални платформи, създадени за трениране, тестване и валидиране на автономни агенти ...</p></li><li><a href="/pages/simulation-to-reality.html">Преход от симулация към реалност (Sim2Real)</a><p>Sim2Real е фундаментално предизвикателство в роботиката и автономното шофиране, отнасящо се до разликата между поведението на AI модел във виртуална с...</p></li><li><a href="/pages/tongyi-lab.html">Tongyi Lab</a><p>Tongyi Lab (通义实验室) е специализираната лаборатория за изкуствен интелект и изследователска дейност на китайския технологичен конгломерат Alibaba Group ...</p></li><li><a href="/pages/nemotron.html">Nemotron</a><p>Nemotron е фамилия от усъвършенствани модели с отворен код, разработени от NVIDIA за научни изследвания, генериране на синтетични данни и агентни рабо...</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

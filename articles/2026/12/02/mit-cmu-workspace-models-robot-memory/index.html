@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: MIT News
+Дори при рутинни домашни или фабрични задачи, които хората изпълняват интуитивно, съвременните роботи допускат значително повече грешки. Една от основните причини за това е неспосо..."><title>Workspace Models: нова форма на памет учи роботите на сложни умения с реакция за милисекунди - Светни.ме</title><meta property="og:title" content="Workspace Models: нова форма на памет учи роботите на сложни умения с реакция за милисекунди - Светни.ме"><meta property="og:description" content="Снимка: MIT News
+Дори при рутинни домашни или фабрични задачи, които хората изпълняват интуитивно, съвременните роботи допускат значително повече грешки. Една от основните причини за това е неспосо..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/02/mit-cmu-workspace-models-robot-memory/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/02/mit-cmu-workspace-models-robot-memory/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Workspace Models: нова форма на памет учи роботите на сложни умения с реакция за милисекунди</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/02/mit-cmu-workspace-models-robot-memory/hero.png" alt=""><br><small>Снимка: MIT News</small></p>
+<p>Дори при рутинни домашни или фабрични задачи, които хората изпълняват интуитивно, съвременните роботи допускат значително повече грешки. Една от основните причини за това е неспособността им да извличат релевантни детайли от минали наблюдения и да реагират на тях в реално време — проблем, който остава нерешен дори с навлизането на <a href="/pages/vision-language-models.html">визуално-езиковите модели (VLM)</a>. Изследователи от <a href="/pages/mit-csail.html">MIT CSAIL</a> и Катедрата по машинно обучение (MLD) към <a href="/pages/carnegie-mellon-university.html">Университета Карнеги Мелън</a> представиха нов архитектурен подход, наречен <a href="/pages/workspace-models.html">Workspace Models</a>, който радикално преосмисля начина, по който роботите съхраняват и използват <a href="/pages/episodic-memory.html">епизодичната памет</a> [1].</p>
+<p>Досегашните водещи методи разчитат на <a href="/pages/ai-agents.html">AI агенти</a> — полуавтономни програми, базирани на големи VLM — които по време на самото изпълнение на задачата решават кога роботът да потърси и интерпретира конкретни моменти от дълга история на видеокадри. Този подход обаче води до чести грешки, висок изчислителен разход и ниска реактивност. Екипът от <a href="/pages/mit.html">MIT</a> и Карнеги Мелън премества тежкото разсъждение изцяло в етапа на обучение (офлайн), позволявайки на роботизираните ръце да планират следващото си движение в рамките на милисекунди [1].</p>
+<h2>Два визуално-езикови модела в обучението, милисекундна реакция при работа</h2>
+<p>Същността на Workspace Models се състои в преобразуването на дълга поредица от визуални наблюдения във високоразмерни числови представяния, наречени „латентни вектори“ (latent vectors). Тези вектори кодират единствено съществената информация, необходима за предсказване на бъдещи действия [1].</p>
+<p>По време на обучението (офлайн фазата) системата използва два отделни VLM модела с ясно разделени роли:</p>
+<ol>
+<li><strong>Първият VLM</strong> преглежда целите видеопоследователности от миналото на робота, за да проследи контекста и промените във времето.</li>
+<li><strong>Вторият VLM</strong> извлича детайлни пространствени данни от отделните изображения във видеото.</li>
+</ol>
+<p>Модулът Workspace Model се обучава да компресира натрупаните до момента наблюдения в латентни вектори, които запазват именно тези ключови детайли, маркирани от двата VLM модела. Впоследствие върху тези латентни представяния се обучава втори, много по-малък модел — т.нар. политика (policy), който директно предсказва физическите действия на робота [1].</p>
+<pre><code class="hljs language-text">ОБУЧЕНИЕ (ОФЛАЙН — ТЕЖКИ МОДЕЛИ)
++----------------+     +--------------------+
+| Видео история  | --&gt; | VLM 1: Видео обзор | \
++----------------+     +--------------------+  \   +-------------------+
+| Кадри от       | --&gt; | VLM 2: Простран-   | ---&gt;| Workspace Model:  |
+| камерата       |     | ствени данни      |  /  | Латентни вектори  |
++----------------+     +--------------------+ /   +---------+---------+
+                                                            |
+                                                            v
+                                                  +-------------------+
+                                                  | Малка политика    |
+                                                  | (Action Policy)   |
+                                                  +-------------------+
+
+ИНФЕРЕНЦИЯ (В РЕАЛНО ВРЕМЕ — БЕЗ VLM, МИЛИСЕКУНДИ)
++----------------+     +--------------------+     +-------------------+
+| Жив видео      | --&gt; | Workspace Model    | --&gt; | Малка политика    |
+| поток &amp; поза   |     | (Латентна памет)   |     | -&gt; Действие       |
++----------------+     +--------------------+     +-------------------+</code></pre><p>При реална работа (тестово време и инференция) големите VLM модели вече не се извикват. Workspace Model и компактната политика работят в тандем, постигайки изключително бърза реакция към постъпващите от камерата кадри и позиционните данни. По думите на авторите, VLM моделите на практика прехвърлят своеобразен „мускулен рефлекс“ към олекотения модул — например роботът може светкавично да прибере кубче обратно в чекмедже, реагирайки директно на промени в околната среда без забавяне за „обмисляне“ [1].</p>
+<h2>Резултати от тестовете и парадигмата на „латентната обвивка“</h2>
+<p>В поредица от симулационни и реални експерименти с роботизирана ръка системата Workspace Models постига около <strong>92% успеваемост</strong> при хващане и прибиране на кубчета — резултат с приблизително <strong>25 процентни пункта по-висок</strong> от следващия най-добър метод, който използва AI агент за търсене на конкретни ключови кадри в историята [1]. В тези демонстрации методът на MIT CSAIL и CMU се оказва и най-бързият сред системите, способни на разсъждение с дългосрочна памет — ключово предимство за динамични среди като кухни, където предметите постоянно се преместват [1].</p>
+<p>Водещият автор на научната публикация [2] Нитиш Дашора — изследовател в CSAIL и докторант в катедрата по електроинженерство и компютърни науки (EECS) на MIT — подчертава значението на латентността: „Днес все повече хора използват гранични (frontier) модели за управление на роботи, но те работят бавно. Ако искаме един ден роботите да надминат човешката производителност, трябва да се насочим към по-леки и компактни системи за изпълнение на задачи, подобни на нашия подход“ [1].</p>
+<p>Изследването преосмисля и ролята на т.нар. <a href="/pages/agentic-harness.html">агентна обвивка (agentic harness)</a> в инфраструктурата за AI агенти. Обичайно обвивката обвързва модела с конкретна задача и решава кога в реално време да извика външни инструменти. Workspace Models обръщат този механизъм в „латентна обвивка“ (latent harness): големите модели решават офлайн кои изчисления имат значение и ги дестилират в леки модули. Според Дашора може би е много по-ефективно AI агентите да не управляват директно роботите, а да действат като „мета-обучители“ (meta-learners), които оркестрират кои умения и рефлекси да усвоят компактните модели [1].</p>
+<p>Въпреки високата ефективност, екипът посочва две конкретни направления за бъдещо усъвършенстване:</p>
+<ul>
+<li><strong>Намаляване на изчислителния обем при дълги поредици:</strong> Настоящата версия приема дълги последователности от входни данни, което увеличава изчислителния товар; преминаването към рекурентна архитектура би позволило обработка на по-малко данни на стъпка [1].</li>
+<li><strong>Специализирани VLM модели:</strong> Изследователите планират да обучават Workspace Models със специализирани за <a href="/pages/robotics.html">роботиката</a> VLM модели, за да подобрят пространственото разбиране и точността при изпълнение на сложни манипулации [1].</li>
+</ul>
+<p>Научният проект, представен на конференцията Conference on Robot Learning (CoRL) през ноември, е ръководен от Пулкит Агравал (доцент в MIT EECS, главен изследовател в CSAIL и ръководител на Improbable AI Lab) и Макс Симховиц (бивш постдокторант в CSAIL, понастоящем асистент-професор в Карнеги Мелън). Сред съавторите са магистърът от CMU Дъглас Чен, както и сътрудниците на CSAIL Идан Шенфелд Амит и Джон Марангола [1][2]. Разработката е подкрепена от Министерството на търговията, индустрията и енергетиката на Република Корея и от <a href="/pages/national-science-foundation.html">Националната научна фондация на САЩ (NSF)</a> [1].</p>
+<h2>Системни, архитектурни и икономически последици за въплътения изкуствен интелект</h2>
+<p>Появата на Workspace Models адресира две от най-фундаменталните ограничения пред масовото навлизане на <a href="/pages/embodied-ai.html">въплътения изкуствен интелект</a>: оскъдността на обучителни данни в роботиката и икономиката на изчисленията в реално време.</p>
+<p>Както отбелязва съавторът Пулкит Агравал, следващото действие на един робот често зависи от детайл, видян много стъпки по-рано, но наивната стратегия да се пази цялата история в паметта се проваля [1]. Причината е, че роботиката е силно ограничена откъм данни (data-constrained) — за да разграничи сам кои минали наблюдения са съществени и кои са шум, един модел се нуждае от огромни масиви от примери. Без такъв селективен филтър моделите преобучават (overfit) и се провалят, когато трябва да манипулират непознати предмети или да работят в хаотичната реална среда [1]. Използването на предварително обучени VLM модели като офлайн „учители“ по време на тренировката инжектира семантично и пространствено разбиране, без да се налага събирането на милиони нови физически демонстрации.</p>
+<p>От гледна точка на системната архитектура и разходите при внедряване, изследователят по роботика от Карнеги Мелън Сарвеш Патил (който не е участвал в разработката) формулира основната икономическа трансформация: амортизиране на цената на разсъждението [1]. Стандартните агентни обвивки около големи фундаментни модели изискват итеративно задаване на въпроси и активно взаимодействие със средата по време на самата инференция, което е бавно и изчислително скъпо. Workspace Models пренасят този разход еднократно във фазата на обучение, премахвайки нуждата от тежък надзор в реално време [1].</p>
+<p>В дългосрочен план това разделение между „бавен офлайн учител“ и „бърз локален изпълнител“ има директни последици за индустриалната и битовата роботика:</p>
+<ul>
+<li><strong>Хардуерна автономност и сигурност (Edge AI):</strong> Компактната политика и модулът за латентна памет могат да работят директно на бордовия хардуер на робота без постоянна зависимост от високоскоростна облачна връзка или скъпи сървърни графични ускорители за всеки цикъл на управление. Реакцията в милисекунди е критична не само за производителността, но и за безопасността при съвместна работа с хора.</li>
+<li><strong>Преход от директно управление към оркестрация на умения:</strong> Концепцията за „латентната обвивка“ чертае нова софтуерна архитектура за роботизирани платформи. Вместо един гигантски мултимодален модел да контролира всеки зъбчатен механизъм и захват в реално време, големите AI агенти могат да функционират като централни диспечери, които идентифицират нови задачи и автоматично дестилират специализирани политики за памет и движение, разпространявани към флот от роботи.</li>
+<li><strong>Мащабиране на динамични среди:</strong> С добавянето на рекурентност, планирано от екипа на MIT CSAIL и CMU [1], подобни модели ще могат да поддържат компактна работна памет през часове или дни непрекъсната експлоатация — ключова стъпка към надеждни автономни асистенти в домакинствата, логистиката и гъвкавото производство.</li>
+</ul>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПАМЕТ ЗА РОБОТИ: АГЕНТНИ VLM СРЕЩУ WORKSPACE MODELS                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   АГЕНТЕН VLM ПРИ ИНФЕРЕНЦИЯ    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">WORKSPACE MODELS (MIT CSAIL &amp; CMU)</span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Търси кадри в реално време      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Два VLM разсъждават офлайн при   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Висока латентност и             <span class="ai-frame">│</span>   обучение                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   изчислителен разход             <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Свива историята в латентни       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> ~67% успеваемост (ключови       <span class="ai-frame">│</span>   вектори                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   кадри)                          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> ~92% успеваемост (+25 п.п.       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Трудна реакция в динамична      <span class="ai-frame">│</span>   преднина)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   среда                           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Реакция за милисекунди чрез      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   малка политика                   <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Изнесеното офлайн разсъждение превръща дългосрочната памет в   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">бърз мускулен рефлекс                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между агентните VLM системи в реално време и архитектурата Workspace Models на MIT CSAIL и CMU.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>MIT News — „A new form of memory helps robots learn complex skills“ (1 декември 2026): <a href="https://news.mit.edu/2026/new-form-memory-helps-robots-learn-complex-skills-1201">https://news.mit.edu/2026/new-form-memory-helps-robots-learn-complex-skills-1201</a></li>
+<li>Nitish Dashora, Douglas Chen, Idan Shenfeld Amit, John Marangola, Max Simchowitz, Pulkit Agrawal — научна публикация в arXiv (2609.20820), представена на Conference on Robot Learning (CoRL): <a href="https://arxiv.org/abs/2609.20820">https://arxiv.org/abs/2609.20820</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/workspace-models.html">Workspace Models</a><p>Архитектура за роботска памет на MIT CSAIL и CMU, при която големи визуално-езикови модели (VLM) офлайн обучават компактен модул да компресира история...</p></li><li><a href="/pages/mit-csail.html">MIT CSAIL</a><p>Лабораторията за компютърни науки и изкуствен интелект на MIT (MIT CSAIL) е един от най-големите и престижни изследователски центрове в света в област...</p></li><li><a href="/pages/mit.html">Масачузетски технологичен институт (MIT)</a><p>Масачузетският технологичен институт (Massachusetts Institute of Technology - MIT) е един от най-престижните частни изследователски университети в све...</p></li><li><a href="/pages/carnegie-mellon-university.html">Carnegie Mellon University</a><p>Университетът Карнеги Мелън (CMU) е елитен изследователски университет в Питсбърг, Пенсилвания, световноизвестен със своите програми по компютърни нау...</p></li><li><a href="/pages/vision-language-models.html">Визуално-езикови модели (VLM)</a><p>Визуално-езиковите модели (Vision-Language Models, VLM) са мултимодални невронни мрежи, които съвместно обработват изображения и текст.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/agentic-harness.html">Агентна обвивка (Agentic Harness)</a><p>Агентна обвивка (Agentic Harness) е специализиран софтуерен слой, който обгръща голям езиков модел (LLM), за да го насочва при изпълнението на сложни,...</p></li><li><a href="/pages/robotics.html">Роботика</a><p>Роботиката е интердисциплинарна област от науката и инженерството, фокусирана върху проектирането, изграждането и използването на роботи.</p></li><li><a href="/pages/embodied-ai.html">Физически въплътен изкуствен интелект</a><p>Физически въплътеният изкуствен интелект (Embodied AI) е клон от развитието на изкуствения интелект, който се фокусира върху ИИ системи, притежаващи ф...</p></li><li><a href="/pages/episodic-memory.html">Епизодична памет в ИИ</a><p>Епизодичната памет в изкуствения интелект е структуриран механизъм, чрез който автономни ИИ агенти запазват, индексират и извличат детайли от конкретн...</p></li><li><a href="/pages/national-science-foundation.html">Национална научна фондация на САЩ (NSF)</a><p>Националната научна фондация (National Science Foundation - NSF) е независима федерална агенция на САЩ, отговаряща за насърчаването и финансирането на...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
