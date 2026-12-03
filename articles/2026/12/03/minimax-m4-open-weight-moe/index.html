@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Технологичната компания MiniMax представи официално новия си флагмански модел MiniMax-M4 чрез публикация в GitHub и придружаващ технически доклад [1][2]. Моделът е проектиран ка..."><title>MiniMax-M4: 2.74-трилионен отворен MoE модел с разтоварване на KV кеша към SSD и фокус върху хардуерната ефективност - Светни.ме</title><meta property="og:title" content="MiniMax-M4: 2.74-трилионен отворен MoE модел с разтоварване на KV кеша към SSD и фокус върху хардуерната ефективност - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Технологичната компания MiniMax представи официално новия си флагмански модел MiniMax-M4 чрез публикация в GitHub и придружаващ технически доклад [1][2]. Моделът е проектиран ка..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/03/minimax-m4-open-weight-moe/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/03/minimax-m4-open-weight-moe/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>MiniMax-M4: 2.74-трилионен отворен MoE модел с разтоварване на KV кеша към SSD и фокус върху хардуерната ефективност</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->3 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/03/minimax-m4-open-weight-moe/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Технологичната компания <a href="/pages/minimax.html">MiniMax</a> представи официално новия си флагмански модел <a href="/pages/minimax-m4.html">MiniMax-M4</a> чрез публикация в <a href="/pages/github.html">GitHub</a> и придружаващ технически доклад [1][2]. Моделът е проектиран като нативно <a href="/pages/multimodal-ai.html">мултимодален</a> модел с <a href="/pages/open-weights.html">отворени тегла</a>, изградена върху архитектура <a href="/pages/mixture-of-experts.html">Mixture-of-Experts (MoE)</a> с общо 2.74 трилиона параметри, от които само 66 милиарда се активират за всеки генериран токен, и поддръжка на контекстен прозорец до 1 милион токена [1].</p>
+<p>Към момента на анонса в официалното хранилище екипът посочва, че самите тегла на модела предстои да бъдат публикувани скоро, като паралелно вече са налични препратки към платформата за <a href="/pages/coding-agents.html">агенти за програмиране</a> MiniMax Code, документацията за API достъп и профила на организацията в ModelScope [1][3][4]. Основният инженерен акцент в представянето на MiniMax-M4 не е единствено върху общия мащаб на невронната мрежа, а върху дълбокото съвместно проектиране на модела и системния софтуер за работа върху по-широк кръг от AI ускорители.</p>
+<h2>Архитектурни параметри и хардуерно-ориентиран дизайн</h2>
+<p>При общ обем от 2.74 трилиона параметри и 66 милиарда активни параметри на токен, MiniMax-M4 оперира с коефициент на активиране от около 2.4 процента. Тази силна разреденост позволява на системата да поддържа голям капацитет от знания и мултимодални представяния, като същевременно ограничава изчислителните операции за всяко единично извеждане.</p>
+<p>Според екипа на MiniMax по-нататъшното мащабиране на интелигентността изисква максимизиране на изчислителната ефективност чрез съвместен дизайн на модела и системната инфраструктура (model–system co-design), както и разширяване на достъпния изчислителен капацитет върху разнообразни хардуерни ускорители [1]. Чрез хардуерно-ориентирано проектиране натоварванията както при обучение, така и при инференс се доближават максимално до физическата граница на мощност на хардуера (hardware power wall), което цели постигане на висока степен на оползотворяване на изчислителните единици [1].</p>
+<h2>Преодоляване на ограниченията на HBM чрез MSA2 и MFlashKV</h2>
+<p>Едно от най-сериозните препятствия пред обслужването на модели с 1 милион токена контекст върху разнороден хардуер е ограниченият капацитет на високоскоростната <a href="/pages/hbm.html">HBM паметта</a>. Когато дължината на контекста и броят на едновременните агентни сесии растат, размерът на <a href="/pages/kv-cache.html">KV кеша</a> (key-value cache) бързо изчерпва наличната памет на ускорителя.</p>
+<p>За да реши този проблем без да разчита единствено на скъпи хардуерни конфигурации с огромен обем памет, MiniMax въвежда две взаимнодопълващи се технологии: <strong>MiniMax Sparse Attention 2 (MSA2)</strong> и <a href="/pages/mflashkv.html">MFlashKV</a> [1]. В комбинация двата механизма позволяват KV кешът по време на изпълнение да бъде разтоварван директно към SSD дискове, без това да води до компромис в латентността на отговорите [1].</p>
+<pre><code class="hljs language-text">+--------------------------------------------------------------------+
+|           ДЪЛГОКОНТЕКСТЕН ИНФЕРЕНС (ДО 1M ТОКЕНА)                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+|  MiniMax Sparse Attention 2 (MSA2)                                 |
+|  * Намалява изчислителния и паметовия обем при дълъг контекст      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+|  MFlashKV (Управление на паметта по време на изпълнение)           |
+|  * Активни горещи данни -&gt; HBM памет на ускорителя                 |
+|  * Runtime KV кеш       -&gt; Директно разтоварване към SSD дискове   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+|  Резултат: Преодоляване на ограниченията на HBM без загуба         |
+|  на латентност върху разнородни AI ускорители                      |
++--------------------------------------------------------------------+</code></pre><p>Този подход премества част от натиска от HBM към много по-достъпното и мащабируемо ниво на NVMe/SSD съхранението, като запазва реактивността при генериране на токени.</p>
+<h2>Мащабиране на обучението с подсилване: стратегия „Scale-Out-Then-Scale-In“</h2>
+<p>За да увеличи изчислителния ресурс, посветен на <a href="/pages/reinforcement-learning.html">обучение с подсилване (RL)</a>, MiniMax прилага двуетапна стратегия, описана като <strong>scale-out-then-scale-in</strong> [1]:</p>
+<ol>
+<li><strong>Мащабиране навън (Scale-out):</strong> Вместо да се опитва да оптимизира един-единствен монолитен модел едновременно за всички области, компанията разпределя процеса в множество отделни клъстери и си сътрудничи с експерти в конкретни домейни за паралелно обучение на специализирани модели [1].</li>
+<li><strong>Консолидиране навътре (Scale-in):</strong> Натрупаните способности от отделните специализирани модели се обединяват обратно в един общ модел чрез <strong>многоучителска дестилация по текуща политика (Multi-Teacher On-Policy Distillation — MOPD)</strong>, представляваща усъвършенстван вариант на <a href="/pages/model-distillation.html">дестилация на модели</a> [1].</li>
+</ol>
+<pre><code class="hljs language-text">+--------------------------------------------------------------------+
+| ЕТАП 1: SCALE-OUT (Паралелно специализирано RL обучение)           |
+|                                                                    |
+|  [Клъстер А: Домейн 1]   [Клъстер Б: Домейн 2]   [Клъстер В: ...]  |
+|  (с домейн експерти)     (с домейн експерти)     (специализирани)  |
++--------------------------------------------------------------------+
+                 |                   |                   |
+                 +-------------------+-------------------+
+                                     |
+                                     v
++--------------------------------------------------------------------+
+| ЕТАП 2: SCALE-IN (Multi-Teacher On-Policy Distillation - MOPD)     |
+|                                                                    |
+|  * Консолидиране на способностите от множество учители-модели      |
+|  * Дестилация по текуща политика към един унифициран модел         |
++--------------------------------------------------------------------+
+                                     |
+                                     v
++--------------------------------------------------------------------+
+|              ЕДИНЕН МОДЕЛ MINIMAX-M4 (2.74T / 66B)                 |
++--------------------------------------------------------------------+</code></pre><p>Чрез MOPD единичният целеви модел усвоява политиките на множество тесни специалисти, докато генерира собствени траектории (on-policy), което намалява разминаването в разпределението между обучението и реалното използване.</p>
+<h2>Производителност при агентни задачи и инференс на Ascend 950DT</h2>
+<p>Според обобщените оценки, представени в анонса на MiniMax-M4, моделът разширява границата на възможностите при системите с отворени тегла, като демонстрира конкурентни резултати при дългосрочно програмиране и сложни <a href="/pages/agentic-ai.html">агентни задачи</a> [1]. Подробните графики за агентните бенчмаркове и скоростта на декодиране са включени в официалния технически доклад и придружаващите го визуализации [1][2].</p>
+<p>Особено внимание в съобщението привлича хардуерното сравнение при инференс. MiniMax отчита, че върху ускорителя <a href="/pages/ascend-950dt.html">Ascend 950DT</a> от екосистемата <a href="/pages/huawei-ascend.html">Huawei Ascend</a>, моделът M4 постига по-висока пропускателност (throughput) и по-ниска латентност в сравнение с редица по-малки модели с отворени тегла, изпълнявани върху <a href="/pages/nvidia-gb300-nvl72.html">GB300</a> [1]. Тъй като теглата на модела все още предстои да бъдат пуснати публично, независимата верификация на тези показатели от външни разработчици ще стане възможна след отварянето на достъпа до артефактите.</p>
+<h2>Системни, архитектурни и макроикономически последици</h2>
+<p>Анонсът на MiniMax-M4 очертава няколко по-дълбоки тенденции в развитието на мащабните AI системи, които надхвърлят конкретния модел и засягат цялата архитектура на изчислителната инфраструктура.</p>
+<p>Първо, индустрията навлиза във фаза, в която суровият брой параметри и чистата изчислителна мощност престават да бъдат единственият определящ фактор. Комбинацията от 2.74 трилиона общи параметри и едва 66 милиарда активни параметри при 1 милион токена контекст премества основното технологично ограничение от процесорните ядра към йерархията на паметта. При дългохоризонтните агенти за програмиране един модел трябва да поддържа огромни кодови бази, логове от тестове и истории на инструменти в активния контекст. В традиционните системи това превръща HBM паметта в най-скъпия и трудно мащабируем ресурс. Внедряването на MFlashKV и MSA2 демонстрира как софтуерното и архитектурното разтоварване на KV кеша към SSD може да промени икономиката на обслужването на дълъг контекст, позволявайки по-висока плътност на заявките на един сървър.</p>
+<p>Второ, изричното акцентиране върху работата на Ascend 950DT спрямо GB300 отразява стратегическата реалност на глобалния пазар на AI ускорители. За компаниите, които изграждат фундаментни модели в условия на експортни ограничения и ограничена наличност на най-новите чипове, способността да се постига конкурентен инференс върху алтернативен силиций не е просто оптимизация, а условие за мащабиране. Когато архитектурата на вниманието и управлението на паметта са проектирани съвместно с конкретните ограничения на даден хардуер, софтуерният слой компенсира част от разликите в суровите характеристики между различните поколения ускорители.</p>
+<p>Трето, подходът „scale-out-then-scale-in“ с многоучителска дестилация по текуща политика (MOPD) показва как се променя организационната структура на обучението след предварителното трениране (post-training). Вместо монолитни RL цикли, които често страдат от нестабилност и конфликти между различни задачи като математика, програмиране и мултимодално възприятие, паралелното обучение на специалисти в отделни клъстери позволява по-гъвкава работа с домейн експерти. Впоследствие MOPD служи като обединяващ механизъм, който компресира тези специализирани умения обратно в единен общоцелеви модел, без да се налага поддържането на десетки отделни модели в продукция.</p>
+<p>Накрая, появата на 2.74-трилионен мултимодален модел с обещани отворени тегла засилва натиска върху затворените комерсиални API услуги. След като теглата станат достъпни в GitHub и ModelScope, организациите ще получат възможност да оценят на практика дали съвместният дизайн между MoE разреденост, разредено внимание и SSD-подкрепен KV кеш наистина позволява ефективно локално и суверенно внедряване на модели от най-висок клас.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MINIMAX-M4: АРХИТЕКТУРА И ПАРАМЕТРИ                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         2.74T         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          66B          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">           1M           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Общи параметри (MoE) </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Активни на токен   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   Токена контекст    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> MSA2 + MFlashKV разтоварват KV кеша към SSD при ниска латентност    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Мащабиране на RL чрез паралелни клъстери и MOPD дестилация          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> По-висока пропускателност на Ascend 950DT спрямо по-малки модели    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    на GB300                                                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Предстоящо публикуване на отворените тегла в GitHub и ModelScope    <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни параметри, паметови оптимизации и RL стратегия на MiniMax-M4.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://github.com/MiniMax-AI/MiniMax-M4">MiniMax-AI/MiniMax-M4 (GitHub)</a></li>
+<li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 Technical Report (PDF)</a></li>
+<li><a href="https://platform.minimax.io/docs/guides/text-generation">MiniMax API — Text Generation Documentation</a></li>
+<li><a href="https://agent.minimax.io/">MiniMax Code Agent Platform</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/minimax.html">MiniMax</a><p>MiniMax (официално MiniMax AI) е китайска компания за изкуствен интелект, основана през 2021 г.</p></li><li><a href="/pages/minimax-m4.html">MiniMax-M4</a><p>Отворен мултимодален модел от тип Mixture-of-Experts (MoE) на MiniMax с 2.</p></li><li><a href="/pages/mixture-of-experts.html">Смес от експерти (Mixture of Experts - MoE)</a><p>Mixture of Experts (MoE) е архитектурна техника в машинното обучение, при която само подмножество от параметрите на модела („експерти“) се активира за...</p></li><li><a href="/pages/open-weights.html">Отворени тегла (Open Weights)</a><p>Терминът „отворени тегла“ (open weights) се отнася до модели на изкуствен интелект, чиито вътрешни параметри (тегла) са публично достъпни.</p></li><li><a href="/pages/multimodal-ai.html">Мултимодален изкуствен интелект</a><p>Мултимодалният изкуствен интелект представлява категория невронни мрежи, проектирани да възприемат, разбират и генерират информация от различни типове...</p></li><li><a href="/pages/hbm.html">HBM (High Bandwidth Memory)</a><p>High Bandwidth Memory (HBM) е високопроизводителен интерфейс за RAM памет, използващ вертикално подреждане (stacking) на чипове.</p></li><li><a href="/pages/kv-cache.html">KV Cache</a><p>KV Cache (Key-Value Cache) е техника за оптимизация при големите езикови модели (LLM), която съхранява изчислените състояния на предходни токени по вр...</p></li><li><a href="/pages/mflashkv.html">MFlashKV</a><p>Механизъм за управление на паметта, разработен от MiniMax за директно разтоварване на KV кеша към SSD дискове без загуба на скорост при инференс.</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/model-distillation.html">Дистилация на модели</a><p>Дистилацията на модели е основен инструмент за създаване на високопроизводителни специализирани модели с ниска латентност.</p></li><li><a href="/pages/coding-agents.html">Програмиращи агенти (Coding Agents)</a><p>Програмиращите агенти (Coding Agents) са автономни или полуавтономни софтуерни системи, задвижвани от големи езикови модели, които са способни да анал...</p></li><li><a href="/pages/agentic-ai.html">Агентен ИИ (Agentic AI)</a><p>Агентният ИИ (Agentic AI) се отнася до системи с изкуствен интелект, които не само генерират съдържание, но и могат самостоятелно да планират и изпълн...</p></li><li><a href="/pages/ascend-950dt.html">Ascend 950DT</a><p>AI ускорител от поколението Ascend на Huawei, оптимизиран за високопроизводителен инференс на мащабни езикови и мултимодални модели.</p></li><li><a href="/pages/huawei-ascend.html">Huawei Ascend</a><p>Huawei Ascend
+Huawei Ascend е серия от специализирани процесори за невронни мрежи (NPU) и изчислителни ускорители за изкуствен интелект, разработени о...</p></li><li><a href="/pages/nvidia-gb300-nvl72.html">NVIDIA GB300 NVL72</a><p>NVIDIA GB300 NVL72 е сървърна система в единичен шкаф с течно охлаждане от архитектурата Blackwell Ultra, която обединява 36 процесора Grace и 72 граф...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

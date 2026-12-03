@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The JetBrains Blog
+Инженерният екип на JetBrains представи архитектурен подход за локален изкуствен интелект, който позволява стартирането на новия отворен модел Inkling-2-Mini с контекстен..."><title>JetBrains пуска Inkling-2-Mini с контекст от 500 000 токена върху видеокарта с 16 GB VRAM - Светни.ме</title><meta property="og:title" content="JetBrains пуска Inkling-2-Mini с контекст от 500 000 токена върху видеокарта с 16 GB VRAM - Светни.ме"><meta property="og:description" content="Снимка: The JetBrains Blog
+Инженерният екип на JetBrains представи архитектурен подход за локален изкуствен интелект, който позволява стартирането на новия отворен модел Inkling-2-Mini с контекстен..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/03/inkling-2-mini-500k-context-16gb-vram/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/03/inkling-2-mini-500k-context-16gb-vram/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>JetBrains пуска Inkling-2-Mini с контекст от 500 000 токена върху видеокарта с 16 GB VRAM</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->3 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/03/inkling-2-mini-500k-context-16gb-vram/hero.png" alt=""><br><small>Снимка: The JetBrains Blog</small></p>
+<p>Инженерният екип на <a href="/pages/jetbrains.html">JetBrains</a> представи архитектурен подход за <a href="/pages/local-ai.html">локален изкуствен интелект</a>, който позволява стартирането на новия отворен модел <a href="/pages/inkling-2-mini.html">Inkling-2-Mini</a> с контекстен прозорец от 500 000 токена върху потребителска дискретна видеокарта с 16 GB <a href="/pages/vram.html">VRAM</a> и едва 16 GB системна оперативна памет [1]. Разработеният от <a href="/pages/thinking-machines.html">Thinking Machines</a> модел използва архитектура тип <a href="/pages/mixture-of-experts.html">Mixture-of-Experts</a> (MoE) с общо 26,4 милиарда параметъра и 3,4 милиарда активни параметъра при всяко преминаване, като в тестовете се позиционира между Qwen3.6-27B и <a href="/pages/qwen-3-8.html">Qwen3.8-27B</a> [1]. Технологията вече е достъпна като ранен преглед в агента за програмиране <a href="/pages/junie.html">Junie</a> Local и се базира на модифицирана версия на отворения двигател <a href="/pages/llama-cpp.html">llama.cpp</a> [1][2].</p>
+<p>Върху графичен ускорител на <a href="/pages/nvidia.html">Nvidia</a> RTX 4090 оптимизираната система достига скорости на обработка от 4 067 токена в секунда при начално прочитане (prefill) и 106 токена в секунда при генериране (decode) при контекст от 64K токена [1]. При запълване на прозореца до 384K токена производителността остава висока — съответно 2 679 токена в секунда при prefill и 76 (точно 75,7) токена в секунда при decode, докато заеманата видеопамет при максималния контекст от 500K токена е едва 15,5 GiB [1].</p>
+<h2>Защо половин милион токена не се побират в 16 GB VRAM</h2>
+<p>Основното препятствие пред дългите контексти при локален <a href="/pages/ai-inference.html">AI инференс</a> не са единствено теглата на невронната мрежа, а нарастващият линейно с дължината на сесията <a href="/pages/kv-cache.html">KV кеш</a> (Key-Value cache). За да вместят теглата на Inkling-2-Mini в ограничения обем памет, инженерите на JetBrains избират <a href="/pages/quantization.html">квантизацията</a> <code>UD-Q3_K_XL</code> на <a href="/pages/unsloth.html">Unsloth</a>, която заема приблизително 12,7 GiB VRAM и запазва поведение, близко до 8-битовата Q8 версия [1][3].</p>
+<p>Опитът да се добави 500K контекст към тези 12,7 GiB обаче веднага нарушава бюджета от 16 GiB:</p>
+<ul>
+<li>Стандартен Q8 KV кеш за 500 000 токена изисква над 8 GiB видеопамет.</li>
+<li>Дори по-агресивна 4-битова Q4 квантизация на KV кеша надхвърля 4 GiB.</li>
+<li>Допълнително място е нужно за теглата и KV кеша на помощния модел за спекулативно декодиране (drafter), както и за временните изчислителни буфери при prefill.</li>
+</ul>
+<p>При стандартния клон на <code>llama.cpp</code> ситуацията се влошава и от големите буфери за маската на вниманието и визуалния проектор, поради което базовият двигател не успява да побере дори 32K контекст върху 16-гигабайтова карта и изчерпва паметта (OOM) след 128K на 24-гигабайтова RTX 4090 [1].</p>
+<h2>Четирите оптимизации: двустепенно изнасяне на KV кеша</h2>
+<p>За да преодолее това ограничение без загуба на скорост и точност, екипът въвежда четири взаимносвързани архитектурни оптимизации, описани в спецификацията <code>kvq-algorithm</code> към техния форк на <code>llama.cpp</code> [1][2]:</p>
+<ol>
+<li><strong>Поточно зареждане от RAM по време на prefill:</strong> При първоначалното прочитане на кода или документите на порции (<code>u-batch</code> с размер 2048 токена) моделът минава слой по слой. Една стъпка при скорост около 6K tok/s отнема близо 350 ms, или около 7 ms на слой. Този времеви прозорец е напълно достатъчен, за да се прехвърлят по шината PCIe 5.0 до 500 MiB от системната памет, докато GPU обработва предишния слой. През тази фаза компресираният кеш временно се освобождава от VRAM, за да се отвори място за изчислителните буфери, и се връща обратно за ~10 ms в края.</li>
+<li><strong>Селективно внимание само върху най-важните токени при decode:</strong> По време на генерирането един слой прекарва едва 200–300 микросекунди, което позволява трансфер от максимум 10–20 MiB по PCIe — недостатъчно за целия 8-гигабайтов кеш. Експериментите на JetBrains показват, че ако за пълноценните слоеве на внимание (full attention) се запазят само първите 64 стойности (top-64) с най-голямо тегло на вниманието, моделът продължава да работи коректно.</li>
+<li><strong>K2V1 компресия в локалната видеопамет:</strong> За да определи кои са тези критични записи, без да държи пълния Q8 кеш във VRAM, системата съхранява силно компресирана репрезентация — около 2 бита за ключовете (K2) и 1 бит за стойностите (V1), допълнена от споделени матрици за ротация на всеки 8K записа. Ефективният отпечатък отговаря на ~2-битов KV кеш, което е четири пъти по-малко от Q8. Върху тези приблизителни ключове се избират топ 128 или 256 кандидати, чиито точни Q8 данни се доизвличат от RAM, докато за дългата опашка от хиляди останали токени с ниско тегло се използва директно приближението от 1-битовите стойности във VRAM.</li>
+<li><strong>Предсказване през два слоя и резидентен LRU кеш:</strong> Тъй като резидуалните връзки (residual connections) променят векторите постепенно между съседните слоеве, входният вектор от слой <code>L - 2</code> може да оцени приблизителните тегла на внимание за слой <code>L</code>. Така два слоя по-рано системата идентифицира топ 1 024 вероятни записа (~300 KiB на слой) и ги изтегля асинхронно от RAM, докато се изчисляват междинните два слоя. За да се сведе трафикът до минимум, всеки слой поддържа и малък резидентен LRU кеш във VRAM от 4 096 слота, в който първите 4 токена (&quot;attention sinks&quot;) са заключени постоянно — така системният промпт и активните файлове почти винаги вече се намират във видеопаметта.</li>
+</ol>
+<pre><code class="hljs language-text">+-----------------------------------------------------------------------+
+|  СЛОЙ L - 2 (Ранен предиктор върху K2V1 кеша във VRAM)               |
+|  • Изчислява приблизителни тегла на внимание с K2 ключовете (~2 бита) |
+|  • Избира топ 1 024 вероятни токена (~300 KiB на слой)                |
++-----------------------------------+-----------------------------------+
+                                    | Асинхронен prefetch от RAM
+                                    v (докато текат слоеве L-2 и L-1)
++-----------------------------------------------------------------------+
+|  СЛОЙ L (Резидентен LRU кеш: 4 096 слота + 4 постоянни sink токена)   |
+|  • Топ 1 024 записа (точни Q8 стойности от LRU кеша / RAM)            |
+|  • Останали токени (приблизителен принос от V1 стойностите във VRAM)  |
++-----------------------------------+-----------------------------------+
+                                    | Обединяване в изходния вектор
+                                    v
+              [ Константен RAM -&gt; VRAM трафик на токен ]</code></pre><p>Резултатът е система, при която обемът данни, прехвърлян от системната памет към GPU на всяка стъпка при генериране, остава константен и не нараства с удължаването на контекста, а заеманата видеопамет расте минимално — от 14,8 GiB при 32K токена до 15,2 GiB при 384K и 15,5 GiB при 500K (около 3,1 KiB на токен) [1].</p>
+<h2>Скорост, прецизност и представяне в реални задачи</h2>
+<p>Тестовете на JetBrains върху реални многостъпкови сесии за програмиране в Junie показват, че двустепенното изнасяне на кеша ускорява инференса дори когато целият кеш се побира във видеопаметта [1]. На 24-гигабайтова RTX 4090 под Windows при 128K контекст Junie Local е с 24% по-бърз при декодиране от стандартния <code>llama.cpp</code> (102,2 срещу 82,4 tok/s) и 2,1 пъти по-бърз при prefill (3 658 срещу 1 710 tok/s) благодарение на оптимизациите в изчислителните ядра за внимание. При 256K токена двустепенният механизъм е 1,86 пъти по-бърз от същата оптимизирана версия без KV offloading (83,0 срещу 44,7 tok/s), тъй като четенето на компактните K2V1 кодове и малкия LRU кеш прехвърля драстично по-малко данни през паметта на видеокартата [1].</p>
+<p>Подобна тенденция се потвърждава и на професионална RTX PRO 6000 (96 GB, Linux) при 384K контекст — 4 045 срещу 686 tok/s при prefill (5,9 пъти ускорение) и 88,2 срещу 60,8 tok/s при decode (1,45 пъти над стандартния <code>llama.cpp</code> и 1,69 пъти над варианта без offloading). Дори на машини със 128 GB унифицирана памет като <a href="/pages/nvidia-dgx-spark.html">Nvidia DGX Spark</a> GB10 и <a href="/pages/rtx-spark.html">RTX Spark</a> N1X при 384K контекст скоростта на генериране се удвоява — съответно 30,3 срещу 14,1 tok/s на DGX Spark и 29,7 срещу 14,8 tok/s на RTX Spark [1].</p>
+<p>По отношение на прецизността JetBrains сравняват девет конфигурации на тегла и KV кеш спрямо еталонен Q8 модел с пълнопрецизен BF16 KV кеш върху 25 реални задачи за програмиране (4 044 разпределения на следващ токен между 32K и 384K). 16-гигабайтовата конфигурация (<code>UD-Q3_K_XL</code> + двустепенен KV кеш) постига 97,8% съвпадение за най-вероятния токен (top-1 match) и KL дивергенция от едва 0,0082. Това изравнява точността на моделите с пълен BF16 KV кеш при 13,4–17,2 GiB по-нисък разход на VRAM и превъзхожда стандартната Q4 квантизация на KV кеша (97,2% top-1, KL 0,0101), като същевременно запазва стабилност по цялата дължина на контекста (от 98,2% при 32K до 97,9% при 384K) [1].</p>
+<p>В крайните агентни тестове за програмиране резултатите също потвърждават паритет с пълнопрецизния кеш: в частния бенчмарк на JetBrains (100 задачи на три нива на разсъждение) моделът с 15,2 GiB VRAM се движи в рамките на статистическата вариация спрямо 28,6 GiB конфигурация, а в строгия <a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a> (88 задачи на високо ниво на усилие) решава 44 от 88 задачи (50,0%, или 51,2% от 86 оценени) срещу 40 от 88 (45,5%, или 47,6% от 84 оценени) за стандартния <code>llama.cpp</code> с BF16 KV кеш [1].</p>
+<h2>Системни и пазарни последици: преместване на &quot;стената на паметта&quot;</h2>
+<p>Публикуваният от JetBrains метод показва фундаментална промяна в начина, по който се оразмеряват локалните среди за софтуерно инженерство с изкуствен интелект. Досега агентните инструменти за работа с големи кодови бази бяха заклещени между два икономически полюса: или платен облачен достъп с високи оперативни разходи за стотици хиляди входни токени на запитване, или скъпи локални работни станции с множество ускорители и поне 48–96 GB видеопамет. Комбинацията от силно разредени MoE модели като Inkling-2-Mini (едва 3,4B активни параметъра при 26,4B общи) и йерархична KV компресия с предсказване на вниманието доказва, че масовият клас видеокарти с 16 GB VRAM може да поеме контекст от мащаба на цяло средно по размер хранилище с код.</p>
+<p>Същественият архитектурен извод от измерванията върху RTX PRO 6000 и системите DGX Spark е, че двустепенното изнасяне не е просто компромис за спасяване на памет — то се превръща в оптимизация на пропускателната способност (memory bandwidth). При съвременните трансформатори с дълъг контекст скоростта на генериране на всяка отделна дума е строго ограничена от времето за прочитане на KV кеша от HBM или GDDR паметта. Преминаването от линеен прочит на стотици мегабайти Q8 кеш за всеки токен към четене на 2-битови K2V1 индекси плюс твърдо ограничен брой горещи редове от 4 096-слотовия LRU кеш прави цената на декодирането почти независима от дължината на историята. На практика паметта на видеокартата започва да действа като бърз L2 кеш спрямо системната RAM, точно както процесорите управляват йерархията на паметта от десетилетия.</p>
+<p>Въпреки пробива технологията носи ясни системни ограничения и инженерни компромиси, които очертават границите на приложимост през идните месеци:</p>
+<ul>
+<li><strong>Еднопотребителски фокус:</strong> Моделът разчита на висока локалност между последователни стъпки и на един потребител. При паралелно обслужване на множество заявки на сървър (high-concurrency batching) 4 096-слотовият LRU кеш за всеки слой ще се препълва, а трафикът по PCIe и нуждата от системна RAM ще нараснат пропорционално на броя активни сесии.</li>
+<li><strong>Ограничения на потребителските операционни системи:</strong> Налагането на изискването мониторът да бъде включен към вградената графика на дънната платка, за да не краде Windows 0,5–1 GiB от дискретния GPU, подчертава колко крехък е запасът от 0,5 GiB при 16-гигабайтовите карти. По-старите системи без PCIe 5.0 шина също ще усещат по-силно забавяне при прехвърлянето на слоевете и KV записите.</li>
+<li><strong>Фрагментация на екосистемата и пренос към upstream:</strong> В момента реализацията живее като временен форк със стотина комита извън основния клон на <code>llama.cpp</code>, тествана е само върху хардуер на Nvidia и поддържа ограничен кръг модели (<code>Inkling-2-Mini</code>, <code>Qwen3.8-27B</code> и <code>SenseNova-Loop-9B-AWQ</code>) [1]. Дали този подход ще се превърне в стандарт за локалния AI инференс, ще зависи от това колко бързо промените бъдат разделени и интегрирани в основния код на <code>llama.cpp</code>, както и от адаптацията им за други бекенди като Vulkan, ROCm и Apple Metal.</li>
+</ul>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">INKLING-2-MINI (500K КОНТЕКСТ): JUNIE LOCAL СРЕЩУ LLAMA.CPP         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   JUNIE LOCAL (KV OFFLOADING)   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   СТАНДАРТЕН LLAMA.CPP (Q8 KV)   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 15.5 GiB VRAM при 500K токена   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> OOM след 128K на RTX 4090 (24    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> K2V1 компресия (~2 бита/токен)  <span class="ai-frame">│</span>   GB)                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   в VRAM                          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изисква &gt;8 GiB само за 500K KV   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Prefill/Decode: 2,679 / 75.7    <span class="ai-frame">│</span>   кеш                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   tok/s (384K)                    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Не успява да побере 32K на 16 GB <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Top-1 точност: 97.8% (KL        <span class="ai-frame">│</span>   GPU                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   0.0082)                         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 28.6 GiB VRAM с пълен BF16 KV    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Terminal-Bench 2.1: 44/88       <span class="ai-frame">│</span>   кеш                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (50.0%)                         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Terminal-Bench 2.1: 40/88        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   (45.5%)                          <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Двустепенният KV offloading сваля изискванията почти           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">наполовина без загуба на качество.                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между оптимизираната версия Junie Local с двустепенен KV offloading и стандартния llama.cpp при работа с Inkling-2-Mini.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>The JetBrains Blog: <a href="https://blog.jetbrains.com/junie/2026/12/inkling-2-mini-junie-local/">Running Inkling-2-Mini with 500k context on a 16 GB GPU</a></li>
+<li>GitHub (JetBrains-Hardware): <a href="https://github.com/JetBrains-Hardware/llama.cpp/blob/inkling2-mini-500k/docs/development/kvq-algorithm.md">llama.cpp fork — inkling2-mini-500k &amp; KVQ algorithm documentation</a></li>
+<li>Hugging Face: <a href="https://huggingface.co/unsloth/Inkling-2-Mini-GGUF">Unsloth Inkling-2-Mini-GGUF (UD-Q3_K_XL quantization)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/jetbrains.html">JetBrains</a><p>JetBrains е водеща софтуерна компания, специализирана в разработването на инструменти за програмиране и среди за разработка (IDEs) като IntelliJ IDEA,...</p></li><li><a href="/pages/junie.html">Junie</a><p>Junie е интелигентен агент за разработка на софтуер, създаден от JetBrains, който помага на разработчиците в кодирането, анализа на проекти и отстраня...</p></li><li><a href="/pages/thinking-machines.html">Thinking Machines</a><p>Thinking Machines разработва съвременни компактни езикови модели с фокус върху математическото разсъждение и алгоритмичната ефективност.</p></li><li><a href="/pages/inkling-2-mini.html">Inkling 2 Mini</a><p>Inkling 2 Mini е отворен мултимодален модел от типа Mixture-of-Experts (26,4 милиарда общи параметъра и 5,4 милиарда активни), разработен от Thinking ...</p></li><li><a href="/pages/llama-cpp.html">llama.cpp</a><p>llama.</p></li><li><a href="/pages/unsloth.html">Unsloth</a><p>Софтуерна платформа и екосистема с отворен код за високоскоростно фино настройване, динамична квантизация (GGUF/MLX) и локално изпълнение на големи ез...</p></li><li><a href="/pages/kv-cache.html">KV Cache</a><p>KV Cache (Key-Value Cache) е техника за оптимизация при големите езикови модели (LLM), която съхранява изчислените състояния на предходни токени по вр...</p></li><li><a href="/pages/mixture-of-experts.html">Смес от експерти (Mixture of Experts - MoE)</a><p>Mixture of Experts (MoE) е архитектурна техника в машинното обучение, при която само подмножество от параметрите на модела („експерти“) се активира за...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/vram.html">Видеопамет (VRAM)</a><p>Високоскоростна специализирана памет върху графичните процесори (GPU), чийто капацитет и пропускателна способност определят максималния размер на тегл...</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/nvidia-dgx-spark.html">Nvidia DGX Spark</a><p>Nvidia DGX Spark е компактен настолен суперкомпютър за изкуствен интелект на Nvidia, проектиран за локално прототипиране, фино настройване и изпълнени...</p></li><li><a href="/pages/rtx-spark.html">NVIDIA RTX Spark</a><p>NVIDIA RTX Spark е продуктова линия от компактни настолни работни станции за локален изкуствен интелект, разработена от NVIDIA съвместно с водещи хард...</p></li><li><a href="/pages/qwen-3-8.html">Qwen 3.8</a><p>Qwen 3.</p></li><li><a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a><p>Бенчмарк за оценка на автономни софтуерни и терминални AI агенти при реални задачи в команден ред и работни среди.</p></li><li><a href="/pages/ai-inference.html">Инференция (AI Inference)</a><p>Инференция (Inference) в контекста на машинното обучение е процесът, при който обучен модел с изкуствен интелект използва наученото, за да направи про...</p></li><li><a href="/pages/local-ai.html">Локален ИИ (Local AI)</a><p>Локалният ИИ описва системи за изкуствен интелект, които изпълняват своите изчисления директно върху устройството на потребителя (компютър, смартфон, ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Изследователската група RuxyTrace, ръководена от Пио Боргелт, публикува на 3 декември 2026 г. експеримент, при който невронни записи от човешка вътрешна реч се подават директно ..."><title>Прехвърляне на човешки мисли директно в Qwen: какво показва експериментът на RuxyTrace - Светни.ме</title><meta property="og:title" content="Прехвърляне на човешки мисли директно в Qwen: какво показва експериментът на RuxyTrace - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Изследователската група RuxyTrace, ръководена от Пио Боргелт, публикува на 3 декември 2026 г. експеримент, при който невронни записи от човешка вътрешна реч се подават директно ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/03/ruxytrace-thought-transfer-qwen/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/03/ruxytrace-thought-transfer-qwen/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Прехвърляне на човешки мисли директно в Qwen: какво показва експериментът на RuxyTrace</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->3 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/03/ruxytrace-thought-transfer-qwen/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Изследователската група <a href="/pages/ruxytrace.html">RuxyTrace</a>, ръководена от Пио Боргелт, публикува на 3 декември 2026 г. експеримент, при който невронни записи от човешка вътрешна реч се подават директно във вътрешните слоеве на езиковия модел <a href="/pages/qwen.html">Qwen</a> без междинно преобразуване в текст [1]. Чрез обучен компактен адаптер с обем под 1% от размера на <code>Qwen2.5-7B</code> моделът успява да възпроизведе дословно 21 от 100 тихо изречени наум изречения, въпреки че текстовата заявка към него не съдържа нито една дума подсказка [1].</p>
+<p>Изследването не включва записи върху нови участници в реално време, а стъпва върху публично достъпни клинични данни от изследване в списание <em>Cell</em> от 2025 г. [2]. В него парализирани доброволци с интракортикални <a href="/pages/brain-implant.html">мозъчни импланти</a> в речевата зона на моторната кора прочитат кратки изречения, съставени от речник от 50 ежедневни думи, и ги произнасят беззвучно наум [1, 2].</p>
+<h2>Архитектура на адаптера и инжектиране в слой 18</h2>
+<p>Техническата същност на метода се състои в директното пренасяне на биологични невронни активации в латентното пространство на непроменена <a href="/pages/transformer-architecture.html">трансформър архитектура</a>. Самите тегла на <code>Qwen2.5-7B-Instruct</code> остават изцяло замразени, а мозъчният сигнал от 128 микроелектрода никога не се транскрибира до символи извън модела [1, 4].</p>
+<pre><code class="hljs language-text">+-----------------------+     +----------------------------+
+|  Вътрешна реч наум    | --&gt; | 128 имплантирани електрода |
+|  (50-думен речник)    |     | в речевата моторна кора    |
++-----------------------+     +----------------------------+
+                                            |
+                                            v
++-----------------------+     +----------------------------+
+| Qwen2.5-7B (замразен) | &lt;-- | Адаптер (&lt;1% от модела):   |
+| Инжекция в слой 18/28 |     | RNN енкодер + Cross-Attn   |
++-----------------------+     | -&gt; 40 латентни вектора     |
+            |                 +----------------------------+
+            v
++----------------------------------------------------------+
+| Текстов изход или Chain-of-Thought (връщане в слой 0)    |
++----------------------------------------------------------+</code></pre><p>Между суровите записи и езиковия модел стои лек невронен адаптер, изграден от рекурентен енкодер (RNN) и проектор с кръстосано внимание (<em>cross-attention</em>) [1]. Той компресира времевата поредица от електродните измервания в точно 40 вектора, които се инжектират директно в 18-ия от общо 28 слоя на <code>Qwen2.5-7B</code> [1].</p>
+<p>За втория изследван участник (T15) екипът прилага двуетапно обучение на адаптера: първоначално върху записи на опити за гласна реч от предходно клинично изследване в <em>New England Journal of Medicine</em> (2024 г.) [3], а впоследствие — върху данни от беззвучна вътрешна реч [1]. Целият изходен код и обучените тегла на адаптера са публикувани свободно в GitHub и в платформата <a href="/pages/hugging-face.html">Hugging Face</a> [1, 8].</p>
+<h2>Резултати при декодиране и семантична проверка</h2>
+<p>В тестовата извадка от 100 записа за участник T12 <code>Qwen2.5-7B</code> възпроизвежда <strong>21 изречения дума по дума</strong> (например кратката мисъл <em>„I need my glasses.“</em> при запис 77), а при още <strong>23 записа</strong> допуска отклонение от само една дума — общо около половината думи в корпуса са разпознати вярно [1]. Останалите 56 записа са по-далеч от оригинала, а при контролно подаване на разбъркани записи към същите заявки точните съвпадения падат до нула [1].</p>
+<p>За да проверят дали моделът действително извлича значение, а не просто налучква честотни фрази, изследователите провеждат четиривариантен семантичен тест (например съпоставяне на <em>„I need my glasses.“</em> с описанието <em>„Need visual assistance“</em>) [1]:</p>
+<ul>
+<li><strong>Qwen2.5-7B с разсъждение (T12):</strong> 62 верни от 100 опита при разрешена <a href="/pages/chain-of-thought.html">верига на разсъждение</a> (<em>Chain-of-Thought</em>) [1].</li>
+<li><strong>Qwen2.5-7B без разсъждение (T12):</strong> 25 от 100 при директен отговор — точно колкото случайното налучкване при четири опции [1].</li>
+<li><strong>Грешен запис като контрола (T12):</strong> 15 от 100 (под случайния праг, тъй като несъответстващият мозъчен сигнал активно подвежда модела към грешен избор) [1].</li>
+<li><strong>Участник T15:</strong> 26 верни от 50 теста в най-добрата конфигурация срещу едва 7 от 50 при подменени записи [1].</li>
+</ul>
+<p>Преносът не е уникален за фамилията <code>Qwen</code>. При аналогичен тест с <a href="/pages/llama.html">Llama</a> (<code>Llama-3.1-8B-Instruct</code>, инжекция в слой 16 от 32) [5] моделът разпознава верния смисъл в <strong>35 от 100</strong> случая при T12 (срещу 19 с грешен запис) и <strong>20 от 50</strong> при T15 (срещу 14 с грешен запис) [1]. Дословното изписване на цели изречения обаче се оказва значително по-трудно за <code>Llama</code> — отчетено е само 1 пълно съвпадение при T12 и 2 при T15, макар че едно от тях е същият запис <em>„I need my glasses.“</em>, декодиран успешно и от <code>Qwen</code> [1].</p>
+<h2>Защо „веригата на разсъждение“ отключва смисъла в дълбоките слоеве</h2>
+<p>Най-изненадващото методическо откритие в доклада на RuxyTrace не е самото декодиране, а ролята на дълбочината на инжектиране. Дори без да мисли гласно, <code>Qwen2.5-7B</code> успява да препише дословно 19 от 100 изречения от векторите в слой 18 — доказателство, че езиковата информация присъства отчетливо в активациите [1].</p>
+<p>Въпреки това с оставащи едва 10 слоя до изхода (слоеве 19–28) моделът не разполага с достатъчен изчислителен капацитет да съпостави декодираното изречение с абстрактно описание като <em>„Need visual assistance“</em> [1]. Когато на модела бъде позволено първо да генерира междинен блок за разсъждение, в който изписва звуковете и думите в открит текст, тези токени се подават обратно през <strong>слой 0</strong> — така всички 28 слоя обработват смисъла пълноценно и точността скача от 25% на 62% [1].</p>
+<p>Авторите потвърждават същия ефект и без никакви мозъчни данни, инжектирайки собственото вътрешно състояние на модела за дадено изречение на пет различни дълбочини при <code>Qwen2.5-7B</code> (28 слоя), <code>Llama-3.1-8B</code> (32 слоя) и <code>Qwen2.5-32B</code> (64 слоя) [1, 5, 6]:</p>
+<ul>
+<li>При инжектиране в ранните слоеве моделите отговарят правилно веднага без нужда от междинен текст [1].</li>
+<li>При инжектиране в дълбоките слоеве директната точност пада рязко до <strong>22%–30%</strong> (24% за <code>Qwen2.5-7B</code>, 22% за <code>Llama-3.1-8B</code> и 26% за <code>Qwen2.5-32B</code>), но скача до <strong>84%–100%</strong> (съответно 100%, 84% и 94%), след като моделът изпише изречението в своята верига на разсъждение [1].</li>
+</ul>
+<h2>Ограничения, доброволност и защитни механизми</h2>
+<p>Резултатите очертават ясна граница между лабораторния експеримент и хипотетичното „четене на мисли“ без съгласие. Методът изисква инвазивен <a href="/pages/bci.html">мозъчно-компютърен интерфейс</a> (хирургично имплантирани електроди), около <strong>1000 калибриращи записа</strong> от конкретния човек и активно съдействащ участник, който съзнателно формулира фрази в рамките на строгия 50-думен речник [1].</p>
+<p>Екипът тества и вградената в данните от <em>Cell</em> защита с мисловна кодова фраза (<em>„chitty chitty bang bang“</em>), която служи като превключвател за поверителност [1, 2]. Адаптерът блокира <strong>всички 33 лични записа</strong> (0 от 33 преминават през филтъра), докато успешно отключва 35 от 47 записа, съдържащи кодовата фраза [1].</p>
+<p>Сходен принцип на зависимост от съзнателното внимание се наблюдава и при по-стари неинвазивни fMRI изследвания (Tang et al., <em>Nature Neuroscience</em>, 2023) [7]: когато трима участници слушат едновременно две истории, декодерът проследява избраната история в <strong>84 от 96</strong> случая, докато игнорираният поток остава на нивото на случайния шум (5 от 96 при очаквана случайна база 6) [1, 7].</p>
+<h2>Системни, архитектурни и макроикономически последици за ИИ и невротехнологиите</h2>
+<p>Макар демонстрацията да привлича внимание със свързването на биологична мозъчна активност и трансформър, първоначалната цел на RuxyTrace е свързана изцяло с областта на <a href="/pages/ai-safety.html">безопасност на ИИ</a> [1]. В своята обичайна работа лабораторията разработва малки преносими адаптери, които да прехвърлят инструменти за одит и сигурност между различни поколения модели, без да се налага пълно преобучение при всяко ново издание [1].</p>
+<p>От архитектурна гледна точка фактът, че адаптер под 1% от размера на <code>Qwen2.5-7B</code> успява да подравни динамиката на човешката моторна кора към замразеното остатъчно пространство (<em>residual stream</em>) на голям езиков модел, показва висока степен на геометрична съвместимост на езиковите представяния. Това подсказва, че бъдещите специализирани сензорни и невропротезни модули може да се реализират като леки периферни проектори към стандартни базови модели с отворени тегла, вместо да изискват скъпо мултимодално преобучение от нула.</p>
+<p>По отношение на безопасността и надеждността на разсъждаващите модели (reasoning models) експериментът предоставя емпиричен инструмент за проверка на т.нар. скрити разсъждения (<em>unfaithful or latent Chain-of-Thought</em>) [1]. Един от основните рискове при съвременните системи е доколко моделът може да извършва сложни междинни пресмятания „скрито“ в своите вътрешни активации, без да ги отразява в текстовия си отговор. Резултатът при дълбокото инжектиране показва, че след определена граница в дълбочината на мрежата информацията може да се извлече буквално, но не и да се използва за сложен логически или семантичен извод, освен ако не бъде вербализирана обратно в входния поток на слой 0.</p>
+<p>На макроикономическо и регулаторно ниво изследването ясно разграничава клиничните речеви невропротези от спекулативните страхове за масово невронно наблюдение. Дори при директни интракортикални електроди и 50-думен речник точността на дословното възпроизвеждане е 21%, а вградените кодови ключове и селективното внимание гарантират силен потребителски контрол. Същевременно публикуването на отворени тегла и софтуер [8] ускорява академичната стандартизация на невро-интерфейсните адаптери и задава по-ясна техническа основа за бъдещите законови рамки около невронната неприкосновеност (<em>neurorights</em>) и клиничната асистивна роботика.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ДЕКОДИРАНЕ НА ВЪТРЕШНА РЕЧ В LLM (RUXYTRACE)                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Qwen2.5-7B (T12, CoT)    <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">62%               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Qwen2.5-7B (T15, CoT)    <span class="ai-frame">[</span><span class="ai-bar-mid">███████████</span><span class="ai-bar-empty">░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">52% (26/50)       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Qwen2.5-7B (точни/±1)    <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">44% (21+23)       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Llama-3.1-8B (T12)       <span class="ai-frame">[</span><span class="ai-bar-low">████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">35%               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Qwen2.5-7B (без CoT)     <span class="ai-frame">[</span><span class="ai-bar-low">██████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">25% (случайно)    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Qwen2.5-7B (грешен)      <span class="ai-frame">[</span><span class="ai-bar-low">███</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">15%               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Тестове върху участници T12 (100 записа) и T15 (50 записа) </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">при 50-думен речник.                                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на точността при семантично разпознаване и дословно декодиране на вътрешна реч в Qwen2.5-7B и Llama-3.1-8B. Източник: RuxyTrace [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://ruxytrace.com/research/thought-transfer/">RuxyTrace (Пио Боргелт) — Transferring human thoughts into Qwen, 3 декември 2026 г.</a></li>
+<li><a href="https://doi.org/10.1016/j.cell.2025.06.015">Kunz, Abramovich Krasa, Kamdar et al. — Inner speech in motor cortex and implications for speech neuroprostheses, Cell 188(17), 2025</a></li>
+<li><a href="https://doi.org/10.1056/NEJMoa2314132">Card, Wairagkar, Iacobacci et al. — An Accurate and Rapidly Calibrating Speech Neuroprosthesis, NEJM 391(7), 2024</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct">Qwen Team — Qwen2.5-7B-Instruct Model Card, Hugging Face, 2024</a></li>
+<li><a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct">Meta — Llama-3.1-8B-Instruct Model Card, Hugging Face, 2024</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen2.5-32B-Instruct">Qwen Team — Qwen2.5-32B-Instruct Model Card, Hugging Face, 2024</a></li>
+<li><a href="https://doi.org/10.1038/s41593-023-01304-9">Tang, LeBel, Jain, Huth — Semantic reconstruction of continuous language from non-invasive brain recordings, Nature Neuroscience 26, 2023</a></li>
+<li><a href="https://github.com/pioborgelt/thought-transfer">Pio Borgelt — thought-transfer (код и тегла в GitHub), 2026</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ruxytrace.html">RuxyTrace</a><p>Изследователска група за интерпретируемост и безопасност на изкуствения интелект, разработваща адаптери за пренос на вътрешни представяния между модел...</p></li><li><a href="/pages/qwen.html">Qwen</a><p>Qwen (Tongyi Qianwen) е фамилия от големи езикови модели и мултимодални системи с изкуствен интелект, разработени от подразделението за облачни услуги...</p></li><li><a href="/pages/llama.html">Серията Llama</a><p>Llama (Large Language Model Meta AI) е серията модели с отворени тегла на компанията Meta.</p></li><li><a href="/pages/bci.html">Интерфейс мозък-компютър (Brain-Computer Interface / BCI)</a><p>Интерфейсът мозък-компютър (BCI) е директен комуникационен път между електрическата активност на човешкия мозък и външно изчислително устройство.</p></li><li><a href="/pages/brain-implant.html">Мозъчен имплант (Brain Implant)</a><p>Мозъчният имплант е технологично устройство, което се поставя хирургично на повърхността на мозъка или в неговия кортекс.</p></li><li><a href="/pages/chain-of-thought.html">Chain of Thought (CoT)</a><p>Chain of Thought (CoT) или „верига от мисли“ е техника в изкуствения интелект, която позволява на големите езикови модели (LLM) да решават сложни зада...</p></li><li><a href="/pages/ai-safety.html">Безопасност на ИИ (AI Safety)</a><p>Безопасността на изкуствения интелект е мултидисциплинарна област, фокусирана върху предотвратяването на вредни или непредвидени последици от развитие...</p></li><li><a href="/pages/transformer-architecture.html">Трансформър архитектура (Transformer Architecture)</a><p>Трансформър архитектурата е фундаментална невронна архитектура, въведена през 2017 г.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

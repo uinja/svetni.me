@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Изследователският институт Ai2 (Allen Institute for AI) представи Molmo 3 — ново семейство отворени визуално-езикови модели във варианти с 4 милиарда (4B) и 8 милиарда (..."><title>Molmo 3: Отворени визуално-езикови модели с 3D възприятие и пространствено разсъждение - Светни.ме</title><meta property="og:title" content="Molmo 3: Отворени визуално-езикови модели с 3D възприятие и пространствено разсъждение - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Изследователският институт Ai2 (Allen Institute for AI) представи Molmo 3 — ново семейство отворени визуално-езикови модели във варианти с 4 милиарда (4B) и 8 милиарда (..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/03/ai2-molmo-3-3d-spatial-vision-language-model/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/03/ai2-molmo-3-3d-spatial-vision-language-model/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Molmo 3: Отворени визуално-езикови модели с 3D възприятие и пространствено разсъждение</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->3 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/03/ai2-molmo-3-3d-spatial-vision-language-model/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Изследователският институт <a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a> представи <a href="/pages/molmo-3.html">Molmo 3</a> — ново семейство отворени <a href="/pages/vision-language-models.html">визуално-езикови модели</a> във варианти с 4 милиарда (4B) и 8 милиарда (8B) параметъра, публикувани с отворени тегла, данни за обучение и програмен код в <a href="/pages/hugging-face.html">Hugging Face</a> [1][3][4]. Изданието представлява четвъртия и финален компонент от инициативата „Beyond the Model“ на Ai2 и цели да преодолее едно от ключовите ограничения на съвременните мултимодални системи: способността не само да описват съдържанието на дадено изображение, но и да разбират неговата триизмерна геометрия в пространството [1].</p>
+<p>Стандартните визуално-езикови модели често се справят добре с разпознаването на обекти в равнината, но срещат затруднения при определянето на разстоянието до даден предмет, ориентацията на повърхностите или видимостта на конкретна точка от различен ъгъл на камерата [1]. Тези дефицити ограничават прякото им приложение в области като <a href="/pages/robotics.html">роботиката</a>, добавената реалност и <a href="/pages/3d-reconstruction.html">3D реконструкцията</a>. Molmo 3 обединява оценка на дълбочината, определяне на повърхностни нормали, многоизгледно проследяване и пространствено разсъждение в единен модел, като същевременно запазва общите възможности на предшественика си Molmo 2 за анализ на изображения и видео [1].</p>
+<h2>Архитектура: посочване чрез внимание и нативно сегментиране</h2>
+<p>Вместо да генерира пространствени координати под формата на обикновен текст, Molmo 3 надгражда архитектурата за посочване чрез механизъм на внимание (attention-based pointing) от MolmoPoint [1]. Моделът използва специализирани токени, които директно адресират местоположения в изображението. По данни на Ai2 замяната на специализираната глава за посочване с текстово генериране на координати води до измерим спад в точността [1].</p>
+<p>Архитектурата е разширена и с вградена поддръжка за сегментиране на обекти без нужда от външен специализиран модел [1]. Специален токен за маска споделя компоненти с главата за посочване, генерира заявки (queries), които се оценяват спрямо визуалните характеристики на изображението в множество мащаби, и преминава през олекотен етап на прецизиране за изостряне или изглаждане на границите на маската [1]. Допълнително системата може да приема карти на дълбочината като входен сигнал и да оценява вероятността търсеният обект действително да присъства в сцената, позволявайки на потребителите да регулират прага на увереност за отказ [1].</p>
+<pre><code class="hljs language-text">+----------------------------------------------------------------------+
+|                ДВУЕТАПНА АРХИТЕКТУРА НА MOLMO 3 (4B / 8B)            |
++----------------------------------------------------------------------+
+|  Вход: RGB изображение / Видео / Много изгледи (+ карта за дълбочина)|
+|                                |                                     |
+|                                v                                     |
+|  +----------------------------------------------------------------+  |
+|  | Езиково-визуално ядро (Етап 1: изображения; Етап 2: видео/3D)  |  |
+|  +----------------------------------------------------------------+  |
+|        |                       |                        |            |
+|        v                       v                        v            |
+|  +------------+      +--------------------+     +-----------------+  |
+|  | Токен за   |-----&gt;| Споделена глава за |     | Текстов изход   |  |
+|  | посочване  |      | маска (multi-scale)|     | (3D QA, кутии,  |  |
+|  +------------+      +--------------------+     |  отказ/праг)    |  |
+|        |                       |                +-----------------+  |
+|        v                       v                                     |
+|  2D/3D координати      Рафинирана маска                              |
+|  и многоизгледни       за сегментиране                               |
+|  съответствия                                                        |
++----------------------------------------------------------------------+</code></pre><p>Обучението на вариантите 4B и 8B протича в два последователни етапа върху общо 22,32 милиона уникални обучителни примера [1]. Първият етап изгражда базови умения върху статични изображения, а вторият въвежда видео и многоизгледни входове, комбинирайки данните за фино настройване на Molmo 2 с нови геометрични, пространствени и роботехнически примери [1].</p>
+<h2>Създаване на 11 нови набора от данни и 2D-към-3D аугментация</h2>
+<p>Липсата на единни и широкообхватни 3D данни извън тесни домейни като интериорни сцени и автономно шофиране налага изграждането на 11 нови набора от данни чрез комбинация от човешко анотиране, синтетично генериране и геометрична верификация [1]:</p>
+<ul>
+<li><strong>DepthPoints, NormPoints и MultiViewPoints:</strong> За да извлече надеждни етикети от непълни или шумни 3D източници, екипът прилага точкова геометрична проверка върху повече от 30 изходни корпуса, включващи RGB-D, <a href="/pages/lidar.html">LiDAR</a>, <a href="/pages/slam.html">SLAM</a>, стерео видео, роботика и симулации [1]. Всеки точков пример се валидира чрез локални измервания на дълбочината, калибрирани наблюдения от множество камери и съгласие между независими оценители, което свежда медианната ъглова грешка на приетите повърхностни нормали до едва 0,79° спрямо лазерни сканирания [1].</li>
+<li><strong>DoPoints (инструкции с точки и посока на движение):</strong> Свързва стъпкови инструкции с конкретни места за захващане и четири типа действия (задържане, движение в равнината, натиск навътре, издърпване навън) [1]. Визуално-езиков модел предлага стъпките, 552 човешки анотатори маркират точките и посоките (24 000 рендера със 75 000 точки и 23 000 кадри от задачи с 66 000 точки), след което модел проверява съответствието, а човек разрешава спорните случаи [1].</li>
+<li><strong>Molmo3-SR (пространствено разсъждение):</strong> Въпроси за разстояние, перспектива, видимост, планиране и траектории, при които числовите факти се изчисляват директно от геометрията на парсираните 3D сцени, а езиков модел само ги формулира на естествен език — подход, който гарантира геометрична вярност на отговорите [1].</li>
+</ul>
+<p>За да пренесе триизмерното разбиране върху по-широко визуално разнообразие, Ai2 разработва метод за 2D-към-3D аугментация: към стандартните 2D примери за локализиране се добавят фиктивни (placeholder) 3D стойности, които се изключват от функцията на загубата (training loss) по време на обучение [1]. Така моделът усвоява богатото семантично разпознаване от 2D данните и метричните 3D свойства от геометричните примери едновременно. Премахването на тази техника в контролиран експеримент понижава резултата при 3D детекция по текстово описание от 67,7 на 48,0 F1 [1].</p>
+<h2>Оценка на 3D възприятието, сегментирането и роботиката</h2>
+<p>В проведените от Ai2 сравнения с настроени подкани и режими на разсъждение за конкурентите, Molmo 3 изпреварва значително по-големи затворени и отворени модели в задачите за геометрия на сцената и пространствено съответствие [1]:</p>
+<ul>
+<li><strong>Дълбочина и разстояния:</strong> На теста Depth-Eval (дял на оценките в рамките на коефициент 1,25 от референтната дълбочина, усреднено през 17 набора от данни) Molmo 3 8B постига 83,0 точки срещу 62,0 за <a href="/pages/gemini-4-argon.html">Gemini 4 Argon</a> [1]. На RefDepth-Eval по-малкият Molmo 3 4B записва 79,9 F1 при 64,1 за Gemini 4 Argon, а на Distance-Eval (3D разстояние между две точки) Molmo 3 4B достига 77,3% и 8B — 76,0%, спрямо 58,3% за Gemini 4 Argon и 55,2% за <a href="/pages/gpt-6-astra.html">GPT-6 Astra</a> [1].</li>
+<li><strong>Повърхностни нормали и отказ при неопределеност:</strong> На NYUv2 Molmo 3 8B постига 67,8% точност в границите на 11,25° (срещу 55,9% за Gemini 4 Argon) [1]. На по-широкия тест Normal-Eval (отговорими точки) моделът достига 74,7%, изпреварвайки специализирания модел Metric3D v2 (72,4%), GPT-6 Astra (56,7%), Gemini 4 Argon (56,6%) и <a href="/pages/qwen-3-8.html">Qwen3.8-27B</a> (23,4%) [1]. Върху пълния тест, включващ точки без дефинирана повърхност като небе, преднината нараства до 75,4% срещу 70,6% за Metric3D v2, тъй като Molmo 3 8B отказва 88,2% от неотговоримите точки [1].</li>
+<li><strong>Многоизгледно посочване и сегментиране:</strong> На 2D MVP-Eval Molmo 3 8B отбелязва 83,0 (срещу 68,2 за GPT-6 Astra и 63,7 за Gemini 4 Argon), а на 3D MVP-Eval — 66,6 срещу 12,3 за най-добрия затворен модел в теста (GPT-6 Astra) [1]. На CrossPoint 8B постига 90,1% при 92,2% за Gemini 4 Argon [1]. При текстово посочване на PixMoPoints-Eval2 Molmo 3 8B постига 86,8 F1 (между 83,4 за GPT-6 Astra и 89,0 за Gemini 4 Argon), а при сегментиране — 68,7 mIoU (срещу 69,5 за Gemini 4 Argon и 53,5 за SAM 3) [1]. На SACo/Gold моделът води сред отворените визуално-езикови модели с 84,0 mIoU, макар специализираният SAM 3 да запазва предимство с 92,2 mIoU, а фино настроен Molmo 3 4B постига водещите 75,2 gIoU на gRefCOCO [1].</li>
+<li><strong>Пространствено разсъждение и <a href="/pages/embodied-ai.html">въплътен ИИ</a>:</strong> Усреднено през седем теста за пространствено разсъждение Molmo 3 4B достига 64,5 точки срещу 55,1 за много по-големия Qwen3.8-27B [1]. Използван като гръбнак на политика за зрение-език-действие (VLA) в роботиката, 4B вариантът постига 98,2% успеваемост на LIBERO и 86,2% на LIBERO-Plus (на нивото на Qwen), но печели ясно при по-трудни пространствени условия: 28,7% на RoboTwin 2.0 Hard срещу 16,3% за <a href="/pages/qwen3-5.html">Qwen3.5-4B</a> и 62,8% на RoboSPA-Spatial при 58,0% за конкурента [1].</li>
+</ul>
+<p>За разлика от много тясно специализирани модели, тези постижения не идват за сметка на общото визуално разбиране — средните показатели на Molmo 3 остават почти идентични с тези на Molmo 2 при визуални и видео въпроси и проследяване, с леко отстъпление единствено при много дълги видеа поради пропускането на дългоконтекстно дообучение и премахването на двупосочното внимание между кадрите с цел икономия на изчисления [1]. Екосистемата включва и готова интеграция за изпълнение във <a href="/pages/vllm.html">vLLM</a>, поддържаща специализираните глави за посочване и сегментиране [1].</p>
+<h2>Системни, архитектурни и икономически последици за въплътения ИИ</h2>
+<p>Публикуването на Molmo 3 разкрива три дългосрочни измествания в архитектурата и икономиката на приложния изкуствен интелект. На първо място, резултатите поставят под въпрос доминиращата през последните години хипотеза, че пространствената компетентност ще възникне спонтанно от простото мащабиране на броя параметри и общото уеб обучение. Компактен модел с 4 милиарда или 8 милиарда параметъра, снабден със специализирани глави за посочване и маски, последователно надминава многократно по-големи затворени и отворени модели в метричната 3D геометрия — най-ярко при 3D многоизгледното съответствие (66,6 срещу 12,3 точки) [1]. Това показва, че репрезентацията на изхода има решаващо значение: заставянето на авторегресивен езиков модел да „изписва“ триизмерни координати като текстови токени внася излишно преобразуване и грешки в точността, които специализираната архитектура отстранява директно в пространството на визуалните признаци.</p>
+<p>На второ място, истинското конкурентно предимство при физическия и въплътения ИИ се измества от суровия обем текст и снимки от интернет към инженерно верифицирани геометрични данни. Комбинирането на автоматизирана точкова проверка през LiDAR, SLAM и стерео сензори с маскираната 2D-към-3D загуба решава един от най-скъпите проблеми в обучението на роботи и системи за добавена реалност: как моделът да научи богатата семантика на човешкия език от евтините 2D данни, без да губи физическата метрика на реалния свят [1]. Същевременно въвеждането на калибриран праг за отказ — демонстрирано чрез 88,2% отхвърляне на неопределени точки като небе в Normal-Eval — маркира важна стъпка към надеждност в реални условия, където плътните геометрични оценители неизбежно халюцинират повърхности и разстояния [1].</p>
+<p>В икономически план наличието на отворени тегла, обучителен код, 11 набора от данни, 11 оценъчни теста и поддръжка за vLLM в класа 4B–8B снижава радикално бариерата за разработка на локални и периферни системи (edge AI) [1]. Индустриалните екипи в роботиката, складовата автоматизация и пространствените интерфейси вече не са принудени да избират между скъпи облачни API заявки с висока латентност и тромави каскади от отделни модели за разпознаване, сегментиране и оценка на дълбочината. Стойността в сектора все по-ясно ще се концентрира не в самото притежание на базов мултимодален модел, а в специфичното следтренировъчно адаптиране (post-training) и затварянето на цикъла между 3D възприятието, планирането и физическото действие.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MOLMO 3 8B СРЕЩУ ЗАТВОРЕНИ МОДЕЛИ (3D И ГЕОМЕТРИЯ)                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Depth: Molmo 3 8B        <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">83.0              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Depth: Gemini 4 Argon    <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">62.0              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Normal: Molmo 3 8B       <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">74.7%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Normal: GPT-6 Astra      <span class="ai-frame">[</span><span class="ai-bar-mid">████████████</span><span class="ai-bar-empty">░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">56.7%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Dist: Molmo 3 8B         <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">76.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Dist: Gemini 4 Argon     <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">58.3%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  2D MVP: Molmo 3 8B       <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">83.0              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  2D MVP: GPT-6 Astra      <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">68.2              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  3D MVP: Molmo 3 8B       <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">66.6              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  3D MVP: GPT-6 Astra      <span class="ai-frame">[</span><span class="ai-bar-low">███</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">12.3              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: По-високите стойности са по-добри (Ai2 / Hugging Face,     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">2026).                                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на Molmo 3 8B спрямо водещи затворени модели в тестове за дълбочина, повърхностни нормали, 3D разстояния и многоизгледно съответствие. Източник: Ai2 / Hugging Face.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/allenai/molmo3">Molmo 3: Bringing 3D understanding and grounding to an open vision-language model — Hugging Face Blog / Ai2</a></li>
+<li><a href="https://allenai.org/papers/molmo3">Molmo 3 Technical Report — Allen Institute for AI</a></li>
+<li><a href="https://huggingface.co/collections/allenai/molmo3">Molmo 3 Models and Data Collection — Hugging Face</a></li>
+<li><a href="https://github.com/allenai/molmo3">Molmo 3 Official Training and Inference Code — GitHub</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a><p>Нестопански изследователски институт за изкуствен интелект, създаден от Пол Алън, фокусиран върху отворени модели, набори от данни и научни изследвани...</p></li><li><a href="/pages/molmo-3.html">Molmo 3</a><p>Семейство отворени визуално-езикови модели (4B и 8B) на Ai2 за триизмерно възприятие, сегментиране и въплътено разсъждение.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/vision-language-models.html">Визуално-езикови модели (VLM)</a><p>Визуално-езиковите модели (Vision-Language Models, VLM) са мултимодални невронни мрежи, които съвместно обработват изображения и текст.</p></li><li><a href="/pages/embodied-ai.html">Физически въплътен изкуствен интелект</a><p>Физически въплътеният изкуствен интелект (Embodied AI) е клон от развитието на изкуствения интелект, който се фокусира върху ИИ системи, притежаващи ф...</p></li><li><a href="/pages/robotics.html">Роботика</a><p>Роботиката е интердисциплинарна област от науката и инженерството, фокусирана върху проектирането, изграждането и използването на роботи.</p></li><li><a href="/pages/3d-reconstruction.html">Триизмерна пространствена реконструкция (3D Reconstruction)</a><p>Триизмерната пространствена реконструкция (3D Reconstruction) е процес на извличане на триизмерната геометрия и текстура на физически обекти и простра...</p></li><li><a href="/pages/gemini-4-argon.html">Gemini 4 Argon</a><p>Gemini 4 Argon е флагмански мултимодален модел на Google DeepMind, проектиран за високоефективно изпълнение на инженерни, аналитични и програмни задач...</p></li><li><a href="/pages/gpt-6-astra.html">GPT-6 Astra</a><p>GPT-6 Astra е вътрешен специализиран модел на OpenAI, разработен за автономно решаване на сложни инженерни задачи, физически дизайн и интеграция на ел...</p></li><li><a href="/pages/qwen-3-8.html">Qwen 3.8</a><p>Qwen 3.</p></li><li><a href="/pages/qwen3-5.html">Qwen3.5</a><p>Мултимодален базов модел от семейството Qwen, обработващ изображения и текст, използван като основа за визуални уеб агенти като MolmoWeb 2.</p></li><li><a href="/pages/lidar.html">LiDAR</a><p>LiDAR (Light Detection and Ranging) е оптична технология за дистанционно измерване, която определя разстоянието до обекти чрез осветяването им с лазер...</p></li><li><a href="/pages/slam.html">Едновременна локализация и картографиране (SLAM)</a><p>Едновременната локализация и картографиране (SLAM - Simultaneous Localization and Mapping) е изчислителна задача за изграждане на карта на непозната с...</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Databricks
+Инженерният екип на Databricks публикува подробен технически анализ [1], показващ как премахването на скрито протоколно ограничение в мрежата за доставка на модели (Model Deliver..."><title>Как Databricks ускори доставката на терабайтови LLM модели над 50 пъти - Светни.ме</title><meta property="og:title" content="Как Databricks ускори доставката на терабайтови LLM модели над 50 пъти - Светни.ме"><meta property="og:description" content="Снимка: Databricks
+Инженерният екип на Databricks публикува подробен технически анализ [1], показващ как премахването на скрито протоколно ограничение в мрежата за доставка на модели (Model Deliver..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/03/databricks-terabyte-llm-models-50x-faster/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/03/databricks-terabyte-llm-models-50x-faster/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как Databricks ускори доставката на терабайтови LLM модели над 50 пъти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->3 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/03/databricks-terabyte-llm-models-50x-faster/hero.png" alt=""><br><small>Снимка: Databricks</small></p>
+<p>Инженерният екип на <a href="/pages/databricks.html">Databricks</a> публикува подробен технически анализ [1], показващ как премахването на скрито протоколно ограничение в мрежата за доставка на модели (Model Delivery Network) на Databricks Artifact Registry е ускорило качването на терабайтови езикови модели над 50 пъти и глобалната им репликация близо 20 пъти. В среда, в която <a href="/pages/databricks-unity-gateway.html">Databricks Unity Gateway</a> обслужва над 125 трилиона токена годишно за водещи модели като Kimi, <a href="/pages/glm.html">GLM</a> и <a href="/pages/qwen.html">Qwen</a>, теглата на модели с размер над един терабайт — като <a href="/pages/kimi-k3.html">Kimi-K3</a> с обем 1,56 TB — на практика не можеха да бъдат доставени навреме чрез досегашния конвейер.</p>
+<p>Проблемът не се е криел в липсата на мрежова пропускателна способност, изчислителна мощност или дискова скорост, а в стандартното поведение на протокола <a href="/pages/http-2.html">HTTP/2</a>. Чрез мултиплексиране на всички паралелни трансфери върху една-единствена TCP връзка общият прозорец за контрол на потока (flow-control window) е ограничавал скоростта до около 15 MB/s. Преходът към отделни връзки чрез HTTP/1.1 и паралелно копиране на файлове е вдигнал скоростта до 600–800 MB/s при качване, съкращавайки доставката на Kimi-K3 от прогнозирана цяла седмица до около три часа в световен мащаб [1].</p>
+<h2>Трите етапа до продукция и кризата с терабайтовите модели</h2>
+<p>Преди да започне да обработва потребителски заявки за <a href="/pages/llm-inference.html">инференция на големи езикови модели</a>, всеки нов модел в инфраструктурата на Databricks преминава през три последователни етапа на разпространение [1]:</p>
+<ol>
+<li><strong>Качване (Upload):</strong> Теглата на модела се качват еднократно в централния „лидерен“ регион на Databricks Artifact Registry.</li>
+<li><strong>Репликация (Replication):</strong> Регистърът разпространява артефактите от централния възел към всички обслужващи облачни региони по света.</li>
+<li><strong>Изтегляне при стартиране (Runtime download):</strong> При пускане на нов изчислителен възел с графични процесори той изтегля локално модела и го зарежда в паметта.</li>
+</ol>
+<p>Докато третият етап вече е бил силно оптимизиран чрез технологията за ускоряване на контейнери и специализирания „бърз изтегляч“ (<em>fast puller</em>) [2], първите два етапа са се превърнали в критично тясно място с нарастването на моделите над границата от 500–600 GB. По данни на авторите Тиан Оуян, Джеймс Скот и Синди Зоу качването на Kimi-K2.7 (600 GB) е отнемало над 12 часа, а глобалната му репликация — около три дни, тъй като продължителните междурегионални трансфери периодично са прекъсвали и са се рестартирали [1]. При Kimi-K3 (1,56 TB), състоящ се от над сто големи файла, старата архитектура е прогнозирала около 30 часа само за първоначалното качване и близо седем дни за достигане до всички региони — темп, който прави пускането на модел в „ден нула“ невъзможен и блокира рутинни операции като валидиране на нови контролни точки (checkpoints) или пускане на корекции.</p>
+<h2>Диагностика с ИИ агенти: къде изчезна пропускателната способност</h2>
+<p>За да локализира причината за ниската скорост от ~15 MB/s, екипът е използвал ИИ агенти за автоматизирано провеждане на бенчмаркове, инструментиране на конвейера и систематично тестване на хипотези [1]. Последователната проверка на всеки компонент е отхвърлила обичайните заподозрени:</p>
+<ul>
+<li><strong>Междурегионална мрежа:</strong> Разполагала е със значителен свободен капацитет.</li>
+<li><strong>Обектно съхранение (Object Storage):</strong> Приемащата страна е можела да записва данни много по-бързо, отколкото клиентът ги е изпращал.</li>
+<li><strong>Локални ресурси (CPU, RAM, диск):</strong> Натоварването им е оставало далеч под прага на насищане.</li>
+</ul>
+<p>Решаващата улика се появява при опит за мащабиране на паралелизма: увеличаването на броя едновременни трансфери по HTTP/2 изобщо не променя скоростта, която остава закотвена около 15 MB/s [1]. Едва при измерване на скоростта на отделна връзка и тестово превключване на клиента към HTTP/1.1 пропускателната способност рязко скача над 200 MB/s. Оказва се, че една-единствена връзка достига таван от 17–18 MB/s, но разпределянето на трансферите по независими връзки мащабира скоростта почти линейно.</p>
+<p>На етапа на репликация проблемът е бил усложнен допълнително: за всеки модел се е стартирала единична задача, която копира над стоте файла на Kimi-K3 <strong>последователно</strong>, един по един, отново през една споделена HTTP/2 връзка. При временни мрежови грешки трансферът на съответния файл се е нулирал, удължавайки процеса до дни [1].</p>
+<h2>Архитектурният капан на HTTP/2 и преходът към паралелизъм</h2>
+<p>Протоколът HTTP/2 е проектиран да решава специфичен проблем на съвременния уеб и микросървисните комуникации: да пренася множество малки, краткотрайни заявки върху една повторно използвана TCP връзка, елиминирайки разходите за многократно установяване на сесии. Същият механизъм обаче се оказва контрапродуктивен при масови междурегионални трансфери на гигабайтови и терабайтови блокове.</p>
+<p>Всяка HTTP/2 връзка разполага с единен прозорец за контрол на потока (<em>flow-control window</em>) — лимит колко непотвърдени данни могат да бъдат в движение (<em>in flight</em>), преди получателят да върне потвърждение. При големи географски разстояния между регионите и високо времезакъснение (RTT) именно този прозорец, а не физическата мрежа, определя максималната пропускателна способност. Когато десетки паралелни нишки в приложението споделят една HTTP/2 връзка, те просто се конкурират за един и същи тесен прозорец.</p>
+<pre><code class="hljs language-text">ПРЕДИ: Една HTTP/2 връзка (общ прозорец за контрол на потока)
++----------------+     мултиплексиране     +-----------------------+
+| Паралелни      | ===[ 1 TCP връзка ]===&gt; | Прозорецът ограничава |
+| части / файлове|     ~15-18 MB/s макс    | потока при висок RTT  |
++----------------+                         +-----------------------+
+
+СЕГА: HTTP/1.1 + пул от работни процеси (независими прозорци)
++----------------+     връзка #1 + голям прозорец     +------------+
+| Файл / част 1  | ---------------------------------&gt; |            |
+| Файл / част 2  | --- връзка #2 + голям прозорец --&gt; |  Приемащ   |
+| Файл / част N  | --- връзка #N + голям прозорец --&gt; |  регистър  |
++----------------+     до 600-800 MB/s общо           +------------+</code></pre><p>Решението на Databricks комбинира четири целенасочени промени [1]:</p>
+<ul>
+<li><strong>Превключване на клиента към HTTP/1.1:</strong> Тъй като HTTP/1.1 не налага мултиплексиране в една връзка, всеки паралелен трансфер автоматично получава собствен TCP канал и самостоятелен прозорец за контрол на потока.</li>
+<li><strong>Пул от работни процеси (Worker Pool) за репликация:</strong> Вместо последователно копиране файл по файл, отделни работници копират файловете на модела паралелно, всеки през собствена връзка.</li>
+<li><strong>По-големи трансферни парчета (chunks):</strong> Намалява режийните разходи за всяка отделна заявка към облачното обектно съхранение.</li>
+<li><strong>По-голям сървърен прозорец за контрол на потока:</strong> Позволява на всяка отделна връзка да поддържа значително по-голям обем данни в движение между отдалечени региони.</li>
+</ul>
+<h2>Резултати и следващото структурно ограничение на OCI</h2>
+<p>Комбинацията от тези промени не само ускорява конвейера десетократно, но и премахва прекъсванията и повторните опити (<em>retries</em>), които преди са удължавали трансферите с дни [1].</p>
+<table>
+<thead>
+<tr>
+<th>Модел</th>
+<th>Размер</th>
+<th>Качване (преди -&gt; след)</th>
+<th>Репликация 1 регион / всички региони (преди -&gt; след)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kimi-K2.7</td>
+<td>600 GB</td>
+<td><del>12 ч -&gt; 14 мин (</del>50x)</td>
+<td>8 ч 52 мин / <del>3 дни -&gt; 26 мин / 70 мин (</del>20x)</td>
+</tr>
+<tr>
+<td>Kimi-K3</td>
+<td>1,56 TB</td>
+<td><del>30 ч -&gt; 32 мин (</del>55x)</td>
+<td><del>27 ч / ~7 дни (прогноза) -&gt; ~1,5 ч / 3 ч (</del>18x)</td>
+</tr>
+</tbody></table>
+<p>При качване скоростта нараства от около 15 MB/s до <strong>600–800 MB/s</strong>, а при междурегионална репликация — от 18 MB/s до <strong>340–420 MB/s</strong> [1]. Така модел от мащаба на Kimi-K3 може да бъде качен за малко над половин час и да влезе в глобална продукция в рамките на същия ден.</p>
+<p>Въпреки скока до 800 MB/s екипът отчита, че физическата мрежова инфраструктура все още позволява повече. Оставащото ограничение вече не е транспортно, а архитектурно и произтича от стандарта <a href="/pages/oci.html">Open Container Initiative (OCI)</a> [1]. Тъй като OCI регистрите са адресируеми по съдържание (<em>content-addressed</em>) — всеки обект се идентифицира чрез криптографски хеш (digest) на байтовете си — всеки байт на модела трябва да премине последователно през сървъра на регистъра, за да бъде изчислена контролната сума. Това превръща самия сървър на регистъра в проходна точка в пътя на данните.</p>
+<p>За следващата фаза на оптимизация Databricks проучва два подхода за изнасяне на регистъра извън тежкия поток на данните: <strong>директно качване към обектното съхранение</strong> (чрез краткотрайни URL адреси с предварително заключена контролна сума, при което регистърът записва само метаданните) и <strong>облачно-нативно копиране</strong> (<em>cloud-native copy</em>), при което за репликация в рамките на един и същ облачен доставчик файловете се копират директно от сървър на сървър в самото хранилище [1].</p>
+<h2>Системни, архитектурни и икономически последици за мащабната ИИ инфраструктура</h2>
+<p>Случаят с Model Delivery Network на Databricks илюстрира по-широка структурна промяна в облачното инженерство: при преминаването от софтуерни микросървиси (десетки мегабайти) към гранични ИИ модели (над един терабайт), класическите инфраструктурни компоненти и протоколни настройки започват да се държат непредсказуемо.</p>
+<p>Първият системен извод засяга <strong>невидимата цена на протоколните подразбирания</strong>. В съвременните екосистеми (Go, Rust, gRPC, стандартни облачни SDK библиотеки) HTTP/2 често се активира автоматично като безусловно по-модерния избор. При трансфери на данни над широки мрежи с висока латентност (WAN) обаче произведението на честотната лента и закъснението (Bandwidth-Delay Product, BDP) изисква големи буфери и множество независими TCP потоци, за да се запълни каналът. Фактът, че връщане към по-стария HTTP/1.1 дава петдесетократно ускорение, напомня, че оптимизациите за ниска латентност при хиляди малки RPC заявки директно противоречат на нуждите при насищане на канала за масивни тегла на невронни мрежи. В средносрочен план е вероятно специализираните регистри за ИИ модели да се ориентират към протоколи като HTTP/3 (QUIC) с агресивно тунинговани прозорци на поток или към многопоточни трансфери директно върху обектно съхранение.</p>
+<p>Вторият аспект е <strong>еволюцията на OCI стандартите извън контейнерната им роля</strong>. Контейнерните регистри бяха създадени за слоеве от операционни системи и приложения, където дедупликацията по хеш и централизираното валидиране през регистъра носят висока стойност при умерен обем данни. Когато обаче един „образ“ съдържа стотици файлове с тегла в формат <code>safetensors</code> с общ размер от 1,5 до няколко терабайта, прокарването на целия трафик през централен прокси сървър за изчисляване на SHA-256 хешове е икономически и производително неизгодно. Преходът към архитектури, разделящи контролната равнина (<em>control plane</em> — метаданни и авторизация в регистъра) от равнината на данните (<em>data plane</em> — директни трансфери S3/GCS/Azure Blob с апаратно или сървърно пресметнати контролни суми), се превръща в стандартна необходимост за всяка голяма платформа за ИИ обслужване.</p>
+<p>Третият извод засяга <strong>методологията на производителното инженерство и ролята на ИИ агентите</strong>. Databricks изрично подчертава, че използването на автономни кодиращи агенти за провеждане на серията бенчмаркове, добавяне на инструментация и пресяване на конфигурации е ускорило разследването драматично [1]. Диагностиката на тесни места в разпределени системи традиционно отнема седмици на старши инженери заради монотонната работа по изолиране на променливи (мрежа, диск, памет, процесор, протокол). Прехвърлянето на този експериментален цикъл към ИИ агенти променя икономиката на системната оптимизация — екипите могат да проверяват десетки хипотези в рамките на часове, откривайки скрити дефекти в конфигурации по подразбиране, които в бързо развиващи се продукти често остават недокоснати години наред.</p>
+<p>Накрая, в <strong>конкурентен и макроикономически план</strong>, скоростта на доставка на моделите директно определя бизнес стойността на облачните шлюзове за инференция. Когато лабораториите пускат нови версии на модели като Kimi, Qwen или GLM на интервали от седмици, разликата между 7 дни и 3 часа за глобално разгръщане означава разлика между пропускане на първоначалната вълна от потребителски интерес и моментално привличане на корпоративния трафик в „ден нула“. По-бързият и предвидим конвейер намалява и скритите разходи за престой на скъпи GPU клъстери, които иначе изчакват репликацията на новите тегла по регионите, за да започнат да генерират приходи.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРОПУСКАТЕЛНА СПОСОБНОСТ НА MODEL DELIVERY NETWORK                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Качване HTTP/2 (преди)   <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">~15 MB/s          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Качване HTTP/1.1 (сега)  <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████████</span><span class="ai-bar-empty"></span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">600-800 MB/s      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Репликация 1 поток       <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">18 MB/s           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Репликация пул (сега)    <span class="ai-frame">[</span><span class="ai-bar-mid">████████████</span><span class="ai-bar-empty">░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">340-420 MB/s      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Kimi-K3 (1.56 TB): качване от ~30 ч до 32 мин (~55x);      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">глобално до ~3 ч                                                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на пропускателната способност при качване и междурегионална репликация на големи LLM модели преди и след оптимизациите в Databricks Artifact Registry.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.databricks.com/blog/how-we-ship-terabyte-llm-models-50x-faster">Databricks: How we ship terabyte LLM models 50x faster</a> — Tian Ouyang, James Scott, Cindy Zou, 2 декември 2026 г.</li>
+<li><a href="https://www.databricks.com/blog/how-superhuman-and-databricks-built-200k-qps-inference-platform-together">Databricks: How Superhuman and Databricks built a 200K QPS inference platform together</a> — референция за технологията за бързо изтегляне при стартиране (<em>fast puller</em>) в инфраструктурата на Databricks.</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li><li><a href="/pages/databricks-unity-gateway.html">Databricks Unity Gateway</a><p>Корпоративен шлюз за управление, маршрутизация и обслужване на гранични езикови модели (LLM) в инфраструктурата на Databricks.</p></li><li><a href="/pages/kimi-k3.html">Kimi K3</a><p>Kimi K3 е модел с изкуствен интелект, разработен от китайската компания Moonshot AI.</p></li><li><a href="/pages/glm.html">GLM (Zhipu AI)</a><p>GLM (General Language Model) е семейство от авангардни базови езикови и мултимодални модели, разработени от китайската изследователска лаборатория Zhi...</p></li><li><a href="/pages/qwen.html">Qwen</a><p>Qwen (Tongyi Qianwen) е фамилия от големи езикови модели и мултимодални системи с изкуствен интелект, разработени от подразделението за облачни услуги...</p></li><li><a href="/pages/oci.html">Open Container Initiative (OCI)</a><p>Open Container Initiative (OCI) е отворен индустриален консорциум, управляващ стандартите за файлови формати на контейнерни изображения и среди за изп...</p></li><li><a href="/pages/http-2.html">HTTP/2</a><p>Втората основна версия на протокола HTTP, въвеждаща мултиплексиране на множество потоци върху една TCP връзка и споделен контрол на потока.</p></li><li><a href="/pages/llm-inference.html">Инференция на големи езикови модели</a><p>Инференцията на големи езикови модели (LLM Inference) е изчислителната фаза, при която обучен модел обработва входен контекст и генерира нов текст в р...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
