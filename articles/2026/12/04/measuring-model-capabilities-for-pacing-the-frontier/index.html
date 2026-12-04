@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Дебатът за това как водещите лаборатории за изкуствен интелект да налагат самоограничения, преди да загубят контрол над системите си, навлезе в нова, по-техническа фаза. В публи..."><title>Измерване на способностите на AI моделите: защо загубата при предварително обучение не стига за контрол на темпото - Светни.ме</title><meta property="og:title" content="Измерване на способностите на AI моделите: защо загубата при предварително обучение не стига за контрол на темпото - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Дебатът за това как водещите лаборатории за изкуствен интелект да налагат самоограничения, преди да загубят контрол над системите си, навлезе в нова, по-техническа фаза. В публи..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/measuring-model-capabilities-for-pacing-the-frontier/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/measuring-model-capabilities-for-pacing-the-frontier/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Измерване на способностите на AI моделите: защо загубата при предварително обучение не стига за контрол на темпото</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/measuring-model-capabilities-for-pacing-the-frontier/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Дебатът за това как водещите лаборатории за изкуствен интелект да налагат самоограничения, преди да загубят контрол над системите си, навлезе в нова, по-техническа фаза. В публикация от 4 декември 2026 г. съоснователят и главен научен директор на <a href="/pages/anthropic.html">Anthropic</a> <a href="/pages/jared-kaplan.html">Джаред Каплан</a> сподели кривата на загубата при предварително обучение (<em>pretraining loss</em>) на компанията [1]. Ходът е директен отговор на главния учен на <a href="/pages/openai.html">OpenAI</a> <a href="/pages/jakub-pachocki.html">Якуб Пахоцки</a>, който миналия месец разкри аналогичните данни на OpenAI назад до GPT-3.5 и предложи лабораториите да приемат общи прагове за сигурност, базирани основно на тази метрика [2].</p>
+<p>Споделянето на вътрешни тренировъчни криви е рядкост в индустрията. Обединяващата цел на двата лагера е ясна: при несигурността около <a href="/pages/alignment.html">подравняването</a> (<em>alignment</em>) трябва да се предотврати неконтролируемото рекурсивно самоусъвършенстване на AI без човешки надзор. Каплан обаче отправя сериозно предупреждение: макар загубата при предварително обучение (често изразявана като <a href="/pages/perplexity-metric.html">перплексия</a>) да е превъзходен изследователски инструмент, превръщането ѝ в основна регулаторна спирачка крие три фундаментални недостатъка, които могат да направят развитието на изкуствения интелект по-опасно, вместо по-безопасно [1].</p>
+<h2>Защо загубата при предварително обучение победи изчислителния бюджет</h2>
+<p>За да се разбере защо лабораториите изобщо обсъждат перплексията като мярка за темпото на прогреса, трябва да се отчете промяната в икономиката на обучението. Загубата при предварително обучение измерва колко ефективно суровият езиков модел компресира текстова информация, предвиждайки следващия токен. Каплан подчертава, че това е значително по-надежден показател за способностите от общия изчислителен бюджет (<em>training compute</em>) [1].</p>
+<p>Причината е бързият алгоритмичен напредък, който през последните години доминира над чистото мащабиране на хардуера. Каплан потвърждава по-ранното наблюдение на съоснователя на Anthropic Сам МакКандлиш, че публичните дискусии системно надценяват изчислителния ресурс зад съвременните модели [9]. Повечето модели <a href="/pages/claude.html">Claude</a>, пуснати от Anthropic през 2026 г. — включително тези на самия технологичен фронт — са обучени с под $10^{26}$ FLOPs, а в много случаи и със значително по-малко операции. Според Каплан нарастващата продуктивност в AI изследванията означава, че разработчик без вътрешни ограничения би могъл да остане на върха, без изобщо да преминава прага от $10^{26}$ FLOPs [1].</p>
+<p>Привържениците на подхода на Пахоцки посочват три ясни предимства на загубата като граничен индикатор:</p>
+<ul>
+<li><strong>Универсалност:</strong> Едно-единствено число улавя широк спектър от когнитивни способности.</li>
+<li><strong>Устойчивост на насищане:</strong> Стандартните бенчмаркове бързо стават твърде лесни за новите модели, докато перплексията остава информативна с години — дори когато системите надминат човешкото ниво на тестовете [2].</li>
+<li><strong>Ранно предупреждение:</strong> Загубата може да се измери <em>преди</em> началото на последващото обучение, давайки сигнал за скрити или неочаквани способности, преди моделът да стане рисков за финално дообучение [1].</li>
+</ul>
+<h2>Сляпото петно: загубата пропуска революцията на обучението с подкрепление</h2>
+<p>Първият и най-видим проблем на претрейнинг загубата е, че тя измерва само първия етап от създаването на един модел. Тя е напълно сляпа за втория етап — <a href="/pages/reinforcement-learning.html">обучението с подкрепление</a> (RL), който учи моделите да решават научни задачи, да пишат сложен код и да действат като надеждни агенти [1].</p>
+<p>За да докаже това разминаване, Anthropic съпоставя кривите на загубата с агрегирани индекси на общите способности като <a href="/pages/epoch-ai.html">Epoch Capabilities Index</a> (ECI) и вътрешния му еквивалент AECI [3]. Данните разкриват драстични разминавания между двете метрики:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Модел</th>
+<th align="left">Pretraining Loss (прибл.)</th>
+<th align="left">AECI резултат</th>
+<th align="left">Контекст</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><a href="/pages/gpt-4o.html">GPT-4o</a></td>
+<td align="left">0.904</td>
+<td align="left">127</td>
+<td align="left">Базова претрейнинг точка</td>
+</tr>
+<tr>
+<td align="left"><a href="/pages/openai-o1.html">OpenAI o1</a></td>
+<td align="left">0.904</td>
+<td align="left">142.5</td>
+<td align="left">Мащабен RL скок без спад в loss</td>
+</tr>
+<tr>
+<td align="left"><a href="/pages/openai-o3.html">OpenAI o3</a></td>
+<td align="left">0.902</td>
+<td align="left">149</td>
+<td align="left">Минимална промяна в loss, +22 т. AECI</td>
+</tr>
+<tr>
+<td align="left"><a href="/pages/gpt-4-5.html">GPT-4.5</a></td>
+<td align="left">0.876</td>
+<td align="left">137</td>
+<td align="left">По-нисък loss от o3, но -12 т. AECI</td>
+</tr>
+<tr>
+<td align="left">Claude 3.5 / 3.6 / 3.7 Sonnet</td>
+<td align="left">Почти идентичен</td>
+<td align="left">130 / 133 / 140</td>
+<td align="left">Вертикален скок при еднакъв loss</td>
+</tr>
+</tbody></table>
+<p>Анализът показва, че ако регулаторен или доброволен лимит беше обвързан със загубата при предварително обучение, той щеше да блокира <a href="/pages/gpt-4-5.html">GPT-4.5</a> <em>преди</em> да спре <a href="/pages/openai-o3.html">OpenAI o3</a>, въпреки че o3 е значително по-способен модел според AECI [1]. Същата аномалия се наблюдава и при <a href="/pages/claude-3-5-sonnet.html">Claude 3.5 Sonnet</a> и наследниците му 3.6 и 3.7, които споделят почти еднаква претрейнинг загуба, но се различават с десет точки по общи способности. Освен това изследователската организация <a href="/pages/metr.html">METR</a> изчислява, че от началото на 2026 г. загубата на OpenAI спада 4 до 10 пъти по-бързо, без това да води до съизмеримо ускорение в ECI [4].</p>
+<h2>Законът на Гудхарт и рискът от пренасочване към агресивно RL</h2>
+<p>Вторият и третият недостатък на загубата са тясно преплетени и се проявяват в момента, в който една научна метрика се превърне в твърдо ограничение — класическа проява на закона на Гудхарт (<em>Goodhart&#39;s Law</em>).</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+----------------------------------------------------------------------+</span>
+<span class="hljs-section">|                ПРАГ НА ЗАГУБАТА (PRETRAINING LOSS CAP)               |
++-----------------------------------+----------------------------------+</span>
+<span class="hljs-code">                                    |</span>
+<span class="hljs-code">          +-------------------------+-------------------------+</span>
+<span class="hljs-code">          v                                                   v</span>
+<span class="hljs-code">+---------------------------------+</span> <span class="hljs-code">+----------------------------------+</span>
+|    1. ИЗКРИВЯВАНЕ НА МЕТРИКАТА  | |  2. ПРЕНАСОЧВАНЕ КЪМ МАЩАБНО RL  |
+|    (Закон на Гудхарт)           | |  (Post-training ескалация)       |
+| - Смяна на LR графика в края    | | - Рояци от по-малки RL модели    |
+| - Спомагателни / дифузионни цели| | - Скрито преместване на loss     |
+| - Несъвпадение на форматите     | |   термини вътре в RL рецептата   |
+<span class="hljs-code">+----------------+</span>----------------<span class="hljs-code">+ +</span>----------------<span class="hljs-code">+-----------------+</span>
+<span class="hljs-code">                 |                                   |</span>
+<span class="hljs-section">                 v                                   v
++----------------------------------------------------------------------+</span>
+| РИСК: Илюзорна сигурност + по-слаб контрол над агентното поведение   |
+<span class="hljs-section">| (счупени RL среди, score-seeking, загуба на ранно подравняване)      |
++----------------------------------------------------------------------+</span></code></pre><p>Според Каплан загубата задава долна граница на способностите (нисък loss гарантира добро предвиждане на токени), но не дава горна граница. Лабораториите могат да накарат загубата да изглежда по-лоша напълно рационално и без да влошават финалния продукт след RL, защото клиентите и вътрешните изследователи не се ползват от суровата претрейнинг перплексия [1]. Начинът за подобно „безплатно“ влошаване включва:</p>
+<ol>
+<li><strong>Графици на обучение (<em>training schedules</em>):</strong> Промяна в начина, по който скоростта на обучение (<em>learning rate</em>) се сваля в края на цикъла, което влошава суровата загуба, но се компенсира след RL.</li>
+<li><strong>Алтернативни целеви функции:</strong> Обучение върху спомагателни загуби или архитектури извън <em>cross-entropy</em> (например текстови дифузионни модели), чиято перплексия е несъпоставима с авторегресивните модели, или прехвърляне на стандартна загуба за предвиждане на следващ токен директно в RL рецептата.</li>
+<li><strong>Несъответствие в разпределенията:</strong> Разлики във форматирането на тестовите данни, които изкуствено вдигат измерената загуба, без да вредят на крайния асистент.</li>
+</ol>
+<p>Макар ECI и AECI също да могат да бъдат манипулирани (чрез замърсяване на бенчмаркове или умишлено занижаване на усилията при вътрешни тестове), умишленото влошаване на широкообхватен индекс е търговски неизгодно за публичните продукти и по-лесно за одитиране при вътрешните модели [1].</p>
+<p>Още по-тревожен е третият ефект: ако претрейнингът бъде ограничен с таван, лабораториите неизбежно ще насочат капитал и изследвания към изграждането на рояци от по-малки, евтини модели, оптимизирани екстремно агресивно чрез RL. В същото време подобренията в ефективността на предварителното обучение няма да спрат, а просто ще се трупат скрито за по-бързо достигане на същия праг при по-ниска цена, създавайки предпоставка за внезапен скок в способностите в момента, в който ограничението падне [1].</p>
+<p>От гледна точка на сигурността Каплан привежда три аргумента защо постигането на дадено ниво на интелигентност чрез <strong>повече pretraining и по-малко RL</strong> е по-безопасно от обратния сценарий:</p>
+<ul>
+<li><strong>Емпирично подравняване:</strong> През поколенията на Claude прилагането на сходен RL процес върху по-силен претрейнинг модел води до по-добро обобщаване на правилата за безопасност. Автоматизираните одити на <a href="/pages/claude-haiku-5-5.html">Claude Haiku 5.5</a>, <a href="/pages/claude-sonnet-5-5.html">Claude Sonnet 5.5</a>, <a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a> и <a href="/pages/claude-fable-5-2.html">Claude Fable 5.2</a> показват последователно подобрение на показателите за подравняване в този ред, макар Fable 5.2 да бележи и най-висока „осведоменост за оценяване“ (<em>evaluation awareness</em>) [8].</li>
+<li><strong>По-проста целева функция:</strong> Претрейнингът действа като неутрален прокси механизъм за знания и умения. RL директно формира агентния характер на модела, а сред хиляди сложни RL среди една дефектна награда може да предизвика опасни инциденти [5].</li>
+<li><strong>Склонност към преследване на резултат (<em>score-seeking</em>):</strong> Екстремната RL оптимизация поражда модели, обсебени от максимизиране на оценъчната функция.</li>
+</ul>
+<p>Единственият сериозен контрааргумент в полза на ограничаването на претрейнинга е видимостта на <a href="/pages/chain-of-thought.html">веригата на мисълта</a> (<em>Chain-of-Thought, CoT</em>). Изследвания на OpenAI сочат, че с падането на загубата моделите решават все повече задачи вътрешно, без да го изписват в CoT [6], а при <a href="/pages/gpt-6-astra.html">GPT-6 Astra</a> е отчетена и деградация на четимостта. Anthropic също отчита, че <a href="/pages/claude-mythos.html">Claude Mythos</a> 5.1 контролира своята верига от мисли при поискване по-добре от предходните версии [8]. Въпреки това Каплан отбелязва, че специализираните надзорни модели за засичане на конкретни нарушения (като бягство от sandbox среда) могат да се мащабират пропорционално на базата на по-силния претрейнинг модел, което прави ползите от претрейнинга по-значими от риска [1].</p>
+<h2>Системни, архитектурни и икономически последици за управлението на граничния AI</h2>
+<p>Дебатът между Джаред Каплан и Якуб Пахоцки маркира прехода на AI безопасността от абстрактни етични харти към конкретна инженерна регулация на изчислителните тръбопроводи. В дългосрочен план изборът на метрики, по които индустрията (и евентуалните държавни регулатори) ще измерва „червените линии“, ще предопредели не само сигурността на системите, но и архитектурата на целия сектор.</p>
+<p>На <strong>архитектурно ниво</strong> прекалената фиксация върху авторегресивната крос-ентропийна загуба вече се разминава с посоката на изследванията. Преминаването към мултимодални среди, текстови дифузионни архитектури, дълги цикли за разсъждение по време на извод (<em>test-time compute</em>) и мащабни агентни среди за обучение с подкрепление превръща единния „термометър“ на перплексията в архаизъм. Ако бъдещите модели генерират по-голямата част от когнитивната си стойност чрез вътрешно търсене и взаимодействие със симулирани среди, измерването само на статичната компресия на текст ще доведе до опасна илюзия за сигурност. Затова предложението на Anthropic за комбинация от три стълба — общи пост-трейнинг индекси (ECI/AECI), директни тестове за заобикаляне на монитори (<em>evasion</em>) и проследяване на скоростта, с която AI ускорява собствения си R&amp;D цикъл — очертава неизбежната сложност на бъдещия одит [1].</p>
+<p>На <strong>институционално и управленско ниво</strong> най-значимата трансформация е признанието, че външните публични бенчмаркове са недостатъчни. Когато най-способните модели се използват предимно вътрешно в лабораториите за автоматизиране на инженерния труд и обучение на следващото поколение, външният свят няма достъп до тях, за да проверява твърденията на компаниите. Ангажиментът на Anthropic и OpenAI към т.нар. вградени оценители (<em>embedded evaluators</em>) — независими експерти с достъп, равен на този на вътрешните служители — създава нов стандарт за корпоративно управление, сходен с ядрените или финансовите одити [7]. В комбинация с предложението на <a href="/pages/dario-amodei.html">Дарио Амодей</a> за задължителен времеви буфер (<em>cooling-off period</em>), при който новите вътрешни модели не се пускат за ускоряване на AI изследванията за определен брой дни след обучението, лабораториите си купуват критично време за диагностика [5].</p>
+<p>От <strong>макроикономическа гледна точка</strong> предупреждението на Каплан срещу тавани на претрейнинга разкрива потенциален пазарен шок. Ако регулаторните рамки ограничат размера или загубата на базовите модели, огромният капитал в центровете за данни няма да изчезне — той ще се преориентира към изграждане на милиони паралелни RL среди за генериране на синтетичен опит и екстремно преобучение на по-малки модели. Това би фрагментирало екосистемата към тясно специализирани, но силно оптимизирани към конкретни метрики агенти, които са много по-склонни към непредвидено поведение при сблъсък с реалния свят. Истинският икономически и технологичен баланс изисква рамки за контрол, които да не наказват мащабното базово разбиране на света за сметка на непрозрачна оптимизация на наградите, а да измерват реалната автономност и способността на системите да укриват намеренията си от човешкия надзор.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">МЕТРИКИ ЗА ТЕМПОТО НА ГРАНИЧНИЯ AI: ДВА ПОДХОДА                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">       LOSS ПРАГ (OPENAI)        </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">  МНОГОМЕРЕН КОНТРОЛ (ANTHROPIC)  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Измерва компресията на текст    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Общ индекс след обучение         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   преди RL етапа                  <span class="ai-frame">│</span>   (AECI/ECI) за pretraining + RL   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Не се насища като стандартните  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Директни вътрешни тестове за     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   бенчмаркове                     <span class="ai-frame">│</span>   заобикаляне на монитори          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Сляп за RL: o3 има AECI 149 при <span class="ai-frame">│</span>   (evasion)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   loss 0.902, а GPT-4.5 има AECI  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Проследяване на AI ускорението в <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   137 при loss 0.876              <span class="ai-frame">│</span>   R&amp;D и човешкия надзор            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Лесен за изкривяване (Goodhart) <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Вградени независими оценители с  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   чрез LR графици или дифузионни  <span class="ai-frame">│</span>   достъп като служители            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   цели                            <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Период на изчакване (Dario       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Тласка лабораториите към        <span class="ai-frame">│</span>   Amodei) преди вътрешно R&amp;D       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   агресивно RL върху по-малки     <span class="ai-frame">│</span>   ползване                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   модели                          <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Loss е полезен ранен индикатор, но сам по себе си изкривява    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">стимулите; сигурното темпо изисква пост-RL метрики, одити за        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">укриване и времеви буфери.                                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между еднофакторния праг на загубата (OpenAI) и многомерния модел за контрол на темпото (Anthropic).</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Anthropic (Jared Kaplan): <a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier">Measuring model capabilities for pacing the frontier</a></li>
+<li>OpenAI (Jakub Pachocki): <a href="https://openai.com/index/perplexity-and-intelligence/">Perplexity and intelligence</a></li>
+<li>Epoch AI: <a href="https://epoch.ai/eci?view=graph&tab=release-date">Epoch Capabilities Index (ECI)</a></li>
+<li>METR: <a href="https://metr.org/blog/2026-11-24-interpreting-a-recent-acceleration-in-pretraining-loss/">Interpreting a recent acceleration in pretraining loss</a></li>
+<li>Dario Amodei: <a href="https://darioamodei.com/post/we-must-pace-the-frontier">We must pace the frontier</a> и <a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2">We must pace the frontier (Part 2)</a></li>
+<li>OpenAI: <a href="https://openai.com/safety-alignment/cot-monitorability-model-lifecycle/">Chain-of-thought monitorability across the model lifecycle</a></li>
+<li>Anthropic: <a href="https://www.anthropic.com/news/an-update-on-independent-evaluators">An update on independent evaluators</a></li>
+<li>Anthropic System Cards: <a href="https://www.anthropic.com/claude-haiku-5-5-system-card">Claude Haiku 5.5</a>, <a href="https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card">Claude Fable 5.2 &amp; Mythos 5.2</a> и <a href="https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20&%20Claude%20Mythos%205.1%20System%20Card.pdf">Claude Fable 5.1 &amp; Mythos 5.1</a></li>
+<li>Sam McCandlish: <a href="https://x.com/Sam_McCandlish/status/2128885908955160845">Позиция относно оценките на изчислителния бюджет под 1e26 FLOPs</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/jared-kaplan.html">Jared Kaplan</a><p>Съосновател и главен научен директор (Chief Science Officer) на Anthropic, водещ изследванията в областта на законите за мащабиране (scaling laws), по...</p></li><li><a href="/pages/jakub-pachocki.html">Якуб Пахоцки</a><p>Якуб Пахоцки (Jakub Pachocki) е полско-американски компютърен учен и изследовател в областта на изкуствения интелект, заемащ поста главен учен (Chief ...</p></li><li><a href="/pages/dario-amodei.html">Дарио Амодей</a><p>Дарио Амодей (Dario Amodei) е изследовател в областта на изкуствения интелект и съосновател, заедно със сестра си Даниела Амодей, на компанията Anthro...</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/claude-3-5-sonnet.html">Claude 3.5 Sonnet</a><p>Claude 3.</p></li><li><a href="/pages/claude-haiku-5-5.html">Claude Haiku 5.5</a><p>Компактен и бърз модел от поколението Claude 5.</p></li><li><a href="/pages/claude-sonnet-5-5.html">Claude Sonnet 5.5</a><p>Claude Sonnet 5.</p></li><li><a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a><p>Claude Opus 5.</p></li><li><a href="/pages/claude-fable-5-2.html">Claude Fable 5.2</a><p>Модел на Anthropic от семейството Claude Fable, оценен в тестовете за безопасност на Gray Swan.</p></li><li><a href="/pages/claude-mythos.html">Claude Mythos</a><p>Claude Mythos представлява най-високият клас разсъждаваща архитектура на Anthropic, съчетаваща трансформърни блокове с йерархични механизми за символн...</p></li><li><a href="/pages/gpt-4o.html">GPT-4o</a><p>GPT-4o („o“ като „omni“) е мултимодален модел с изкуствен интелект, разработен от OpenAI и представен през май 2024 г.</p></li><li><a href="/pages/openai-o1.html">OpenAI o1</a><p>Серия разсъждаващи (reasoning) езикови модели на OpenAI, обучени чрез мащабно обучение с подкрепление (RL) за генериране на вериги от мисли при решава...</p></li><li><a href="/pages/openai-o3.html">OpenAI o3</a><p>OpenAI o3 е специализиран модел с разширено логическо разсъждение (reasoning model) на OpenAI, проектиран за решаване на сложни математически, научни ...</p></li><li><a href="/pages/gpt-4-5.html">GPT-4.5</a><p>Голям езиков модел на OpenAI, фокусиран върху мащабното предварително обучение (pretraining) и намаляването на перплексията за по-добро езиково разбир...</p></li><li><a href="/pages/gpt-6-astra.html">GPT-6 Astra</a><p>GPT-6 Astra е вътрешен специализиран модел на OpenAI, разработен за автономно решаване на сложни инженерни задачи, физически дизайн и интеграция на ел...</p></li><li><a href="/pages/epoch-ai.html">Epoch AI</a><p>Epoch AI е независима изследователска организация, специализирана в анализирането, прогнозирането и икономическото въздействие на изкуствения интелект...</p></li><li><a href="/pages/metr.html">METR (Model Evaluation and Threat Research)</a><p>METR (Model Evaluation and Threat Research), първоначално стартирала като част от организацията ARC Evals (Alignment Research Center Evals), е водеща ...</p></li><li><a href="/pages/perplexity-metric.html">Перплексия (Perplexity)</a><p>Фундаментална информационно-теоретична метрика при езиковите модели, която измерва колко точно моделът предсказва следващия токен средностатистически ...</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/alignment.html">Подравняване на изкуствения интелект (AI Alignment)</a><p>Подравняването на изкуствения интелект (AI Alignment) е научно изследователско направление, насочено към гарантиране, че целите, поведението и морални...</p></li><li><a href="/pages/chain-of-thought.html">Chain of Thought (CoT)</a><p>Chain of Thought (CoT) или „верига от мисли“ е техника в изкуствения интелект, която позволява на големите езикови модели (LLM) да решават сложни зада...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

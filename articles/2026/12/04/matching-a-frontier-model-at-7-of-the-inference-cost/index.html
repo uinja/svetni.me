@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Radar
+Практически експеримент, публикуван в O&amp;#39;Reilly Radar от главния изпълнителен директор на Propensity Labs, показва, че целенасочената адаптация на системните инструкции към конкрет..."><title>Постигане на frontier производителност при 7% от разходите за инференс чрез адаптация на промптове - Светни.ме</title><meta property="og:title" content="Постигане на frontier производителност при 7% от разходите за инференс чрез адаптация на промптове - Светни.ме"><meta property="og:description" content="Снимка: Radar
+Практически експеримент, публикуван в O&amp;#39;Reilly Radar от главния изпълнителен директор на Propensity Labs, показва, че целенасочената адаптация на системните инструкции към конкрет..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/matching-a-frontier-model-at-7-of-the-inference-cost/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/matching-a-frontier-model-at-7-of-the-inference-cost/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Постигане на frontier производителност при 7% от разходите за инференс чрез адаптация на промптове</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/matching-a-frontier-model-at-7-of-the-inference-cost/hero.png" alt=""><br><small>Снимка: Radar</small></p>
+<p>Практически експеримент, публикуван в <a href="/pages/oreilly.html">O&#39;Reilly Radar</a> от главния изпълнителен директор на <a href="/pages/propensity-labs.html">Propensity Labs</a>, показва, че целенасочената адаптация на системните инструкции към конкретните слабости на даден езиков модел може да намали <a href="/pages/inference-cost.html">разходите за инференс</a> с над един порядък без фино дообучение (fine-tuning) [1]. В рамките на изпитванията върху корпоративния агентен бенчмарк <a href="/pages/tau3-banking.html">τ³-Banking</a> на компанията <a href="/pages/sierra.html">Sierra</a>, по-малкият модел <a href="/pages/gpt-6-luna.html">GPT-6 Luna</a> достига успеваемостта на <a href="/pages/gpt-6-1-sol.html">GPT-6.1 Sol</a> при едва <strong>7% от неговата цена на инференс</strong> [1].</p>
+<p>В средния бюджетен режим комбинацията от адаптиран GPT-6 Luna и динамично прехвърляне на задачи в движение към GPT-6.1 Sol изравнява резултата на флагманския <a href="/pages/gpt-6-astra.html">GPT-6 Astra</a> при <strong>16% от разходите</strong> му [1]. При най-високия бюджетен сценарий самият GPT-6.1 Sol с адаптирани промптове постига <strong>52% успешно изпълнени задачи</strong> спрямо <strong>41% за GPT-6 Astra</strong> — подобрение от 27% в резултата при приблизително една трета от цената на Astra [1].</p>
+<h2>Измерване на реалната цена в агентни системи</h2>
+<p>Повечето инженерни екипи изпращат едни и същи промптове към избран модел от <a href="/pages/openai.html">OpenAI</a> или друг доставчик и преминават към по-скъп модел, когато качеството се окаже недостатъчно [1]. Както обаче отбелязва <a href="/pages/markus-eisele.html">Маркус Айзеле</a> в свой анализ за автоматичното рутиране на модели, евтината заявка престава да бъде евтина, ако принуждава системата да прави повторни опити, корекции или дълги безплодни разклонения [2].</p>
+<p>За да отчете тези скрити разходи, екипът на Propensity Labs изчислява <strong>средната пълна цена на инференс за завършена задача</strong>. В показателя влизат всички извиквания към основния модел, извикванията към помощния модел за вземане на решения, всички повторения при грешка, както и по-скъпото първоначално извикване без кеширане на промпта при превключване към нов модел по средата на сесията [1]. В сметката не е включено единствено инженерното време на разработчиците [1].</p>
+<h2>Методология и тестова среда върху τ³-Banking</h2>
+<p>Експериментите са проведени върху <a href="/pages/agent-benchmarks.html">бенчмарка</a> τ³-Banking, създаден от Sierra за оценка на AI агенти в сферата на банковото клиентско обслужване [1][3]. Сценариите включват сложни многостъпкови разговори, интензивно използване на външни инструменти, база знания с близо 700 документа за търсене и множество банкови политики, които агентът трябва да прилага едновременно [1].</p>
+<p>За да се избегне преобучение (overfitting) върху самите тестови примери, задачите са разделени на две основни групи:</p>
+<ul>
+<li><strong>Група за разработка (Development)</strong>, подразделена на извадка за обучение (<em>learn</em>) и извадка за вътрешна проверка (<em>test</em>), използвана за диагностика на грешките и итерация върху инструкциите [1].</li>
+<li><strong>Контролна извадка (Holdout)</strong> от около 30 задачи, всяка от които е изпълнена по два пъти при идентична обвивка (harness), инструменти и лимити на стъпките [1].</li>
+</ul>
+<p>В сравнението са включени <strong>GPT-6 Luna</strong> (в режим на средно усилие за разсъждение — <em>medium-reasoning effort</em>) и <strong>GPT-6.1 Sol</strong> (в режим на високо усилие — <em>high-reasoning effort</em>), съпоставени с базовите версии без адаптация на Luna, Sol и Astra, както и с две готови решения за <a href="/pages/routing-architecture.html">рутиране на модели</a>, ограничени до избор между Luna и Sol: AutoRouter на <a href="/pages/openrouter.html">OpenRouter</a> (преди актуализацията му от 6 ноември 2026 г.) и академичния метод Avengers-Pro [1][4].</p>
+<h2>Механизъм на адаптация и прехвърляне в движение</h2>
+<p>Основната теза на експеримента е, че всеки модел притежава специфични поведенчески дефекти и подаването на унифициран промпт оставя значителна част от потенциала му неизползвана [1]. Вместо да сменя целия модел преди началото на разговора, системата анализира конкретните провали в извадката за обучение и прилага двустепенен механизъм: адаптиране на инструкциите и контекстно превключване по време на самото изпълнение [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">| 1. Анализ на грешките (Learn извадка: ~700 документа, политики)   |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+| 2. Моделно-специфични правила (4 кратки императива за GPT-6 Luna) |
+<span class="hljs-section">|    &quot;При X направи Y&quot; / &quot;Не прави X, а Y&quot; / Кратки търсения по 1   |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">| 3. Изпълнение на задачата с адаптиран GPT-6 Luna                  |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">          |                                         |</span>
+<span class="hljs-code">          | Рутинни заявки / 1 тема                 | Риск при множество</span>
+<span class="hljs-code">          v                                         | трансакции/политики</span>
+<span class="hljs-code">+---------------------------+</span>                       v
+| Приключване с Luna        |         <span class="hljs-code">+-----------------------------+</span>
+| (~7% от цената на Sol)    |         | Модел-наблюдател (Decision) |
+<span class="hljs-code">+---------------------------+</span>         <span class="hljs-code">+-----------------------------+</span>
+<span class="hljs-code">                                                    |</span>
+<span class="hljs-code">                                                    v</span>
+<span class="hljs-code">                                      +-----------------------------+</span>
+<span class="hljs-code">                                      | Прехвърляне в движение към  |</span>
+<span class="hljs-code">                                      | GPT-6.1 Sol (~16% от Astra) |</span>
+<span class="hljs-code">                                      +-----------------------------+</span></code></pre><p>Типичен пример за структурен провал при GPT-6 Luna се наблюдава при търсенето в базата знания: моделът формулира дълги заявки, смесващи няколко теми наведнъж, не получава релевантни резултати и погрешно информира клиента, че дадената информация не съществува [1]. След като този шаблон е изолиран, моделът е инструктиран да прави кратки заявки само по една тема наведнъж, което рязко намалява грешките [1].</p>
+<p>От своя страна, в случаите, когато дори с адаптиран промпт Luna пропуска несъответствия при кръстосана проверка на множество трансакции спрямо банковите правила, специализиран модел-наблюдател проследява хода на задачата и прехвърля управлението към GPT-6.1 Sol по средата на изпълнението — едва след като системата е натрупала достатъчно контекст за сложността на казуса [1].</p>
+<h3>Пет емпирични правила за моделиране на промптове</h3>
+<p>Опитът в областта на <a href="/pages/prompt-engineering.html">промпт инженеринга</a> върху GPT-6 Luna и GPT-6.1 Sol води до пет конкретни принципа за управление на поведението на агентите:</p>
+<ol>
+<li><strong>Явно обвързване на ситуация и действие:</strong> Инструкциите трябва да следват формата „когато се случи X, направи Y“ [1].</li>
+<li><strong>Конструктивна алтернатива вместо чиста забрана:</strong> Вместо просто „не прави X“, моделът се нуждае от указание „не прави X, а направи Y“ [1].</li>
+<li><strong>Кратки императивни формулировки:</strong> С удължаването на инструкциите вероятността GPT-6 Luna да ги спазва последователно спада осезаемо [1].</li>
+<li><strong>Изолирано и комбинирано измерване на ефекта:</strong> От първоначално написаните 10 правила за 10 проблемни ситуации при Luna, комбинираното тестване показва, че само <strong>четири от тях</strong> дават реален принос, докато останалите шест не подобряват резултата [1].</li>
+<li><strong>Различни инструкции за различните модели:</strong> Докато Luna се нуждае от дисциплина при търсене в документи, Sol изисква насоки за довеждане на оспорванията (disputes) докрай и за сравняване на всички допустими банкови продукти преди да направи препоръка [1].</li>
+</ol>
+<h2>Резултати и ограничения на експеримента</h2>
+<p>Всички крайни оценки са отчетени върху независимата контролна извадка (<em>holdout</em>) и показват рязко изместване на кривата цена–производителност спрямо базовите конфигурации:</p>
+<ul>
+<li><strong>Нисък бюджет (само адаптиран GPT-6 Luna):</strong> Изравнява процента успешно решени задачи на базовия GPT-6.1 Sol при <strong>7% от неговата цена</strong> [1].</li>
+<li><strong>Среден бюджет (адаптиран Luna + прехвърляне към Sol):</strong> Постига успеваемостта на GPT-6 Astra при <strong>16% от разходите</strong> на Astra [1].</li>
+<li><strong>Висок бюджет (само адаптиран GPT-6.1 Sol):</strong> Завършва успешно <strong>52% от задачите</strong> срещу <strong>41% при GPT-6 Astra</strong> (27% относителен превес) при приблизително <strong>една трета от цената</strong> [1].</li>
+</ul>
+<p>Особено показателен е провалът на двете външни системи за автоматично рутиране, ограничени до Luna и Sol. В проведените тестове OpenRouter AutoRouter (преди обновлението си от ноември 2026 г.) изпраща 100% от задачите към Luna при нисък и среден бюджет и 100% към Sol при висок бюджет, докато Avengers-Pro насочва всички задачи към Sol [1]. На практика нито един от двата алгоритъма не успява да диференцира отделните случаи преди старта на диалога [1].</p>
+<p>Авторите отчитат и две съществени предпоставки, които не са включени в цената за текущ инференс. Първо, първоначалното изследване на грешките и настройката на нискобюджетната конфигурация са коствали около <strong>$50 в API разходи</strong> — инвестиция, която се възвръща след приблизително <strong>118 сходни задачи</strong> (без да се броят месеците разработка на самия софтуерен конвейер на Propensity Labs) [1]. Второ, методът изисква надежден критерий за успех — автоматизирани оценки (evals) или продукционни следи от коректно решени казуси, спрямо които да се диагностицират отклоненията [1].</p>
+<h2>Системни и макроикономически последици за индустрията на ИИ</h2>
+<p>Резултатите върху τ³-Banking осветяват фундаментална промяна в начина, по който предприятията планират архитектурата и бюджетите си за изкуствен интелект. През последните години доминиращата стратегия в индустрията се свеждаше до вертикално мащабиране: при незадоволителна точност на агентния процес организацията директно преминаваше към следващия по размер и цена frontier модел. Свидетелствата от този експеримент показват, че значителна част от „неспособността“ на по-евтините модели всъщност представлява несъответствие между универсалните промптове и специфичните модели на отказ на дадената архитектура.</p>
+<p>От архитектурна гледна точка провалът на статичните предварителни рутери (<em>pre-task routers</em>) като ранната версия на AutoRouter и Avengers-Pro подчертава структурно ограничение в агентните работни потоци. При многостъпкови задачи с достъп до инструменти и външни бази знания сложността рядко може да бъде оценена само от първото потребителско съобщение. Дали даден банков казус изисква скъпо разсъждение става ясно едва след като агентът извлече конкретните документи или срещне противоречиви трансакции. Поради това бъдещето на разходната оптимизация не е в статичната класификация на входа, а в <strong>състояние-зависимото прехвърляне по средата на траекторията</strong> (<em>mid-trajectory escalation</em>), при което лек наблюдател преценява риска в реално време — дори с цената на едно некеширано първоначално презареждане на контекста при по-мощния модел.</p>
+<p>На ниво софтуерно инженерство самото понятие „промпт инженеринг“ преминава от занаятчийско нагаждане на формулировки към емпирична дисциплина, наподобяваща компилаторна оптимизация за конкретен хардуер. Фактът, че шест от десет на пръв поглед логични инструкции за GPT-6 Luna се оказват излишни при съвместно изпълнение, показва, че системните промптове се подчиняват на строги бюджети за внимание и следване на инструкции. Разработчиците все по-често ще третират двойката <em>(модел, набор от инструменти)</em> като уникална цел за компилация, поддържайки отделни поведенчески профили за всеки модел вместо преносими текстови шаблони.</p>
+<p>В макроикономически план подобни техники променят пряко структурата на маржовете при доставчиците на корпоративен софтуер и автономни агенти. Разлика в цената от 7% до 33% спрямо досегашните frontier разходи превръща редица автоматизирани процеси — например детайлна проверка на съответствието, клиентска поддръжка и триаж на инциденти — от икономически нерентабилни в масово приложими. Същевременно това създава конкурентен натиск върху водещите лаборатории за ИИ: ако клиентите могат да извлекат производителност от ниво GPT-6.1 Sol или GPT-6 Astra чрез системна диагностика върху по-малки модели, ценовата премия на най-големите модели ще може да се оправдава единствено при задачи, в които по-малките модели демонстрират твърда граница на логическите възможности, а не просто лоши навици при работа с инструменти.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АДАПТАЦИЯ НА ПРОМПТОВЕ СПРЯМО БАЗОВИ МОДЕЛИ (Τ³-BANKING)            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          7%           </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          16%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">       52% vs 41%       </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Цена за успех на ниво</span> <span class="ai-frame">│</span> <span class="ai-subtitle">Цена за успех на ниво</span> <span class="ai-frame">│</span> <span class="ai-subtitle">Успех на адаптиран Sol</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">     Sol (Luna)      </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Astra (Рутиране)   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  срещу Astra (~33%   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        цена)         </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Икономическият ефект се измерва върху пълния цикъл от извиквания и  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    повторения                                                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 4 кратки императивни правила за Luna заменят 10 първоначални        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    инструкции                                                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Вложение от ~$50 за анализ на грешките се изплаща след около 118    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    задачи                                                              <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови финансови и качествени резултати от адаптацията на промптове и динамичното рутиране върху бенчмарка τ³-Banking (по данни на Propensity Labs / O&#39;Reilly Radar).</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.oreilly.com/radar/matching-a-frontier-model-at-7-of-the-inference-cost/">Matching a Frontier Model at 7% of the Inference Cost — O&#39;Reilly Radar</a></li>
+<li><a href="https://www.oreilly.com/radar/what-it-takes-to-trust-automatic-model-routing/">What It Takes to Trust Automatic Model Routing — Markus Eisele, O&#39;Reilly Radar</a></li>
+<li><a href="https://artificialanalysis.ai/evaluations/tau3-banking">τ³-Banking Benchmark Evaluation — Artificial Analysis / Sierra</a></li>
+<li><a href="https://arxiv.org/abs/2508.12631">Avengers-Pro: Routing Research Paper — arXiv:2508.12631</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/oreilly.html">O&#x27;Reilly Media</a><p>O&amp;#39;Reilly Media е американска компания за технологично обучение и издателска дейност, основана от Тим О&amp;#39;Райли.</p></li><li><a href="/pages/sierra.html">Sierra</a><p>Sierra е софтуерна компания в сферата на корпоративния изкуствен интелект, съоснована от Брет Тейлър (бивш съ-изпълнителен директор на Salesforce и пр...</p></li><li><a href="/pages/tau3-banking.html">τ³-Banking</a><p>Агентен бенчмарк на компанията Sierra за оценка на AI системи за клиентска поддръжка в банковия сектор с близо 700 документа в базата знания и сложни ...</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/gpt-6-luna.html">GPT-6 Luna</a><p>Компактен и икономичен езиков модел от серията GPT-6 на OpenAI, предназначен за по-бързо и евтино изпълнение на задачи при по-ниски изчислителни разхо...</p></li><li><a href="/pages/gpt-6-1-sol.html">GPT-6.1 Sol</a><p>GPT-6.</p></li><li><a href="/pages/gpt-6-astra.html">GPT-6 Astra</a><p>GPT-6 Astra е вътрешен специализиран модел на OpenAI, разработен за автономно решаване на сложни инженерни задачи, физически дизайн и интеграция на ел...</p></li><li><a href="/pages/openrouter.html">OpenRouter</a><p>OpenRouter е агрегатор на интерфейси за програмиране на приложения (API) за модели с изкуствен интелект.</p></li><li><a href="/pages/propensity-labs.html">Propensity Labs</a><p>Технологична компания, разработваща инструменти за автоматизирана адаптация на промптове и динамично рутиране между езикови модели с цел оптимизация н...</p></li><li><a href="/pages/markus-eisele.html">Маркус Айзеле</a><p>Маркус Айзеле (Markus Eisele) е утвърден ИТ експерт, софтуерен архитект, Java Champion и автор с над 20 години опит в оптимизирането и адаптирането на...</p></li><li><a href="/pages/inference-cost.html">Разходи за изводи (Inference Cost)</a><p>Разходите за изводи (Inference Cost) обхващат текущите оперативни разноски (електричество, амортизация, наем на инфраструктура), необходими за генерир...</p></li><li><a href="/pages/prompt-engineering.html">Промпт инженеринг (Prompt Engineering)</a><p>Промпт инженерингът е изкуството и науката за структуриране на входните данни (подкани), така че да се извлече максимално качествен и точен резултат о...</p></li><li><a href="/pages/routing-architecture.html">Архитектура за маршрутизация на модели</a><p>Архитектурата за маршрутизация (Model Routing) осигурява баланс между цена, качество и бързина в корпоративния AI.</p></li><li><a href="/pages/agent-benchmarks.html">Бенчмаркове за оценка на AI агенти (Agent Benchmarks)</a><p>Бенчмарковете за AI агенти са стандартизирани тестови среди, измерващи способността на автономните системи да планират, разсъждават, използват инструм...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

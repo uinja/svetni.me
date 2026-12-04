@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Докато нискоуровневото управление на двигателите и сензорите в съвременните роботи винаги се изпълнява локално върху бордовия хардуер, когнитивните модели тип зрение-ези..."><title>Ash: Компактен модел за физически ИИ на Multiverse Computing с 60% по-малък размер и периферна автономност - Светни.ме</title><meta property="og:title" content="Ash: Компактен модел за физически ИИ на Multiverse Computing с 60% по-малък размер и периферна автономност - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Докато нискоуровневото управление на двигателите и сензорите в съвременните роботи винаги се изпълнява локално върху бордовия хардуер, когнитивните модели тип зрение-ези..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/ash-a-leading-physical-ai-model-built-for-the-edge/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/ash-a-leading-physical-ai-model-built-for-the-edge/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Ash: Компактен модел за физически ИИ на Multiverse Computing с 60% по-малък размер и периферна автономност</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/ash-a-leading-physical-ai-model-built-for-the-edge/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Докато нискоуровневото управление на двигателите и сензорите в съвременните роботи винаги се изпълнява локално върху бордовия хардуер, когнитивните модели тип зрение-език-действие (<a href="/pages/vla.html">VLA</a>) все по-често се оказват твърде тежки за вградените компютри. На 4 декември 2026 г. екипът на <a href="/pages/multiverse-computing.html">Multiverse Computing</a> представи в блога на <a href="/pages/hugging-face.html">Hugging Face</a> семейството компактни модели <strong>Ash</strong> — първото публично приложение на технологията <a href="/pages/compactifai.html">CompactifAI</a> върху отворен роботски модел в сферата на <a href="/pages/physical-ai.html">физическия ИИ</a> [1]. Изграден върху архитектурата <strong>π0.5</strong> на <a href="/pages/physical-intelligence.html">Physical Intelligence</a>, новият модел се предлага в две специализирани версии — <strong>Ash-Droid</strong> и <strong>Ash-Libero</strong>, които са с около 60% по-малки от оригинала, изискват наполовина по-малко памет, работят с 40% до 52% по-ниска латентност и постигат по-високи резултати в публичните симулационни тестове [1].</p>
+<h2>Защо роботите се нуждаят от периферен инференс</h2>
+<p>За разлика от големите езикови модели, които обслужват заявки от центрове за данни, роботските модели са обвързани с физическия контролен цикъл на машината. Те трябва да обработват визуални потоци от камерите и текстови инструкции многократно в секунда, споделяйки изчислителния и енергийния бюджет с навигацията, възприятието и безопасността [1]. Използването на облачна връзка като заобиколно решение внася мрежова латентност и създава критичен риск при прекъсване на сигнала.</p>
+<p>Базовият модел <strong>π0.5</strong> на Physical Intelligence разполага с <strong>3.62 милиарда параметъра</strong> и тегла с размер <strong>7.47 GB</strong> в публикувания си чекпойнт [1, 2]. На масови вградени модули като <a href="/pages/jetson.html">NVIDIA Jetson</a> Orin Nano Super с 8 GB унифицирана памет оригиналният модел при пълна прецизност не успява да се побере в паметта при стандартни конфигурации на <a href="/pages/pytorch.html">PyTorch</a> и <a href="/pages/tensorrt.html">NVIDIA TensorRT</a> [1]. Задачата пред инженерите на Multiverse Computing е да проверят дали един VLA модел може да загуби повече от половината си параметри, без да деградира поведението му, и дали освободеният капацитет позволява последващо дообучение за превъзхождане на оригинала [1].</p>
+<h2>Четиристепенният процес на CompactifAI: от тензорни мрежи до целево дообучение</h2>
+<p>В основата на Ash стои квантово вдъхновената методика CompactifAI, адаптирана от езиковите модели към мултимодалната роботика. Пайплайнът трансформира изходния π0.5 през четири последователни фази [1]:</p>
+<pre><code class="hljs language-plaintext">+-----------------------+     +-------------------------------------+
+|<span class="hljs-string">   Оригинален π0.5     </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> 1. Анализ чрез тензорни мрежи       </span>|
+|<span class="hljs-string"> (3.62B, 7.47 GB)      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> Оценка на критичните компоненти     </span>|
++-----------------------+     +-------------------------------------+
+                                                 |<span class="hljs-string">
+                                                 v
++-----------------------+     +-------------------------------------+
+</span>|<span class="hljs-string"> 3. „Излекуване“       </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> 2. Компресия с CompactifAI          </span>|
+|<span class="hljs-string"> (Healing дистилация   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> Специфична редукция по слоеве       </span>|
+|<span class="hljs-string"> от пълния модел)      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (-58% до -60% параметри)            </span>|
++-----------------------+     +-------------------------------------+
+           |<span class="hljs-string">
+           v
++-------------------------------------------------------------------+
+</span>|<span class="hljs-string"> 4. Целенасочена донастройка (Fine-tuning)                         </span>|
+|<span class="hljs-string"> Евтино дообучение върху подбрани данни за слабостите на π0.5      </span>|
++-------------------------------------------------------------------+
+           |<span class="hljs-string">
+           +------------------------+------------------------+
+           v                                                 v
++------------------------+                        +------------------------+
+</span>|<span class="hljs-string">       Ash-Droid        </span>|<span class="hljs-string">                        </span>|<span class="hljs-string">       Ash-Libero       </span>|
+|<span class="hljs-string"> 1.51B / 3.02 GB (Общ)  </span>|<span class="hljs-string">                        </span>|<span class="hljs-string"> 1.46B / 2.92 GB (Спец.)</span>|
++------------------------+                        +------------------------+</code></pre><p>Етапът на <strong>„излекуване“ (healing)</strong> възстановява точността на компресираната структура, използвайки пълноразмерния модел като учител [1]. Истинското конкурентно предимство обаче идва на четвъртата стъпка: тъй като по-малкият модел е значително по-евтин за трениране, авторите го донастройват целенасочено върху сценарии, при които оригиналът изпитва затруднения [1].</p>
+<p>Процедурата е приложена паралелно върху двете официални разклонения на π0.5:</p>
+<ul>
+<li><strong>Ash-Droid</strong> (1.51 милиарда параметъра, 3.02 GB тегла) наследява ролята на общ модел (generalist), трениран върху реални роботски демонстрации от разнообразни лаборатории и допълнително дообучен с данни от DROID и отворени симулации, като за учител е използван чекпойнтът <code>pi05_droid_jointpos_polaris</code> [1].</li>
+<li><strong>Ash-Libero</strong> (1.46 милиарда параметъра, 2.92 GB тегла) е специалист за симулирани настолни задачи, наследил основата от 40 задачи и донастроен върху техни вариации [1].</li>
+</ul>
+<h2>Бенчмаркове за точност: по-малък модел с по-висока успеваемост</h2>
+<p>Вместо очаквания компромис между размер и качество, и двата варианта на Ash надминават базовия модел от 3.62B параметъра в три независими симулационни пакета [1]. При това всички директни сравнения с π0.5 са проведени от авторите в една и съща тестова среда с официалния код на съответните бенчмаркове [1].</p>
+<p>В теста <strong>MolmoSpaces</strong> на <a href="/pages/allen-institute-for-ai.html">Allen Institute for AI</a>, който оценява манипулации в непознати симулирани домове по 9 задачи (около 1000 епизода на задача), Ash-Droid се състезава в категорията на модели, невиждали данни от MolmoSpaces по време на обучение. Той постига <strong>30.8% средна успеваемост</strong> срещу <strong>20.5%</strong> за оригиналния π0.5 DROID (+10.3 процентни пункта; 95% доверителен интервал от +9.1 до +11.4), като води във всяка от деветте задачи [1, 4]. Изпреварва дори учителя си <code>pi05_droid_jointpos_polaris</code> (29.9%), както и три конкурентни модела с около 5 милиарда параметъра [1].</p>
+<p>Още по-отчетлива е разликата в <strong>RoboLab</strong> — публичния тест в средата <a href="/pages/nvidia-isaac-sim.html">NVIDIA Isaac Sim</a>, обхващащ 120 задачи за манипулация с над 300 обекта (общо 1200 епизода) [1, 5]. Ash-Droid регистрира <strong>41.8% успеваемост</strong> срещу <strong>30.6%</strong> за оригиналния π0.5 (+11.2 пункта; 95% интервал от +7.6 до +15.1), като подобрението се запазва при лесни (43.6% срещу 33.6%), умерени (43.1% срещу 30.8%) и сложни задачи (32.4% срещу 18.9%) [1]. В публичната класация на RoboLab този резултат би наредил модела на 8-о място от 21 участника, изпреварвайки далеч по-големи VLA и world-model политики като HiDream-O1-Embodied (6B, 39.9%), BiMind v0.1 (7B, 33.3%), Cosmos3-Nano-Policy (16B, 36.8%) и DreamZero (14B, 25.7%) [1].</p>
+<p>От своя страна <strong>Ash-Libero</strong> е подложен на проверка в <strong>LIBERO-PRO</strong> (20 набора по 500 епизода — общо 10 000 епизода), предназначен да разкрие доколко моделът просто е наизустил началните сцени, променяйки последователно обекти, позиции, инструкции, цели или обкръжение [1, 3]. След етапа на компресия и „излекуване“ моделът изравнява оригинала (53.9% срещу 53.7%), а фината настройка го извежда до <strong>58.1%</strong> при <strong>53.7%</strong> за π0.5 (+4.4 пункта; 95% интервал от +3.4 до +5.4) [1]. Основният скок идва при преместени обекти (от 26.9% на 39.0%) и променена среда (от 56.5% на 66.9%) [1].</p>
+<h2>Производителност на реален хардуер и работа в периферията</h2>
+<p>Истинската стойност на редукцията се проявява при измерванията на времезакъснението и разхода на памет за едно решение (подаване на две <code>224×224</code> изображения и инструкция от 64 токена, 10 денойзинг стъпки в <code>bfloat16</code> без квантуване) [1]:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Хардуерна платформа</th>
+<th align="left">Модел</th>
+<th align="left">PyTorch (eager bf16)</th>
+<th align="left">TensorRT (CUDA graph)</th>
+<th align="left">Пикова памет</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><a href="/pages/nvidia-h200.html">NVIDIA H200</a></td>
+<td align="left">π0.5 (DROID / LIBERO)</td>
+<td align="left">188.3 ms / 181.7 ms</td>
+<td align="left">30.2 ms / 26.1 ms</td>
+<td align="left">7.3 GB</td>
+</tr>
+<tr>
+<td align="left">NVIDIA H200</td>
+<td align="left"><strong>Ash-Droid / Ash-Libero</strong></td>
+<td align="left">114.9 ms / 113.4 ms</td>
+<td align="left"><strong>17.1 ms / 15.6 ms</strong></td>
+<td align="left"><strong>3.6 GB / 3.7 GB</strong></td>
+</tr>
+<tr>
+<td align="left">NVIDIA RTX 5080 (16 GB)</td>
+<td align="left">π0.5 (DROID / LIBERO)</td>
+<td align="left">128.5 ms / 128.9 ms</td>
+<td align="left">53.6 ms / 50.7 ms</td>
+<td align="left">7.0 GB</td>
+</tr>
+<tr>
+<td align="left">NVIDIA RTX 5080 (16 GB)</td>
+<td align="left"><strong>Ash-Droid / Ash-Libero</strong></td>
+<td align="left">77.4 ms / 74.8 ms</td>
+<td align="left"><strong>25.7 ms / 24.2 ms</strong></td>
+<td align="left"><strong>3.3 GB / 3.4 GB</strong></td>
+</tr>
+<tr>
+<td align="left">Jetson Orin Nano Super (8 GB)</td>
+<td align="left">π0.5 (и двете версии)</td>
+<td align="left">Не се побира*</td>
+<td align="left">Не се побира*</td>
+<td align="left">&gt; 8 GB (OOM)</td>
+</tr>
+<tr>
+<td align="left">Jetson Orin Nano Super (8 GB)</td>
+<td align="left"><strong>Ash-Droid / Ash-Libero</strong></td>
+<td align="left">848 ms / 810 ms</td>
+<td align="left"><strong>230 ms / 221 ms</strong></td>
+<td align="left"><strong>~2.9 GB</strong></td>
+</tr>
+</tbody></table>
+<p><em>*При JetPack 6.2.1 и стандартни PyTorch / TensorRT 10.3 оригиналът изчерпва паметта. Авторите отбелязват, че екипът на PyTorch наскоро е успял да стартира π0.5 на същата платка чрез специализиран пайплайн с JetPack 7.2.1, TensorRT 11 и ExecuTorch при ~450 ms и 5.4 GB за 50-стъпков блок действия, но при различна софтуерна конфигурация [1].</em></p>
+<p>Върху <a href="/pages/nvidia.html">NVIDIA</a> Jetson Orin Nano Super при цялостна консумация на платката от около 21 W (режим <code>MAXN_SUPER</code>) двата модела на Ash изпълняват около 4 решения в секунда при разход от приблизително 5 джаула на решение [1]. Дори на <a href="/pages/raspberry-pi.html">Raspberry Pi</a> 5 (8 GB) без специализиран ускорител, използвайки еднаква INT8 + SmoothQuant квантуване за двете страни, Ash-Droid взема решение за <strong>7.1 секунди</strong> (3.8 GB памет) срещу <strong>16.9 секунди</strong> (5.3 GB) за оригинала — ускорение от 2.4 пъти [1].</p>
+<p>В секцията за ограничения авторите подчертават ясно, че всички количествени оценки за успеваемост идват от симулатори и предстои контролирано сравнение на физически робот (макар че функционалността е изпробвана върху манипулатор SO-101), както и че изборът на финални чекпойнти е правен спрямо самите тестови набори [1].</p>
+<h2>Системните последици за икономиката на физическия ИИ</h2>
+<p>Появата на Ash бележи структурна промяна в разгръщането на <a href="/pages/edge-ai.html">периферния ИИ</a> за роботика. През последните две години разработката на фундаментални VLA модели следваше инерцията на центровете за данни: по-високата генерализация изискваше милиарди параметри, което правеше бордовото изпълнение невъзможно без скъпи индустриални GPU модули от висок клас. Когато модел с 1.5 милиарда параметъра не само се побира в ~2.9 GB памет на масова 8-гигабайтова платка като Jetson Orin Nano Super, но и побеждава 3.6B оригинала и 6B–16B конкуренти, хардуерният праг за автономна роботика рязко пада.</p>
+<p>От архитектурна гледна точка експериментът доказва, че значителна част от капацитета на текущите мултимодални трансформъри е структурно излишна за реалното управление. Тензорната декомпозиция позволява свиване на паметта наполовина без квантуване, оставяйки целия резерв от INT8/FP8 компресия свободен за бъдеща оптимизация. Още по-важен е икономическият цикъл на обучението: по-компактният модел струва много по-малко за фино донастройване, което премества фокуса от еднократното „претрениране на гигант“ към итеративно дообучение върху специфични дефицити (като преместени обекти в LIBERO-PRO).</p>
+<p>В макроикономически план това отваря врата за малки и средни производители на роботи, интегратори и изследователски екипи. Лицензионният модел на Multiverse Computing също е показателен — безплатна търговска употреба за организации с годишен приход под 20 милиона долара и платени лицензи над този праг [1]. Ако подобни методи за компресия и дистилация се наложат като стандартна стъпка след базовото обучение, зависимостта на индустриалните и сервизните роботи от постоянна облачна свързаност ще намалее съществено, превръщайки евтиния локален хардуер в достатъчна среда за интелигентно поведение в реално време.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">Π0.5 СРЕЩУ ASH: КОМПАКТЕН PHYSICAL AI НА ПЕРИФЕРИЯТА                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">         Π0.5 (ОРИГИНАЛ)         </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">      ASH-DROID / ASH-LIBERO      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 3.62 млрд. параметъра (7.47 GB) <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 1.51B / 1.46B параметъра (~60%   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Jetson Orin Nano 8 GB: не се    <span class="ai-frame">│</span>   по-малък)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   побира                          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Jetson Orin Nano: 230 / 221 ms   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> H200 / RTX 5080: 30.2 / 53.6 ms <span class="ai-frame">│</span>   (~2.9 GB)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> MolmoSpaces: 20.5% | RoboLab:   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> H200 / RTX 5080: 17.1 / 25.7 ms  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   30.6%                           <span class="ai-frame">│</span>   (2x по-малко памет)              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> LIBERO-PRO: 53.7% успех         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> MolmoSpaces: 30.8% | RoboLab:    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   41.8%                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> LIBERO-PRO: 58.1% успех (+4.4    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                     пункта)                          <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Тензорната компресия + донастройка надминават базовия модел    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">при 40–42% от размера му                                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на размера, хардуерната латентност и симулационните бенчмаркове между базовия π0.5 и моделите Ash.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model">Ash: a leading Physical AI model built for the edge — Multiverse Computing / Hugging Face Blog</a></li>
+<li><a href="https://arxiv.org/abs/2504.16054">π0.5: a Vision-Language-Action Model with Open-World Generalization — Physical Intelligence (arXiv:2504.16054)</a></li>
+<li><a href="https://arxiv.org/abs/2510.03827">LIBERO-PRO Benchmark (arXiv:2510.03827)</a></li>
+<li><a href="https://arxiv.org/abs/2602.11337">MolmoSpaces — Allen Institute for AI (arXiv:2602.11337)</a></li>
+<li><a href="https://arxiv.org/abs/2604.09860">RoboLab — NVIDIA Isaac Sim Manipulation Benchmark (arXiv:2604.09860)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/multiverse-computing.html">Multiverse Computing</a><p>Испанска компания за квантово вдъхновени алгоритми и компресия на модели с изкуствен интелект чрез технологията CompactifAI.</p></li><li><a href="/pages/compactifai.html">CompactifAI</a><p>Технология на Multiverse Computing за компресиране на невронни мрежи чрез тензорни мрежи, дистилация и последваща донастройка.</p></li><li><a href="/pages/physical-intelligence.html">Physical Intelligence (Pi)</a><p>Physical Intelligence (Pi) е изследователска компания за въплътен изкуствен интелект (Embodied AI), основана от пионери в роботиката и машинното обуче...</p></li><li><a href="/pages/physical-ai.html">Физически ИИ (Physical AI)</a><p>Физическият ИИ се отнася до прилагането на изкуствен интелект в реалния свят, специално в области като роботика, индустриална автоматизация и автономн...</p></li><li><a href="/pages/vla.html">VLA (Vision-Language-Action)</a><p>VLA (Vision-Language-Action модели) са мултимодални невронни мрежи от ново поколение в областта на физическия изкуствен интелект и роботиката.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/nvidia-h200.html">Nvidia H200</a><p>Високопроизводителен графичен ускорител за изкуствен интелект и научни симулации, базиран на архитектурата Hopper с бърза HBM3e памет.</p></li><li><a href="/pages/nvidia-isaac-sim.html">NVIDIA Isaac Sim</a><p>Платформа на NVIDIA за фотореалистична и физически точна 3D симулация и синтетично генериране на данни за роботика.</p></li><li><a href="/pages/jetson.html">NVIDIA Jetson</a><p>NVIDIA Jetson е линия от компактни изчислителни модули и платформи (system-on-module) на компанията NVIDIA, проектирани за периферни изчисления (edge ...</p></li><li><a href="/pages/tensorrt.html">NVIDIA TensorRT</a><p>Софтуерен пакет на NVIDIA за високопроизводителен инференс и оптимизация на модели за дълбоко обучение върху GPU и периферни платформи.</p></li><li><a href="/pages/pytorch.html">PyTorch</a><p>PyTorch е водеща софтуерна библиотека с отворен код за машинно обучение и дълбоки невронни мрежи, първоначално създадена от Meta AI и понастоящем упра...</p></li><li><a href="/pages/raspberry-pi.html">Raspberry Pi</a><p>Raspberry Pi е британска компания, известна със своята серия от едноплаткови компютри с ниска цена и малки размери, първоначално създадени за насърчав...</p></li><li><a href="/pages/allen-institute-for-ai.html">Allen Institute for AI (Ai2)</a><p>Американски нестопански изследователски институт за изкуствен интелект, основан от Пол Алън и фокусиран върху напълно отворени модели, данни и инструм...</p></li><li><a href="/pages/edge-ai.html">Периферен изкуствен интелект (Edge AI)</a><p>Периферният изкуствен интелект (Edge AI) обхваща внедряването и изпълнението на невронни мрежи директно върху вградени физически микросхеми, сензори и...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

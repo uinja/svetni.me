@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Engineering at Meta
+Инженерният екип на Meta представи подробности за технологията Meta Long Memory Search Modeling — система за машинно обучение, която пренася принципите на генерирането, ..."><title>Meta Long Memory Search Modeling: как RAG трансформира мащабирането на дългата потребителска история при рекламите - Светни.ме</title><meta property="og:title" content="Meta Long Memory Search Modeling: как RAG трансформира мащабирането на дългата потребителска история при рекламите - Светни.ме"><meta property="og:description" content="Снимка: Engineering at Meta
+Инженерният екип на Meta представи подробности за технологията Meta Long Memory Search Modeling — система за машинно обучение, която пренася принципите на генерирането, ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/meta-long-memory-search-modeling-how-meta-is-scaling-extende/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/meta-long-memory-search-modeling-how-meta-is-scaling-extende/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Meta Long Memory Search Modeling: как RAG трансформира мащабирането на дългата потребителска история при рекламите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/meta-long-memory-search-modeling-how-meta-is-scaling-extende/hero.png" alt=""><br><small>Снимка: Engineering at Meta</small></p>
+<p>Инженерният екип на <a href="/pages/meta.html">Meta</a> представи подробности за технологията <strong>Meta Long Memory Search Modeling</strong> — система за <a href="/pages/machine-learning.html">машинно обучение</a>, която пренася принципите на <a href="/pages/rag.html">генерирането, обогатено с извличане (RAG)</a>, от света на <a href="/pages/llm.html">големите езикови модели (LLM)</a> към индустриалните <a href="/pages/recommendation-systems.html">препоръчителни системи</a> за реклама [1]. Според публикацията в <em>Engineering at Meta</em>, внедрена в продукция още през 2025 г. за основните модели за класиране на реклами, архитектурата осигурява <strong>1% ръст на кликаемостта (CTR)</strong> във <a href="/pages/facebook.html">Facebook</a> Feed и <a href="/pages/reels.html">Reels</a>, <strong>1,2% ръст на конверсиите (CVR)</strong> и <strong>5 до 10 пъти по-висока изчислителна ефективност (ROI)</strong> в сравнение с линейното мащабиране на потребителската история [1].</p>
+<p>През последните години рекламният изкуствен интелект на компанията премина от моделиране на последователности (<em>sequence learning</em>) към фундаментни модели от мащаба на LLM като <a href="/pages/meta-gem.html">Meta GEM</a> [3]. Въпреки по-високия капацитет на тези невронни мрежи да улавят сложни зависимости между потребители и рекламодатели, те остават ограничени от дължината на контекстния прозорец, с който работят в реално време [1].</p>
+<h2>Защо класическият подход LastN достига своя предел</h2>
+<p>Стандартната практика в системите за класиране на реклами е стратегията <strong>LastN</strong> — подаване на последните <em>N</em> взаимодействия или дни от активността на потребителя. Макар този метод да е лесен за поддръжка и да филтрира част от шума, той налага еднакъв, произволно къс хоризонт за всички потребители и системно изтрива дългосрочните поведенчески модели като сезонни навици за пазаруване или бавно узряващи интереси [1].</p>
+<p>Мащабирането отвъд фиксирания прозорец <em>LastN</em> обаче сблъсква инженерите с три взаимносвързани бариери [1]:</p>
+<ol>
+<li><strong>Разреденост и релевантност на сигнала:</strong> Пълната многомесечна или многогодишна история съдържа огромен обем събития, но само малка част от тях имат пряко отношение към конкретната реклама. Директното включване на целия поток от данни размива полезния сигнал.</li>
+<li><strong>Линейно до квадратично оскъпяване:</strong> Разходите за съхранение, пренос по мрежата и обработка в реално време растат линейно или квадратично с увеличаването на дължината на последователностите, което е несъвместимо със строгите времеви бюджети за отговор при зареждане на фийда.</li>
+<li><strong>Проблемът с <a href="/pages/catastrophic-forgetting.html">катастрофалното забравяне</a>:</strong> Моделите за рекламно класиране се обучават непрекъснато върху плъзгащи се прозорци от нови данни. При този режим теглата постепенно презаписват по-старите зависимости, в резултат на което моделът „забравя“ ценни дългосрочни закономерности [1].</li>
+</ol>
+<h2>Архитектурата на Long Memory Search: RAG върху историята на ангажираността</h2>
+<p>Вместо да уголемява суровия входен прозорец за всяка заявка, <strong>Meta Long Memory Search Modeling</strong> формулира дългата история като задача за информационно търсене. Потребителската история се третира като корпус от индексирани документи, а всяка текуща заявка за реклама — като търсене (query), което извлича компактно и разнообразно подмножество от минали сигнали [1].</p>
+<p>Системата адаптира четирите класически етапа на RAG архитектурата:</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+----------------------------------------------------------------------+</span>
+|                ЗАЯВКА ЗА РЕКЛАМА (AD REQUEST / QUERY)                |
+|      [свежест, потребителска кохорта, категория, теми на интерес]    |
+<span class="hljs-code">+----------------------------------+</span>-----------------------------------+
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++----------------------------------------------------------------------+</span>
+|          АСИНХРОНЕН ВЕКТОРЕН ИНДЕКС (INDEX &amp; VECTOR DB)              |
+<span class="hljs-section">|  Дългосрочна история -&gt; седмични единици -&gt; квантувани представяния  |
++----------------------------------+-----------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++----------------------------------------------------------------------+</span>
+|        ТЪРСЕНЕ ПО БЛИЗОСТ + MMR БАЛАНС (RETRIEVAL &amp; DIVERSITY)       |
+<span class="hljs-section">|  Филтриране на дублиращи се скорошни сигнали, запазване на стари     |
++----------------------------------+-----------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-code">           +-----------------------+-----------------------+</span>
+<span class="hljs-code">           |                                               |</span>
+<span class="hljs-code">           v                                               v</span>
+<span class="hljs-code">+--------------------------+</span>             <span class="hljs-code">+-----------------------------+</span>
+|   ОНЛАЙН РАНКИРАНЕ       |             |   ОБУЧЕНИЕ (REPLAY PASS)    |
+|  Вграждания (embeddings) |             |  Повторно обучение със стари|
+|  за текущото класиране   |             |  примери срещу забравяне    |
+<span class="hljs-code">+--------------------------+</span>             <span class="hljs-code">+-----------------------------+</span></code></pre><ul>
+<li><strong>Заявка (Query):</strong> При всяко рекламно запитване се генерира структурирана заявка, кодираща свежестта на сигнала, потребителската кохорта, категорията на рекламата и актуалните теми на интерес. Тя може да приоритизира както тематичното съвпадение, така и най-скорошните модели на поведение [1].</li>
+<li><strong>Индекс (Index):</strong> Допустимата за обработка история на ангажираността се разделя на самостоятелни единици по време и тематика — аналог на текстовите сегменти (<em>chunks</em>) при езиковите RAG системи. Всяка единица обобщава взаимодействията от даден източник на данни за определен интервал [1].</li>
+<li><strong>Извличане (Retrieval):</strong> Специализиран модел оценява релевантността на записите в индекса спрямо заявката и превръща разредените, шумни логове в сбит набор от неповтарящи се сигнали [1].</li>
+<li><strong>Обогатяване (Augmentation):</strong> Извлечените записи се подават като допълнителен контекст към моделите за класиране — под формата на векторни вграждания (<em>embeddings</em>), примери за обучение или събития за моделите на потребителски последователности и фундаментния модел <a href="/pages/meta-gem.html">Meta GEM</a> [1, 3, 4].</li>
+</ul>
+<h2>Баланс между релевантност и разнообразие чрез MMR</h2>
+<p>Едно от ключовите инженерни наблюдения на Meta е, че чистото търсене по най-високо сходство често влошава качеството на контекста. Понеже скорошното поведение на потребителя е силно повтаряемо, най-близките съвпадения обикновено са почти идентични копия на един и същи пресен интерес. Те добавят минимална нова информация и изместват по-старите, но стратегически важни сигнали, заради които се изгражда дългата памет [1].</p>
+<p>За да предотврати това, моделът прилага алгоритъма <strong>Maximal Marginal Relevance (MMR)</strong> [1, 2]. Всеки кандидат в индекса се оценява едновременно по два критерия: доколко отговаря на текущите интереси и рекламата в заявката, и доколко се различава от вече избраните в набора елементи. Кандидат, който дублира вече селектиран сигнал, получава наказание в оценката си, дори самостоятелно да има висок коефициент на близост [1]. По този начин системата събира в един компактен контекст едновременно скорошен интерес, периодично завръщащо се намерение и дългосрочен цикъл на обмисляне.</p>
+<h2>Инфраструктурни решения за работа в реално време</h2>
+<p>Системите за рекламно класиране на Meta оценяват огромен брой кандидат-реклами за всяко зареждане на страница или видеопоток при строги изисквания за латентност. За да остане извличането на дълга памет приложимо за множество продукционни модели, инфраструктурата стъпва на четири оптимизации [1]:</p>
+<ul>
+<li><strong>Времево групиране (Time-based chunking):</strong> Последователни дни от потребителската история се обединяват в по-едри <strong>седмични единици</strong>, което драстично свива обема за индексиране и претърсване без загуба на макро-сигналите.</li>
+<li><strong>Компактни квантувани представяния:</strong> Научените векторни представяния се квантуват до компактни числови формати, намалявайки необходимата оперативна памет и мрежовата пропускателна способност при пренос.</li>
+<li><strong>Приблизително търсене на най-близки съседи:</strong> Индексирането във <a href="/pages/vector-database.html">векторна база данни</a> позволява бързо <a href="/pages/vector-search.html">векторно търсене</a> вместо линейно сканиране на цялата история при всяка заявка.</li>
+<li><strong>Асинхронна подготовка:</strong> Създаването на индекса и предварителната обработка се изпълняват фоново, преди пристигането на заявката, изнасяйки тежките изчисления извън критичния за латентността път [1].</li>
+</ul>
+<h2>Двойно приложение: онлайн извличане и повторно обучение</h2>
+<p>Вместо да обслужва само момента на прогнозиране (<em>inference</em>), общият тръбопровод на Long Memory Search работи в два взаимно подсилващи се режима [1]:</p>
+<p>При <strong>онлайн класиране</strong> системата извлича исторически векторни вграждания като допълнителни характеристики. Това позволява интерес, проявен преди месеци, да повлияе на актуалното решение, докато моделът остава здраво стъпил върху непосредствения контекст на заявката [1].</p>
+<p>При <strong>обучение на моделите (training time)</strong> същият механизъм извлича релевантни по-стари примери и ги пуска повторно във втора фаза на обучението (<em>replay</em>). Тази техника директно противодейства на катастрофалното забравяне и учи моделите кога дългосрочните сигнали наистина имат значение, без да се налага повторна обработка на цялата историческа база от събития [1]. Подобренията в качеството на обучението правят модела по-възприемчив към извлечените онлайн вграждания, създавайки самоподсилващ се цикъл върху споделена инфраструктура [1].</p>
+<h2>Производствени резултати и следващи стъпки</h2>
+<p>Според данните от <em>Engineering at Meta</em>, в реална експлоатация технологията постига по-ниска (по-добра) нормализирана ентропия (<em>Normalized Entropy — NE</em>) при моделите за CTR и CVR в сравнение с линейното разширяване на историята, при <strong>5–10x по-добра възвръщаемост на изчислителните ресурси</strong> и минимално забавяне от край до край [1].</p>
+<p>В следващите етапи екипът планира да интегрира дългата памет директно в моделите за потребителски последователности (<em>user sequence models</em>) чрез сгъстяване на дългите истории до фиксирани по дължина последователности както на ниво сурови събития, така и на ниво научени латентни представяния [1, 4]. Паралелно с това се работи върху по-тясно съвместно проектиране на модели и хардуерна инфраструктура (<em>model-infrastructure co-design</em>), както и върху улавянето на повтарящи се годишни сезонни цикли [1].</p>
+<h2>Системни, архитектурни и пазарни последици от прехода към селективна памет</h2>
+<p>Публикуването на <em>Meta Long Memory Search Modeling</em> бележи важен поврат в индустриалните закони за мащабиране (<em>scaling laws</em>) на препоръчителните системи. Доскоро доминиращата парадигма в сектора залагаше почти изцяло на два лоста: увеличаване на броя параметри на невронните мрежи (преходът към трансформъри и фундаментни модели като GEM) и механично удължаване на суровите входни последователности от потребителски действия. Този подход обаче бързо удря икономическа и физична стена при системи, обслужващи милиарди потребители с изисквания за отговор от порядъка на десетки милисекунди.</p>
+<p>Пренасянето на RAG архитектурата от езиковите модели към рекламния ранкинг демонстрира трета ос на мащабиране — <strong>селективно мащабиране на данните чрез извличане</strong>. Вместо невронната мрежа да „плаща“ квадратична цена за внимание (<em>attention</em>) върху хиляди нерелевантни или дублиращи се събития, изчислителната сложност се прехвърля към асинхронен, квантуван векторен индекс и евтина фаза на търсене с MMR диверсификация. Фактът, че подобна селекция носи 5 до 10 пъти по-висока ефективност на изчисленията спрямо линейното удължаване на историята, има директно макроикономическо значение за големите технологични платформи. В условията на нарастващи капиталови разходи за GPU и специализирани ускорители, всяка 1% промяна в CTR и 1,2% в CVR, постигната без пропорционално утрояване на сървърния капацитет за инференция, се превръща в директно предимство по марж и възвръщаемост на рекламата.</p>
+<p>Също толкова съществена е архитектурната конвергенция между езиковите агенти и системите за препоръки. Проблемът, който Meta решава за рекламите — как да съхраниш многомесечна памет в компактен векторен индекс, да избегнеш повтарянето на пресни спомени чрез MMR и да предотвратиш катастрофалното забравяне при непрекъснато дообучение — е структурно идентичен с проблема за дългосрочната памет при автономните ИИ агенти и персоналните асистенти. Седмичното окрупняване (<em>time-based chunking</em>) и двупосочната връзка между онлайн извличане и офлайн „преиграване“ (<em>replay</em>) на исторически примери очертават инженерен шаблон, който вероятно ще намери приложение далеч извън рекламния бизнес — от електронната търговия и финансовото моделиране на риска до персонализираните образователни и софтуерни асистенти.</p>
+<p>Не на последно място, разделянето на паметта от теглата на модела променя и начина, по който платформите управляват жизнения цикъл на данните. Тъй като дългосрочният контекст живее в структурирани, индексирани по време и източник единици, а не само „разтворен“ в параметрите на огромен монолитен модел, системите придобиват по-голяма гъвкавост при филтриране, актуализиране или изключване на конкретни сегменти от историята без нужда от пълно преобучение на фундаментния модел.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">LASTN СРЕЩУ META LONG MEMORY SEARCH                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">ПОДХОД LASTN (ФИКСИРАН ПРОЗОРЕЦ) </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">  LONG MEMORY SEARCH (RAG МОДЕЛ)  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Пази само последните N събития  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Седмични единици във векторен    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Губи сезонни и дълги интереси   <span class="ai-frame">│</span>   индекс                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Линейно и квадратично           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Баланс на релевантност и         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   оскъпяване                      <span class="ai-frame">│</span>   разнообразие (MMR)               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Катастрофално забравяне при     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Квантувани вектори извън         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   обучение                        <span class="ai-frame">│</span>   критичния път                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Повторно обучение с исторически  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   примери                          <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> +1% CTR, +1.2% CVR и 5-10x по-добра изчислителна ефективност   <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционния прозорец LastN и RAG-базираната архитектура Meta Long Memory Search Modeling. Източник: Engineering at Meta / Svetni.me.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Engineering at Meta. <em>Meta Long Memory Search Modeling: How Meta Is Scaling Extended History Context for Ads Recommendation Modeling</em> (2026-12-04). <a href="https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/">https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/</a></li>
+<li>Carbonell, J., &amp; Goldstein, J. <em>The use of MMR, diversity-based reranking for reordering documents and producing summaries</em> (ACM SIGIR, 1998). <a href="https://dl.acm.org/doi/10.1145/290941.291025">https://dl.acm.org/doi/10.1145/290941.291025</a></li>
+<li>Engineering at Meta. <em>Meta&#39;s Generative Ads Model (GEM): The central brain accelerating ads recommendation AI innovation</em> (2025-11-10). <a href="https://engineering.fb.com/2025/11/10/ml-applications/metas-generative-ads-model-gem-the-central-brain-accelerating-ads-recommendation-ai-innovation/">https://engineering.fb.com/2025/11/10/ml-applications/metas-generative-ads-model-gem-the-central-brain-accelerating-ads-recommendation-ai-innovation/</a></li>
+<li>Engineering at Meta. <em>From user sequences to scaling laws: A multi-stage architecture for Meta&#39;s ads ranking</em> (2026-08-05). <a href="https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/">https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/meta.html">Meta AI</a><p>Meta AI е изследователското звено за изкуствен интелект на Meta (компанията майка на Facebook, Instagram и WhatsApp).</p></li><li><a href="/pages/facebook.html">Facebook</a><p>Facebook е най-голямата глобална социална мрежа, управлявана от Meta Platforms, която предоставя инфраструктура за общности, споделяне на мултимедийно...</p></li><li><a href="/pages/reels.html">Reels</a><p>Формат за кратки вертикални видеа в платформите Facebook и Instagram на компанията Meta.</p></li><li><a href="/pages/rag.html">Retrieval-Augmented Generation (RAG)</a><p>RAG е архитектурна рамка, която комбинира способностите на големите езикови модели (LLM) с външни системи за извличане на информация.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/machine-learning.html">Машинно обучение (Machine Learning)</a><p>Машинното обучение (ML) е подполе на изкуствения интелект, фокусирано върху изграждането на системи, които се учат от данни, за да подобрят работата с...</p></li><li><a href="/pages/recommendation-systems.html">Системи за препоръки (Recommendation Systems)</a><p>Системите за препоръки са класове от алгоритми за машинно обучение и информационно извличане, които прогнозират интереса на потребителя към определено...</p></li><li><a href="/pages/meta-gem.html">Meta GEM (Generative Ads Model)</a><p>Фундаментален генеративен модел на Meta за препоръчване и класиране на реклами, обучаван в мащаба на големи езикови модели.</p></li><li><a href="/pages/vector-database.html">Векторна база данни</a><p>Векторната база данни е основен стълб в съвременните RAG архитектури и агентни работни потоци.</p></li><li><a href="/pages/vector-search.html">Векторно търсене</a><p>Векторното търсене (Vector Search) е метод за търсене, при който данните (текст, изображения) се превръщат в математически вектори.</p></li><li><a href="/pages/catastrophic-forgetting.html">Catastrophic Forgetting</a><p>Catastrophic Forgetting (Катастрофално забравяне) е феномен в машинното обучение (machine learning), при който невронната мрежа внезапно губи способно...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

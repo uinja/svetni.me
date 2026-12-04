@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Екипът Qwen на Alibaba пусна официално в платформата Hugging Face новия отворен мултимодален модел Qwen4-35B-A3B, който пренася в продукционна фаза хибридната архитектур..."><title>Qwen4-35B-A3B: новото поколение хибриден MoE интелект директно на локално устройство - Светни.ме</title><meta property="og:title" content="Qwen4-35B-A3B: новото поколение хибриден MoE интелект директно на локално устройство - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Екипът Qwen на Alibaba пусна официално в платформата Hugging Face новия отворен мултимодален модел Qwen4-35B-A3B, който пренася в продукционна фаза хибридната архитектур..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/welcome-qwen-4-cutting-edge-intelligence-on-device/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/welcome-qwen-4-cutting-edge-intelligence-on-device/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Qwen4-35B-A3B: новото поколение хибриден MoE интелект директно на локално устройство</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/welcome-qwen-4-cutting-edge-intelligence-on-device/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Екипът <a href="/pages/qwen.html">Qwen</a> на <a href="/pages/alibaba.html">Alibaba</a> пусна официално в платформата <a href="/pages/hugging-face.html">Hugging Face</a> новия отворен мултимодален модел <a href="/pages/qwen4-35b-a3b.html">Qwen4-35B-A3B</a>, който пренася в продукционна фаза хибридната архитектура, загатната по-рано в Qwen3.8-Flash-Next [1]. Моделът е изграден като <a href="/pages/mixture-of-experts.html">Mixture-of-Experts</a> (MoE) система с <strong>~35 милиарда основни параметъра</strong> (<del>3,8 милиарда активни на токен) и допълнителна таблица за n-грам вграждания по слоеве (Per-Layer N-gram Embedding, PLE) с обем **</del>20,5 милиарда параметъра** — или общо около 56 милиарда параметъра.</p>
+<p>Разпространяван под свободния лиценз <strong>Apache-2.0</strong>, Qwen4-35B-A3B обработва нативно текст, изображения и видео в рамките на <strong>1-милионен контекстен прозорец</strong> (1M токена) и пристига с интеграция от първия ден в ключови рамки за локално и сървърно изпълнение [1]. С тази стъпка разработчиците получават компактен по отношение на активните изчисления модел, който може да работи както на потребителски хардуер като <a href="/pages/apple-silicon.html">Apple Silicon</a>, така и в мащабни клъстери с ускорители като <a href="/pages/nvidia-h200.html">NVIDIA H200</a>.</p>
+<h2>Архитектурни нововъведения: Gated DeltaNet, QSA и четири остатъчни потока</h2>
+<p>В основата на Qwen4-35B-A3B стои сериозно преосмисляне на начина, по който информацията преминава между слоевете и как се поддържа дългият контекст. Текстовият декодер повтаря десет пъти един и същ четирислоен шаблон (общо 40 слоя) [1]:</p>
+<ul>
+<li><strong>Трите слоя с Gated DeltaNet:</strong> Първите три слоя във всеки цикъл използват линейния механизъм Gated DeltaNet, който актуализира памет с фиксиран размер при четенето на всеки следващ токен, избягвайки квадратичния ръст на изчисленията.</li>
+<li><strong>Четвъртият слой с Qwen Sparse Attention (QSA):</strong> На всеки четвърти слой моделът преминава към разредено внимание, което позволява на текущия токен да погледне директно към отделни токени навсякъде в 1-милионния контекст. Малък индексатор групира токените по четири и осреднява техните ключове; за всяка заявка той избира до 512 групи, след което слоят за внимание прочита индивидуалните токени в тези групи плюс остатъка от последната незавършена група — максимум <strong>2 048 избрани токена</strong> (и най-много 3 допълнителни в края) [1].</li>
+<li><strong>Четири паралелни остатъчни потока:</strong> Вместо стандартен единичен остатъчен поток, всеки токен стартира с четири копия на своето 2048-мерно вграждане. Преди всеки блок за внимание или MoE обучени гейтове смесват четирите потока в общ вход. Обработеният изход от MoE блока (8 избрани от общо 256 маршрутизирани експерта плюс 1 споделен експерт) се добавя обратно към всеки поток чрез отделен обучен мащабиращ гейт.</li>
+<li><strong>Per-Layer N-gram Embedding (PLE) таблица:</strong> Вторият декодерен слой съдържа масивната 20,5-милиардна PLE таблица. При всяка стъпка токенът извлича едва <strong>16 реда</strong> от нея — осем за последните два токена и осем за последните три (текущия и двата предходни). Тези 16 вграждания се обединяват, модулират се с гейт към четирите потока и преминават през кратка конволюция за улавяне на локални зависимости [1].</li>
+</ul>
+<pre><code class="hljs language-plaintext">Вход (Текст / Изображение 16x16-&gt;2x2 / Видео 2 кад./с)
+                           |<span class="hljs-string">
+                           v
+       +----------------------------------------+
+       </span>|<span class="hljs-string">  4 остатъчни потока (4 x 2,048 dim)    </span>|
+       +----------------------------------------+
+                           |<span class="hljs-string">
+          [Слой 2: PLE 20.5B N-gram таблица]
+          (16 извличания + кратка конволюция)
+                           </span>|
+                           v
+  +--------------------------------------------------+
+  |<span class="hljs-string">     Повтарящ се 4-слоен блок (10 повторения)     </span>|
+  |<span class="hljs-string">                                                  </span>|
+  |<span class="hljs-string">  Слоеве 1-3: Gated DeltaNet (фиксирана памет)    </span>|
+  |<span class="hljs-string">       </span>|<span class="hljs-string">                                          </span>|
+  |<span class="hljs-string">       v                                          </span>|
+  |<span class="hljs-string">  Слой 4: Qwen Sparse Attention (QSA, до 1M)      </span>|
+  |<span class="hljs-string">    - Индексатор: групи по 4 -&gt; топ 512 групи     </span>|
+  |<span class="hljs-string">    - Внимание: до 2,048 (+3) избрани токена      </span>|
+  +--------------------------------------------------+
+                           |<span class="hljs-string">
+             (Обучени гейтове смесват 4 потока)
+                           v
+  +--------------------------------------------------+
+  </span>|<span class="hljs-string"> MoE блок: 8 от 256 експерта + 1 споделен (~3.8B) </span>|
+  +--------------------------------------------------+
+                           |<span class="hljs-string">
+      (Независимо мащабиране обратно към 4 потока)
+                           v
+    Изход + Multi-Token Prediction (MTP) спекулация</span></code></pre><p>За визуалната обработка Qwen4-35B-A3B разчита на вграден Vision Transformer (ViT). Изображенията се нарязват на фрагменти 16 × 16 пиксела, като всяка група от 2 × 2 пространствени фрагмента се слива в един визуален токен. При видеообработка процесорът семплира по <strong>2 кадъра в секунда</strong> и ги обединява по двойки, позволявайки на всеки фрагмент да обменя внимание с всички останали фрагменти в рамките на съответната двойка кадри [1]. Според публикуваните от екипа сравнения по осем водещи бенчмарка, Qwen4-35B-A3B достига и на места надминава значително по-големия Qwen 3.8 Flash Next.</p>
+<h2>Производителност при локално и сървърно изпълнение</h2>
+<p>Благодарение на съвместната работа между Alibaba и общността около Hugging Face, моделът се предлага от ден първи във формати BF16, FP8, OMLX и GGUF (<code>Q4_K_M</code>, <code>Q6_K</code> и <code>Q8_0</code>), придружени от управляемо усилие за разсъждение (<code>reasoning_effort</code> със стойности <code>&quot;xhigh&quot;</code>, <code>&quot;high&quot;</code>, <code>&quot;low&quot;</code> и <code>&quot;off&quot;</code>, по подразбиране <code>&quot;high&quot;</code>) [1].</p>
+<p>В локалния стек поддръжката обхваща:</p>
+<ul>
+<li><strong><a href="/pages/transformers.html">transformers</a>:</strong> Чрез конвейера <code>image-text-to-text</code> или класовете <code>AutoModelForMultimodalLM</code> и <code>AutoProcessor</code>, с нативна поддръжка за текст, изображения, видео (чрез <code>torchcodec</code> и <code>ffmpeg</code>) и извикване на външни инструменти (tool calling).</li>
+<li><strong><a href="/pages/llama-cpp.html">llama.cpp</a> и Llama App:</strong> Вграденото <a href="/pages/speculative-decoding.html">спекулативно декодиране</a> чрез Multi-Token Prediction (MTP) с <code>--spec-type draft-mtp --spec-draft-n-max 3</code> увеличава скоростта на генериране с <strong>22% на Apple Silicon M5</strong> при 4-битовата квантизация <code>Q4_K_M</code> [1].</li>
+<li><strong><a href="/pages/mlx.html">MLX</a> (oMLX и mlx-lm):</strong> Двигателят oMLX въвежда специални Metal ядра за QSA и гейтираните остатъчни потоци, поддържа изображения и MTP, както и <strong>изнасяне (offloading) на 20,5-милиардната PLE таблица към SSD</strong>, като се възползва от специализираните <code>oQ</code> квантизации (<code>Qwen4-35B-A3B-oQ4e</code>).</li>
+</ul>
+<p>В сървърна среда на единичен ускорител NVIDIA H200 (141 GB) със специализираните <code>qwen4</code> Docker образи измерените показатели са впечатляващи:</p>
+<ul>
+<li><strong><a href="/pages/vllm.html">vLLM</a>:</strong> С BF16 тегла, <code>nvfp4</code> KV-кеш, <code>fp8</code> за индексатора и MTP с 2 предсказвани токена, една заявка генерира <strong>~330 токена/сек.</strong> (<del>90 ms време до първи токен), а при 64 паралелни заявки пропускателната способност достига **</del>2 660 изходни токена/сек.** [1].</li>
+<li><strong><a href="/pages/sglang.html">SGLang</a>:</strong> С <code>flashinfer</code> за линейното внимание, <code>triton</code> за верификация и <code>NEXTN</code> спекулативно декодиране (2 стъпки, 3 draft токена), сървърът постига <strong>~260 токена/сек.</strong> при единична заявка (<del>80 ms до първи токен) и **</del>2 180 изходни токена/сек.** при 64 едновременни заявки.</li>
+</ul>
+<p>За корпоративни внедрявания са подготвени готови рецепти в <a href="/pages/aws.html">AWS</a> SageMaker AI (на инстанция <code>ml.p5.4xlarge</code> с 1 × NVIDIA H100 80 GB, където LMCache се изключва изрично заради все още липсваща поддръжка за хибридните слоеве на внимание), <a href="/pages/google-cloud.html">Google Cloud</a> Gemini Enterprise Agent Platform (на <code>a3-highgpu-2g</code> с 2 × H100 80 GB), Hugging Face Inference Endpoints Catalog, както и локални сървъри на <a href="/pages/dell.html">Dell</a> (Dell Enterprise Hub за PowerEdge XE9680 с H200) [1].</p>
+<h2>Обучение с подсилване за киберзащита чрез TRL и автономни демонстрации</h2>
+<p>Освен базовия модел, авторите демонстрират специализирано дообучение на Qwen4-35B-A3B за триаж на инциденти по киберсигурност с помощта на библиотеката <a href="/pages/trl.html">TRL</a> и асинхронния алгоритъм <code>AsyncGRPOTrainer</code> (<a href="/pages/grpo.html">GRPO</a>) [1]. В рамките на конвейер с два H200 ускорителя vLLM генерира множество отговори с <a href="/pages/lora.html">LoRA</a> адаптер по санитизирани сигнали за сигурност (набора <code>alert-triage</code>), а автоматичен верификатор присъжда награда 1 само при точно съвпадение на класификацията и цитираните доказателства (плюс малък бонус за по-малко извиквания на инструменти).</p>
+<p>Любопитен методически детайл идва от оценката на 12 контролни задачи в <strong>CyberDefense Bench</strong>: докато базовата крива на наградата при обучение плавно се покачва до стъпка 122, на независимата тестова извадка базовият модел решава <strong>4/12 задачи</strong>, адаптерът от стъпка 50 достига <strong>6/12</strong>, но по-късният адаптер от стъпка 100 пада до <strong>3/12</strong> [1]. В допълнение, екипът представя нулево-стъпкови (zero-shot) агентски демонстрации в комбинация с агента Pi: автоматично генериране на въвеждащо видео за инструмента <code>specbench</code>, образователна презентация за връзката между Llama App и llama.cpp, както и генериране на 3D сцена с полет над планини и облаци без предварителни умения.</p>
+<h2>Системни, архитектурни и макроикономически последици</h2>
+<p>Появата на Qwen4-35B-A3B бележи важна промяна в дизайна на ефективните езикови и мултимодални модели: <strong>отделяне на капацитета за съхранение на знание от активната изчислителна цена на токен</strong>. При стандартните плътни модели всяко увеличаване на параметрите оскъпява пропорционално всяко генерирано слово. Тук общият обем достига ~56 милиарда параметъра, но 20,5 милиарда от тях са заключени в статичната PLE таблица за n-грам търсене, а от останалите 35 милиарда на всяка стъпка се активират едва ~3,8 милиарда. Това позволява таблицата на практика да се държи в по-бавна памет — факт, от който oMLX директно се възползва чрез изнасяне на PLE към NVMe SSD върху Apple Silicon. Така лаптопи и работни станции с унифицирана памет (32–64 GB) получават достъп до модел с енциклопедичен капацитет от висок клас, без да се задушават от трансфера на тегла при всяко декодиране.</p>
+<p>На архитектурно ниво съотношението 3:1 между Gated DeltaNet и Qwen Sparse Attention предлага прагматичен компромис за 1-милионния контекст. Линейната рекурентна памет поема 75% от слоевете, докато индексираният подбор на до 512 четиритокенни групи (максимум 2 048 токена) запазва точното извличане на факти при дълги документи и кодови бази. Заедно с четирите независими остатъчни потока моделът изгражда своеобразна вътрешна „работна шина“, която позволява на малкия активен MoE слой да поддържа четири режима на мислене (<code>off</code> до <code>xhigh</code>) без нужда от отделни специализирани модели. Същевременно практиката с AWS SageMaker — където кеширането на префикси чрез LMCache се налага да бъде изключено — напомня, че софтуерната инфраструктура за инференс догонва хибридните архитектури на парче и изисква специализирани Docker ядра.</p>
+<p>В макроикономически план синхронната премиера под Apache-2.0 с готови рецепти за локални машини и облачни хиперскейлъри свива бариерата за внедряване на мултимодални агенти в реална продукция. Организациите в силно регулирани сектори — финанси, отбрана, киберсигурност — вече не са принудени да избират между скъпи затворени API и слаби локални модели: 330 токена в секунда на единичен H200 или ускорен с +22% чрез MTP инференс на Apple Silicon M5 превръщат локалното изпълнение в икономически изгодна алтернатива. В същото време разминаването в CyberDefense Bench (където междинният адаптер при стъпка 50 изпреварва двойно по-дълго обучения модел на стъпка 100) подчертава критичен урок за индустрията: при обучението с подсилване (GRPO) високата средна награда върху тренировъчните данни не гарантира по-добро обобщаване и строгата независима валидация на междинните контролни точки остава задължителна.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">QWEN4-35B-A3B: КЛЮЧОВИ ПАРАМЕТРИ И ПРОИЗВОДИТЕЛНОСТ                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         ~3.8B         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          1M           </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        330 т/с         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Активни параметри (от</span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Нативен контекст   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">vLLM на H200 (единична</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">     ~56B общо)      </span> <span class="ai-frame">│</span> <span class="ai-subtitle">      (токени)       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">       заявка)        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Хибриден декодер: 10x (3 слоя Gated DeltaNet + 1 слой QSA)          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 20.5B PLE n-gram таблица с 16 извличания и SSD офлоуд в oMLX        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Ден-0 поддръжка: llama.cpp, MLX, vLLM, SGLang, TRL (Apache-2.0)     <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на основните параметри, архитектурни компоненти и скоростни показатели на Qwen4-35B-A3B.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/qwen4">Welcome Qwen 4: Cutting-edge intelligence on-device</a> — Hugging Face Blog (4 декември 2026 г.)</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/qwen4-35b-a3b.html">Qwen4-35B-A3B</a><p>Първият модел с отворени тегла от серията Qwen4 на Alibaba, използващ мултимодална Mixture-of-Experts архитектура с 35 милиарда общи и 3 милиарда акти...</p></li><li><a href="/pages/qwen.html">Qwen</a><p>Qwen (Tongyi Qianwen) е фамилия от големи езикови модели и мултимодални системи с изкуствен интелект, разработени от подразделението за облачни услуги...</p></li><li><a href="/pages/alibaba.html">Alibaba Group</a><p>Alibaba Group е един от най-големите технологични конгломерати в света, лидер в електронната търговия, облачните изчисления и изкуствения интелект в К...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/mixture-of-experts.html">Смес от експерти (Mixture of Experts - MoE)</a><p>Mixture of Experts (MoE) е архитектурна техника в машинното обучение, при която само подмножество от параметрите на модела („експерти“) се активира за...</p></li><li><a href="/pages/transformers.html">Трансформъри</a><p>Трансформърите (Transformers) са клас архитектури за дълбоки невронни мрежи, представени за първи път в научната статия „Attention Is All You Need“ от...</p></li><li><a href="/pages/llama-cpp.html">llama.cpp</a><p>llama.</p></li><li><a href="/pages/mlx.html">MLX</a><p>Масивна програмна рамка за машинно обучение с отворен код от Apple, оптимизирана за унифицираната памет на Apple Silicon.</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/sglang.html">SGLang</a><p>SGLang е изследователски фреймуърк и среда за изпълнение с отворен код за структурирано програмиране и високоскоростно обслужване на големи езикови мо...</p></li><li><a href="/pages/trl.html">TRL (Transformer Reinforcement Learning)</a><p>TRL (Transformer Reinforcement Learning) е библиотека с отворен код, разработена от Hugging Face, предназначена за последващо обучение (post-training)...</p></li><li><a href="/pages/grpo.html">GRPO</a><p>GRPO (Group Relative Policy Optimization) е алгоритъм за обучение с подсилване (reinforcement learning), използван за фини настройки на големи езикови...</p></li><li><a href="/pages/lora.html">LoRA (Low-Rank Adaptation)</a><p>LoRA е техника за изключително ефективно фино настройване (fine-tuning) на огромни езикови модели.</p></li><li><a href="/pages/speculative-decoding.html">Спекулативно декодиране</a><p>Спекулативното декодиране (Speculative Decoding) е техника за оптимизация на производителността при големи езикови модели (LLM), която цели да ускори ...</p></li><li><a href="/pages/apple-silicon.html">Apple Silicon</a><p>Apple Silicon е семейството системни чипове (SoC) на Apple от серията M и A, изградени върху ARM архитектура с унифицирана памет (Unified Memory Archi...</p></li><li><a href="/pages/nvidia-h200.html">Nvidia H200</a><p>Високопроизводителен графичен ускорител за изкуствен интелект и научни симулации, базиран на архитектурата Hopper с бърза HBM3e памет.</p></li><li><a href="/pages/aws.html">AWS (Amazon Web Services)</a><p>Amazon Web Services (AWS) е най-всеобхватната и широко приета облачна платформа в света, предлагаща над 200 напълно функционални услуги от центрове за...</p></li><li><a href="/pages/google-cloud.html">Google Cloud</a><p>Google Cloud (известна още като Google Cloud Platform или GCP) е пакет от облачни услуги, предлагани от Google, които се изпълняват на същата инфрастр...</p></li><li><a href="/pages/dell.html">Dell Technologies</a><p>Dell Technologies е американска мултинационална технологична корпорация със седалище в Раунд Рок, Тексас, която е сред световните лидери в производств...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

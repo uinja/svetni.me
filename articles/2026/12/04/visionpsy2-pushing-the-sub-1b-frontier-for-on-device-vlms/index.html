@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Изследователското подразделение Tether AI Research (официално регистрирано като Tether Data, S.A. de C.V.) представи чрез своята платформа QVAC в блога на Hugging Face н..."><title>VisionPsy2: Нов суб-1B стандарт за локални визуално-езикови модели - Светни.ме</title><meta property="og:title" content="VisionPsy2: Нов суб-1B стандарт за локални визуално-езикови модели - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Изследователското подразделение Tether AI Research (официално регистрирано като Tether Data, S.A. de C.V.) представи чрез своята платформа QVAC в блога на Hugging Face н..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/visionpsy2-pushing-the-sub-1b-frontier-for-on-device-vlms/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/visionpsy2-pushing-the-sub-1b-frontier-for-on-device-vlms/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>VisionPsy2: Нов суб-1B стандарт за локални визуално-езикови модели</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/visionpsy2-pushing-the-sub-1b-frontier-for-on-device-vlms/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Изследователското подразделение <a href="/pages/tether-ai-research.html">Tether AI Research</a> (официално регистрирано като Tether Data, S.A. de C.V.) представи чрез своята платформа <a href="/pages/qvac.html">QVAC</a> в блога на <a href="/pages/hugging-face.html">Hugging Face</a> новото поколение компактни мултимодални модели <a href="/pages/visionpsy2.html">VisionPsy2</a> [1]. Семейството включва два модела с отворени тегла под лиценз Apache 2.0 — флагмана <strong>VisionPsy2-850M</strong> и ултракомпактния <strong>VisionPsy2-490M</strong> — проектирани специално за локално изпълнение върху смартфони, носими устройства и <a href="/pages/edge-ai.html">периферен ИИ</a> без прехвърляне на чувствителни изображения към облака [1][2][3].</p>
+<p>Досегашното внедряване на <a href="/pages/vision-language-models.html">визуално-езикови модели (VLM)</a> върху мобилни устройства поставяше разработчиците пред остър компромис: моделите под 1 милиард параметри страдаха от тежки пропуски в разпознаването на текст и инструкции, докато по-големите варианти от 2B до 4B параметри водеха до прегряване на мобилните чипове, бързо изтощаване на батерията и многосекундно забавяне [1]. VisionPsy2 адресира това ограничение чрез комбинация от тристепенно следтренировъчно обучение (дистилация на логити, паралелно обучение с подсилване и подравняване) и математически обосновано структурно подрязване на базата на <a href="/pages/qwen3-5.html">Qwen3.5</a> (конкретно версията Qwen3.5-0.8B) [1].</p>
+<h2>Резултати на границата на ефективността и сравнителни тестове</h2>
+<p>И двата модела от серията VisionPsy2 са оценени чрез унифицираната платформа VLMEvalKit в немислещ режим (<em>non-thinking mode</em>) върху 26 стандартизирани мултимодални теста, разделени в четири основни категории, като за отворените въпроси като оценител е използван моделът Qwen3.6-27B [1].</p>
+<p><strong>VisionPsy2-850M</strong> постига общ нормализиран среден резултат от <strong>69.30</strong> точки, което го поставя на първо място сред всички оценени VLM модели под 4 милиарда параметри [1]. Моделът успява да изпревари архитектури с до 5.3 пъти по-голям обем, включително <strong>Qwen3.5-2B</strong> (69.25), LFM3-VL-2B, LFM2.5-VL-3B, Ministral-3-3B и Gemma4-E4B, като се изравнява по обща точност с InternVL3.5-4B при 5.6 пъти по-малко параметри [1].</p>
+<p>От своя страна, компресираният <strong>VisionPsy2-490M</strong> достига <strong>60.98</strong> точки средно — резултат, който надминава неизрязания му изходен модел <strong>Qwen3.5-0.8B</strong> (59.70), въпреки че 44% от параметрите са премахнати [1]. И двата модела водят своите теглови категории с над 9 точки преднина пред следващия най-добър конкурент, а спрямо предходното поколение VisionPsy-Nano-460M отбелязват скок от 9 точки за 490M и над 17 точки за 850M, добавяйки поддръжка за анализ на множество изображения и многоходов диалог [1].</p>
+<table>
+<thead>
+<tr>
+<th>Област на способностите</th>
+<th>Включени бенчмаркове</th>
+<th>VisionPsy2-850M</th>
+<th>VisionPsy2-490M</th>
+<th>Qwen3.5-2B</th>
+<th>Qwen3.5-0.8B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Разбиране на документи и OCR</td>
+<td>TextVQA, DocVQA, InfoVQA, ChartQA, OCRBench, OCRBench_v2, OmniDoc, CCOCR</td>
+<td><strong>77.8</strong></td>
+<td>68.1</td>
+<td>77.3</td>
+<td>70.1</td>
+</tr>
+<tr>
+<td>Визуално възприятие</td>
+<td>MMBench v1.1, MME-P, SEEDBench, RealWorldQA, BLINK, MME-RealWorld, MUIRBench, MMIU</td>
+<td><strong>67.5</strong></td>
+<td>61.5</td>
+<td>66.3</td>
+<td>57.8</td>
+</tr>
+<tr>
+<td>Логика и знания</td>
+<td>MMStar, MME-C, MMMU, AI2D, ScienceQA, MathVista, MMVet, BabyVision</td>
+<td><strong>63.6</strong></td>
+<td>51.9</td>
+<td>64.3</td>
+<td>51.0</td>
+</tr>
+<tr>
+<td>Следване на инструкции и надеждност</td>
+<td>MM-IFEval, POPE (F1)</td>
+<td><strong>73.2</strong></td>
+<td>67.6</td>
+<td>70.4</td>
+<td>62.7</td>
+</tr>
+<tr>
+<td><strong>Общ нормализиран среден резултат</strong></td>
+<td><strong>Средно от 26 бенчмарка</strong></td>
+<td><strong>69.30</strong></td>
+<td><strong>60.98</strong></td>
+<td><strong>69.25</strong></td>
+<td><strong>59.70</strong></td>
+</tr>
+</tbody></table>
+<p><small>Таблица 1: Сравнение на VisionPsy2 с базовите модели на Qwen3.5 по четирите основни домена (данни от техническия доклад на Tether AI Research [1]).</small></p>
+<p>При детайлен анализ на отделните тестове се открояват четири ключови инженерни преимущества на VisionPsy2-850M [1]:</p>
+<ul>
+<li><strong>Плътно разчитане на документи и таблици:</strong> Моделът достига <strong>95.55%</strong> на DocVQA (практически наравно с 95.83% на Qwen3.5-2B), <strong>81.20%</strong> на ChartQA (пред Qwen3.5-2B със 79.84%) и <strong>70.80%</strong> на тежкия тест за цялостно оформление и таблици OmniDocBench (превъзхождайки InternVL3.5-4B с 67.50%). На OCRBench постига <strong>87.50%</strong> [1].</li>
+<li><strong>Научно разсъждение и диаграми:</strong> На ScienceQA моделът записва <strong>88.89%</strong> (срещу 73.38% за Qwen3.5-0.8B), на AI2D за научни диаграми — <strong>79.27%</strong> (+12.56 точки над базовия 0.8B модел), а на математическия MathVista достига <strong>68.70%</strong>, изпреварвайки 3B конкуренти като LFM2.5-VL-3B (67.50%) и Ministral-3-3B (62.10%) [1].</li>
+<li><strong>Устойчивост срещу халюцинации:</strong> Показателят <strong>88.07 F1</strong> на теста POPE потвърждава висока устойчивост срещу измисляне на несъществуващи обекти, а на RealWorldQA моделът постига <strong>70.98%</strong> [1].</li>
+<li><strong>Стриктно следване на формат и инструкции:</strong> На MM-IFEval, който проверява спазването на многокомпонентни и негативни ограничения (като отговор само в JSON формат или точен брой изречения), VisionPsy2-850M постига <strong>58.35%</strong> — значително пред Qwen3.5-2B (52.10%) и InternVL3.5-2B (44.73%) [1].</li>
+</ul>
+<h2>Конвейерът за следтренировъчно обучение: от BiLD дистилация до ортогонално GRPO сливане</h2>
+<p>Стандартното контролирано дообучение (SFT) достига плато много рано при модели под 1B параметри [1]. За да преодолеят този таван и да вдигнат резултата на VisionPsy2-850M с +9.6 пункта над базовия модел, авторите изграждат триетапен конвейер, който съчетава <a href="/pages/knowledge-distillation.html">дистилация на знания</a>, паралелно <a href="/pages/grpo.html">групово относително оптимизиране на политиката (GRPO)</a> и прецизно поведенческо подравняване [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-----------------------------------------------------------------------+</span>
+|             ЕТАП 1: BiLD ДИСТИЛАЦИЯ И СЛИВАНЕ НА ТЕГЛА                |
+|  Учител: Qwen3.5-2B (Top-8 логити) -&gt; База 2.52M примера              |
+|  8 специализирани SFT клона (30% повторение) -&gt; Uniform Weight Soup   |
+<span class="hljs-section">|  Резултат (850M dev): 58.88 -&gt; 64.60                                  |
++-----------------------------------------------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++-----------------------------------------------------------------------+</span>
+|          ЕТАП 2: ПАРАЛЕЛНО СПЕЦИАЛИЗИРАНО GRPO И СЛИВАНЕ              |
+|  ~40 кратки GRPO специалиста (pass@8 филтриране от една контролна     |
+|  точка) с програмни верификатори (ANLS, TEDS, IoU) + Qwen3.6-27B      |
+<span class="hljs-section">|  Ортогонално сливане на вектори на задачите -&gt; 64.60 -&gt; 68.85         |
++-----------------------------------------------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++-----------------------------------------------------------------------+</span>
+|        ЕТАП 3: ON-POLICY DPO + ALIGNMENT GRPO (ALIGNEVAL)             |
+|  3,262 теста в 15 категории -&gt; 2x DPO + 4x Alignment GRPO с котви     |
+<span class="hljs-section">|  Финал (850M): AlignScore 67.7 (срещу 59.7 за Qwen3.5-4B), 69.30 avg  |
++-----------------------------------------------------------------------+</span></code></pre><ol>
+<li><strong>BiLD дистилация на логити и „супа от тегла“ (<em>Weight Souping</em>):</strong> На всяка SFT стъпка загубата на кръстосаната ентропия върху токените на асистента се комбинира с <em>top-8 BiLD</em> дистилация на логити от по-големия модел <strong>Qwen3.5-2B</strong>, при по-ниска скорост на обучение за визуалния енкодер и по-висока за проектора и езиковия гръбнак [1]. Първоначално се обучава обща основа от 2.52 милиона реда от масивите <code>Nemotron-Image-Training-v3</code>, <code>FineVision</code> и <code>MM-IFInstruct-23k</code>, след което се тренират осем специализирани SFT клона (~7.5M преминати примера общо), обединени чрез равномерно усредняване на теглата (повишение на вътрешния среден резултат от 58.88 на 64.60) [1].</li>
+<li><strong>Многокръгово специализирано GRPO с паралелни вектори на задачите:</strong> Вместо дълги последователни RL сесии, които често водят до катастрофално забравяне, екипът провежда около 40 кратки GRPO специализирани обучения (при 850M) и 5 кръга (при 490M), стартирани паралелно от една и съща контролна точка с <em>pass@8</em> филтриране на задачите [1]. Наградите комбинират стриктни програмни верификатори — редактиращо разстояние за OCR, ANLS за извличане на ключова информация, TEDS за таблици и IoU за ограничителни рамки — с оценката на Qwen3.6-27B за сложни инструкции [1]. Тъй като векторите на паралелните специалисти са почти ортогонални (косинусово сходство между 0.05 и 0.10 при 490M), адитивното им сливане натрупва уменията без взаимна намеса и издига 850M до 68.85 на вътрешния набор [1]. При 490M специализираните SFT адаптации се комбинират и чрез метода <a href="https://arxiv.org/abs/2306.01708">TIES-Merging</a> [1][5].</li>
+<li><strong>Подравняване чрез On-Policy DPO и котви за способности:</strong> За да провери реалното поведение на модела като асистент, екипът създава вътрешния бенчмарк <strong>AlignEval</strong> (3,262 двуезични английски и китайски задачи върху 15 поведения като отхвърляне на неверни предпоставки, изясняване на неясни заявки без свръхоткази и устойчивост на подмазване) [1]. Чрез два етапа на <em>on-policy DPO</em> и четири кръга <em>Alignment GRPO</em> с автоматични детектори за зацикляне и изтичане на системни инструкции, <strong>VisionPsy2-850M</strong> повишава своя AlignScore от 46.9 до <strong>67.7</strong> — по-високо от петкратно по-големия Qwen3.5-4B (59.7) [1]. При <strong>VisionPsy2-490M</strong> се прилага по-лек проход с 38.7k DPO двойки и ~10.5k предпочитания, комбинирани с NLL котви за способности (<em>capability anchors</em>), което качва AlignScore от 33.1 на <strong>45.0</strong> при минимална загуба от ~0.2 точки в точността [1].</li>
+</ol>
+<h2>Геометрично подрязване (2-Sign Test), MLP компресия и речник-хирургия при VisionPsy2-490M</h2>
+<p>Един от най-съществените инженерни приноси на публикацията е начинът, по който <strong>VisionPsy2-490M</strong> е свит с 44% от Qwen3.5-0.8B, без да се налага скъпо предварително обучение от нулата [1]. Традиционните методи за премахване на слоеве търсят „неактивни“ блокове с минимална промяна в остатъчния поток (<em>residual stream</em>), но при суб-1B модели почти няма бездействащи слоеве — те често работят в свързани двойки тип „тласък-корекция“ (<em>push-pull</em>), където изтриването на коригиращия слой дестабилизира всички следващи блокове [1].</p>
+<p>За да реши този проблем в Pre-Norm декодерите ($h_{i+1} = h_i + \Delta_i$), където нормализацията прави последващите слоеве чувствителни единствено към посоката $\hat{h}_i = h_i / |h_i|$, а не към мащаба, Tether AI Research въвежда безпараметровия <strong>2-Sign Test</strong> [1]:</p>
+<ul>
+<li><strong>Тест A (Кривина на траекторията и обръщане):</strong> Проверява дали слоят $i$ обръща посоката спрямо предходната стъпка чрез косинусово сходство $\cos(\Delta_{i-1}, \Delta_i) &lt; 0$. Отрицателният знак означава неделима двойка стъпка-корекция, която не бива да се разкъсва [1].</li>
+<li><strong>Тест B (Радиално заличаване в потока):</strong> Проектира промяната $\Delta_i$ върху нормализирания поток ($\Delta_i \cdot \hat{h}_i$). Когато средната стойност $\bar{r}_i &lt; 0$, слоят активно изтрива нежелани признаци от по-ранни слоеве или от визуалния енкодер и премахването му би допуснало артефакти до изхода [1].</li>
+</ul>
+<p>Естествената граница без прагови хиперпараметри и за двата теста е нулевият косинус [1]. Калибрацията протича в един прав проход (<em>forward pass</em>) без изчисляване на градиенти върху 2,000 примера, като слоевете без нарушения ($v_i = 0$) се считат за свободни за премахване, а при по-голям бюджет кандидатите се подреждат лексикографски по $(v_i, b_i, -\bar{r}_i)$ [1]. Свиването се извършва поетапно по стълба <strong>24L → 20L → 18L → 16L</strong> с дистилационно възстановяване на всеки етап [1].</p>
+<p>След намаляването на дълбочината се прилага <strong>структурно подрязване по ширина единствено на MLP блоковете</strong> — които съдържат около 53% от параметрите на декодера ($3 \times d_{\text{intermediate}} \times d_{\text{hidden}}$), като главите за многоглаво внимание (<em>multi-head attention</em>) и линейното внимание <em>Gated DeltaNet</em> остават изцяло непокътнати [1]. Финалната стъпка е <strong>хирургия на речника (<em>Vocabulary Surgery</em>)</strong>: тъй като модерните универсални токенизатори (152k–248k токена) заемат между 30% и 45% от общите тегла в суб-1B моделите, екипът класифицира базовите BPE токени по Unicode скрипт [1]. Запазват се специалните токени, байтовите фрагменти, цифрите, пунктуацията, емоджитата и ASCII/латинските токени, докато чистите нелатински символи (CJK, арабски, <strong>кирилица</strong>, хангул, деванагари и др.) се изрязват, а оцелелите ID-та се преиндексират последователно [1]. Така моделът се свива от 594M до <strong>490M</strong> параметри без измерима загуба на англоезичните визуални тестове [1].</p>
+<h2>Производителност на реален мобилен хардуер и внедряване</h2>
+<p>Екипът тества двата модела директно върху три флагмански смартфона — <strong>Apple iPhone 17</strong> (A-серия / NPU), <strong>Samsung Galaxy S26+</strong> (Snapdragon) и <strong>Google Pixel 11 Pro</strong> (Tensor) — чрез средата за <a href="/pages/quantization.html">квантизирано изпълнение</a> в <a href="/pages/llama-cpp.html">llama.cpp</a> (формат Q4_0 GGUF) при резолюции 512×512 и 2048×1024 [1].</p>
+<table>
+<thead>
+<tr>
+<th>Модел</th>
+<th>Параметри</th>
+<th>TTFT (iPhone 17)</th>
+<th>TTFT (Galaxy S26+)</th>
+<th>Пикова RAM (512)</th>
+<th>Пикова RAM (2048)</th>
+<th>Скорост на декодиране (Galaxy S26+)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>VisionPsy2-490M</strong></td>
+<td><strong>0.49B</strong></td>
+<td><strong>0.17 s</strong></td>
+<td><strong>1.86 s</strong></td>
+<td><strong>776 MiB</strong></td>
+<td><strong>998 MiB</strong></td>
+<td><strong>120.5 tok/s</strong></td>
+</tr>
+<tr>
+<td><strong>VisionPsy2-850M</strong></td>
+<td><strong>0.85B</strong></td>
+<td>0.22 s</td>
+<td>2.08 s</td>
+<td>1,209 MiB</td>
+<td>1,429 MiB</td>
+<td>74.9 tok/s</td>
+</tr>
+<tr>
+<td>InternVL3.5-1B</td>
+<td>1.06B</td>
+<td>2.03 s</td>
+<td>27.22 s</td>
+<td>1,981 MiB</td>
+<td>1,996 MiB</td>
+<td>41.6 tok/s</td>
+</tr>
+<tr>
+<td>Qwen3.5-2B</td>
+<td>2.02B</td>
+<td>0.53 s</td>
+<td>5.93 s</td>
+<td>2,685 MiB</td>
+<td>3,001 MiB</td>
+<td>36.5 tok/s</td>
+</tr>
+<tr>
+<td>Gemma4-E2B-it</td>
+<td>2.30B</td>
+<td>0.47 s</td>
+<td>4.04 s</td>
+<td>4,753 MiB</td>
+<td>5,237 MiB</td>
+<td>21.0 tok/s</td>
+</tr>
+</tbody></table>
+<p><small>Таблица 2: Сравнение на латентността до първия токен (TTFT), пиковата памет и скоростта на генериране в llama.cpp Q4_0 GGUF при вход 512×512 (и 2048×1024 за RAM) [1].</small></p>
+<p>На Samsung Galaxy S26+ при изображение 512×512 и генериране на 128 токена <strong>VisionPsy2-850M</strong> отговаря за под 4 секунди с <strong>1.2 GB</strong> оперативна памет (2.5 пъти по-бързо от Qwen3.5-2B), докато <strong>VisionPsy2-490M</strong> запазва 88% от точността при отговор за <strong>2.9 секунди</strong> (23% по-бързо) и едва <strong>0.8 GB</strong> памет (36% по-малко RAM), което му позволява да съжителства стабилно с фоновите мобилни приложения [1]. И двата модела поддържат контекстен прозорец от <strong>131,072 токена</strong> и се предлагат в <code>safetensors</code> и GGUF формати (Q4, Q8) за сървърно изпълнение чрез Transformers и <a href="/pages/vllm.html">vLLM</a>, както и за локално внедряване чрез <code>llama.cpp</code> и QVAC SDK [1][4].</p>
+<h2>Системни, архитектурни и макроикономически последици за периферния ИИ</h2>
+<p>Публикуването на VisionPsy2 бележи съществен прелом в икономиката и инженерството на компактните мултимодални системи, чиито ефекти надхвърлят конкретния модел на Tether AI Research:</p>
+<ol>
+<li><strong>Преместване на границата на мащабиране от предварителното към следтренировъчното обучение:</strong> Постигането на по-висок среден резултат от 2B модел (Qwen3.5-2B) с 850M параметри и победата на свит 490M модел над неизрязания му 0.8B предшественик доказват, че в суб-1B сегмента капацитетът на параметрите все още е силно недооползотворен от стандартното обучение. Комбинацията от BiLD дистилация на логити, паралелно специализирано GRPO и ортогонално сливане на вектори на задачите превръща изчислителния бюджет в качество по значително по-ефективен начин от простото увеличаване на броя параметри. За разработчиците това означава, че цикълът на подобрение в периферния ИИ ще се доминира от специализирани RL верификатори и синтетични пайплайни за корекция на грешки, а не от нови скъпи пре-тренировки.</li>
+<li><strong>Архитектурната цена на универсалните речници и компромисът с нелатинските езици:</strong> „Хирургията на речника“ при VisionPsy2-490M изважда на светло един дълго пренебрегван структурен дефект на съвременните малки езикови модели: раздутите многоезични ембединг матрици (152k–248k токена) поглъщат до 45% от паметта на суб-1B моделите. Премахването на 104M параметри чрез изрязване на нелатинските скриптове позволява на 490M модела да падне под прага от 1 GB RAM. Същевременно обаче това създава ясен регионален компромис: тъй като токените на <strong>кирилица</strong>, CJK и арабски са изрязани от VisionPsy2-490M в името на англоезичната и латинската оптимизация, регионалните екосистеми (включително българската) ще трябва или да използват пълния речник на <strong>VisionPsy2-850M</strong>, или да прилагат персонализирана скриптово-насочена хирургия на речника, която запазва локалната азбука за сметка на други ненужни скриптове.</li>
+<li><strong>Преодоляване на бариерата „под 1 GB“ за поверителни локални агенти:</strong> Спадането на пиковата консумация на памет до 776 MiB (при 512×512) и 998 MiB (при 2048×1024) отключва реална мултимодална обработка върху масови смартфони без риск операционната система да принуди затваряне на процеса. Когато локален VLM модел може да чете касови бележки, документи за самоличност, екранни интерфейси и камерни потоци за 2–4 секунди изцяло офлайн, отпада основната икономическа и регулаторна пречка пред автономните UI агенти и носимата електроника: нулев маржинален разход за облачни API заявки и пълно елиминиране на изтичането на лични изображения извън устройството.</li>
+<li><strong>Стратегическият залог на Tether AI Research върху локалната инфраструктура:</strong> Разработването на VisionPsy2 и SDK средата QVAC от дъщерно изследователско звено на Tether подчертава по-широка индустриална тенденция — компании извън традиционните облачни хиперскейлъри инвестират в отворени Apache 2.0 модели, които правят крайното устройство независимо от централизирани доставчици на изчисления. В съчетание със стандартизираните GGUF формати и поддръжката на <code>llama.cpp</code>, подобни локални „възприемащи слоеве“ (<em>perception layers</em>) имат потенциал да превърнат смартфона от тънък клиент на облачен ИИ в самодостатъчен възел за автономни софтуерни и хардуерни агенти.</li>
+</ol>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">VISIONPSY2: РЕЗУЛТАТИ В 26 МУЛТИМОДАЛНИ ТЕСТА (0-100)               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  VisionPsy2-850M (Общо)   <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">69.30             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Qwen3.5-2B (Учител)      <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">69.25             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  VisionPsy2-490M (Свит)   <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">60.98             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Qwen3.5-0.8B (Базов)     <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">59.70             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  850M: Документи и OCR    <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">77.8              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  850M: Инструкции (IF)    <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">73.2              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  850M: Визуално възпр.    <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">67.5              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  850M: Логика и знания    <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">63.6              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Оценка с VLMEvalKit и Qwen3.6-27B. 490M бие 0.8B с 44%     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">по-малко параметри.                                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Сравнение на общия и домейн-специфичния резултат на VisionPsy2-850M и VisionPsy2-490M спрямо базовите модели Qwen3.5 (източник: Tether AI Research / Hugging Face [1]).</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/qvac/visionpsy2-blog">VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs — QVAC / Tether AI Research (Hugging Face Blog)</a></li>
+<li><a href="https://huggingface.co/qvac/VisionPsy2-850M">qvac/VisionPsy2-850M — Hugging Face Model Card</a></li>
+<li><a href="https://huggingface.co/qvac/VisionPsy2-490M">qvac/VisionPsy2-490M — Hugging Face Model Card</a></li>
+<li><a href="https://github.com/tether-ai-research/qvac-visionpsy2">tether-ai-research/qvac-visionpsy2 — GitHub Repository</a></li>
+<li><a href="https://arxiv.org/abs/2306.01708">TIES-Merging: Resolving Interference When Merging Models — Yadav et al. (arXiv:2306.01708)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/tether-ai-research.html">Tether AI Research</a><p>Изследователското подразделение за изкуствен интелект на Tether Data, S.</p></li><li><a href="/pages/visionpsy2.html">VisionPsy2</a><p>Семейство суб-1B мултимодални визуално-езикови модели (VisionPsy2-850M и VisionPsy2-490M) на Tether AI Research за локално изпълнение върху смартфони ...</p></li><li><a href="/pages/qvac.html">QVAC</a><p>Платформата и SDK екосистемата на Tether AI Research за локално внедряване и оркестрация на автономни и мултимодални модели на устройството.</p></li><li><a href="/pages/qwen3-5.html">Qwen3.5</a><p>Мултимодален базов модел от семейството Qwen, обработващ изображения и текст, използван като основа за визуални уеб агенти като MolmoWeb 2.</p></li><li><a href="/pages/vision-language-models.html">Визуално-езикови модели (VLM)</a><p>Визуално-езиковите модели (Vision-Language Models, VLM) са мултимодални невронни мрежи, които съвместно обработват изображения и текст.</p></li><li><a href="/pages/edge-ai.html">Периферен изкуствен интелект (Edge AI)</a><p>Периферният изкуствен интелект (Edge AI) обхваща внедряването и изпълнението на невронни мрежи директно върху вградени физически микросхеми, сензори и...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/llama-cpp.html">llama.cpp</a><p>llama.</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/grpo.html">GRPO</a><p>GRPO (Group Relative Policy Optimization) е алгоритъм за обучение с подсилване (reinforcement learning), използван за фини настройки на големи езикови...</p></li><li><a href="/pages/knowledge-distillation.html">Моделна дестилация (Knowledge Distillation)</a><p>Моделната дестилация е метод в дълбокото обучение, при който компактен модел (student) се обучава да възпроизвежда поведението, представянето и вероят...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

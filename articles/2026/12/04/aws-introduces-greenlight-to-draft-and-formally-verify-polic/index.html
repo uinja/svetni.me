@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+AWS пусна в предварителен достъп (preview) услугата AWS Greenlight — система за автоматизирани разсъждения, която генерира правила за извикване на инструменти от ИИ агенти, подлага ги..."><title>AWS представи Greenlight за изготвяне и формална верификация на политики за ИИ агенти - Светни.ме</title><meta property="og:title" content="AWS представи Greenlight за изготвяне и формална верификация на политики за ИИ агенти - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+AWS пусна в предварителен достъп (preview) услугата AWS Greenlight — система за автоматизирани разсъждения, която генерира правила за извикване на инструменти от ИИ агенти, подлага ги..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/aws-introduces-greenlight-to-draft-and-formally-verify-polic/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/aws-introduces-greenlight-to-draft-and-formally-verify-polic/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>AWS представи Greenlight за изготвяне и формална верификация на политики за ИИ агенти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/aws-introduces-greenlight-to-draft-and-formally-verify-polic/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p><a href="/pages/aws.html">AWS</a> пусна в предварителен достъп (preview) услугата <a href="/pages/aws-greenlight.html">AWS Greenlight</a> — система за <a href="/pages/automated-reasoning.html">автоматизирани разсъждения</a>, която генерира правила за извикване на инструменти от <a href="/pages/ai-agents.html">ИИ агенти</a>, подлага ги на <a href="/pages/formal-verification.html">формална верификация</a> и налага одобрените от човек политики извън самия модел [1][2]. Новата услуга се предлага като разширение (power) за <a href="/pages/amazon-kiro.html">Kiro</a> и като плъгин за <a href="/pages/claude-code.html">Claude Code</a> и <a href="/pages/codex.html">Codex</a>, като разгръща финалните политики директно върху <a href="/pages/amazon-bedrock-agentcore.html">Amazon Bedrock AgentCore</a> Gateway или Strands Box (<a href="/pages/strands-agents.html">Strands Agents</a>) [1][3][4].</p>
+<p>Основното обещание пред разработчиците е изнасянето на критичните бизнес ограничения от системния промпт — който езиковите модели могат да заобиколят или игнорират — към детерминистичен външен слой за контрол [1]. В примерния агент на AWS за възстановяване на суми (refund agent) правило като <code>deny any refund over $500</code> вече не разчита на вероятностното послушание на модела, а се превръща в изпълнима и математически проверяема политика [1][5].</p>
+<h2>Как работи Greenlight: от документация и трейсове до Dogwood</h2>
+<p>Работният цикъл започва с проста команда към инструмента за разработка, например <code>govern my agent</code> [1]. Вместо разработчиците да пишат сложни правила от нулата, Greenlight използва голям езиков модел, за да изготви чернова на политиките на базата на вътрешни процедури, регулаторни документи и записани трейсове (traces) от предишни сесии — включително неписани досега оперативни правила [1]. Успоредно с това системата анализира набора от правила за пропуски, противоречия и рискови комбинации от права за достъп [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+---------------------------+</span>     <span class="hljs-code">+------------------------------+</span>
+| Документи, регулации и    | --&gt; | LLM изготвя чернова на       |
+| записани трейсове         |     | политики в езика Dogwood     |
+<span class="hljs-code">+---------------------------+</span>     <span class="hljs-code">+------------------------------+</span>
+<span class="hljs-code">                                                 |</span>
+<span class="hljs-code">                                                 v</span>
+<span class="hljs-code">+---------------------------+</span>     <span class="hljs-code">+------------------------------+</span>
+| Човешко одобрение и       | &lt;-- | Формален солвър проверява    |
+| преглед на пропуски       |     | всички възможни сесии        |
+<span class="hljs-code">+---------------------------+</span>     <span class="hljs-code">+------------------------------+</span>
+<span class="hljs-code">              |</span>
+<span class="hljs-section">              v
++----------------------------------------------------------------+</span>
+<span class="hljs-section">| Външно налагане: AgentCore Gateway (log/enforce) / Strands Box |
++----------------------------------------------------------------+</span></code></pre><p>Политиките се записват в <a href="/pages/dogwood.html">Dogwood</a> — език с отворен код, който разширява <a href="/pages/cedar-policy.html">Cedar</a> с темпорални (времеви) условия върху предходни извиквания в рамките на същата сесия [1][6][7]. След като езиковият модел генерира правилата, модулът за автоматизирани разсъждения — изграден върху същото семейство техники, използвани в <a href="/pages/iam.html">IAM</a> Access Analyzer — превежда целия набор във формална логика [1][8]. Специализиран солвър обхожда всички възможни последователности от извиквания на инструменти в рамките на една сесия, търсейки сценарий, който нарушава дадено правило [1].</p>
+<p>Преди дадена политика да бъде активирана в продукция, Greenlight може да я валидира спрямо схемите на инструментите, да преиграе записани исторически извиквания и да изпълни проверки на свойства (property checks), които връщат един от три статуса: <code>Verified</code> (верифицирано), <code>Not verified</code> (неверифицирано) или <code>Inconclusive</code> (неопределено) [1]. Важна архитектурна особеност е, че нито една политика не влиза в сила без изрично човешко одобрение, а самото изпълнение е локално за шлюза или изолираната среда — агентът продължава да функционира и при временна недостъпност на услугата Greenlight [1]. AgentCore Gateway поддържа и режим само за регистриране на събития (log-only) преди преминаване към блокиране, докато Strands Box не разполага с такъв режим [1].</p>
+<h2>Официални ограничения и реални тестове на практиката</h2>
+<p>Макар формалната верификация да звучи като абсолютна гаранция, техническата документация на AWS очертава съществени граници на анализа [1][9]. Анализаторът разглежда входните параметри на инструментите като произволна стойност от съответния тип данни, не чете политики от AWS IAM или корпоративни директории и допуска, че всяко правилно типизирано връщане от инструмент е възможно [1][9]. Поради това един установен контрапример доказва единствено, че политиките не биха спрели дадена последователност от действия — но не и че тя реално може да се случи при конкретната бизнес логика [1][9].</p>
+<p>Сред останалите технически ограничения се открояват [1][9]:</p>
+<ul>
+<li>Проверките на свойства могат да изтекат по време (timeout) и да завършат със статус <code>Inconclusive</code>.</li>
+<li>Върху AgentCore Gateway числовите суми се закръгляват до четвъртия знак след десетичната запетая.</li>
+<li>Темпоралните политики обикновено проследяват историята само 24 часа назад в рамките на една сесия.</li>
+</ul>
+<p>Първите независими тестове вече показват как тези ограничения се проявяват на практика. В задълбочен преглед софтуерният инженер Фабио Дуек тества примерния агент на AWS за възстановяване на суми в собствен акаунт [1][5]. Ограничението за таван от 500 долара преминава верификацията успешно, но правилото за задължителна предварителна проверка на поръчката („lookup first“) първоначално се проваля: първата чернова следи единствено за отговора от проверката, което позволява стара заявка извън 24-часовия прозорец все пак да бъде зачетена [1][5]. Едва след добавянето на четвърта политика, изискваща самата заявка за проверка да попада в същия времеви прозорец, тестовете преминават успешно [1][5].</p>
+<p>Още по-показателен е вторият тест на Дуек: когато проверява дали политиките спират повторно възстановяване на сума за една и съща поръчка, Greenlight доказва, че правилото „никога над 500 долара“ не забранява дадена поръчка да бъде възстановена два пъти под този праг [1][5]. Според наблюденията му по-голямата част от времето за интеграция е отишла в първоначалната настройка на preview средата, а не в работата със самия инструмент [1].</p>
+<h2>Скептицизъм от научните среди и платформените инженери</h2>
+<p>Появата на Greenlight предизвика бързи реакции от изследователи и инженери, фокусирани върху два фундаментални проблема при <a href="/pages/agent-governance.html">управлението на агенти</a> [1]. Първият е преводът от естествен език към математическа логика. Професор Андре Платцер от Технологичния институт в Карлсруе (KIT) коментира пред IEEE Spectrum, че липсва формален метод за преход от неформално описание към формална спецификация, поради което никога няма пълна сигурност дали правилото на английски език е преведено точно в логически израз [1][10].</p>
+<p>Вторият проблем засяга равнището на абстракция при универсални агенти с достъп до терминал. Платформеният инженер Адитя Агарвал постави въпроса в X дали Greenlight вижда самата bash команда, или конкретното API извикване, в което тя се превръща — тъй като един агент с достъп до shell може да постигне едно и също действие по десет различни начина [1][11].</p>
+<p>В рамките на по-широката екосистема Greenlight надгражда съществуващия слой AgentCore Policy, който вече авторизира извикванията на инструменти с Cedar и — от август насам — с Dogwood [1][12]. За разлика от <a href="/pages/amazon-bedrock.html">Amazon Bedrock</a> Guardrails Automated Reasoning checks, които оценяват какво <em>казва</em> моделът в текстовия си отговор, Greenlight контролира дали дадено <em>действие</em> може да бъде изпълнено [1][13]. Екипите, които предпочитат ръчно писане на правила без генеративен етап, могат да използват директно Dogwood CLI или утвърдени решения с общо предназначение като <a href="/pages/open-policy-agent.html">Open Policy Agent</a> [1][6][14]. Конкурентни рамки като <a href="/pages/nvidia-nemo-guardrails.html">NVIDIA NeMo Guardrails</a> залагат на програмируеми <a href="/pages/agent-guardrails.html">предпазни механизми</a> с активно участие на модела по време на изпълнение, вместо на математически солвър върху всички възможни поредици от извиквания [1][15].</p>
+<h2>Системният залог: преходът от „надяване на промпта“ към детерминистична контролна равнина</h2>
+<p>Въвеждането на AWS Greenlight бележи важна архитектурна промяна в начина, по който облачните доставчици подхождат към сигурността на автономните софтуерни агенти. Досега огромна част от индустрията третираше бизнес правилата като част от промпт инженерството — подход, който смесва вероятностното генериране на текст с функции по авторизация. При масово внедряване на агенти в електронната търговия, финансите и вътрешните корпоративни операции този модел е структурно неустойчив, защото никоя организация не може да сертифицира или одитира спазването на регулации единствено с инструкция в системен промпт.</p>
+<p>Изнасянето на контрола във външен шлюз или изолирана кутия решава проблема с изпълнението, но отваря нова инженерна граница — именно пропастта между намерение и спецификация. Когато голям езиков модел съставя формални политики на Dogwood от човешки документи, вероятностната несигурност не изчезва; тя просто се премества един етап по-рано — от момента на изпълнение към момента на дефиниране на правилата. Случаят с „двойното възстановяване на сума“ в тестовете на Фабио Дуек илюстрира защо формалните солвъри са толкова силни: те не гадаят, а намират точно онзи пропуск, който човекът не е формулирал изрично като свойство за проверка. За да има стойност подобен инструмент в корпоративна среда, инженерните екипи ще трябва да изградят навик да пишат не само правила, а формални <em>негативни инварианти</em> (какво никога не бива да се случва).</p>
+<p>В дългосрочен макроикономически план подобни услуги преначертават и конкурентната карта около заключването към облачни платформи. Докато Dogwood и Cedar остават отворени спецификации, които позволяват преносимост и локален одит, реалната стойност на Greenlight идва от интеграцията му в жизнения цикъл на разработка — директно в среди като Kiro, Claude Code и Codex — и безпроблемното разгръщане върху AgentCore Gateway. Предприятията, които се борят с нарастващите изисквания за одитируемост на ИИ системите, получават по-бърз път към съответствие, но цената е обвързването на контролната равнина за автономни агенти с инфраструктурата на конкретния облачен доставчик. Остава открит и въпросът дали инструменти на ниво API шлюз ще бъдат достатъчни за агенти за програмиране с пълен достъп до операционната система — там границата на сигурността неизбежно ще трябва да слезе от ниво HTTP инструменти към ниво системни извиквания и изолация на средата за изпълнение.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СИСТЕМНИ ИНСТРУКЦИИ СРЕЩУ AWS GREENLIGHT                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   ПРАВИЛА В ПРОМПТА НА АГЕНТА   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2"> ВЪНШНА ВЕРИФИКАЦИЯ С GREENLIGHT  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Моделът може да игнорира        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изпълнение в AgentCore Gateway / <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   ограниченията                   <span class="ai-frame">│</span>   Strands Box                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Липсва математическа            <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Формална проверка с Dogwood      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   верификация                     <span class="ai-frame">│</span>   (Cedar)                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Смесване на разсъждения и       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Човешко одобрение преди          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   сигурност                       <span class="ai-frame">│</span>   активиране                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Зависимост от контекстния       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Работи автономно при срив на     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   прозорец                        <span class="ai-frame">│</span>   услугата                         <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Ограничение: 24-часов прозорец и проверка на ниво типове.      <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между промпт-базираните ограничения и външната формална верификация чрез AWS Greenlight.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/aws-greenlight-agents/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">AWS Introduces Greenlight to Draft and Formally Verify Policies for AI Agents — InfoQ (Daniel Dominguez)</a></li>
+<li><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/">AWS Greenlight Preview Announcement — AWS What&#39;s New</a></li>
+<li><a href="https://docs.aws.amazon.com/greenlight/latest/userguide/getting-started.html">Getting Started with AWS Greenlight — AWS Documentation</a></li>
+<li><a href="https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html">What Is AWS Greenlight? — AWS Documentation</a></li>
+<li><a href="https://www.my2cents.ai/deep-dive/aws-greenlight/">AWS Greenlight First-Impressions Review — My2Cents.ai (Fabio Douek)</a></li>
+<li><a href="https://github.com/dogwood-policy/dogwood/">Dogwood Policy Language Repository — GitHub</a></li>
+<li><a href="https://aws.amazon.com/blogs/opensource/introducing-dogwood-runtime-verification-for-ai-agents/">Introducing Dogwood: Runtime Verification for AI Agents — AWS Open Source Blog</a></li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html">What Is IAM Access Analyzer? — AWS Documentation</a></li>
+<li><a href="https://docs.aws.amazon.com/greenlight/latest/userguide/limitations.html">AWS Greenlight Limitations — AWS Documentation</a></li>
+<li><a href="https://spectrum.ieee.org/aws-greenlight-formal-logic-agents">AWS Greenlight and Formal Logic for Agents — IEEE Spectrum</a></li>
+<li><a href="https://x.com/adi__ityadi/status/2128103794948923743">Коментар на Aditya Aggarwal относно обхвата на проверките при bash команди — X</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html">Amazon Bedrock AgentCore Policy — AWS Documentation</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html">Amazon Bedrock Guardrails Automated Reasoning Checks — AWS Documentation</a></li>
+<li><a href="https://www.openpolicyagent.org/">Open Policy Agent — Официален сайт</a></li>
+<li><a href="https://docs.nvidia.com/nemo/guardrails/latest/index.html">NVIDIA NeMo Guardrails Documentation — NVIDIA</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/aws.html">AWS (Amazon Web Services)</a><p>Amazon Web Services (AWS) е най-всеобхватната и широко приета облачна платформа в света, предлагаща над 200 напълно функционални услуги от центрове за...</p></li><li><a href="/pages/aws-greenlight.html">AWS Greenlight</a><p>Услуга на Amazon Web Services за автоматизирано генериране, формална верификация и външно прилагане на политики за извиквания на инструменти от ИИ аге...</p></li><li><a href="/pages/amazon-bedrock.html">Amazon Bedrock</a><p>Amazon Bedrock е напълно управлявана услуга от Amazon Web Services (AWS), която предоставя достъп до водещи базови модели (Foundation Models) чрез при...</p></li><li><a href="/pages/amazon-bedrock-agentcore.html">Amazon Bedrock AgentCore</a><p>Amazon Bedrock AgentCore е портфолио от управлявани услуги и среди за изпълнение от Amazon Web Services, създадени за изграждане, внедряване и оперира...</p></li><li><a href="/pages/amazon-kiro.html">Amazon Kiro</a><p>Инструмент за програмиране с изкуствен интелект и автономни агенти, разработен от Amazon.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/codex.html">Codex</a><p>Codex е модел на изкуствен интелект, разработен от OpenAI, специализиран в генерирането и анализа на програмен код.</p></li><li><a href="/pages/dogwood.html">Dogwood</a><p>Език за политики с отворен код, който разширява Cedar с темпорални условия върху предходни извиквания в рамките на една агентна сесия.</p></li><li><a href="/pages/cedar-policy.html">Cedar</a><p>Език за дефиниране на политики за достъп и авторизация, разработен от AWS и използван за оценка на разрешения в облачни и агентни системи.</p></li><li><a href="/pages/iam.html">IAM</a><p>Identity and Access Management (IAM) или „Управление на идентичността и достъпа“ е рамка от политики и технологии, която гарантира, че правилните потр...</p></li><li><a href="/pages/automated-reasoning.html">Автоматизирано разсъждение (Automated Reasoning)</a><p>Автоматизираното разсъждение е клон на изкуствения интелект и математическата логика, занимаващ се с проектирането на компютърни програми, способни да...</p></li><li><a href="/pages/formal-verification.html">Формална верификация (Formal Verification)</a><p>Формалната верификация (Formal Verification) е математически метод за строго доказване на коректността на алгоритми, софтуерни програми или хардуерни ...</p></li><li><a href="/pages/strands-agents.html">AWS Strands Agents</a><p>AWS Strands Agents (Strands Agents SDK) е софтуерен инженерен инструмент (SDK) от Amazon Web Services, предназначен за разработване на автономни и инт...</p></li><li><a href="/pages/open-policy-agent.html">Open Policy Agent</a><p>Двигател за политики с отворен код с общо предназначение, използван за декларативно управление на разрешения в облачна инфраструктура и приложения.</p></li><li><a href="/pages/nvidia-nemo-guardrails.html">NVIDIA NeMo Guardrails</a><p>Програмируема рамка на NVIDIA за контрол и насочване на поведението на големи езикови модели и ИИ агенти по време на изпълнение.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/agent-governance.html">Управление и контрол на AI агенти (Agent Governance)</a><p>Управлението и контролът на AI агенти (Agent Governance) е набор от инженерни рамки, политики за сигурност и протоколи за надзор, предназначени да рег...</p></li><li><a href="/pages/agent-guardrails.html">Предпазни рамки за AI агенти (Agent Guardrails)</a><p>Предпазните рамки за AI агенти са архитектурни и алгоритмични механизми, които ограничават поведението на автономните модели в рамките на предварителн...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

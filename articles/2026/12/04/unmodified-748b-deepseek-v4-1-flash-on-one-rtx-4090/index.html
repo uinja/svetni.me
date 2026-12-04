@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Изследователската лаборатория Axel Labs публикува възпроизводима демонстрация, в която пълният модел DeepSeek-V4.1-Flash със 748 милиарда параметъра работи в оригиналната си пре..."><title>748-милиардният DeepSeek-V4.1-Flash без преквантизация заработи на една RTX 4090 с Axel Engine - Светни.ме</title><meta property="og:title" content="748-милиардният DeepSeek-V4.1-Flash без преквантизация заработи на една RTX 4090 с Axel Engine - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Изследователската лаборатория Axel Labs публикува възпроизводима демонстрация, в която пълният модел DeepSeek-V4.1-Flash със 748 милиарда параметъра работи в оригиналната си пре..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/04/unmodified-748b-deepseek-v4-1-flash-on-one-rtx-4090/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/04/unmodified-748b-deepseek-v4-1-flash-on-one-rtx-4090/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>748-милиардният DeepSeek-V4.1-Flash без преквантизация заработи на една RTX 4090 с Axel Engine</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->4 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/04/unmodified-748b-deepseek-v4-1-flash-on-one-rtx-4090/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Изследователската лаборатория <a href="/pages/axel-labs.html">Axel Labs</a> публикува възпроизводима демонстрация, в която пълният модел <a href="/pages/deepseek-v4-1-flash.html">DeepSeek-V4.1-Flash</a> със 748 милиарда параметъра работи в оригиналната си прецизност на една машина с един активен графичен процесор с 24 GB видеопамет и един сървърен процесорен сокет [1]. Задвижван от софтуерния енджин Axel Engine, моделът на <a href="/pages/deepseek.html">DeepSeek</a> постига до 78,76 токена в секунда при декодиране на дълъг структуриран отговор, без да се налага агресивна повторна квантизация на теглата.</p>
+<p>Резултатът е заснет в реално време и придружен от криптографски пакет с доказателства, включващ използваната заявка, генерирания изход, хардуерната телеметрия и контролните суми за проверка на официалните файлове на модела [1].</p>
+<h2>Хардуерна конфигурация, разпределение на паметта и верификация на теглата</h2>
+<p>Ключовият технически аспект на експеримента е отказът от компромис с оригиналното представяне на модела. Тестовият обект е контролната точка <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code> с общ обем от 510,3 GB [1]. Всички 52 файла от фиксирания манифест на изданието са преминали проверка по SHA-256, като Axel Engine зарежда оригиналните FP8 и MXFP4 тегла директно в публикуваната им прецизност, без допълнително компресиране.</p>
+<p>Тъй като 510,3 GB надхвърлят многократно капацитета на един потребителски ускорител, системната памет на сървъра поема основната част от обема:</p>
+<ul>
+<li><strong>Графичен процесор:</strong> Една активна видеокарта <a href="/pages/nvidia.html">NVIDIA</a> <a href="/pages/geforce-rtx.html">GeForce RTX</a> 4090 (24 GB GDDR6X). По време на записаното изпълнение натоварването на видеопаметта достига 22,7 от наличните 24,0 GiB. Въпреки че в шасито физически са инсталирани още три графични карти, телеметрията показва по 1 MiB заета памет и 0% натоварване за всяка от тях [1].</li>
+<li><strong>Централен процесор и системна RAM:</strong> Един процесорен сокет <a href="/pages/amd.html">AMD</a> EPYC 9534. Процесът на Axel Engine заема 468,1 GiB резидентна оперативна памет (RAM) при 0 байта използвано пространство за обмен (swap) [1].</li>
+</ul>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">               ХИБРИДНА ТОПОЛОГИЯ НА AXEL ENGINE                   </span>|
++-------------------------------------------------------------------+
+|<span class="hljs-string">                                                                   </span>|
+|<span class="hljs-string">  [ Манифест: 52 файла / 510.3 GB (FP8 + MXFP4, SHA-256) ]         </span>|
+|<span class="hljs-string">                          </span>|<span class="hljs-string">                                        </span>|
+|<span class="hljs-string">                          v                                        </span>|
+|<span class="hljs-string">  +-------------------------------------------------------------+  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> Хост памет: 1x AMD EPYC 9534 -&gt; 468.1 GiB RAM (0 B swap)    </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  +-------------------------------------------------------------+  </span>|
+|<span class="hljs-string">                          </span>|<span class="hljs-string">                                        </span>|
+|<span class="hljs-string">                          v (активни изчисления / кеш / трансфер)  </span>|
+|<span class="hljs-string">  +-------------------------------------------------------------+  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> Ускорител: 1x NVIDIA RTX 4090 -&gt; 22.7 / 24.0 GiB VRAM       </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> (останалите 3 GPU в машината: 1 MiB / 0% натоварване)       </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  +-------------------------------------------------------------+  </span>|
+|<span class="hljs-string">                                                                   </span>|
++-------------------------------------------------------------------+</code></pre><p>Тази архитектура позволява на системата да поддържа целия 748-милиарден граф на модела резидентен в бързата сървърна RAM, докато единичната видеокарта обслужва критичните изчислителни стъпки без преливане към бавни дискови масиви.</p>
+<h2>Измерване на производителността: от SVG анимация до 128K-токенов лог</h2>
+<p>От <a href="/pages/axel-labs.html">Axel Labs</a> представят три отделни измервания на същата машина, за да разграничат ясно скоростта при продължително генериране от поведението при кратки заявки и дълъг входен контекст [1].</p>
+<h3>1. Продължително генериране: анимиран SVG с пеликан (6 862 токена)</h3>
+<p>В основната видеодемонстрация моделът получава единна чат заявка с изключен режим на разсъждение (<em>thinking off</em>), изискваща чист анимиран SVG код без скриптове или коментари — бял пеликан в профил върху класически велосипед, с непропорционално голяма RTX 4090 на гърба му, три въртящи се вентилатора и зелена светлина по перата [1].</p>
+<p>Моделът спира естествено при затварящия етикет <code>&lt;/svg&gt;</code>, генерирайки общо 6 862 доставени токена за 91,61 секунди (91,6069 с точно време) [1]. Времето до първия токен (TTFT) е 4,50 секунди, като клиентът получава 1 токен при първото доставяне, а останалите 6 861 токена пристигат за 87,1076 секунди. Това дава:</p>
+<ul>
+<li><strong>Скорост на декодиране:</strong> 78,76 токена/секунда;</li>
+<li><strong>Скорост от край до край:</strong> 74,91 токена/секунда.</li>
+</ul>
+<p>Пакетът за доказване на изпълнението включва четири артефакта (<code>prompt.txt</code>, <code>pelican.svg</code>, <code>receipt.json</code> и <code>SHA256SUMS.txt</code>), позволяващи директно отваряне на анимацията в браузър и независима математическа проверка на числата [1].</p>
+<h3>2. Кратки заявки за текст и програмен код</h3>
+<p>За да предотвратят погрешното обобщаване на пиковата скорост от SVG теста към всички сценарии, инженерите измерват отделно набор от 18 по-кратки заявки за проза и програмиране, всяка с лимит от 256 изходни токена [1]. При този профил агрегираната средна скорост на декодиране е <strong>42,81 токена/секунда</strong>.</p>
+<h3>3. Точно извличане от 128K-токенов инженерен лог (с включено разсъждение)</h3>
+<p>Вторият видеотест подлага същата комбинация от RTX 4090 и EPYC 9534 на натоварване тип „игла в купа сено“ с висок контекстен обем [1]. Към модела се подава синтетичен инженерен лог от 127 993 токена със задача да върне три конкретни стойности в JSON формат: основна контролна сума за калибриране (в началото на лога), токен за термично блокиране (в средата) и ключ за потвърждение (в края).</p>
+<p>При включен режим на разсъждение (<em>thinking enabled</em>) моделът открива и връща точно и трите стойности под правилните JSON ключове:</p>
+<ul>
+<li><strong>Време до първия токен (TTFT):</strong> 196,90 секунди;</li>
+<li><strong>Генериран изход:</strong> 183 токена (разсъждения и финален JSON) за останалите 3,05 секунди;</li>
+<li><strong>Средна скорост на декодиране:</strong> 59,69 токена/секунда;</li>
+<li><strong>Общо време за заявката:</strong> 199,95 секунди [1].</li>
+</ul>
+<p>Авторите отбелязват прозрачно два монтажни прехода във видеозаписа на 128K теста — 16 секунди преди появата на заявката (докато терминалът замръзва при изграждането и изпращането на 128K-токеновия вход) и 22 секунди, в които екранът повтаря началната заставка — като през цялото време таймерът на екрана отчита реалното астрономическо време на изчакване [1].</p>
+<h2>Контекстът на проекта: Mynd, Axel и новото оскъдно внимание</h2>
+<p>За <a href="/pages/axel-labs.html">Axel Labs</a> тестът с <a href="/pages/deepseek-v4-1-flash.html">DeepSeek-V4.1-Flash</a> не е изолиран експеримент за рекорди, а базова линия за по-широка продуктова екосистема [1]. Компанията разработва <strong>Mynd</strong> — система, замислена като „жив модел“ на света на даден човек или организация, способен да свързва стари идеи, текущи разговори и променени ангажименти в рамките на месеци. Паралелно се изгражда и <strong>Axel</strong> — агентна обвивка и среда за изпълнение (<em>runtime</em>).</p>
+<p>Подобно натоварване поставя необичайни изисквания към хардуера и алгоритмите: агентът трябва да отговаря интерактивно, докато предходни задачи все още текат, и да извлича един решаващ детайл от многомесечна история напълно частно — върху хардуер под прекия контрол на потребителя или организацията [1]. Затова екипът разработва едновременно собствени модели, нова форма на оскъдно внимание (<em>sparse attention</em>), енджина Axel Engine и собствена изчислителна архитектура. Логиката е пряка: моделът на внимание определя кои части от контекста трябва да бъдат прочетени, а физическото разположение и разстоянието, което данните изминават между паметта и изчислителните ядра, определят закъснението на отговора.</p>
+<h2>Системни, архитектурни и икономически последици за локалния AI инференс</h2>
+<p>Демонстрацията на <a href="/pages/axel-labs.html">Axel Labs</a> осветлява фундаментална промяна в икономиката на <a href="/pages/llm-inference.html">моделния инференс</a> и разгръщането на <a href="/pages/local-llm.html">локални големи езикови модели</a>. Доскоро изпълнението на модел с мащаб над 700 милиарда параметъра в оригиналните му FP8 и смесени формати изискваше мулти-GPU клъстери с висока плътност на HBM памет — конфигурация от седем до осем сървърни ускорителя от висок клас (с по 80 GB VRAM) или над двадесет потребителски карти от класа на RTX 4090, свързани в скъпи сървърни шасита. Преместването на 468,1 GiB от общия 510,3-гигабайтов обем в сървърната RAM при запазване само на 22,7 GiB в графичния процесор пречупва зависимостта „100% от теглата трябва да живеят във VRAM“ [1].</p>
+<p>Вторият критичен извод засяга асиметрията между фазата на предварителна обработка (<em>prefill</em>) и фазата на декодиране (<em>decode</em>). При къса заявка времето до първия токен е напълно интерактивно (4,50 секунди), а декодирането достига между 42,81 и 78,76 токена в секунда. При 127 993 входни токена обаче времето до първия токен скача до 196,90 секунди — над три минути изчакване, преди да се появи първият изходен символ, макар последващото декодиране отново да поддържа високите 59,69 токена в секунда [1]. Това показва ясно къде лежи текущото тясно място при хибридния CPU-GPU инференс: пропускателната способност на паметта и изчислителният капацитет при обработката на стотици хиляди входни токени остават силно чувствителни към единичния ускорител, докато разредената активация на параметри по време на генериране се възползва ефективно от многоканалната DDR5 шина на EPYC платформата.</p>
+<p>Не по-малко съществен е въпросът за качеството и одитирането на моделите. В индустрията широко разпространената практика за вместване на огромни модели в ограничен локален хардуер е агресивната пост-обучителна квантизация до 2, 3 или 4 бита, която често внася трудно предвидими грешки при сложни логически вериги и прецизно извличане на факти. Възможността да се стартира немодифицирана контролна точка с верифицирани SHA-256 суми на сравнително достъпен сървърен възел отстранява риска от тиха деградация на точността — критично изискване за корпоративни, инженерни и медицински среди, където верификацията на фактите в дълги логове (като 128K JSON теста) не допуска халюцинации [1].</p>
+<p>Накрая, заявената следваща стъпка на лабораторията — да тества същата контролна точка от 510,3 GB върху по-евтини DDR4 системи и да измери каква част от модела действително трябва да пребивава в най-бързия слой памет — очертава прагматичния път за суверенната AI инфраструктура [1]. Ако софтуерните енджини и механизмите за оскъдно внимание успеят да локализират „горещите“ слоеве и контекстни блокове, разходите за притежание на собствена машина за модели от граничен клас могат да паднат от цената на датацентър клъстер до бюджета на една работна станция от висок клас, променяйки баланса на силите между облачните монополи и частната локална изчислителна мощ.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРОИЗВОДИТЕЛНОСТ НА DEEPSEEK-V4.1-FLASH (748B) С ЕДНА RTX 4090      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  SVG тест (декодиране)    <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">78.76 tok/s       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  SVG тест (край-край)     <span class="ai-frame">[</span><span class="ai-bar-high">███████████████████</span><span class="ai-bar-empty">░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">74.91 tok/s       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  128K лог тест (декод)    <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">59.69 tok/s       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Кратки заявки (256т)     <span class="ai-frame">[</span><span class="ai-bar-mid">███████████</span><span class="ai-bar-empty">░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">42.81 tok/s       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: 1x RTX 4090 (22.7/24 GiB VRAM) + 1x AMD EPYC 9534 (468.1   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">GiB RAM)                                                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Количествено сравнение на скоростта на декодиране и крайния резултат при различни натоварвания за DeepSeek-V4.1-Flash (748B) в среда на Axel Engine. Източник: Axel Labs [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090">Unmodified 748B DeepSeek-V4.1-Flash on one RTX 4090 — Axel Labs</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/axel-labs.html">Axel Labs</a><p>Изследователска и софтуерна лаборатория, разработваща енджина за инференс Axel Engine, персоналния контекстен модел Mynd и специализирани хардуерни ар...</p></li><li><a href="/pages/deepseek-v4-1-flash.html">DeepSeek V4.1 Flash</a><p>Бърз и икономически ефективен голям езиков модел на DeepSeek, оптимизиран за високопроизводителни моделни изводи (inference) в мащабни производствени ...</p></li><li><a href="/pages/deepseek.html">DeepSeek</a><p>DeepSeek е водеща китайска компания за изкуствен интелект, известна със своя фокус върху изключителната изчислителна ефективност и ангажимента си към ...</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/geforce-rtx.html">Nvidia GeForce RTX</a><p>Nvidia GeForce RTX е серия графични карти на Nvidia, въвела хардуерни тензорни ядра и RT ядра за потребителския и професионален пазар.</p></li><li><a href="/pages/amd.html">AMD</a><p>Advanced Micro Devices (AMD) е американска мултинационална компания за полупроводници, която проектира компютърни процесори и графични технологии.</p></li><li><a href="/pages/llm-inference.html">Инференция на големи езикови модели</a><p>Инференцията на големи езикови модели (LLM Inference) е изчислителната фаза, при която обучен модел обработва входен контекст и генерира нов текст в р...</p></li><li><a href="/pages/local-llm.html">Локални големи езикови модели (Local LLMs)</a><p>Локалните големи езикови модели са AI модели, изпълнявани изцяло на локалния хардуер на потребителя (работна станция, лаптоп или локален сървър) без и...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
