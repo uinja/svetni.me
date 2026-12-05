@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Отвореният проект drop-the-ffn, публикуван в GitHub под авторството на jiaminres, представя експериментална езикова архитектура на големи езикови модели със 107 милиона параметъ..."><title>Drop the FFN: Трансформър архитектура с колонно внимание заменя класическите FFN слоеве при TinyStories - Светни.ме</title><meta property="og:title" content="Drop the FFN: Трансформър архитектура с колонно внимание заменя класическите FFN слоеве при TinyStories - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Отвореният проект drop-the-ffn, публикуван в GitHub под авторството на jiaminres, представя експериментална езикова архитектура на големи езикови модели със 107 милиона параметъ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/05/drop-the-ffn-a-column-attention-transformer-for-tinystories/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/05/drop-the-ffn-a-column-attention-transformer-for-tinystories/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Drop the FFN: Трансформър архитектура с колонно внимание заменя класическите FFN слоеве при TinyStories</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->5 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/05/drop-the-ffn-a-column-attention-transformer-for-tinystories/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Отвореният проект <strong>drop-the-ffn</strong>, публикуван в <a href="/pages/github.html">GitHub</a> под авторството на <code>jiaminres</code>, представя експериментална езикова <a href="/pages/llm-architecture.html">архитектура на големи езикови модели</a> със 107 милиона параметъра, която премахва напълно класическите права мрежа за директно разпространение (Feed-Forward Network, FFN) във всички осем блока на класическия <a href="/pages/transformer.html">Transformer</a> [1]. Вместо статични FFN матрици, моделът въвежда механизъм за <strong>колонно внимание (column attention)</strong>, при който всеки токен използва собствените си вътрешни активации, за да изчисли динамично теглата за смесване на своите 512 канала [1].</p>
+<p>Разработката е обучена и оценена върху корпуса <a href="/pages/tinystories.html">TinyStories</a> — синтетичен набор от кратки истории, създаден за изследване на езиковите способности на компактни невронни мрежи [5]. Публикуваният чекпойнт от стъпка 62 500 (след 1,77 епохи обучение) постига по-ниска валидационна загуба и перплексия спрямо официалния базов модел <code>TinyStories-2Layers-33M</code>, макар и при по-голям общ брой параметри и различна дълбочина на мрежата [1].</p>
+<h2>Защо проектът цели елиминиране на FFN слоевете</h2>
+<p>Основната инженерна мотивация зад <em>drop-the-ffn</em> е преодоляването на ограниченията на видеопаметта (VRAM) при изпълнение и обучение на <a href="/pages/local-llm.html">локални големи езикови модели</a> на персонални компютри и автономни роботи без зависимост от облачен инференс [1]. Потребителските графични процесори често разполагат с достатъчна изчислителна производителност за изпълнение на даден модел, но не достигат по обем памет за съхранение на неговите тегла [1]. Прехвърлянето на тегла от системната RAM памет значително забавя генерирането на текст, а преминаването към видеокарти с по-голяма памет оскъпява локалното внедряване [1].</p>
+<p>Изследователският въпрос на проекта е формулиран директно: ако всеки токен самостоятелно изчислява своите тегла за смесване на каналите чрез динамично внимание, може ли мрежата да извършва повече полезна работа на токен и да достига същото качество на предсказване с по-малък общ брой параметри [1]. Подобна парадигма има и пряко значение за разпределеното обучение върху потребителски графични карти, тъй като по-малкото параметри означават по-малък обем градиенти, обменяни по мрежата при всяка стъпка на оптимизация [1].</p>
+<h2>Как работи механизмът за колонно внимание</h2>
+<p>В стандартния декодерен Transformer съществуват две ясно разграничени операции във всеки блок: причинно-следствено внимание по редове (row attention), при което текущият токен анализира предходните токени в последователността, и статичен FFN блок, който трансформира каналите на всеки токен поотделно с фиксирани обучени тегла. При <em>drop-the-ffn</em> редовото внимание със завъртащо позиционно кодиране (RoPE) остава запазено и продължава да има квадратична сложност <strong>O(n²)</strong> спрямо дължината на последователността <code>n</code> [1]. На мястото на FFN обаче застава модулът за колонно внимание (<code>channel_mixer.py</code>) [2].</p>
+<p>Вместо да преминава през два линейни слоя с нелинейна активация, векторът на всеки токен с размерност 512 се обработва вътрешно по следния алгоритъм [1][2]:</p>
+<ol>
+<li><strong>Групиране за заявки (Queries):</strong> 512-те канала на токена се разделят на 8 групи по 64 канала. Всяка група прилага <strong>една и съща споделена матрица Q</strong> върху своите 64 входни канала, генерирайки по <code>m</code> заявки (слота) с размерност 54 компонента всяка [1].</li>
+<li><strong>Споделени ключове и скаларни стойности (Keys &amp; Values):</strong> Пълният 512-канален вектор на токена подава <code>m</code> споделени ключа (всеки с 54 компонента) и <code>m</code> скаларни стойности [1].</li>
+<li><strong>Изчисляване на вниманието по канали:</strong> Всяка от осемте групи изчислява матрица на вниманието по формулата <code>softmax(QKᵀ / √54)</code> и я използва, за да смеси скаларните стойности [1].</li>
+<li><strong>Обединяване и изходна проекция:</strong> Резултатите от осемте групи (<code>8m</code> стойности) се конкатенират и се проектират обратно към 512 изходни канала [1].</li>
+</ol>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">               Входен токен: 512 канала (активации)                </span>|
++---------------------------------+---------------------------------+
+                                  |<span class="hljs-string">
+          +-----------------------+-----------------------+
+          v                                               v
++-------------------------------+       +---------------------------+
+</span>|<span class="hljs-string"> 8 групи x 64 канала           </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> Всички 512 канала         </span>|
+|<span class="hljs-string"> Споделена матрица Q           </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> Проекции K (54d) и V (1d) </span>|
+|<span class="hljs-string"> -&gt; 8 x m заявки (по 54 комп.) </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> -&gt; m ключове, m стойности </span>|
++---------------+---------------+       +-------------+-------------+
+                |<span class="hljs-string">                                     </span>|
+                +------------------+------------------+
+                                   v
+                +-------------------------------------+
+                |<span class="hljs-string"> Внимание по групи:                  </span>|
+                |<span class="hljs-string"> softmax(Q * K^T / sqrt(54)) * V     </span>|
+                +------------------+------------------+
+                                   |<span class="hljs-string">
+                                   v
+                +-------------------------------------+
+                </span>|<span class="hljs-string"> Конкатенация (8m) -&gt; Проекция -&gt; 512</span>|
+                +-------------------------------------+</code></pre><p>При фиксиран брой канали (512) и <code>m</code> слота на група, четирите проекции в един слой съдържат точно <code>35 712 × m</code> обучими тегла [1]. При конфигурацията на публикувания модел с <code>m = 256</code> слота разпределението на теглата в един блок изглежда така [1]:</p>
+<ul>
+<li><strong>Проекция Q</strong> (<code>64 × 54m</code>, споделена за 8-те групи): <code>3 456m</code> = <strong>884 736</strong> параметъра;</li>
+<li><strong>Проекция K</strong> (всички 512 входни канала към <code>54m</code>): <code>27 648m</code> = <strong>7 077 888</strong> параметъра;</li>
+<li><strong>Проекция V</strong> (всички 512 входни канала към <code>m</code> скалара): <code>512m</code> = <strong>131 072</strong> параметъра;</li>
+<li><strong>Изходна проекция</strong> (<code>8m × 512</code>): <code>4 096m</code> = <strong>1 048 576</strong> параметъра;</li>
+<li><strong>Общо на слой:</strong> <code>35 712m</code> = <strong>9 142 272</strong> параметъра [1].</li>
+</ul>
+<p>От изчислителна гледна точка оценяването изисква <code>8 × 54 × m²</code> операции умножение-натрупване (MAC) на токен [1]. Удвояването на броя слотове <code>m</code> води до двойно повече тегла в проекциите, но до четирикратно увеличение на изчисляваните оценки на вниманието [1]. Тъй като колонното внимание действа независимо за всеки токен, при фиксирана ширина на каналите неговата сложност спрямо дължината на входния текст <code>n</code> остава строго линейна — <strong>O(n)</strong> [1].</p>
+<h2>Валидационни резултати и методологични уточнения</h2>
+<p>Сравнителното оценяване е проведено върху видеокарта <a href="/pages/rtx-5090.html">NVIDIA RTX 5090</a> със смесена прецизност BF16 чрез <a href="/pages/cuda.html">CUDA</a> 13.0 версията на <a href="/pages/pytorch.html">PyTorch</a> (<code>torch==2.11.0+cu130</code>) [1]. Моделът с колонно внимание (<code>column-attention-256-step-62500.pt</code>, стъпка 62 500, 1,77 епохи) е съпоставен с официалния чекпойнт <code>TinyStories-2Layers-33M</code>, хостван в Hugging Face [1][4].</p>
+<p>За да се избегне изкривяване на метриките от припокриване между обучаващото и тестовото множество, авторът прилага стриктно филтриране на валидационните данни [1]. От първите 1 401 пълни истории във валидационния набор, 262 са имали напълно идентична последователност от токени с история от обучаващия корпус [1]. Те са изключени от измерването, като крайната оценка е изчислена върху останалите <strong>1 139 уникални истории</strong>, съдържащи общо <strong>215 176</strong> целеви позиции за предсказване на следващ токен [1].</p>
+<table>
+<thead>
+<tr>
+<th>Модел</th>
+<th>Общ брой параметри</th>
+<th>Валидационна загуба (NLL)</th>
+<th>Перплексия (<code>exp(NLL)</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Column Attention (256 слота)</strong></td>
+<td><strong>107 279 872</strong></td>
+<td><strong>1.41145</strong></td>
+<td><strong>4.10189</strong></td>
+</tr>
+<tr>
+<td><strong>Official TinyStories-2Layers-33M</strong></td>
+<td>78 748 672</td>
+<td>1.56327</td>
+<td>4.77440</td>
+</tr>
+</tbody></table>
+<p>Макар вариантът с колонно внимание да отчита по-ниска отрицателна логаритмична вероятност (1.41145 срещу 1.56327) и съответно по-ниска перплексия (4.10189 срещу 4.77440), документацията на проекта подчертава ключово ограничение на този експеримент [1][3]. Моделът с колонно внимание разполага с <strong>36,2% повече общи параметри</strong> спрямо официалния базов модел (107,28 млн. срещу 78,75 млн.), а освен това двата модела се различават по дълбочина (8 блока срещу 2 слоя), вид на позиционното кодиране и продължителност на обучението [1]. Поради това авторите отбелязват, че за изолиране на чистия ефект от замяната на FFN е необходимо директно сравнение при изравнен брой параметри и еднакъв изчислителен бюджет за обучение [1].</p>
+<h2>Възпроизводимост, Triton ядро и локално изпълнение</h2>
+<p>Хранилището предоставя пълен инструментариум за възпроизвеждане на резултатите и самостоятелно обучение на модела под Python 3.12 [1]. Офлайн генерирането на истории работи и само на централен процесор (CPU) чрез скрипта <code>generate_story.py</code> след изтегляне на теглата с проверяема SHA-256 контролна сума [1]. Скриптът за валидация <code>story_validation.py</code> поддържа както CUDA, така и CPU режим (<code>--device cpu</code>), като обработва по четири блока с дължина до 512 токена наведнъж [1].</p>
+<p>За ефективно GPU обучение авторът е имплементирал специализирано ядро на езика Triton (<code>channel_attention_triton.py</code>), с поддръжка включително на Windows чрез пакета <code>triton-windows==3.7.0.post26</code> [1]. Обучителният скрипт <code>train_full_epochs.py</code> включва и опция <code>--cpu-optimizer</code>, която измества състоянието на оптимизатора AdamW в системната RAM памет, както и контрол на микро-партидите (<code>--micro-batch</code>) за работа при ограничен обем видеопамет [1]. Допълнителен локален сървър (<code>live_loss.py</code>) визуализира кривата на загубата в реално време в браузъра [1].</p>
+<h2>Системни, архитектурни и икономически последици: преосмислянето на FFN слоевете</h2>
+<p>Опитът да бъде заменен FFN слоят докосва едно от най-фундаменталните структурни ограничения в съвременния дизайн на невронните мрежи. В класическите трансформър модели FFN блоковете обикновено заемат приблизително две трети от не-ембединг параметрите и функционират до голяма степен като статична асоциативна памет тип „ключ-стойност“, кодирана в огромни плътни матрици. При авторегресивно генериране на текст (декодиране токен по токен) тази архитектура превръща хардуера в заложник на пропускателната способност на паметта: за всеки генериран токен графичният процесор трябва да прочете гигабайти статични тегла от VRAM, извършвайки сравнително малко аритметични операции върху тях.</p>
+<p>Колонното внимание обръща тази зависимост в посока на по-висока аритметична интензивност за единица параметър. Вместо да зарежда масивна статична матрица с фиксирани коефициенти, всеки токен изчислява квадратично по брой слотове (<code>m²</code>) смесване между собствените си канали. В условия, при които съвременните графични ускорители и периферни невропроцесори разполагат с изобилие от изчислителни ядра за матрични операции, но са остро ограничени от капацитета и цената на високоскоростната памет (HBM или GDDR7), пренасянето на сложността от <em>обема на теглата</em> към <em>динамичното изчисляване на вниманието</em> има ясна инженерна логика.</p>
+<p>Въпреки концептуалната елегантност обаче конкретните числа от експеримента с TinyStories показват, че колонното внимание все още не е доказало предимство при равен бюджет от параметри. При <code>m = 256</code> един слой на модула изисква над 9,14 милиона параметъра — основно заради проекцията на ключовете <code>K</code> (<code>27 648m</code>, или 7,08 милиона тегла на слой), която преобразува всички 512 канала в пространство с размерност <code>54 × 256</code> [1]. В осемслойна конфигурация само тези модули формират над 73 милиона параметъра, извеждайки общия размер на модела до 107,28 милиона — значително над 78,75-милионния официален базов модел <code>TinyStories-2Layers-33M</code> [1].</p>
+<p>От макроикономическа и екосистемна перспектива подобни изследвания илюстрират засилващата се диверсификация извън монолитната догма за мащабирането на плътни трансформъри. Намаляването на обема на параметрите на единица езикова способност не само сваля прага за локално изпълнение на компютри и роботизирани системи, но и променя икономиката на децентрализираното обучение. Когато потребителски графични карти се обединяват в клъстери през стандартни мрежови връзки с ниска пропускателна способност, обемът на синхронизираните градиенти на всяка стъпка се превръща в основен ограничител. Евентуален успех на динамични алтернативи на FFN при строг паритет на параметрите би отворил път към по-компактни, енергийно ефективни и по-евтини за пренос модели, но до постигането на валидирани изо-параметрични тестове колонното внимание остава обещаваща изследователска хипотеза на ниво прототип.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СРАВНЕНИЕ: КОЛОННО ВНИМАНИЕ СРЕЩУ СТАНДАРТЕН МОДЕЛ (TINYSTORIES)    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">  COLUMN ATTENTION (256 СЛОТА)   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2"> TINYSTORIES-2LAYERS-33M (ОФИЦ.)  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 107 279 872 общи параметри      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 78 748 672 общи параметри        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 8 блока без статичен FFN слой   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Класически FFN слоеве в 2 блока  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Динамично смесване на 512       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Статични тегла за всеки токен    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   канала                          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Различно позиционно кодиране     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 8 групи x 256 слота (размер 54) <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Оценяване на същите 1139 истории <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Сложност O(n) по дължина на     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Валидационна загуба (NLL):       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   входа                           <span class="ai-frame">│</span>   1.56327                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Валидационна загуба (NLL):      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Перплексия (PPL): 4.77440        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   1.41145                         <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Перплексия (PPL): 4.10189       <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Моделът с колонно внимание постига по-ниска загуба, но има с   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">36.2% повече параметри.                                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на архитектурните характеристики и валидационните метрики между модела с колонно внимание и официалния базов модел TinyStories-2Layers-33M [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://github.com/jiaminres/drop-the-ffn">GitHub — jiaminres/drop-the-ffn: A 107M TinyStories Transformer with per-token column attention in place of FFNs</a></li>
+<li><a href="https://github.com/jiaminres/drop-the-ffn/blob/main/channel_mixer.py">channel_mixer.py — Имплементация на колонното внимание в drop-the-ffn</a></li>
+<li><a href="https://github.com/jiaminres/drop-the-ffn/blob/main/results/comparison.json">comparison.json — Пълни резултати от валидационното сравнение</a></li>
+<li><a href="https://huggingface.co/roneneldan/TinyStories-2Layers-33M/tree/f9cb5b1e9f9664843c179b9f7115d610c6df1be0">Hugging Face — Официален базов модел TinyStories-2Layers-33M</a></li>
+<li><a href="https://arxiv.org/abs/2305.07759">arXiv:2305.07759 — TinyStories: How Small Can Language Models Be and Still Speak Coherent English?</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/transformer.html">Архитектурата Transformer</a><p>Трансформаторът (Transformer) е архитектура на невронни мрежи, представена за първи път от изследователи на Google през 2017 г.</p></li><li><a href="/pages/tinystories.html">TinyStories</a><p>Синтетичен корпус от кратки детски истории и серия компактни езикови модели за изследване на езиковите способности на малки невронни мрежи.</p></li><li><a href="/pages/llm-architecture.html">Архитектура на големите езикови модели (LLM Architecture)</a><p>Архитектурата на големите езикови модели (LLM Architecture) обхваща структурния дизайн на невронните мрежи, използвани за обработка и генериране на ес...</p></li><li><a href="/pages/pytorch.html">PyTorch</a><p>PyTorch е водеща софтуерна библиотека с отворен код за машинно обучение и дълбоки невронни мрежи, първоначално създадена от Meta AI и понастоящем упра...</p></li><li><a href="/pages/cuda.html">CUDA</a><p>CUDA (Compute Unified Device Architecture) е паралелна изчислителна платформа и приложно-програмен интерфейс (API), разработени от NVIDIA.</p></li><li><a href="/pages/rtx-5090.html">NVIDIA RTX 5090</a><p>NVIDIA RTX 5090 е флагманският потребителски графичен процесор от серията Blackwell, пуснат на пазара през 2025 г.</p></li><li><a href="/pages/local-llm.html">Локални големи езикови модели (Local LLMs)</a><p>Локалните големи езикови модели са AI модели, изпълнявани изцяло на локалния хардуер на потребителя (работна станция, лаптоп или локален сървър) без и...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
