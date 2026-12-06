@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Производителят на мрежово оборудване GL.iNet потвърди, че сам е инициирал връзки чрез обратни шелове към клиентски рутери по време на операцията си по реагиране на инцидент..."><title>GL.iNet призна, че е използвала обратни шелове на клиентски рутери при реакция на пробив - Светни.ме</title><meta property="og:title" content="GL.iNet призна, че е използвала обратни шелове на клиентски рутери при реакция на пробив - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Производителят на мрежово оборудване GL.iNet потвърди, че сам е инициирал връзки чрез обратни шелове към клиентски рутери по време на операцията си по реагиране на инцидент..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/gl-inet-admits-using-reverse-shells-on-routers-during-breach-response/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/gl-inet-admits-using-reverse-shells-on-routers-during-breach-response/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>GL.iNet призна, че е използвала обратни шелове на клиентски рутери при реакция на пробив</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/06/gl-inet-admits-using-reverse-shells-on-routers-during-breach-response/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p>Производителят на мрежово оборудване <a href="/pages/gl-inet.html">GL.iNet</a> потвърди, че сам е инициирал връзки чрез <a href="/pages/reverse-shell.html">обратни шелове</a> към клиентски рутери по време на операцията си по <a href="/pages/incident-response.html">реагиране на инциденти</a> след ноемврийския пробив в сигурността, съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a> [1]. Признанието идва, след като изследователи и потребители засякоха подозрителен трафик към IP адреса <code>170.39.226.219</code> с администраторски (<code>root</code>) права и първоначално го приписаха на атакуващите [1][2].</p>
+<p>Разкритието поставя сериозни въпроси за механизмите, чрез които доставчиците на <a href="/pages/networking.html">мрежовата инфраструктура</a> осъществяват отдалечен достъп до притежавани от клиентите устройства, дали потребителите са давали съгласие за подобна намеса и дали самата операция по възстановяване не е изложила рутерите на допълнителни рискове [1].</p>
+<h2>Пробивът в GoodCloud и първоначалните находки на изследователите</h2>
+<p>През ноември 2026 г. хакери са използвали <a href="/pages/vulnerability.html">уязвимост</a> в облачната платформа за отдалечено управление <a href="/pages/goodcloud.html">GoodCloud</a> на GL.iNet, за да заразят клиентски рутери и <a href="/pages/kvm.html">KVM устройства</a> със специализиран <a href="/pages/malware.html">зловреден софтуер</a> [1][4]. Платформата GoodCloud позволява на потребителите да администрират отдалечено поддържания хардуер, включително компютри и сървъри, свързани към KVM продуктите на компанията [1].</p>
+<p>След оповестяването на атаката клиенти и специалисти по киберсигурност откриват следи от компрометиране, както и активни обратни шелове към външния IP адрес <code>170.39.226.219</code> с пълни <code>root</code> привилегии [1]. Екипът на <a href="/pages/remotetohome-consulting.html">RemoteToHome Consulting</a> публикува в <a href="/pages/github.html">GitHub</a> доклад за анализирани 183 рутера, от които 152 показват признаци на подозрителна активност [1][3]:</p>
+<ul>
+<li><strong>24 устройства</strong> с активни обратни шелове с <code>root</code> достъп;</li>
+<li><strong>47 устройства</strong> с по-стара устойчива задна врата (<em>persistent backdoor</em>);</li>
+<li><strong>81 устройства</strong> със следи от <a href="/pages/rce.html">отдалечено изпълнение на код (RCE)</a> [1][3].</li>
+</ul>
+<p>Към онзи момент изследователите приемат, че обратните шелове са директно свързани с киберпрестъпниците зад компрометирането на GoodCloud [1].</p>
+<h2>Признанието на GL.iNet и хронологията на намесата</h2>
+<p>В актуализация от 4 декември 2026 г. GL.iNet официално призна, че връзките към <code>170.39.226.219</code>, засечени между 20 ноември в 19:13 UTC и 21 ноември в 12:57 UTC — включително обратните шелове — са били част от собственото ѝ разследване и действия по отстраняване на щетите [1][2].</p>
+<p>Обратният шел представлява мрежова техника, при която самото крайно устройство инициира изходяща връзка към отдалечен сървър и му предоставя команден достъп до операционната система [1]. Компанията потвърди, че сесиите са използвали конкретни TCP портове, като порт <code>5088</code> е служил именно за поправка на устройствата [1][2].</p>
+<p>GL.iNet се извини за объркването и притеснението, посочвайки, че е трябвало да информира потребителите по-рано, тъй като несъобщената намеса е задействала аларми за сигурност и е подвела анализаторите да я класифицират като враждебна [1][2]. По отношение на първоначалния пробив компанията уточни, че атакуващите са се възползвали от грешка в конфигурацията на правата за достъп в услугата за съобщения на GoodCloud, за да изпращат неоторизирани команди към свързаните устройства [1][2]. Според производителя облачната уязвимост е била отстранена на 20 ноември в 05:44 UTC, а по-късно същия ден са започнали директните действия по рутерите [1][2].</p>
+<h2>Техническите критики: некриптирани сесии и спорен вектор за достъп</h2>
+<p>В последващ анализ RemoteToHome Consulting отправя остро техническо възражение срещу начина, по който GL.iNet е провела своята операция [1][3]. Според изследователите производителят е използвал същата уязвимост за командна инжекция в AstroWarp/SD-WAN, която и атакуващите са прилагали чрез <a href="/pages/exploit.html">експлойт</a>, за да отварят <code>root</code> обратни шелове на клиентските рутери [1][3].</p>
+<pre><code class="hljs language-text">+-----------------------+          +-----------------------------------+
+|  Облак GoodCloud      |          |  Крайно устройство (Рутер / KVM)  |
+|  (грешка в правата)   |---------&gt;|  Командна инжекция AstroWarp /    |
++-----------------------+          |  изпълнение на команди            |
+                                   +-----------------+-----------------+
+                                                     |
+                 Некриптиран обратен шел (TCP 5088)  | (root права)
+                                                     v
++-----------------------+          +-----------------------------------+
+| Риск при прехващане   |&lt;- - - - -|  Сървър за реакция на GL.iNet     |
+| (лабораторен PoC)     |          |  IP: 170.39.226.219               |
++-----------------------+          +-----------------------------------+</code></pre><p>Изследователите твърдят, че тези изходящи връзки са били <strong>некриптирани</strong>, което теоретично би позволило на трета страна, способна да прехваща или пренасочва мрежовия трафик, да наблюдава изпълняваните команди или да поеме контрол над рутера [1][3]. В лабораторни условия RemoteToHome демонстрира, че при пренасочване на подобна връзка атакуващ може да получи <code>root</code> достъп до устройството [1][3].</p>
+<p>Допълнително притеснение буди наблюдението, че част от рутерите са продължили да опитват да установят връзки за обратен шел дни след официално обявения край на периода за намеса от страна на GL.iNet [1][3]. Въпреки сериозността на риска, RemoteToHome отбелязва, че не е открила доказателства реални трети страни да са прехванали или отвлекли тези сесии в реална среда [1][3].</p>
+<h2>Неотговорени въпроси, KVM експозиция и препоръки към потребителите</h2>
+<p>Макар GL.iNet да пое отговорност за трафика към <code>170.39.226.219</code>, ключови аспекти на инцидента остават неизяснени [1]:</p>
+<ol>
+<li><strong>Механизъм и обхват:</strong> Компанията не е обяснила технически как точно е инициирала обратните шелове, какви команди са били изпълнени и колко точно клиентски устройства са били достъпени [1].</li>
+<li><strong>Съгласие на собствениците:</strong> Липсва яснота дали собствениците на рутерите са били уведомени предварително или са разрешавали подобен отдалечен команден достъп [1].</li>
+<li><strong>Услуги по подразбиране при KVM:</strong> GL.iNet разкри, че някои KVM устройства са имали активирани услуги на GoodCloud по подразбиране още преди да бъдат обвързани с облачен акаунт, което разширява потенциалната повърхност за атака [1].</li>
+<li><strong>Неизяснен краен удар:</strong> Производителят все още не е оповестил общия брой компрометирани устройства при първоначалната атака, нито е установил дали компютрите, свързани към заразените KVM модули, също са били достъпвани [1].</li>
+</ol>
+<p>GL.iNet съобщи, че е ангажирала независима фирма по киберсигурност за одит на фърмуера, облачните услуги и изходния код, както и че организира отделно криминалистично разследване чрез правни съветници [1][2]. До излизането на публикацията на BleepingComputer компанията не е отговорила на допълнителните журналистически въпроси [1]. Междувременно производителят препоръчва на всички потребители да инсталират новите актуализации на фърмуера за засегнатите рутери и KVM устройства, да сменят потенциално изложените пароли и ключове, а при съмнение за компрометиране да преинсталират фърмуера на чисто, без запазване на старите настройки [1][2].</p>
+<h2>Системни, архитектурни и пазарни последици за облачно управляваните мрежови устройства</h2>
+<p>Случаят с GL.iNet и GoodCloud осветява структурен конфликт в съвременния пазар на компактни рутери и хардуерни KVM решения: потребителите и малкият бизнес все по-често разчитат на облачни контролни панели за удобна конфигурация, но получават архитектура, при която производителят на практика притежава преки канали за администриране върху периферните устройства. Когато облачната услуга за управление се превърне в точка на провал заради грешка в контрола на достъпа, рискът не остава изолиран в един сървър, а се разпростира мигновено до локалните мрежи на хиляди крайни клиенти.</p>
+<p>От архитектурна гледна точка използването на некриптирани обратни шелове и недокументирани механизми за поправка — дори с добронамерена цел за овладяване на криза — подкопава базовите принципи на сигурното отдалечено администриране. Вместо криптографски удостоверени, одитируеми канали с изрично одобрение от страна на администратора на устройството, подобен подход нормализира скритите механизми за достъп (<em>backdoor-style remediation</em>). За KVM устройствата, които функционират на физическо и BIOS ниво над сървъри и работни станции, активирането на облачни демони по подразбиране преди първоначално сдвояване създава особено критична пролука, тъй като дава потенциален вектор към иначе изолирани машини.</p>
+<p>На регулаторно и пазарно равнище липсата на навременна комуникация по време на инциденти води до директна ерозия на доверието. Когато независими анализатори регистрират неидентифициран <code>root</code> трафик, а производителят мълчи в продължение на две седмици, екипите за защита губят време в разследване на „фалшиви“ следи, вместо да изолират реалните щети от зловредния софтуер. За производителите на мрежов хардуер този инцидент е ясен сигнал, че реагирането на инциденти изисква предварително дефинирани, прозрачни протоколи с ясно съгласие на потребителя, криптирана телеметрия и строго ограничени права по подразбиране, особено при хардуер с висок достъп до корпоративна и лична инфраструктура.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХРОНОЛОГИЯ НА ИНЦИДЕНТА С GOODCLOUD И GL.INET                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">20 ноем. 05:44</span> <span class="ai-accent-3">●</span> <span class="ai-title">Кръпка в облака GoodCloud                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> GL.iNet отстранява грешка в правата на услугата за   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> съобщения.                                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">20 ноем. 19:13</span> <span class="ai-accent-3">●</span> <span class="ai-title">Старт на обратните шелове                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Започват root сесии към 170.39.226.219 и порт 5088   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> за поправка.                                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">21 ноем. 12:57</span> <span class="ai-accent-3">●</span> <span class="ai-title">Официален край на прозореца                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Сесиите приключват, но част от рутерите продължават  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> опитите дни наред.                                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">04 дек. 2026  </span> <span class="ai-accent-3">●</span> <span class="ai-title">Публично потвърждение                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   GL.iNet признава, че спорният трафик е бил нейна     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   реакция при пробив.                                  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронологична схема на пробива в GoodCloud, прозореца на обратните шелове и публичното признание на GL.iNet.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/glinet-admits-using-reverse-shells-on-routers-during-breach-response/">BleepingComputer — GL.iNet admits using reverse shells on routers during breach response (Lawrence Abrams)</a></li>
+<li><a href="https://www.gl-inet.com/en-us/blogs/blog/goodcloud-security-incident-timeline-and-update-2026-12-04">GL.iNet — GoodCloud Security Incident Timeline and Update (2026-12-04)</a></li>
+<li><a href="https://github.com/RemoteToHome-io/gl-security-incident-2026">GitHub / RemoteToHome Consulting — Анализ на инцидента gl-security-incident-2026</a></li>
+<li><a href="https://www.bleepingcomputer.com/news/security/hackers-exploit-glinet-cloud-flaw-to-infect-routers-kvm-devices/">BleepingComputer — Hackers exploit GL.iNet cloud flaw to infect routers, KVM devices</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/gl-inet.html">GL.iNet</a><p>Производител на мрежово оборудване, специализиран в компактни рутери, OpenWrt решения, IoT шлюзове и хардуерни KVM устройства за отдалечено управление...</p></li><li><a href="/pages/goodcloud.html">GoodCloud</a><p>Облачна платформа на GL.</p></li><li><a href="/pages/remotetohome-consulting.html">RemoteToHome Consulting</a><p>Екип и консултантска компания за киберсигурност, специализирана в анализ на мрежова инфраструктура, инциденти и уязвимости в рутери.</p></li><li><a href="/pages/reverse-shell.html">Обратен шел (Reverse Shell)</a><p>Мрежова техника за команден достъп, при която компрометирано или управлявано устройство само инициира изходяща връзка към отдалечен контролен сървър.</p></li><li><a href="/pages/kvm.html">KVM (Keyboard, Video, Mouse)</a><p>Хардуерни устройства и превключватели за отдалечено управление на сървъри и компютри на ниво клавиатура, видео и мишка през мрежа.</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li><li><a href="/pages/incident-response.html">Реагиране на инциденти (Incident Response)</a><p>Реагирането на инциденти (Incident Response) е организиран структурен процес за откриване, изолиране, анализ и отстраняване на пробиви в корпоративнат...</p></li><li><a href="/pages/malware.html">Зловреден софтуер (Malware)</a><p>Зловредният софтуер (malware) обхваща всякакви програми и скриптове, създадени с цел неоторизиран достъп, повреждане на системи, кражба на данни или с...</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/rce.html">RCE</a><p>Remote Code Execution (RCE) или отдалечено изпълнение на код е една от най-критичните уязвимости в киберсигурността.</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/networking.html">Мрежови технологии и свързаност</a><p>Мрежовите технологии осигуряват преноса на данни, свързвайки разпределени изчислителни центрове, облачни платформи и крайни устройства.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

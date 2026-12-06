@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Cloudflare официално възприема QuePaxa — нетрадиционен алгоритъм за разпределен консенсус, проектиран да поддържа непрекъсваем напредък без да разчита на стабилен централен лидер, съо..."><title>Cloudflare внедрява QuePaxa: алгоритъм за консенсус без задължителен лидер за глобалната си инфраструктура - Светни.ме</title><meta property="og:title" content="Cloudflare внедрява QuePaxa: алгоритъм за консенсус без задължителен лидер за глобалната си инфраструктура - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Cloudflare официално възприема QuePaxa — нетрадиционен алгоритъм за разпределен консенсус, проектиран да поддържа непрекъсваем напредък без да разчита на стабилен централен лидер, съо..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/cloudflare-adopts-quepaxa-a-leaderless-consensus-algorithm/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/cloudflare-adopts-quepaxa-a-leaderless-consensus-algorithm/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Cloudflare внедрява QuePaxa: алгоритъм за консенсус без задължителен лидер за глобалната си инфраструктура</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/cloudflare-adopts-quepaxa-a-leaderless-consensus-algorithm/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p><a href="/pages/cloudflare.html">Cloudflare</a> официално възприема <a href="/pages/quepaxa.html">QuePaxa</a> — нетрадиционен алгоритъм за разпределен консенсус, проектиран да поддържа непрекъсваем напредък без да разчита на стабилен централен лидер, съобщава <a href="/pages/infoq.html">InfoQ</a> [1]. Внедряването захранва <strong>Meerkat</strong> — експериментална глобална услуга за консенсус, разработена за управление на вътрешната контролна равнина (control plane) на компанията в инфраструктура, обхващаща над 330 центъра за данни по света [2][3].</p>
+<p>За разлика от класическите <a href="/pages/consensus-protocols.html">протоколи за консенсус</a> като Raft, Multi-Paxos и Viewstamped Replication, които блокират при загуба или изолиране на своя лидер, QuePaxa позволява на всяка реплика да инициира записи и да постига съгласие независимо от мрежовите аномалии [1][2]. Този архитектурен завой цели да премахне многосекундните прекъсвания и каскадните откази, характерни за глобалните широкообхватни мрежи (WAN) [2].</p>
+<h2>Защо традиционните лидер-базирани протоколи се задъхват в глобални WAN мрежи</h2>
+<p>Почти всички широко разпространени <a href="/pages/distributed-systems.html">разпределени системи</a>, изискващи силна консистентност (като etcd, Consul или класическите репликирани логове за състояние), се опират на един-единствен избран лидер, който подрежда и координира всички операции по запис [2]. В локална мрежа на единичен център за данни (LAN), където закъсненията са предвидими и от порядъка на под милисекунда, този модел е ефективен и сравнително лесен за проследяване.</p>
+<p>В глобалната инфраструктура на Cloudflare обаче контролната равнина функционира директно върху публичния интернет и трансгранични трасета между стотици локации [2][3]. Там реалността включва внезапно натоварване, загуба на пакети, асиметрично маршрутизиране и прекъсвания на подводни оптични кабели [2].</p>
+<p>Основната слабост на традиционния подход се крие в т.нар. „капан на таймерите“ (timeouts) [2]:</p>
+<ul>
+<li><strong>Единична точка на задръстване:</strong> Само лидерът има право да приема и потвърждава записи, което концентрира натоварването и зависимостта от неговата мрежова свързаност [2].</li>
+<li><strong>Лъжливи сривове при висока латентност:</strong> Когато междуконтиненталната връзка към напълно здрав лидер временно се забави, останалите възли приемат, че той е отказал, след като изтече заложеният таймер [2].</li>
+<li><strong>Паузи с нулева наличност:</strong> Системата спира да приема записи, докато чака изтичането на таймерите и провеждането на нов избор на лидер [1][2]. В глобален мащаб тези паузи могат да продължат няколко секунди, което често предизвиква верижни претоварвания в зависимите услуги [2].</li>
+</ul>
+<h2>Как работи QuePaxa: без задължителен лидер и без детектор на откази</h2>
+<p>QuePaxa е представен първоначално в академичния труд <em>„QuePaxa: Escaping the Tyranny of Timeouts in Consensus“</em> (Tennage, Băsescu et al.) на симпозиума ACM SOSP 2023 [2]. Вместо да изисква стабилен лидер и синхронизирани таймери за откриване на повреди, алгоритъмът третира лидера единствено като опционално ускорение (fast path), а не като условие за работа [2].</p>
+<p>Архитектурната логика на протокола в Meerkat се основава на последователни слотове и асинхронни рундове с четири фази на комуникация [1][2]:</p>
+<ol>
+<li><strong>Всяка реплика може да предлага записи:</strong> Всеки възел (proposer) може по всяко време да стартира предложение за промяна на състоянието, без да чака разрешение или избор на лидер [2].</li>
+<li><strong>Случайни приоритетни билети и конструктивна интерференция:</strong> При подаване на предложение възелът му прикрепя случаен приоритетен билет (priority ticket) [2]. Ако множество възли предложат стойности едновременно, те не се блокират взаимно в безкрайни конфликти, а приемат и разпространяват предложението с най-висок приоритет, което са засекли — механизъм, при който конкуриращите се възли си помагат да конвергират към общо решение [2].</li>
+<li><strong>Роля на рекордерите (Recorders):</strong> Междинните възли рекордери записват и пазят най-високия приоритетен билет, който са получили в рамките на рунда [2]. Мнозинството в кворума определя окончателното решение, а нерешените предложения се пренасят напред в следващия рунд, ако съгласието не е постигнато веднага [1][2].</li>
+<li><strong>Плавна деградация вместо пълно спиране:</strong> При наличие на здрав опционален лидер над <strong>95%</strong> от решенията в тестовете на Cloudflare се финализират в рамките на един-единствен мрежов цикъл (single round-trip, първа фаза) [2]. Когато обаче лидерът се срине, забави или бъде изолиран от мрежата, клъстерът не замръзва и не губи време за нови избори — останалите реплики продължават да вземат решения с производителност около <strong>65%</strong> от нормалния ритъм, поддържайки наличността над нулата до възстановяването [2].</li>
+</ol>
+<pre><code class="hljs language-text">                  +-------------------------------+
+                  |  Заявка за запис към Meerkat  |
+                  +-------------------------------+
+                                  |
+            +---------------------+---------------------+
+            | (Опционален лидер активен)                | (Лидерът отпада/бави)
+            v                                           v
++-----------------------+               +-----------------------------+
+| Бърз път (Fast Path)  |               | Децентрализиран път         |
+| &gt;95% решения в 1 RTT  |               | Произволни приоритетни      |
++-----------------------+               | билети от всяка реплика     |
+            |                           +-----------------------------+
+            |                                           |
+            |                                           v
+            |                           +-----------------------------+
+            |                           | Рекордери пазят най-високия |
+            |                           | приоритет (4 фази на рунд)  |
+            |                           | ~65% ритъм, 0 пълни паузи   |
+            |                           +-----------------------------+
+            |                                           |
+            +---------------------+---------------------+
+                                  |
+                                  v
+                  +-------------------------------+
+                  | Потвърден консенсус в кворума |
+                  +-------------------------------+</code></pre><h2>Системни, архитектурни и икономически последици за глобалните контролни равнини</h2>
+<p>Преходът на Cloudflare към QuePaxa в рамките на Meerkat бележи по-широка промяна в начина, по който големите облачни и периферни (edge) оператори проектират глобални услуги за състояние. Десетилетия наред класическата литература за консенсус приемаше модела на частична синхронност с надеждни детектори на откази за златен стандарт, оптимизирайки за минимален брой съобщения в стабилен център за данни. Приложението на тези допускания върху глобален мащаб от стотици географски разпределени точки обаче превръща неизбежната мрежова волатилност в структурен риск за наличността [2].</p>
+<p>От системна гледна точка отделянето на <strong>жизнеспособността (liveness)</strong> от задължителната роля на единствен лидер премахва една от най-опасните режими на отказ в разпределените контролни равнини — т.нар. „сиви сривове“ (gray failures) [2]. При частична загуба на пакети или асиметрично влошаване на свързаността традиционните алгоритми често изпадат в цикли на безплодни преизбори, при които новият лидер също не успява да поддържа стабилен ритъм на пулсации (heartbeats), удължавайки прекъсването. Моделът на QuePaxa трансформира подобни инциденти от бинарен отказ („система долу“) в плавна загуба на капацитет, което значително улеснява проектирането на отказоустойчиви клиенти и предпазва от лавинообразни презареждания (retry storms).</p>
+<p>В архитектурно отношение обаче отказът от строг лидер не идва без цена и изисква прецизен инженерен баланс:</p>
+<ul>
+<li><strong>Сложност на верификацията и имплементацията:</strong> Четирифазният цикъл с приоритетни билети, рекордери и пренасяне на неприключили предложения е концептуално по-сложен за одит, тестване с инжектиране на откази и формална верификация в сравнение с компактната машина на състоянията на Raft [1][2].</li>
+<li><strong>Трафик и координационен овърхед при конфликти:</strong> Когато опционалният лидер отпадне и няколко реплики едновременно изпращат конкурентни предложения през широкообхватна мрежа, постигането на съгласие изисква повече междуконтинентални съобщения на операция — откъдето идва и измереното понижение на пропускателната способност до около 65% спрямо оптималния едноциклов режим [2].</li>
+<li><strong>Приложимост отвъд единичните центрове:</strong> За клъстери в рамките на един кампус или облачна зона за наличност (Availability Zone) Raft и Multi-Paxos вероятно ще останат предпочитани заради простотата и предвидимата си локална производителност. Стойността на QuePaxa и подобните алгоритми без задължителен лидер се проявява именно при географски разпръснати контролни равнини — системи за глобално разпределение на конфигурации, DNS управление, маршрутизиране на трафик и координация на разпределени AI и облачни натоварвания, където всяко многосекундно спиране има директна цена в нарушени споразумения за ниво на обслужване (SLA) [2][3].</li>
+</ul>
+<p>В макроикономически и оперативен план инвестицията в собствени експериментални услуги като Meerkat отразява реалността, че при днешния мащаб на глобалната интернет инфраструктура престоите на контролната равнина не са просто академичен проблем, а основен фактор за финансови и репутационни загуби. Чрез пренасяне на съвременни академични алгоритми от конференции като SOSP директно в производствени прототипи инфраструктурните компании скъсяват дистанцията между теорията на асинхронния консенсус и практическата надеждност на интернет [2].</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЛИДЕР-БАЗИРАН КОНСЕНСУС СРЕЩУ QUEPAXA В MEERKAT                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   ТРАДИЦИОНЕН (RAFT / PAXOS)    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   QUEPAXA (CLOUDFLARE MEERKAT)   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Само един лидер обработва       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Всяка реплика може да прави      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   записи                          <span class="ai-frame">│</span>   предложения                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Силна зависимост от таймери     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Приоритетни билети и рекордери   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (timeouts)                      <span class="ai-frame">│</span>   без избори                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> При отказ: пълно спиране до нов <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Опционален лидер: &gt;95% в 1 цикъл <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   избор                           <span class="ai-frame">│</span>   (RTT)                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Многосекундни паузи в глобални  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> При срив на лидер: ~65% ритъм, 0 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   WAN                             <span class="ai-frame">│</span>   спирания                         <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> QuePaxa елиминира блокажите от избор на лидер в глобалната     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">мрежа.                                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционните лидер-базирани протоколи и QuePaxa в услугата Meerkat на Cloudflare.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/quepaxa-consensus-algorithm/">InfoQ — Cloudflare Adopts QuePaxa, a Leaderless Consensus Algorithm (Renato Losio)</a></li>
+<li><a href="https://blog.cloudflare.com/choosing-quepaxa/">Cloudflare Blog — Choosing QuePaxa, an unusual consensus algorithm</a></li>
+<li><a href="https://blog.cloudflare.com/meerkat-introduction/">Cloudflare Blog — Introducing Meerkat: an experiment in global consensus</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/cloudflare.html">Cloudflare</a><p>Cloudflare е водеща глобална платформа за облачни услуги, сигурност и производителност на уебсайтове.</p></li><li><a href="/pages/quepaxa.html">QuePaxa</a><p>Модерен алгоритъм за разпределен консенсус без задължителен лидер, проектиран за висока наличност в широкообхватни глобални мрежи (WAN) с променлива л...</p></li><li><a href="/pages/consensus-protocols.html">Протоколи за консенсус (Consensus Protocols)</a><p>Протоколите за консенсус (Consensus Protocols) са алгоритмични правила, осигуряващи съгласие между разпределени възли или агенти относно общото състоя...</p></li><li><a href="/pages/distributed-systems.html">Разпределени системи</a><p>Разпределените системи (Distributed Systems) са мрежа от независими компютри (възли), които си сътрудничат, за да изпълнят обща задача, като изглеждат...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

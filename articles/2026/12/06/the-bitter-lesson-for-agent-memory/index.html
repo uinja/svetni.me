@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Големите езикови модели страдат от своеобразна антероградна амнезия: те не могат да формират трайни спомени в собствените си тегла по време на работа, а представата им за света ..."><title>„Горчивият урок“ за паметта на ИИ агентите: SQL заявките към суровите логове побеждават специализираните системи - Светни.ме</title><meta property="og:title" content="„Горчивият урок“ за паметта на ИИ агентите: SQL заявките към суровите логове побеждават специализираните системи - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Големите езикови модели страдат от своеобразна антероградна амнезия: те не могат да формират трайни спомени в собствените си тегла по време на работа, а представата им за света ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/the-bitter-lesson-for-agent-memory/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/the-bitter-lesson-for-agent-memory/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>„Горчивият урок“ за паметта на ИИ агентите: SQL заявките към суровите логове побеждават специализираните системи</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/the-bitter-lesson-for-agent-memory/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Големите езикови модели страдат от своеобразна антероградна амнезия: те не могат да формират трайни спомени в собствените си тегла по време на работа, а представата им за света остава замразена към датата на последното обучение. За да преодолеят това ограничение, през последните години инженерите изградиха сложни системи за <a href="/pages/agent-memory.html">памет за софтуерни агенти</a> — векторни бази данни, темпорални графи на знанието и фонови процеси за извличане на факти. Ново емпирично изследване, публикувано от Арджун Кумар в платформата <a href="/pages/hatchery.html">Hatchery</a> [1], обаче подлага тази индустриална ортодоксия на суров тест и доказва, че прочутият <a href="/pages/richard-sutton.html">„Горчив урок“ на Ричард Сътън</a> [2] важи с пълна сила и тук.</p>
+<p>Експериментите показват, че когато просто позволим на един ИИ агент да изпълнява декларативни <a href="/pages/sql.html">SQL</a> заявки и пълнотекстово търсене (FTS5) директно върху собствен неизменен журнал на събитията (immutable event log), този минималистичен подход постига най-високи резултати (SOTA) във всички водещи <a href="/pages/benchmarks.html">бенчмаркове</a> за памет. Нещо повече — той превъзхожда или се изравнява със специализираните хранилища на фракция от цената и мащабира директно с нарастването на интелигентността на базовия модел [1].</p>
+<h2>Загубата при компресия и таксономията на паметта</h2>
+<p>От гледна точка на теорията на информацията паметта е информация от миналото, която намалява неопределеността в бъдещето [1]. Заимствайки концептуална рамка от <a href="/pages/cognitive-science.html">когнитивната наука</a> и <a href="/pages/neuroscience.html">невронауката</a> [3], изследването разглежда всяка система за памет като непрекъснат цикъл от три процеса: кодиране (encoding), консолидация (consolidation) и извличане (retrieval).</p>
+<p>Ключовото разграничение в архитектурата на тези процеси идва от теорията на управлението и разделя системите на два лагера:</p>
+<ul>
+<li><strong>Системи с отворена примка (Open-loop):</strong> Разчитат на твърдо зададени правила или външни модели, които при всяко взаимодействие извличат факти и ги записват в паметта или ги инжектират в <a href="/pages/context-window.html">контекстния прозорец</a> на сляпо, без обратна връзка за това дали извлеченото наистина помага за задачата. Класически примери са стандартното сбиване на контекста (compaction), <a href="/pages/mem0.html">Mem0</a> (който дистилира всеки ход в атомарни факти и ги вгражда във векторна <a href="/pages/database.html">база данни</a> [4]) и <a href="/pages/supermemory.html">Supermemory</a> (който асинхронно пакетира ходове в темпорални графи).</li>
+<li><strong>Системи със затворена примка (Closed-loop) и хибридни подходи:</strong> Позволяват на самия агент да наблюдава резултатите, да формулира нови заявки и да коригира търсенето си до намирането на достатъчно релевантна информация. <a href="/pages/anthropic.html">Anthropic</a> описва подобни механизми при управляваните агенти на <a href="/pages/claude.html">Claude</a>, където фонови процеси на „сънуване“ (dreaming) преглеждат минали логове [5], <a href="/pages/codex.html">Codex</a> на <a href="/pages/openai.html">OpenAI</a> поддържа резюмета в <code>/memories</code>, свързани със суровите транскрипти, а <a href="/pages/letta.html">Letta</a> въвежда термина „изчисления по време на сън“ (sleep-time compute) [6] и позволява на агентите сами да редактират системните си файлове.</li>
+</ul>
+<p>Основният дефект на кодирането с отворена примка е <strong>преждевременната загубна компресия (lossy ingest-time compression)</strong> [1]. Когато системата се опитва в момента на записа да отгатне кои факти ще са важни за неизвестна бъдеща задача, тя неизбежно изхвърля фини детайли, формулировки и структурен контекст. Обратно, агентното търсене върху сурови логове отлага компресията за момента на самата заявка (query-time compression), когато целта вече е известна.</p>
+<pre><code class="hljs language-text">  ОТВОРЕНА ПРИМКА (Преждевременна компресия при запис)
+  +--------------+     +-------------------+     +---------------+
+  | Суров поток  | --&gt; | Факт-екстрактор   | --&gt; | Вектор/Граф   |
+  | от събития   |     | (губи детайли)    |     | (top-k обхват)|
+  +--------------+     +-------------------+     +---------------+
+
+  ЗАТВОРЕНА ПРИМКА (Отложена компресия при заявка)
+  +--------------+     +-------------------+     +---------------+
+  | Неизменен    | &lt;-- | Агентна обратна   | --&gt; | SQL + FTS5    |
+  | лог (SQLite) |     | връзка (многохоп) |     | точен извлек  |
+  +--------------+     +-------------------+     +---------------+</code></pre><h2>Експериментална архитектура: Само SQLite журнал и FTS5</h2>
+<p>За да проверят доколко сложната инженерна инфраструктура действително помага, авторите тестват система <strong>без никакво кодиране и без никаква консолидация</strong> [1], публикувайки кода в <a href="/pages/github.html">GitHub</a> [7]. Всички взаимодействия се записват дословно в неизменен журнал на събитията на базата на <a href="/pages/sqlite.html">SQLite</a>, а за извличането отговарят инструментите от библиотеката <a href="/pages/tardigrade.html">Tardigrade</a> в два варианта:</p>
+<ol>
+<li><strong>Многосесиен режим (<code>sessions</code>):</strong> Предоставя четири инструмента — <code>sessions_list</code> (списък и филтриране по дати), <code>sessions_search</code> (FTS5 пълнотекстово търсене с ранжирани откъси), <code>sessions_read</code> (четене на точен диапазон от ходове <code>fromSeq</code>–<code>toSeq</code>) и <code>sessions_query</code> (директни read-only SQL заявки към глобалния индекс).</li>
+<li><strong>Едносесиен режим (<code>log</code>):</strong> Предоставя три инструмента — <code>describe</code> (инспекция на схеми и типове събития), <code>search</code> (FTS5 търсене) и <code>query</code> (read-only SQL заявки).</li>
+</ol>
+<p>В допълнителен експериментален клон, моделиран по примера на Anthropic, изследователите добавят и фаза на „сънуване“ с уики консолидация (<code>wiki_list</code>, <code>wiki_read</code>, <code>wiki_search</code>, <code>wiki_links</code>, <code>wiki_note</code>, <code>wiki_notes</code>, <code>wiki_write</code>, <code>wiki_set_index</code>), при която след всяка задача рефлексивен агент обобщава наученото в свързани страници [1].</p>
+<p>Методологията оценява системата върху пет разнородни бенчмарка, разделени на тестове за <strong>припомняне (recall)</strong> и <strong>трансфер на знания (transfer)</strong>:</p>
+<ul>
+<li><strong>DolphinBench</strong> (600 задачи, ~500 хил. <a href="/pages/tokens.html">токена</a>) — припомняне и трансфер на потребителски предпочитания (например случайна реплика от януари 2023 г. за любимо кафене определя поръчка през септември 2026 г.).</li>
+<li><strong>LongMemEval V1</strong> (версии S ~115 хил. и M ~1.5 млн. токена, по 500 въпроса) — епизодично припомняне през множество сесии.</li>
+<li><strong>LongMemEval V2</strong> (451 въпроса, включително екранни снимки от уеб и корпоративни траектории) — семантично и процедурно припомняне.</li>
+<li><strong>BEAM</strong> (от 100 хил. до 10 млн. токена) — дългохоризонтно припомняне.</li>
+<li><strong>Continual Learning Bench</strong> (40 последователни епизода <code>database_exploration</code> с миграция на схемата по средата на изпълнението) — междусесиен трансфер на знания.</li>
+</ul>
+<h2>Емпирични резултати: Парето граница и мащабиране с модела</h2>
+<p>Резултатите от експериментите категорично поставят търсенето в сурови логове на Парето границата между точност и разход за <a href="/pages/inference.html">инференция</a> [1]:</p>
+<ul>
+<li><strong>Победа над специализираните памети при 20 пъти по-ниска цена:</strong> На DolphinBench с модела GPT-5.6 Luna подходът със суров лог достига <strong>85.7% точност при обща цена $4.73</strong>. За сравнение Graphon постига 84.0% при $11.84, а широко разпространеният Mem0 изостава сериозно с <strong>70.7% при цена $96.21</strong> — над двадесет пъти по-скъпо за по-ниско качество.</li>
+<li><strong>Драстично по-евтин от грубия контекст (Bare ICL):</strong> Преминаването през граничните модели на OpenAI показва ясно мащабиране на DolphinBench (при оценка със съдия GPT-5.6 Sol): от <strong>87.2% ($2.47)</strong> при GPT-6 Luna, през <strong>90.5% ($20.32)</strong> при GPT-6.1 Terra, до <strong>93.8% ($36.38)</strong> при GPT-6.1 Sol. Подаването на целите 500 хил. токена директно в контекста дава по-слаби резултати на всяко ниво (74.0% за $23.66, 82.8% за $152.22 и 91.7% за $309.15) — суровите логове са между <strong>8 и 10 пъти по-евтини</strong> и по-точни.</li>
+<li><strong>Водещи позиции на дълги хоризонти:</strong> На LongMemEval V1 системата постига <strong>94.6%</strong> при S и <strong>92.2%</strong> при M. На LongMemEval V2 резултатът е <strong>79.8%</strong>, плътно след AgentRunbook-C (81.2%), който също разчита на агентно търсене (<code>grep</code>) върху сурови транскрипти.</li>
+<li><strong>Усилващ се ефект при по-големи бази от данни:</strong> Колкото по-дълга е историята, толкова по-силно се проявява предимството на по-умния модел в писането на SQL заявки. Преходът от GPT-6 Luna към GPT-6.1 Sol добавя +6.4 процентни пункта на BEAM-100K (67.8% → 74.2%), +9.9 пункта на BEAM-1M (65.4% → 75.3%) и цели <strong>+13.8 пункта на BEAM-10M</strong> (53.2% → 67.0%), както и ръст от +8.8 пункта на LME V1-S до +10.8 пункта на LME V1-M.</li>
+</ul>
+<h3>Кога „сънуването“ помага и кога става излишно</h3>
+<p>Тестовете на Continual Learning Bench разкриват критична зависимост от способностите на модела. Само суровият лог почти удвоява резултата спрямо моделите без памет — средната награда при Opus 5.5 скача от 0.422 на <strong>0.768</strong>, а при GPT-6.1 Terra от 0.282 на <strong>0.727</strong> [1].</p>
+<p>Добавянето на уики консолидация („сънуване“) носи значителна полза при по-малките и средни модели: <strong>+0.227</strong> при Sonnet 5.5 (от 0.407 на 0.634), <strong>+0.134</strong> при Haiku 5.5 (от 0.293 на 0.427) и <strong>+0.118</strong> при GPT-6 Luna (от 0.442 на 0.560). При флагманските модели обаче ефектът изчезва напълно: при GPT-6.1 Sol разликата е +0.039 в рамките на шума, а при GPT-6.1 Terra (<strong>-0.004</strong>) и Opus 5.5 (<strong>-0.011</strong>) уики бележките дори леко влошават представянето [1].</p>
+<p>Илюстративен е казусът с таблица, в която след миграция на схемата съществуват три колони за цена (<code>prc</code>, <code>prc_usd</code> и <code>prc_v2</code>). Sonnet 5.5, въпреки достъпа до логове и консолидирано уики, не открива в бележките си коя колона важи след миграцията, изпълнява четири грешни заявки и накрая гадае неверния отговор. Междувременно Opus 5.5 само с достъп до суровия лог намира споменаването на <code>prc_v2</code> около позиция 67–68, прочита опашката след миграцията чрез SQL заявка (<code>WHERE position &gt;= 76 OR record LIKE &#39;%prc_v2%&#39;</code>) и изчислява верния резултат с една-единствена заявка към базата [1]. Това съвпада и с наблюденията в изследването на Letta [6], че предварителната офлайн компресия помага само при предвидими въпроси, докато при непредсказуеми задачи изчисленията в реално време върху суровия контекст печелят.</p>
+<h2>Архитектурата L0–L1–L2 и активното извличане</h2>
+<p>Означава ли това, че специализираната памет е напълно безполезна? Според Арджун Кумар — не, особено когато латентността за крайния потребител е критична и не можем да си позволим няколко последователни стъпки на търсене при всеки въпрос [1]. Вместо да замества суровата истина с изкривени резюмета обаче, паметта трябва да бъде препроектирана през призмата на активното извеждане (active inference) с цел максимизиране на <strong>епистемичната стойност</strong> на търсенето.</p>
+<p>Авторът прави точен паралел с трансформаторните архитектури: линейното внимание (linear attention) компресира миналото в матрица с фиксиран размер преди да са известни заявките, докато пълното самовнимание (full self-attention) пази целия KV кеш — хибриди като <a href="/pages/kimi-k3.html">Kimi K3</a> комбинират двете за скорост и точност [1]. По аналогия Кумар предлага трислойна йерархия на паметта, наподобяваща компютърната архитектура (CPU кеш → RAM → диск):</p>
+<pre><code class="hljs language-text">  ТРИСЛОЙНА ЙЕРАРХИЯ ВЪРХУ НЕИЗМЕНЕН ЛОГ (Епистемично търсене)
+  +-------------------------------------------------------------------+
+  | L0: Горещ кеш (Materialised views)   |  0 скока (Zero-hop)        |
+  | Често ползвани факти + препратки     |  Инвалидация при противоречие|
+  +-------------------------------------------------------------------+
+                    | (при пропуск в кеша)
+                    v
+  +-------------------------------------------------------------------+
+  | L1: Индекс (Висока информационна диря)| 1 скок (One-hop)          |
+  | FTS5 индекси, имена на таблици, резюмета с точни ID указатели     |
+  +-------------------------------------------------------------------+
+                    | (при нужда от точна верификация)
+                    v
+  +-------------------------------------------------------------------+
+  | L2: Неизменен журнал (Event Log)     |  Пълна точност (Lossless)  |
+  | Неограничен капацитет, дословен SQLite архив на всяко събитие     |
+  +-------------------------------------------------------------------+</code></pre><p>В този модел слой <strong>L0 (Hot Cache)</strong> съхранява материализирани изгледи на често търсени факти (например часовата зона на потребителя) директно с референции (<code>seq 1042, 1187</code>) към събитията, от които произтичат, което позволява инвалидиране при противоречащо ново събитие (преместване в друг град). Слой <strong>L1 (Index)</strong> служи като „информационна диря“ (information scent) — насоки, които намаляват броя стъпки на търсене и предотвратяват преждевременното отказване на агента. Слой <strong>L2 (Event Log)</strong> остава неограниченият, беззагубен източник на истината [1].</p>
+<h2>Системни, архитектурни и макроикономически последици: Залезът на „тежкия“ RAG и новата икономика на паметта</h2>
+<p>Откритията на Hatchery и Tardigrade надхвърлят границите на поредния бенчмарк — те предвещават структурно пренареждане на целия пазар за агентна инфраструктура и начина, по който мислим за дългосрочната автономия на изкуствения интелект.</p>
+<h3>1. Комодитизация на междинния слой за агентна памет (Memory Middleware)</h3>
+<p>През последните две години се оформи цяла екосистема от стартъпи и библиотеки, продаващи специализирани „мозъци“ за агенти — сложни пайплайни за извличане на същности, векторно клъстериране и темпорални графи. Данните от DolphinBench показват уязвимостта на този модел: когато един 50-килобайтов SQLite лог с FTS5 индекс и достатъчно интелигентен модел постига <strong>85.7% за $4.73</strong>, докато специализираната векторна система постига <strong>70.7% за $96.21</strong>, икономическата логика на междинния софтуер се срива. Вместо скъп инфърънс по време на запис (ingest-time extraction) на всеки потребителски ход — който увеличава разходите линейно с обема на логовете, независимо дали данните някога ще потрябват — индустрията се измества към <strong>нулева цена на записа и платено интелигентно търсене само при поискване</strong>. Това повтаря цикъла, който вече видяхме при простите RAG обвивки, изместени от вграденото агентно търсене в код и файлове.</p>
+<h3>2. Освобождаване от биологичните предразсъдъци в софтуерното инженерство</h3>
+<p>Едно от най-дълбоките прозрения в есето засяга корена на инженерната грешка: хората несъзнателно проектират паметта на машините по образ и подобие на биологичния мозък [1]. Еволюцията е принудила бозайниците да компресират преживяванията си веднага, защото суровите сетивни потоци са ефимерни и не могат да бъдат прегледани отново, а обемът на черепа и метаболитната енергия са строго ограничени. В силициевата реалност тези ограничения не съществуват. Целият текстов и структуриран опит от „живота“ на един софтуерен агент се побира в няколко десетки или стотици мегабайта — пренебрежим обем за съвременните носители. Преминаването към архитектури от типа <em>Event Sourcing</em> (съхранение на неизменен поток от събития като първичен източник на истината) прави агентната памет директно съвместима с класическите принципи на надеждните разпределени системи.</p>
+<h3>3. Одитируемост, съответствие и корпоративно внедряване</h3>
+<p>В корпоративната, финансовата и отбранителната сфера непрозрачните векторни бази данни и автономно пренаписваните графи на знанието създават сериозен регулаторен риск: „тихото изкривяване на факти“ (silent fact corruption). Ако един фонов екстрактор интерпретира погрешно миграция на база данни или договорна клауза и запише грешния факт в графа, системата губи връзка с оригиналния контекст и грешката се мултиплицира без следа. Неизменният L2 журнал в комбинация с L0 кеш, носещ точни поредни номера на събитията (<code>seq</code>), решава този проблем фундаментално. Всяко решение на агента остава криптографски или структурно проследимо до дословното събитие, а при откриване на грешка или обновяване на модела целият L0/L1 слой може да бъде преизчислен наново от L2 без загуба на история.</p>
+<h3>4. Конвергенция между базите данни и уменията на моделите</h3>
+<p>Фактът, че предимството на по-силния модел (GPT-6.1 Sol срещу GPT-6 Luna) нараства от +6.4 пункта при 100 хил. токена до +13.8 пункта при 10 млн. токена, разкрива нова посока за обучение с подсилване (RL). Бъдещите базови модели няма да имат нужда от все по-гигантски и скъпи контекстни прозорци за брутална сила (както личи от $309 разход за Bare ICL на DolphinBench), а от по-добро владеене на формални езици за заявки, релационна алгебра и планиране на многостъпково епистемично търсене. В същото време разработчиците на агентни среди ще се превърнат по същество в архитекти на индекси и материализирани изгледи, където основната задача е не „как да обучим по-добър екстрактор на факти“, а как да проектираме чисти схеми на събития и високоинформационни индекси, през които интелигентните модели да навигират безпогрешно.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АГЕНТНО ТЪРСЕНЕ В НЕИЗМЕНЕН ЛОГ: БЕНЧМАРКИ                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  LME V1-S (GPT-6.1 Sol)   <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">94.6%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  DolphinBench (6.1 Sol)   <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">93.8%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  LME V1-M (GPT-6.1 Sol)   <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">92.2%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  LME V2 (траектории)      <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">79.8%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  CL-Bench SQL (Opus 5.5)  <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">0.768             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  BEAM-1M (GPT-6.1 Sol)    <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">75.3%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  BEAM-10M (GPT-6.1 Sol)   <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">67.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: На DolphinBench с GPT-5.6 Luna: Суров лог 85.7% ($4.73)    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">срещу Graphon 84.0% ($11.84) и Mem0 70.7% ($96.21).                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови резултати на агентното търсене (SQL + FTS5) върху неизменен журнал от събития в петте тествани бенчмарка [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Arjun Kumar (Hatchery), <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">The bitter lesson for agent memory</a> (2026-12-02)</li>
+<li>Richard Sutton, <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">The Bitter Lesson</a></li>
+<li>Physiological Reviews, <a href="https://doi.org/10.1152/physrev.00032.2012">Systems Consolidation of Memory: From Ensembles to Networks</a></li>
+<li>arXiv, <a href="https://arxiv.org/abs/2504.19413">Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</a></li>
+<li>Anthropic, <a href="https://www.anthropic.com/research/components-of-agent-memory">Components of agent memory</a></li>
+<li>arXiv (Letta), <a href="https://arxiv.org/abs/2504.13171">Sleep-time Compute: Beyond Inference Scaling at Test-time</a></li>
+<li>Clavia Labs (GitHub), <a href="https://github.com/clavia-labs/agent-memory-benchmarks">agent-memory-benchmarks</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/agent-memory.html">Памет за софтуерни агенти (Agent Memory)</a><p>Паметта за софтуерни агенти (Agent Memory) обхваща архитектурите за съхранение, индексиране и извличане на контекст, позволяващи на автономните систем...</p></li><li><a href="/pages/richard-sutton.html">Ричард Сътън</a><p>Ричард С.</p></li><li><a href="/pages/tardigrade.html">Tardigrade</a><p>Библиотека и агентна инфраструктура от Clavia Labs за директен достъп до неизменни SQLite журнали и FTS5 търсене.</p></li><li><a href="/pages/hatchery.html">Hatchery</a><p>Платформа за изграждане, анализ и сравнително тестване на системи за памет при автономни ИИ агенти.</p></li><li><a href="/pages/sql.html">SQL (Structured Query Language)</a><p>Стандартен декларативен език за заявки към релационни бази данни, прилаган от ИИ агентите за детерминистично извличане на събития.</p></li><li><a href="/pages/sqlite.html">SQLite</a><p>SQLite е популярна, лека релационна система за управление на бази данни (СУБД) с отворен код.</p></li><li><a href="/pages/mem0.html">Mem0</a><p>Система за памет на ИИ агенти, която дестилира разговорни ходове в атомарни факти и ги индексира във векторно хранилище.</p></li><li><a href="/pages/supermemory.html">Supermemory</a><p>Платформа за памет на софтуерни агенти, изграждаща времеви графи на знанието чрез асинхронно извличане на факти.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/codex.html">Codex</a><p>Codex е модел на изкуствен интелект, разработен от OpenAI, специализиран в генерирането и анализа на програмен код.</p></li><li><a href="/pages/letta.html">Letta</a><p>Letta е платформа и софтуерен инструмент за изграждане на ИИ агенти със запазване на състоянието (stateful) и преносима памет.</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/kimi-k3.html">Kimi K3</a><p>Kimi K3 е модел с изкуствен интелект, разработен от китайската компания Moonshot AI.</p></li><li><a href="/pages/context-window.html">Контекстен прозорец (Context Window)</a><p>Контекстният прозорец е максималният брой токени (думи, субдуми), които един трансформърен езиков модел може да обработи едновременно в рамките на едн...</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/cognitive-science.html">Когнитивна наука (Cognitive Science)</a><p>Когнитивна наука (Cognitive Science)
+Когнитивната наука (Cognitive Science) е интердисциплинарно научно поле, изследващо природата на ума, процесите н...</p></li><li><a href="/pages/neuroscience.html">Невронаука</a><p>Невронауката (Neuroscience) е интердисциплинарна наука, която изучава структурата, функцията, развитието и патологията на нервната система.</p></li><li><a href="/pages/database.html">База данни</a><p>Базата данни (Database) е организирана колекция от структурирани данни, съхранявани по начин, който позволява лесен достъп, управление и актуализиране...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

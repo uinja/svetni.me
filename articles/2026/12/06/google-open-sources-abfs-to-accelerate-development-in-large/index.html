@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Технологичният гигант Google публикува като проект с отворен код в GitHub системата ABFS (Another Build File Service) — инфраструктурно решение, проектирано да ускори драстично изтегл..."><title>Google отвори кода на ABFS за ускоряване на разработката и агентите в огромни Git хранилища - Светни.ме</title><meta property="og:title" content="Google отвори кода на ABFS за ускоряване на разработката и агентите в огромни Git хранилища - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Технологичният гигант Google публикува като проект с отворен код в GitHub системата ABFS (Another Build File Service) — инфраструктурно решение, проектирано да ускори драстично изтегл..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/google-open-sources-abfs-to-accelerate-development-in-large/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/google-open-sources-abfs-to-accelerate-development-in-large/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Google отвори кода на ABFS за ускоряване на разработката и агентите в огромни Git хранилища</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/google-open-sources-abfs-to-accelerate-development-in-large/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Технологичният гигант <a href="/pages/google.html">Google</a> публикува като проект с отворен код в <a href="/pages/github.html">GitHub</a> системата <a href="/pages/abfs.html">ABFS</a> (Another Build File Service) — инфраструктурно решение, проектирано да ускори драстично изтеглянето и компилирането на код в масивни <a href="/pages/git.html">Git</a> хранилища, съобщава изданието <a href="/pages/infoq.html">InfoQ</a> [1]. Разработена първоначално за ускоряване на билдовете на операционната система <a href="/pages/android.html">Android</a>, технологията вече се разширява, за да работи със системата за компилиране <a href="/pages/bazel.html">Bazel</a> и с кодовата база на браузъра <a href="/pages/chromium.html">Chromium</a> [1, 2, 3].</p>
+<p>По данни на Google внедряването на ABFS върху кодовата база на Android съкращава времето за изтегляне на работното копие (checkout) от приблизително 36 минути до под 8 секунди [1, 2]. Същевременно пълното компилиране на системата спада от около 80 минути до малко над 2 минути благодарение на комбинирането на виртуална файлова система със зареждане при поискване и споделен кеш за компилиране [1, 2].</p>
+<h2>Виртуална файлова система и поточно зареждане чрез CASFS</h2>
+<p>В основата на ABFS стои <a href="/pages/casfs.html">CASFS</a> (Content-Addressable Filesystem) — специализиран модул за <a href="/pages/linux-kernel.html">ядрото на Linux</a>, който работи съвместно с локални кеширащи демони и сървърна инфраструктура [1, 4]. Вместо разработчикът да сваля локално целия обем от изходен код предварително, ABFS заменя масивните локални копия с виртуална файлова система, адресирана по съдържание [1, 2].</p>
+<p>CASFS имплементира директно обектния модел на Git и излага SHA хешовете на съдържанието чрез разширени атрибути (extended attributes) на файловете [1]. По този начин операцията по checkout на дадена директория изисква изтеглянето единствено на нейните метаданни [1]. Реалното съдържание на отделните файлове се предава поточно от отдалечения сървър или локалния кеш едва в момента, в който даден инструмент или процес за компилиране действително го достъпи [1]. Тъй като моделът на Git се поддържа на ниво файлова система, стандартните операции с хранилището продължават да работят прозрачно за потребителя и инструментите в <a href="/pages/linux.html">Linux</a> [1].</p>
+<pre><code class="hljs language-text">+----------------------------------------------------------------------+
+|                Архитектурен поток в Google ABFS                      |
++----------------------------------------------------------------------+
+
+  [Разработчик / ИИ агент]       [Стандартен Git / Инструмент за билд]
+             |                                      |
+             +------------------+-------------------+
+                                v
+  +------------------------------------------------------------------+
+  | CASFS (модул за ядрото на Linux)                                 |
+  | - Излага Git SHA хешове чрез разширени атрибути (xattrs)         |
+  | - Отваря директории само с метаданни; чете съдържание при достъп |
+  | - &quot;Tap&quot; механизъм: записва реално четени/писани/изтрити файлове  |
+  +------------------------------------------------------------------+
+             |                                      |
+             | (при липса в локалния кеш)           | (списък &quot;patches&quot;)
+             v                                      v
+  +----------------------------+      +------------------------------+
+  | Локален кеширащ демон +    |      | Ninja-go (двуфазен кеш)      |
+  | сървърна инфраструктура    |      | 1. Хеш на команда/среда/вход |
+  | Поточно сваляне при нужда  |      | 2. Проверка спрямо tap данни |
+  +----------------------------+      +------------------------------+</code></pre><h2>Двуфазно кеширане и контрол на коректността с Ninja-go</h2>
+<p>Вторият ключов стълб на системата е инструментът <a href="/pages/ninja-go.html">Ninja-go</a>, който решава един от най-чувствителните проблеми при мащабното преизползване на готови артефакти от компилиране — гарантирането, че кешираният резултат отговаря точно на текущото състояние на файловете [1, 5]. Традиционните системи за билд разчитат предимно на времеви печати (timestamps) на файловете, което създава рискове от невалиден кеш или излишно прекомпилиране при превключване между клонове и работни копия [1].</p>
+<p>За да преодолее това ограничение, CASFS притежава вградена способност да „подслушва“ (tap) процесите по компилиране [1]. По време на работа системата регистрира всеки файл, който реално е бил прочетен, записан или изтрит от процеса, и оформя тези записи в списъци, наречени пачове (patches), които се съхраняват заедно с кешираните резултати от билда [1]. Ninja-go използва тези данни в двуфазен модел на проверка:</p>
+<ol>
+<li><strong>Първа фаза (идентификация):</strong> Изчислява се хеш на командата за компилиране, променливите на средата и официално декларираните входни файлове, за да се намерят потенциално приложими кеширани резултати [1].</li>
+<li><strong>Втора фаза (верификация):</strong> Системата проверява дали всички файлове, които действително са били прочетени при оригиналното компилиране (според записа от tap механизма), съответстват на текущото състояние на виртуалната файлова система [1]. Ако бъде открито несъответствие, ABFS отхвърля остарелия кандидат и изпълнява стъпката наново, за да запази коректността на чистия билд [1].</li>
+</ol>
+<h2>Паралелни работни пространства за ИИ агенти и споделен кеш</h2>
+<p>Значението на ABFS надхвърля стандартното ускоряване на индивидуалния разработчик, тъй като архитектурата е съобразена пряко с възхода на <a href="/pages/ai-coding-agents.html">ИИ агентите за програмиране</a> и <a href="/pages/agentic-workflows.html">агентните работни процеси</a> [1, 2]. В съвременната практика автономните агенти често работят паралелно по отделни задачи, което в традиционните среди изисква пълно дублиране на огромни локални директории и многократно компилиране на едни и същи зависимости [1].</p>
+<p>Тъй като ABFS комбинира отложено зареждане (lazy loading) с локална дедупликация на кеша, разработчиците и техните агенти могат да монтират множество паралелни работни пространства за Android върху една и съща машина [1]. Всички тези изолирани работни директории споделят един общ локален кеш за изходния код и артефактите от компилиране, като същевременно механизмът улеснява споделянето на резултатите между системите за непрекъсната интеграция (CI) и работните станции на инженерите [1, 2].</p>
+<h2>Оценки на общността и инженерни критики</h2>
+<p>Публикуването на кода предизвика активна дискусия сред системни архитекти и технологични лидери в професионалната мрежа <a href="/pages/linkedin.html">LinkedIn</a> [1]. Главният изпълнителен директор на Hopsworks Джим Даулинг определи проекта като част от по-широка индустриална вълна след решението на <a href="/pages/cursor.html">Cursor</a> да внедри Git върху S3 хранилище през лятото, отбелязвайки, че вече е започнала тенденция за пренаписване на системния софтуер с цел обслужване на рязко нарасналите кодови бази, генерирани от програмиращи агенти [1, 6].</p>
+<p>Наред с интереса обаче бяха очертани и конкретни архитектурни компромиси:</p>
+<ul>
+<li><strong>Производителност на адресирането по съдържание:</strong> Технологичният директор на Ater.tech Владимир Чурюкин изрази опасение, че самото адресиране по съдържание може да се превърне в сериозно тясно място [1, 7]. Като по-строга, но поддържана на ниво файлова система алтернатива, той посочи версионираните файлови системи с копиране при запис (Copy-on-Write, CoW), при които разликите могат да се засичат по файлови метаданни вместо по съдържание — подход, който също може да работи разпределено [1, 8].</li>
+<li><strong>База за сравнение в съществуващи Git среди:</strong> Инженерът Дишант Шарма отбеляза, че относителното ускорение при използване на ABFS може да бъде по-скромно при хранилища, които вече прилагат стандартни Git оптимизации като частично клониране (partial clone) или commit-graph, тъй като те вече елиминират значителна част от първоначалната цена на checkout операцията [1, 9].</li>
+</ul>
+<h2>Системни, архитектурни и икономически последици за софтуерната индустрия</h2>
+<p>Отварянето на ABFS бележи повратен момент в еволюцията на инструментите за разработка, при който инфраструктурните слоеве на операционната система и контрола на версиите се препроектират не просто за хора, а за автоматизирани флотилии от ИИ агенти. Исторически погледнато, моделите на Git и традиционните локални файлови системи предполагаха сравнително нисък коефициент на паралелизъм на една работна машина — един инженер обикновено поддържа едно или две активни работни копия на голям монорепозиторий. Навлизането на автономни агенти променя тази пропорция с порядък: един разработчик или оркестратор може да стартира десетки паралелни експеримента, тестове и поправки едновременно, като всеки агент се нуждае от собствена изолирана проекция на кодовата база.</p>
+<p>При кодови бази с мащаба на Android или Chromium традиционният модел на физическо клониране се сблъсква със стена от дискови входно-изходни операции, мрежов трафик и повтарящи се процесорни цикли за компилиране. Преместването на границата на абстракция директно в ядрото на Linux чрез CASFS показва, че виртуализацията на ниво потребителско пространство (като класическите FUSE решения) или повърхностните оптимизации в клиентския софтуер вече не са достатъчни, когато производителността на билда е критична. В същото време това въвежда сериозна оперативна бариера за навлизане: поддръжката на персонализиран модул за ядрото на Linux поставя високи изисквания към сигурността, съвместимостта при обновяване на дистрибуциите и поддръжката в среди с различни операционни системи, включително контейнери и облачни работни станции.</p>
+<p>От гледна точка на надеждността на изграждането (build correctness), механизмът за „подслушване“ и запис на реално достъпените файлове в Ninja-go представлява прагматичен отговор на класическата слабост на системите за кеширане — разминаването между декларираните и действителните зависимости. В големи проекти скритите зависимости (като заглавни файлове, конфигурационни скриптове или динамично четени ресурси) често водят до фалшиви попадения в кеша или до принудително изчистване на целия билд. Чрез обвързване на втората фаза на кеширане с реалната следа от системни извиквания на ниво файлова система ABFS приближава локалните инкрементални билдове до строгостта на изолираните херметични среди, типични за Bazel, без да изисква пълно пренаписване на съществуващите конфигурации.</p>
+<p>В макроикономически план подобни технологии променят структурата на разходите за облачни изчисления и инженерна инфраструктура. Когато времето за стартиране на чиста среда за разработка и компилиране спада от близо два часа сумарно до няколко минути, компаниите могат да преминат към ефимерни, краткоживеещи виртуални машини и контейнери за всяка агентна задача, без да плащат цената за повторно клониране на гигабайти история и студени билдове. Това директно намалява разходите за CI/CD клъстери и дисково пространство, но същевременно засилва зависимостта от централизирани, високоскоростни кеш сървъри и специализирана мрежова инфраструктура.</p>
+<p>Накрая, публикацията на ABFS като отворен код позиционира Google стратегически в зараждащия се стандарт за „агентно-готова“ инфраструктура. Докато компании като Cursor експериментират с пренасяне на Git хранилища директно върху обектни хранилища в облака, Google залага на вертикална интеграция между Linux ядрото, обектния модел на Git и собствените си инструменти за компилиране като Bazel. Дали индустрията ще приеме специализирани модули на ядрото като CASFS, или ще предпочете по-универсални версионирани CoW файлови системи и усъвършенствани частични клонинги на Git, ще определи архитектурата на софтуерните платформи за разработка през следващите години.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ТРАДИЦИОНЕН GIT VS. GOOGLE ABFS ПРИ МАСИВНИ ХРАНИЛИЩА               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">     ТРАДИЦИОНЕН GIT ПРОЦЕС      </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">  GOOGLE ABFS (CASFS + NINJA-GO)  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Checkout на Android: ~36 мин.   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Checkout на Android: под 8 сек.  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (пълно сваляне)                 <span class="ai-frame">│</span>   (само метаданни)                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Пълен билд на Android: ~80 мин. <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Пълен билд на Android: малко над <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   локално                         <span class="ai-frame">│</span>   2 мин.                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Проверка по времеви печати и    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Двуфазно кеширане (Git SHA и tap <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   повторни билдове                <span class="ai-frame">│</span>   проследяване)                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Паралелните агенти дублират     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Споделен кеш за паралелни        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   работните копия                 <span class="ai-frame">│</span>   работни пространства             <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Ефект: Checkout от ~36 мин. до &lt;8 сек. и билд от ~80 мин. до   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">&gt;2 мин.                                                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на времената и работните механизми между традиционния Git процес и Google ABFS върху кодовата база на Android по данни на Google и InfoQ.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>InfoQ (Sergio De Simone) — <a href="https://www.infoq.com/news/2026/12/google-abfs-large-git-repos/">Google Open-Sources ABFS to Accelerate Development in Large Git Repositories</a></li>
+<li>Google Developers Blog — <a href="https://developers.googleblog.com/accelerating-development-for-massive-git-repositories/">Accelerating Development for Massive Git Repositories</a></li>
+<li>GitHub — <a href="https://github.com/google/abfs">google/abfs (Another Build File Service) и abfs-bazel-daemon</a></li>
+<li>GitHub — <a href="https://github.com/google/abfs-casfs">google/abfs-casfs (Content-Addressable Filesystem Linux kernel module)</a></li>
+<li>GitHub — <a href="https://github.com/google/ninja-go">google/ninja-go</a></li>
+<li>LinkedIn — <a href="https://lnkd.in/p/eav77Mwy">Коментар на Джим Даулинг (Hopsworks)</a></li>
+<li>LinkedIn — <a href="https://lnkd.in/p/esNPUA_d">Коментар на Владимир Чурюкин (Ater.tech) за адресирането по съдържание</a></li>
+<li>LinkedIn — <a href="https://lnkd.in/p/eJy6cxVQ">Предложение на Владимир Чурюкин за CoW файлови системи</a></li>
+<li>LinkedIn — <a href="https://lnkd.in/p/e2uM-7DK">Наблюдение на Дишант Шарма за partial clone и commit-graph</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/abfs.html">ABFS (Another Build File Service)</a><p>Системата с отворен код на Google за виртуална файлова система и споделено кеширане при разработка и компилиране в масивни Git хранилища.</p></li><li><a href="/pages/casfs.html">CASFS (Content-Addressable Filesystem)</a><p>Специализиран модул за ядрото на Linux на Google, който предоставя виртуална файлова система, адресирана по съдържание и интегрирана с обектния модел ...</p></li><li><a href="/pages/ninja-go.html">Ninja-go</a><p>Компонент от екосистемата на Google ABFS, който заменя проверките по времеви печати с двуфазно кеширане по съдържание при компилиране.</p></li><li><a href="/pages/git.html">Git</a><p>Git
+Git е стандартната в софтуерната индустрия разпределена система за контрол на версиите (DVCS), създадена първоначално от Линус Торвалдс за разрабо...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/android.html">Android</a><p>Android е мобилна операционна система с отворен код, разработена от Google.</p></li><li><a href="/pages/bazel.html">Bazel</a><p>Система за автоматизирано компилиране и тестване на софтуер с отворен код, разработена от Google за големи многоезични кодови бази.</p></li><li><a href="/pages/chromium.html">Chromium</a><p>Проект с отворен код за уеб браузър, поддържан от Google, с една от най-големите публични кодови бази в света.</p></li><li><a href="/pages/linux-kernel.html">Linux ядро</a><p>Linux ядрото (Linux kernel) е основният компонент на операционната система Linux.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране (AI Coding Agents)</a><p>ИИ агентите за програмиране (AI Coding Agents) са автономни системи на основата на големи езикови модели, които не просто генерират фрагменти от код, ...</p></li><li><a href="/pages/agentic-workflows.html">Агентни работни процеси (Agentic Workflows)</a><p>Агентни работни процеси (Agentic Workflows) описват системни архитектури, при които автономни софтуерни агенти, захранвани от големи езикови модели, с...</p></li><li><a href="/pages/cursor.html">Cursor</a><p>Cursor е ИИ базирана среда за разработка (IDE), изградена върху VS Code.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/linkedin.html">LinkedIn</a><p>LinkedIn е най-голямата социална мрежа в света, насочена към професионални контакти и кариерно развитие.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

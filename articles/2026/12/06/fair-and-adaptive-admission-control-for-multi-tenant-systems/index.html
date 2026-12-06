@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Databricks
+Инженерният екип на Databricks публикува подробен технически анализ на системата Adaptive Admission Control (AAC) — вграден механизъм за защита от претоварване в единната RPC рам..."><title>Databricks внедри адаптивен контрол на достъпа (AAC) за защита на многонаемателски RPC услуги - Светни.ме</title><meta property="og:title" content="Databricks внедри адаптивен контрол на достъпа (AAC) за защита на многонаемателски RPC услуги - Светни.ме"><meta property="og:description" content="Снимка: Databricks
+Инженерният екип на Databricks публикува подробен технически анализ на системата Adaptive Admission Control (AAC) — вграден механизъм за защита от претоварване в единната RPC рам..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/fair-and-adaptive-admission-control-for-multi-tenant-systems/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/fair-and-adaptive-admission-control-for-multi-tenant-systems/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Databricks внедри адаптивен контрол на достъпа (AAC) за защита на многонаемателски RPC услуги</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/fair-and-adaptive-admission-control-for-multi-tenant-systems/hero.png" alt=""><br><small>Снимка: Databricks</small></p>
+<p>Инженерният екип на <a href="/pages/databricks.html">Databricks</a> публикува подробен технически анализ на системата <strong>Adaptive Admission Control (AAC)</strong> — вграден механизъм за защита от претоварване в единната <a href="/pages/rpc.html">RPC</a> рамка на компанията, който изолира „шумни“ наематели и динамично адаптира локалния паралелизъм според моментното здраве на сървъра [1]. По данни от продукционни инциденти, сравняващи сходни претоварвания преди и след активирането на AAC, наличността за незасегнатите клиенти се повишава от <strong>91,43% на 99,79%</strong>, а тяхната p90 латентност спада от <strong>327 ms на 52 ms</strong> [1].</p>
+<p>Системата работи без нужда от ръчна конфигурация от страна на екипите по услугите и е включена по подразбиране за <a href="/pages/jvm.html">JVM</a> услугите, включително тези зад Model Serving, <a href="/pages/ai-gateway.html">AI Gateway</a> и Genie [1]. Наскоро механизмът е разширен и към услуги на <a href="/pages/rust.html">Rust</a>, <a href="/pages/golang.html">Go</a> и <a href="/pages/python.html">Python</a>, включително инфраструктурата за AI Functions [1].</p>
+<h2>Защо статичните лимити не са достатъчни в многонаемателски среди</h2>
+<p>На споделената платформа на Databricks стотици <a href="/pages/microservices.html">микроуслуги</a> обслужват хиляди клиенти едновременно, покривайки натоварвания от <a href="/pages/sql.html">SQL</a> анализи и <a href="/pages/streaming.html">стрийминг</a> потоци до обучение и <a href="/pages/inference.html">инференция</a> на модели за изкуствен интелект [1]. В такава среда една потребителска заявка често преминава през множество граници между услуги и се разклонява към вътрешни зависимости. Въпреки че Databricks вече разполага с разпределена система за ограничаване на скоростта (rate limiting) на входно ниво и при комуникация между услугите, авторите Дзяин Уан, Гаурав Нанда и Дарси Пийпълс посочват два структурни проблема на статичните ограничения [1][2]:</p>
+<ol>
+<li><strong>Еднакъв брой заявки с коренно различна цена:</strong> Статичните лимити броят заявки, докато реалното натоварване зависи от изчислителната работа зад всяка заявка. Една тежка аналитична заявка може да изразходва толкова <a href="/pages/cpu.html">CPU</a> и памет, колкото множество леки заявки за метаданни. Твърде ниският лимит отхвърля лекия трафик без причина, а твърде високият позволява на шепа скъпи заявки да сринат репликата, без лимитът да бъде достигнат [1].</li>
+<li><strong>Илюзията за фиксиран капацитет:</strong> Статичният таван на паралелизма приема, че производителността на възела е постоянна. Пауза за събиране на боклука (garbage collection), CPU тротлинг, деградирал хардуерен възел или бавна зависима услуга могат мигновено да свият реалния капацитет на репликата [1]. Когато лимитът не може да се свие заедно с капацитета, заявките се натрупват в опашки, клиентите започват повторни опити (retries) и забавянето се разпространява каскадно към съседните услуги [1].</li>
+</ol>
+<p>За да преодолее тези ограничения, AAC следва четири основни принципа [1]:</p>
+<ul>
+<li><strong>Справедливост между наемателите (Tenant fairness):</strong> при недостиг на ресурси системата изолира източника на излишния товар и запазва качеството на услугата за останалите клиенти.</li>
+<li><strong>Реакция в реално време:</strong> за да реагира незабавно на GC паузи или процесорно ограничаване, механизмът не може да разчита на мрежово извикване към централизирана услуга — всеки процес поддържа собствен локален контролен цикъл.</li>
+<li><strong>Работа без конфигурация:</strong> собствениците на услуги не настройват ръчно размери на нишкови пулове, лимити на паралелизъм или буфери.</li>
+<li><strong>Запазване на капацитета (Work-conserving):</strong> справедливото ограничаване се активира само когато сървърът е под стрес; здрав сървър не отхвърля трафик, дори определен наемател да използва повече ресурси от останалите [1].</li>
+</ul>
+<p>Архитектурата на AAC обединява и развива идеи от утвърдени индустриални решения: измерването на закъснения в диспечера на JVM по примера на Hodor от <a href="/pages/linkedin.html">LinkedIn</a> [3], адаптивния паралелизъм от библиотеката <code>concurrency-limits</code> на <a href="/pages/netflix.html">Netflix</a> [4], третирането на идентичността на наемателя като първокласен параметър по модела на <a href="/pages/amazon.html">Amazon</a> [5], разпространението на приоритет на трафика между услугите от DAGOR на WeChat [6] и активното управление на опашки чрез <a href="/pages/codel.html">CoDel</a> от „Fail at Scale“ на Meta [7]. Впоследствие <a href="/pages/uber.html">Uber</a> публикува Cinnamon — система, достигнала независимо до сходна архитектура за адаптивно отхвърляне на товар [8].</p>
+<h2>Архитектура и четирикомпонентен контролен цикъл</h2>
+<p>AAC е вградена директно на пътя на входящите RPC заявки и за всяко извикване решава дали да го допусне незабавно, да го постави в опашка до освобождаване на капацитет или да го отхвърли [1]. Четири взаимносвързани компонента управляват този процес:</p>
+<pre><code class="hljs language-plaintext">          Входяща RPC заявка
+                  |<span class="hljs-string">
+                  v
+    +----------------------------+     +-----------------------+
+    </span>|<span class="hljs-string">    Admission Controller    </span>|<span class="hljs-string">&lt;----</span>|<span class="hljs-string">    Hiccup Sampler     </span>|
+    |<span class="hljs-string">  (динамичен семафор лимит) </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (JVM забавяния в мс)  </span>|
+    +----------------------------+     +-----------------------+
+       |<span class="hljs-string">                      </span>|
+  [има разрешение]       [няма разрешение]
+       |<span class="hljs-string">                      </span>|
+       v                      v
++-------------------+   +------------------------------+
+|<span class="hljs-string"> Request Scoped    </span>|<span class="hljs-string">   </span>|<span class="hljs-string">  Load Shedding Controller    </span>|
+|<span class="hljs-string"> Executor (RSE)    </span>|<span class="hljs-string">   </span>|<span class="hljs-string">  - Тегло: метод + наемател   </span>|
+|<span class="hljs-string"> - 1 задача/нишка  </span>|<span class="hljs-string">   </span>|<span class="hljs-string">  - Приоритет на трафика      </span>|
+|<span class="hljs-string"> - Безкраен пул    </span>|<span class="hljs-string">   </span>|<span class="hljs-string">  - CoDel динамичен таймаут   </span>|
++-------------------+   +------------------------------+
+       |<span class="hljs-string">                      </span>|
+       |<span class="hljs-string"> при освобождаване    </span>|<span class="hljs-string"> при изтичане
+       +---------&gt;------------+---------&gt; Отхвърляне
+                 (към следващия
+                  недообслужен наемател)</span></code></pre><h3>Адаптивно ограничаване чрез Hiccup Sampler</h3>
+<p><strong>Hiccup Sampler</strong> е фонова нишка, която на всеки няколко милисекунди измерва закъсненията на диспечера в JVM (т.нар. „hiccups“) [1]. Тези измервания постъпват като пълзящ прозорец в контролен цикъл, който управлява активния лимит за паралелизъм в <strong>Admission Controller</strong> — компонент, действащ като семафор [1].</p>
+<p>Когато голям дял от последните проби превишат прага на закъснение, AAC намалява максималния брой едновременни заявки, за да облекчи процеса. Обратно, когато пробите показват ниско забавяне, а активните заявки се доближават до текущия лимит, контролният цикъл повишава тавана, за да усвои свободния капацитет [1]. В междинните състояния лимитът остава непроменен.</p>
+<h3>Справедливо отхвърляне на товар и CoDel опашка</h3>
+<p>Когато в Admission Controller няма свободно разрешение, заявката преминава към <strong>Load Shedding Controller</strong> [1]. Вместо стандартна опашка по ред на пристигане (FIFO), компонентът поддържа статистики (Fairness Stats) за всяка двойка от <strong>RPC метод и идентификатор на наемателя</strong> — ключ, който може да се разширява без промяна на основния алгоритъм [1].</p>
+<p>Всяка чакаща заявка получава тегло според скорошното потребление на наемателя, вече допуснатия му активен товар и приоритета на трафика (разграничаващ чувствителните към латентност операции от фоновата работа) [1]. Колкото повече ресурси вече са вложени или ангажирани за даден клиент, толкова по-назад в приоритетната опашка застават новите му заявки, позволявайки на недообслужените наематели да получават първи освободените разрешения [1].</p>
+<p>Ако заявката чака твърде дълго, тя се отхвърля. Заимствайки принципа на CoDel, AAC динамично съкращава допустимия таймаут в периоди, когато опашката не е успяла да се изпразни скоро, предотвратявайки загубата на ресурси за заявки, които едва ли ще бъдат обработени навреме [1].</p>
+<h3>Изолация на изпълнението чрез Request Scoped Executor</h3>
+<p>Много JVM услуги в Databricks работят върху нишки на операционната система и преди AAC изчерпването на нишковите пулове е било честа причина за сривове [1]. За да обвърже директно броя нишки с адаптивния лимит на паралелизъм, екипът въвежда <strong>Request Scoped Executor (RSE)</strong> — сериен изпълнител, обособен за всяка отделно допусната заявка и мултиплексиран върху общ, неограничен кеширан пул от нишки с директно предаване (direct-handoff) [1].</p>
+<p>Тъй като един RSE изпълнява най-много по една задача в даден момент, работата през него заема най-много една нишка на заявка. Блокиращите манипулатори задържат нишката за целия си жизнен цикъл, докато асинхронните манипулатори я заемат само докато тече конкретен callback и я освобождават при изчакване на външно извикване [1]. В резултат общият брой нишки за обработка на заявки в процеса никога не надвишава броя на допуснатите заявки, а понеже базовият пул е неограничен, допусната заявка никога не чака за свободна нишка. При CPU насищане и спад на лимита от AAC броят на нишките намалява автоматично. Единственото изключение са манипулаторите, изискващи вътрешен паралелизъм в рамките на една заявка — те могат да използват собствен пул, чието оразмеряване остава отговорност на съответната услуга [1].</p>
+<h2>Резултати от продукционната среда</h2>
+<p>Databricks илюстрира поведението на AAC чрез два контрастни сценария от реалната експлоатация [1]:</p>
+<ul>
+<li><strong>Ограничаване на претоварване от един наемател:</strong> Ключова услуга в началото на веригата за обработка на заявки претърпява два сходни инцидента на претоварване — преди и след внедряването на AAC — породени основно от прекомерен трафик от един клиент [1]. Преди AAC претоварването влошава латентността и процента отхвърлени заявки за всички клиенти. С AAC наличността за незасегнатите наематели нараства от <strong>91,43% на 99,79%</strong>, а тяхната p90 латентност пада от <strong>327 ms на 52 ms</strong>, като отхвърлянията се концентрират върху източника на пика [1].</li>
+<li><strong>Поемане на трафичен скок без изкуствени откази:</strong> При внезапен ръст на заявките към конкретен <a href="/pages/api.html">API</a> краен адрес, при който подовете остават здрави и разполагат със свободен ресурс, статичен лимит би започнал да отхвърля трафик (засягайки и несвързани крайни точки) [1]. Благодарение на здравите сигнали от Hiccup Sampler, AAC автоматично повишава максималния паралелизъм от приблизително <strong>100 на 750 заявки на под</strong>, поемайки над <strong>300 активни заявки на под</strong> без ненужни откази и при запазена ниска латентност за останалите крайни адреси [1].</li>
+</ul>
+<h2>Системни, архитектурни и икономически последици за AI платформите</h2>
+<p>Преминаването на Databricks от изолирани статични прагове към адаптивен, вграден в RPC слоя контрол на достъпа отразява по-широка структурна трансформация в управлението на големи облачни и AI платформи. В класическите уеб услуги цената на една заявка варира в относително тесни граници, докато в съвременните платформи за данни и изкуствен интелект — като Model Serving, AI Gateway и SQL двигателите — дисперсията в разхода на ресурси на единица заявка е с порядъци по-голяма. Един прост REST достъп до метаданни и една сложна агентна или мултимодална заявка за инференция консумират напълно несъизмерими обеми процесорно време, памет и пропускателна способност на зависими услуги. В такава среда статистическото броене на „заявки в секунда“ престава да бъде надежден измерител за натоварването на отделния контейнер.</p>
+<p>На архитектурно ниво моделът на AAC показва две ключови тенденции. Първата е <strong>децентрализацията на защитния контур</strong>: глобалният rate limiter на входа на платформата остава необходим за договорени квоти и защита от злоупотреби, но не може да предпази единичен под от микро-деградации като GC пауза, CPU тротлинг на споделен хост или временно забавяне в конкретен шардинг възел. Втората тенденция е <strong>унификацията на нишковото управление</strong>: чрез Request Scoped Executor защитата от претоварване престава да бъде пасивен филтър пред приложението и започва да диктува директно консумацията на нишки в операционната система. Подходът има и ясна граница на отговорност — при пренос на модела извън JVM към езици като Rust, Go и Python (където изпълнителните среди разчитат на корутини, event loops или GIL вместо класически OS нишки и JVM scheduling hiccups) индикаторът за „здраве“ трябва да бъде калибриран специфично за съответния runtime, за да не реагира твърде късно или твърде агресивно.</p>
+<p>От икономическа гледна точка внедряването на work-conserving адаптивен контрол директно подобрява коефициента на уплътняване (utilization) на изчислителния хардуер. Когато инженерните екипи разчитат на статични лимити, те неизбежно оставят голям буфер от неизползван капацитет (overprovisioning), за да избегнат фалшиви откази при кратки пикове — факт, илюстриран от примера на Databricks със скачането на лимита от 100 до 750 заявки на под. Възможността клъстерът да усвоява свободните ресурси по време на скок и да се свива за милисекунди при деградация намалява нуждата от презапасяване със скъпи изчислителни ресурси, без да се прави компромис със споразуменията за ниво на обслужване (SLA) за останалите клиенти на споделената инфраструктура.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">DATABRICKS AAC: ЕФЕКТ В ПРОДУКЦИЯ                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        99.79%         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         52 ms         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">       100 -&gt; 750       </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">    Наличност за     </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> p90 латентност при  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   Динамичен лимит    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   останалите (от    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  срив (от 327 ms)   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  заявки/под при пик  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">       91.43%)       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Hiccup Sampler измерва закъснения на JVM диспечера в реално време   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Справедлива опашка с CoDel таймаут изолира шумните наематели        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Request Scoped Executor обвързва нишките с активните разрешения     <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови продукционни показатели и архитектурни механизми на Databricks AAC.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Jiaying Wang, Gaurav Nanda, Darci Peoples — <a href="https://www.databricks.com/blog/fair-and-adaptive-admission-control-multi-tenant-systems">Fair and adaptive admission control for multi-tenant systems</a> (Databricks Engineering Blog, 4 декември 2026 г.)</li>
+<li>Databricks — <a href="https://www.databricks.com/blog/high-performance-ratelimiting-databricks">High-performance distributed rate-limiting system at Databricks</a></li>
+<li>LinkedIn Engineering — <a href="https://www.linkedin.com/blog/engineering/data-management/hodor-detecting-and-addressing-overload-in-linkedin-microservic">Hodor: Detecting and addressing overload in LinkedIn microservices</a></li>
+<li>Netflix — <a href="https://github.com/Netflix/concurrency-limits">concurrency-limits (GitHub Repository)</a></li>
+<li>Amazon Builders&#39; Library — <a href="https://aws.amazon.com/builders-library/fairness-in-multi-tenant-systems/">Fairness in multi-tenant systems</a></li>
+<li>WeChat / Columbia University — <a href="https://www.cs.columbia.edu/~junfeng/papers/dagor-socc18.pdf">DAGOR: Overload Control for Large-Scale Microservices (SoCC &#39;18)</a></li>
+<li>Meta / ACM Queue — <a href="https://queue.acm.org/detail.cfm?id=2839461">Fail at Scale: Reliability in the face of rapid change</a></li>
+<li>Uber Engineering — <a href="https://www.uber.com/blog/cinnamon-using-century-old-tech-to-build-a-mean-load-shedder/">Cinnamon: Using century-old tech to build a mean load shedder</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li><li><a href="/pages/rpc.html">RPC (Remote Procedure Call)</a><p>Протокол и архитектурен модел за отдалечено извикване на процедури, позволяващ на разпределени услуги да комуникират помежду си като при локални извик...</p></li><li><a href="/pages/jvm.html">JVM (Java Virtual Machine)</a><p>JVM (Java Virtual Machine) е виртуална машина, която изпълнява Java байткод.</p></li><li><a href="/pages/microservices.html">Microservices (Микроуслуги)</a><p>Микроуслугите (Microservices) са архитектурен стил за разработка на софтуер, при който голямо приложение се изгражда като набор от малки, независими у...</p></li><li><a href="/pages/ai-gateway.html">AI Gateway</a><p>AI Gateway (ИИ портал) е специализиран инфраструктурен слой, който се разполага между клиентските приложения и моделите с изкуствен интелект (като тез...</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/golang.html">Go (Golang)</a><p>Go (често наричан Golang) е компилиран, статично типизиран програмен език с отворен код, разработен от Google, отличаващ се с висока производителност,...</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/sql.html">SQL (Structured Query Language)</a><p>Стандартен декларативен език за заявки към релационни бази данни, прилаган от ИИ агентите за детерминистично извличане на събития.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/streaming.html">Стрийминг</a><p>Стриймингът е технология за предаване на аудио и видео данни в реално време през интернет, без необходимост от предварително изтегляне на целия файл.</p></li><li><a href="/pages/linkedin.html">LinkedIn</a><p>LinkedIn е най-голямата социална мрежа в света, насочена към професионални контакти и кариерно развитие.</p></li><li><a href="/pages/netflix.html">Netflix</a><p>Netflix е водещата световна платформа за стрийминг на видео съдържание.</p></li><li><a href="/pages/amazon.html">Amazon</a><p>Amazon е глобален лидер в електронната търговия и облачните изчисления чрез своето подразделение Amazon Web Services (AWS).</p></li><li><a href="/pages/uber.html">Uber</a><p>Uber е глобална технологична платформа, водеща в услугите за споделено пътуване и доставка на храна.</p></li><li><a href="/pages/codel.html">CoDel (Controlled Delay)</a><p>Алгоритъм за активно управление на опашки (AQM), който ограничава забавянето в буферите чрез адаптивно съкращаване на времето за изчакване при трайно ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

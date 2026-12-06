@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Проектът OpenSSH интегрира поддръжка за композитни цифрови подписи, комбиниращи постквантовия алгоритъм ML-DSA (ниво 87) с класическия ECDSA върху елиптичната крива P-384, показ..."><title>OpenSSH добави поддръжка за композитни подписи ML-DSA 87 / ECDSA P-384 - Светни.ме</title><meta property="og:title" content="OpenSSH добави поддръжка за композитни подписи ML-DSA 87 / ECDSA P-384 - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Проектът OpenSSH интегрира поддръжка за композитни цифрови подписи, комбиниращи постквантовия алгоритъм ML-DSA (ниво 87) с класическия ECDSA върху елиптичната крива P-384, показ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/openssh-adds-support-for-composite-ml-dsa-87-ecdsa-p384/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/openssh-adds-support-for-composite-ml-dsa-87-ecdsa-p384/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>OpenSSH добави поддръжка за композитни подписи ML-DSA 87 / ECDSA P-384</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/openssh-adds-support-for-composite-ml-dsa-87-ecdsa-p384/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Проектът <a href="/pages/openssh.html">OpenSSH</a> интегрира поддръжка за композитни цифрови подписи, комбиниращи постквантовия алгоритъм <a href="/pages/ml-dsa.html">ML-DSA</a> (ниво 87) с класическия <a href="/pages/ecdsa.html">ECDSA</a> върху елиптичната крива P-384, показва промяна в официалното хранилище <code>openssh-portable</code> в <a href="/pages/github.html">GitHub</a> <a href="#източници">[1]</a>. Новите типове ключове и сертификати са добавени под идентификаторите <code>ssh-mldsa87-p384</code> и <code>ssh-mldsa87-p384-cert</code> и следват спецификацията на <a href="/pages/ietf.html">IETF</a> <code>draft-ietf-sshm-composite-sigs-01</code>, макар функцията изрично да остава неактивна по подразбиране.</p>
+<p>Промяната (комит <code>fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94</code>) синхронизира разработката от основното дърво на <a href="/pages/openbsd.html">OpenBSD</a>, водена от разработчика Деймиън Милър (<code>djm</code>), като разширява постквантовата автентикация на протокола <a href="/pages/ssh.html">SSH</a> отвъд по-ранната комбинация <code>ssh-mldsa44-ed25519</code> <a href="#източници">[1]</a>.</p>
+<h2>Как работи композитният профил <code>ssh-mldsa87-p384</code></h2>
+<p>Композитните подписи в SSH целят да гарантират сигурност на автентикацията при прехода към постквантова криптография, без да се разчита единствено на математическата устойчивост на един алгоритъм. Вместо да замени класическите подписи директно, схемата <code>ssh-mldsa87-p384</code> обвързва в една логическа единица два независими криптографски слоя:</p>
+<ol>
+<li><strong>Постквантов слой (ML-DSA-87):</strong> Имплементация на стандартизирания от <a href="/pages/nist.html">NIST</a> алгоритъм за цифрови подписи, базиран на модулни решетки (FIPS 204). В разглеждания комит OpenSSH премахва директивата <code>#if 0</code> около функциите <code>crypto_sign_mldsa87_keypair</code> и <code>crypto_sign_mldsa87_verify</code> във файла <code>libcrux-mlkem-mldsa.c</code>, с което активира примитивите за най-високото ниво на сигурност на ML-DSA чрез библиотеката <code>libcrux</code> <a href="#източници">[1]</a>.</li>
+<li><strong>Класически слой (ECDSA P-384):</strong> Доказан в практиката алгоритъм с елиптична крива от 384 бита, който в кодовата база на OpenSSH се обслужва чрез <a href="/pages/openssl.html">OpenSSL</a> <a href="#източници">[1]</a>.</li>
+</ol>
+<pre><code class="hljs language-plaintext">+----------------------------------------------------------------------+
+|<span class="hljs-string">                Композитен подпис ssh-mldsa87-p384                    </span>|
++----------------------------------+-----------------------------------+
+|<span class="hljs-string">  Постквантов слой (libcrux)      </span>|<span class="hljs-string">  Класически слой (OpenSSL)        </span>|
+|<span class="hljs-string">  ML-DSA-87 (FIPS 204)            </span>|<span class="hljs-string">  ECDSA върху крива P-384          </span>|
+|<span class="hljs-string">  libcrux-mlkem-mldsa.c           </span>|<span class="hljs-string">  #ifdef WITH_OPENSSL              </span>|
++----------------+-----------------+-----------------+-----------------+
+                 |<span class="hljs-string">                                   </span>|
+                 +-----------------+-----------------+
+                                   v
+                 +-----------------------------------+
+                 |<span class="hljs-string">   Обединяващ модул в OpenSSH      </span>|
+                 |<span class="hljs-string">   ssh-mldsa-ecdsa.o (LIBSSH_OBJS) </span>|
+                 +-----------------+-----------------+
+                                   |<span class="hljs-string">
+         +-------------------------+-------------------------+
+         v                         v                         v
++-----------------+      +-------------------+      +------------------+
+</span>|<span class="hljs-string"> Ключове / Агент </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> Инструменти CLI   </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> Конфигурация     </span>|
+|<span class="hljs-string"> authfd.c        </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> ssh-keygen.c      </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> readconf.c       </span>|
+|<span class="hljs-string"> authfile.c      </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> ssh-add.c         </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> servconf.c       </span>|
+|<span class="hljs-string"> pathnames.h     </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> ssh-keyscan.c     </span>|<span class="hljs-string">      </span>|<span class="hljs-string">                  </span>|
++-----------------+      +-------------------+      +------------------+</code></pre><p>Съществената архитектурна разлика спрямо досегашния хибрид <code>ssh-mldsa44-ed25519</code> се крие именно в криптографската зависимост. Докато Ed25519 в OpenSSH има самостоятелна вътрешна имплементация, ECDSA P-384 изисква наличност на OpenSSL по време на компилация. Поради това новите опции в инструментите <code>ssh-add</code> и <code>ssh-keygen</code> са изрично защитени с макроса <code>#ifdef WITH_OPENSSL</code> <a href="#източници">[1]</a>.</p>
+<h2>Архитектурни промени в кодовата база на OpenSSH</h2>
+<p>Въпреки че алгоритъмът все още не е включен по подразбиране при договаряне на сесии, комитът прокарва поддръжката му през целия жизнен цикъл на ключовете и сертификатите в OpenSSH <a href="#източници">[1]</a>:</p>
+<ul>
+<li><strong>Компилация и криптографски примитиви (<code>Makefile.in</code>, <code>libcrux-mlkem-mldsa.c</code>):</strong> Към списъка с обектни файлове <code>LIBSSH_OBJS</code> е добавен <code>ssh-mldsa-ecdsa.o</code> редом до <code>libcrux-mlkem-mldsa.o</code> и <code>ssh-mldsa-eddsa.o</code>. В <code>libcrux-mlkem-mldsa.c</code> са отблокирани функциите за генериране на двойки ключове и проверка на подписи за ML-DSA-87 <a href="#източници">[1]</a>.</li>
+<li><strong>Стандартни файлови пътища (<code>pathnames.h</code>, <code>readconf.c</code>, <code>servconf.c</code>):</strong> Дефинирани са новите пътища по подразбиране за сървърния хост ключ (<code>ssh_host_mldsa87_p384_key</code>) и за потребителската идентичност (<code>~/.ssh/id_mldsa87_p384</code>). Клиентската (<code>fill_default_options</code>) и сървърната (<code>fill_default_server_options</code>) конфигурация автоматично регистрират тези локации <a href="#източници">[1]</a>.</li>
+<li><strong>Агент за автентикация и зареждане на сертификати (<code>authfd.c</code>, <code>authfile.c</code>):</strong> Типовете <code>KEY_MLDSA87_P384</code> и <code>KEY_MLDSA87_P384_CERT</code> са добавени в <code>ssh_add_identity_constrained</code> за работа с <code>ssh-agent</code>, както и при зареждане на частни сертификати чрез <code>sshkey_load_private_cert</code> <a href="#източници">[1]</a>.</li>
+<li><strong>Потребителски инструменти (<code>ssh-keygen.c</code>, <code>ssh-add.c</code>, <code>ssh-keyscan.c</code>):</strong> Помощната справка на <code>ssh-keygen</code> вече описва <code>-t mldsa87-p384</code>, а <code>do_gen_all_hostkeys</code> го включва при наличие на <code>USE_MLDSA</code> и <code>WITH_OPENSSL</code>. Инструментът <code>ssh-keyscan</code> получава нов битов флаг <code>KT_MLDSA87_P384</code> (<code>1&lt;&lt;7</code>), позволяващ събиране както на стандартни публични ключове <code>ssh-mldsa87-p384</code>, така и на сертификати <code>ssh-mldsa87-p384-cert</code> <a href="#източници">[1]</a>.</li>
+</ul>
+<h2>Сравнение с <code>ssh-mldsa44-ed25519</code> и значението на избора на крива</h2>
+<p>С добавянето на <code>ssh-mldsa87-p384</code> OpenSSH вече разполага в кода си с две различни нива на композитна постквантова автентикация. Първият вариант (<code>ssh-mldsa44-ed25519</code>) комбинира по-компактния ML-DSA-44 с Ed25519 и функционира изцяло без външна криптографска библиотека, което го прави подходящ за минималистични среди и системи без OpenSSL.</p>
+<p>Новият вариант <code>ssh-mldsa87-p384</code> адресира сценарии с по-високи изисквания за криптографски резерв и институционална съвместимост. Комбинацията от ML-DSA-87 и NIST P-384 отговаря на профилите за повишена сигурност в корпоративни и държавни инфраструктури, където кривите на NIST и максималните нива на постквантовите стандарти са предпочитани пред Ed25519. Цената на този избор са по-големите размери на ключовете и подписите, както и задължителната зависимост от OpenSSL.</p>
+<h2>Системни, архитектурни и икономически последици за постквантовата еволюция на SSH</h2>
+<p>Интегрирането на <code>ssh-mldsa87-p384</code> в основния клон на OpenSSH маркира важен етап в разделянето на постквантовата миграция на два принципно различни процеса: защита на конфиденциалността на трафика и защита на идентичността на крайните точки. При обмена на ключове (Key Exchange, KEX), където OpenSSH вече използва хибридни схеми като <code>mlkem768x25519</code> (видими и чрез <code>kexmlkem768ecdh.o</code> в <code>Makefile.in</code>), спешността произтича от заплахата „събери сега, дешифрирай по-късно“ — записаният днес криптиран трафик може да бъде разбит след години от квантов компютър.</p>
+<p>При цифровите подписи и автентикацията на хостове и потребители моделът на заплаха е различен. Подмяната на подпис не може да компрометира минала сесия ретроспективно; тя изисква активен квантов компютър в реално време, способен да фалшифицира <a href="/pages/rsa.html">RSA</a>, ECDSA или Ed25519 подпис по време на самото установяване на връзката. Въпреки по-дългия времеви хоризонт на активната заплаха, подмяната на механизмите за автентикация има несравнимо по-висока оперативна инерция. Докато KEX алгоритъмът се договаря ефимерно при всяка сесия без промяна по файловите системи на потребителите, въвеждането на нов тип ключ за подпис изисква преиздаване на милиони ключове, обновяване на <code>authorized_keys</code>, актуализация на <code>known_hosts</code> файлове и пренастройване на автоматизирани CI/CD потоци.</p>
+<p>Именно в този контекст присъствието на <code>ssh-mldsa87-p384-cert</code> и интеграцията в <code>ssh-agent</code> (<code>authfd.c</code>) и <code>ssh-keyscan</code> са ключови за корпоративната инфраструктура. Съвременните големи организации рядко управляват статични SSH ключове ръчно; вместо това те разчитат на вътрешни сертификатни органи (SSH CA), които издават краткоживущи сертификати за достъп до сървъри и клъстери. Наличието на сертификатния тип <code>ssh-mldsa87-p384-cert</code> в протоколния стек позволява на платформите за управление на достъпа, хранилищата за тайни и инструментите за оркестрация да започнат ранно тестване на постквантови сертификатни вериги в изолирани среди, много преди новите подписи да станат задължителни.</p>
+<p>От архитектурна гледна точка обвързването на <code>mldsa87-p384</code> с макроса <code>WITH_OPENSSL</code> подчертава и нарастващото напрежение в поддръжката на преносими и вградени дистрибуции. Конфигурациите на OpenSSH без OpenSSL (използвани в специализирани фърмуери, възстановителни среди и силно минимизирани контейнери) ще останат ограничени до <code>ssh-mldsa44-ed25519</code> за постквантови подписи, докато масовите сървърни дистрибуции с OpenSSL ще могат да поддържат и двата профила. Това създава необходимост от внимателно планиране на матриците за съвместимост между клиентски станции, бастионни сървъри и вградени устройства, за да се избегнат откази при автентикация в хетерогенни мрежи.</p>
+<p>В макроикономически и регулаторен план преходът към композитни стандарти по модела на <code>draft-ietf-sshm-composite-sigs-01</code> залага принципа на „криптографска застраховка“ в капиталовите разходи за киберсигурност. Тъй като новите постквантови схеми като ML-DSA имат значително по-кратка история на криптоанализ в сравнение с класическите елиптични криви, изискването за едновременна валидност на ML-DSA-87 и ECDSA P-384 предпазва организациите от риска евентуален математически пробив в единия от двата алгоритъма да обезсили цялата инфраструктура за достъп. Решението на OpenSSH да внедри кода на етап „неактивен по подразбиране“ дава на системните администратори и доставчиците на облачни услуги необходимия буфер за одит на производителността, размера на логовете и съвместимостта на хардуерните модули, преди постквантовите подписи да се превърнат в нормативен стандарт.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">КОМПОЗИТНИ ПОДПИСИ В OPENSSH: ML-DSA-44/ED25519 СРЕЩУ               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ML-DSA-87/ECDSA P-384                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">       SSH-MLDSA44-ED25519       </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">      SSH-MLDSA87-P384 (НОВ)      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Постквантов алгоритъм:          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Постквантов алгоритъм: ML-DSA-87 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   ML-DSA-44 (libcrux)             <span class="ai-frame">│</span>   (libcrux)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Класически алгоритъм: Ed25519   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Класически алгоритъм: ECDSA      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Зависимост от OpenSSL: Не се    <span class="ai-frame">│</span>   P-384                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   изисква                         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Зависимост от OpenSSL:           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Идентичност: id_mldsa44_ed25519 <span class="ai-frame">│</span>   WITH_OPENSSL                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Идентичност: id_mldsa87_p384 +   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   -cert                            <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Базиран на draft-ietf-sshm-composite-sigs-01; активирани       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">примитиви в libcrux, но все още не е включен по подразбиране.       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между съществуващия профил <code>ssh-mldsa44-ed25519</code> и новодобавения <code>ssh-mldsa87-p384</code> в OpenSSH.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>GitHub (<code>openssh/openssh-portable</code>) — <a href="https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94">upstream: Add support for composite ML-DSA 87 / ECDSA p384 (fc6f265)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/openssh.html">OpenSSH</a><p>Свободна и широко разпространена имплементация на криптографския протокол SSH за сигурен отдалечен достъп и трансфер на файлове, разработвана от проек...</p></li><li><a href="/pages/ssh.html">SSH протокол (Secure Shell)</a><p>SSH (Secure Shell) е криптографски мрежов протокол за сигурна комуникация, отдалечено управление на операционни системи и изпълнение на команди през н...</p></li><li><a href="/pages/ml-dsa.html">ML-DSA (Module-Lattice-Based Digital Signature Algorithm)</a><p>Постквантов стандарт за цифрови подписи (NIST FIPS 204, базиран на CRYSTALS-Dilithium), проектиран да устои на атаки от квантови компютри.</p></li><li><a href="/pages/ecdsa.html">ECDSA (Elliptic Curve Digital Signature Algorithm)</a><p>ECDSA е криптографски алгоритъм за цифров подпис, базиран на алгебричната структура на елиптичните криви над крайни полета.</p></li><li><a href="/pages/openssl.html">OpenSSL</a><p>Широко използвана софтуерна библиотека с отворен код, предоставяща криптографски примитиви и имплементации на протоколите TLS и SSL.</p></li><li><a href="/pages/openbsd.html">OpenBSD</a><p>Безплатна операционна система с отворен код, фокусирана върху сигурността, коректността на кода и проактивната криптографска защита, от която произхож...</p></li><li><a href="/pages/ietf.html">IETF (Internet Engineering Task Force)</a><p>Международна организация по стандартизация, която разработва и поддържа отворените интернет стандарти и протоколни спецификации чрез RFC документи.</p></li><li><a href="/pages/nist.html">NIST</a><p>Национален институт по стандарти и технологии на САЩ (NIST) — федерална агенция, разработваща глобалните стандарти за постквантова криптография.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/rsa.html">RSA</a><p>RSA е един от първите и най-широко използвани алгоритми за асиметрична криптография с публичен ключ, чиято сигурност се базира на изчислителната трудн...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

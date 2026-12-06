@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / International Railway Summit (CC BY-SA 2.0) – Predictive Maintenance for Railway Infrastructure - Bringing maintenance on track with switch condition monitoring and AI-b..."><title>Експеримент за „въздушна интелигентност“: разработчик даде на Claude дрон за 100 долара и защитна обвивка - Светни.ме</title><meta property="og:title" content="Експеримент за „въздушна интелигентност“: разработчик даде на Claude дрон за 100 долара и защитна обвивка - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / International Railway Summit (CC BY-SA 2.0) – Predictive Maintenance for Railway Infrastructure - Bringing maintenance on track with switch condition monitoring and AI-b..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/i-gave-claude-a-100-drone-and-some-instructions/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/i-gave-claude-a-100-drone-and-some-instructions/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Експеримент за „въздушна интелигентност“: разработчик даде на Claude дрон за 100 долара и защитна обвивка</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/i-gave-claude-a-100-drone-and-some-instructions/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / International Railway Summit (CC BY-SA 2.0) – Predictive Maintenance for Railway Infrastructure - Bringing maintenance on track with switch condition monitoring and AI-based analytics (40901102441).jpg</small></p>
+<p>Може ли съвременен езиков модел да управлява физически летателен апарат в реално пространство само с кратки инструкции и без предварителна карта на околната среда? В публикация от 5 декември 2026 г. независимият разработчик Олександър Горпинич демонстрира прост, но показателен експеримент: той свързва модела <a href="/pages/claude.html">Claude</a> на <a href="/pages/anthropic.html">Anthropic</a> с достъпен дрон <a href="/pages/ryze-tello.html">Ryze Tello</a> на стойност около 100 долара [1]. Проектът не цели създаването на завършен автономен продукт, а служи като доказателство за концепция, което осветлява както възможностите на днешните <a href="/pages/frontier-models.html">гранични модели</a> в триизмерното пространство, така и сериозните архитектурни пречки пред т.нар. „въздушна интелигентност“ (<em>Aerial Intelligence</em>) [1].</p>
+<p>В увода си Горпинич отбелязва, че първоначалната обществена реакция към подобни демонстрации често е страх от злоупотреби — тенденция, която според него доминира настоящия дебат за изкуствения интелект [1]. Въпреки реалните рискове, той подчертава значимия конструктивен потенциал на <a href="/pages/autonomous-drones.html">автономните дронове</a>: издирвателно-спасителни операции след урагани и цунами, при които малки апарати претърсват отломки и навлизат в разрушени сгради; автономни доставки, разработвани от компании като <a href="/pages/zipline.html">Zipline</a>; както и прецизно земеделие и напояване (посочвайки стартъпа Brumby) [1]. Обединяващата нишка е поемането на опасна и монотонна работа, с която нито хората, нито двукраките или наземните роботи могат да се справят ефективно [1].</p>
+<h2>Хардуерна архитектура и UDP комуникация без сензори за препятствия</h2>
+<p>За платформа на експеримента е избран <a href="/pages/ryze-tello.html">Ryze Tello</a> — компактен дрон от потребителския клас без вградени сензори за избягване на препятствия [1]. Единствените му източници на информация за света са предна камера и долен сензор за височина [1]. Устройството създава собствена Wi-Fi точка за достъп и комуникира чрез некриптиран UDP протокол по три отделни порта [1]:</p>
+<ul>
+<li><strong>Команден канал (UDP порт 8889):</strong> Приема базови текстови низове като <code>takeoff</code>, <code>forward 50</code> или <code>cw 90</code> и връща единствено <code>ok</code> или <code>error</code> [1]. Двупосочната заявка за статус отнема 51 милисекунди [1].</li>
+<li><strong><a href="/pages/telemetry.html">Телеметрия</a> (UDP порт 8890):</strong> Изпраща данни с честота 10 пъти в секунда (10 Hz), включващи височина, курс, заряд на батерията и температура [1].</li>
+<li><strong>Видеопоток (UDP порт 11111):</strong> Предава H.264 видео с резолюция 960×720 пиксела и честота 30 кадъра в секунда [1]. Моделът не обработва всички 30 кадъра — за всяко решение се подава единствено последният наличен кадър [1].</li>
+</ul>
+<p>Софтуерният контролер на земята е написан като малък модул на <a href="/pages/python.html">Python</a> директно върху сурови UDP сокети, а видеоприемникът е отделна програма на C, която декодира потока чрез <a href="/pages/ffmpeg.html">FFmpeg</a> и поддържа актуалния кадър като JPEG изображение [1]. Декодирането на един кадър на компютър с процесор Apple M3 Pro отнема около 0.5 милисекунди [1]. Ключово архитектурно правило в системата е, че командите за движение никога не се повтарят автоматично при несигурност — за разлика от софтуерните заявки, физическите премествания в реалния свят не са идемпотентни [1].</p>
+<h2>Защитната обвивка: защо Claude никога не лети „директно“</h2>
+<p>Най-важният инженерен компонент в проекта е програмната обвивка (<em>harness</em>), която стои между езиковия модел и дрона [1]. <a href="/pages/claude.html">Claude</a> никога не изпраща директни полетни команди към UDP порта; вместо това разполага с набор от дефинирани инструменти (<em>tool calls</em>), а обвивката оценява всяко предложено действие, преди да го допусне до изпълнение [1]:</p>
+<ol>
+<li><strong>Оценка на дълбочината:</strong> Всеки входящ кадър от камерата преминава през модела за монокулярна дълбочина <a href="/pages/depth-anything-v2.html">Depth Anything V2</a>, който преобразува двуизмерното изображение в карта на разстоянията в метри [1]. Обработката отнема около 0.1 секунди на локалния Mac [1].</li>
+<li><strong>Защита от сблъсък (Collision Guard):</strong> На базата на изчислената карта на дълбочината защитният модул отхвърля всяко движение, което би приближило дрона на по-малко от 0.35 метра до засечен обект или стена — праг, калибриран емпирично чрез тестове [1].</li>
+<li><strong>Независим оценител на целта (Matcher):</strong> Отделен механизъм проверява съответствието на кадрите спрямо целевото изображение, за да не може езиковият модел да „мами“ и преждевременно да обяви задачата за завършена [1].</li>
+<li><strong>Пълно регистриране на стъпките:</strong> Всяка итерация се записва детайлно в логове, което не само улеснява отстраняването на грешки, но и позволява на самия Claude в цикличен процес да помага за усъвършенстването на защитната обвивка по време на разработката [1].</li>
+</ol>
+<pre><code class="hljs language-plaintext">+---------------------+     960x720 H.264 (30 fps, UDP 11111)
+|<span class="hljs-string">     Ryze Tello      </span>|<span class="hljs-string">---------------------------------------+
+</span>|<span class="hljs-string"> (Камера + висотомер)</span>|<span class="hljs-string">                                       </span>|
++---------------------+                                       v
+   ^       |<span class="hljs-string">                                        +--------------------+
+   </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> Телеметрия (10 Hz, UDP 8890)           </span>|<span class="hljs-string"> C / FFmpeg декодер </span>|
+   |<span class="hljs-string">       +--------------------&gt;+                  </span>|<span class="hljs-string"> (~0.5 мс, M3 Pro)  </span>|
+   |<span class="hljs-string">                             </span>|<span class="hljs-string">                  +--------------------+
+   </span>|<span class="hljs-string"> Команди (UDP 8889)          </span>|<span class="hljs-string">                            </span>|
+   |<span class="hljs-string"> (без повторен опит)         v                            v
++-----------------------+   +------------+         +--------------------+
+</span>|<span class="hljs-string"> Защитна обвивка       </span>|<span class="hljs-string">&lt;--</span>|<span class="hljs-string"> Python хъб </span>|<span class="hljs-string">&lt;--------</span>|<span class="hljs-string"> Depth Anything V2  </span>|
+|<span class="hljs-string"> - Сблъсък: мин. 0.35м </span>|<span class="hljs-string">   </span>|<span class="hljs-string"> (управл.)  </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> (дълбочина ~0.1 с) </span>|
+|<span class="hljs-string"> - Оценител на кадри   </span>|<span class="hljs-string">   +------------+         +--------------------+
++-----------------------+         </span>|<span class="hljs-string">                           </span>|
+   ^                              +-------------&gt;+------------+
+   |<span class="hljs-string">                                             v
+   </span>|<span class="hljs-string">   Заявка за действие (~5.6 сек)      +------------+
+   +--------------------------------------</span>|<span class="hljs-string">   Claude   </span>|
+                                          |<span class="hljs-string"> (без карта)</span>|
+                                          +------------+</code></pre><h2>Експериментът в стаята и профилът на латентността</h2>
+<p>На модела е поставена умишлено кратка задача, за да се провери какво може да постигне самостоятелно: на стена някъде в стаята виси картина, показана на Claude като референтно изображение; дронът трябва да излети, да се огледа и да маневрира, докато картината се центрира в камерата му, след което да докладва резултат <code>found</code> и да остане във въздуха [1]. Външният изглед на стаята е напълно скрит за модела — той разчита само на текущите кадри от бордовата камера и инструментите за движение [1].</p>
+<p>Измерванията на времезакъснението обаче разкриват основното ограничение пред използването на облачни <a href="/pages/frontier-models.html">гранични модели</a> за управление на полета [1]. Една пълна стъпка от получаването на видеокадъра до завършването на маневрата отнема приблизително 9 секунди [1]:</p>
+<ul>
+<li>Подготовката и доставката на кадъра отнемат около 0.5 секунди [1];</li>
+<li>Оценката на дълбочината с <a href="/pages/depth-anything-v2.html">Depth Anything V2</a> отнема 0.1 секунди [1];</li>
+<li>Времето за разсъждение и отговор на <a href="/pages/claude.html">Claude</a> е средно 5.6 секунди, с което цикълът „кадър–решение“ надхвърля 6 секунди [1];</li>
+<li>Физическото изпълнение на командата от дрона добавя още 2 до 3 секунди [1].</li>
+</ul>
+<p>Така над 60% от общото време на всяка стъпка се поглъщат от <a href="/pages/inference.html">инференцията</a> на самия езиков модел, което прави навигацията бавна и неподходяща за динамична среда [1].</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРОФИЛ НА ЛАТЕНТНОСТТА В УПРАВЛЯВАЩИЯ ЦИКЪЛ (~9 СЕК/СТЪПКА)         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Разпределение на времето от видеокадър до изпълнение (Claude + Ryze </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Tello)                                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Мислене на Claude        <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">5.6 сек (~62%)    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Полет на Ryze Tello      <span class="ai-frame">[</span><span class="ai-bar-low">███████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">2–3 сек (~28%)    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Подготовка на кадър      <span class="ai-frame">[</span><span class="ai-bar-low">█</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">0.5 сек (~6%)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Дълбочина (Depth V2)     <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">0.1 сек (~1%)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Статус полет (UDP)       <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">51 мс (двупосочно)</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Над 6 секунди от кадър до решение; декодирането с FFmpeg на</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">M3 Pro отнема ~0.5 мс.                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Източник: Oleksandr Gorpynich (oleksgorpynich.com) • Svetni.me      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Разпределение на времезакъсненията в експерименталния цикъл на управление, демонстриращо доминацията на облачната инференция.</small></p>
+<h2>Системен анализ: „въздушната интелигентност“ срещу физическите граници на SWaP и „Горчивия урок“</h2>
+<p>Макар опитът с дрон за 100 долара да изглежда като любопитен уикенд проект, той илюстрира фундаментално напрежение в развитието на <a href="/pages/physical-ai.html">физическия ИИ</a> и <a href="/pages/robotics.html">роботиката</a>. Горпинич поставя въпроса през призмата на прочутото есе на Рич Сатън „Горчивият урок“ (<em>The Bitter Lesson</em>) [1, 2]. Според тази логика общите методи, които се мащабират с изчислителна мощност, в крайна сметка изместват специализираните инженерни евристики — следователно един универсален модел за роботика би трябвало да погълне управлението на <a href="/pages/drones.html">дроновете</a> като подмножество на физическия ИИ [1]. Самият факт, че езиков модел с общо предназначение успява да разсъждава пространствено и да навигира в непозната стая без специализирано дообучение, подкрепя тази теоретична теза [1].</p>
+<p>На практика обаче въздушните платформи налагат две безкомпромисни физични ограничения, които пречат на директното пренасяне на облачни мултимодални модели и принуждават индустрията към дълбока специализация [1]:</p>
+<ol>
+<li><strong>Детерминистично управление в реално време:</strong> Автономният полет е аеродинамично нестабилен процес. При вятър, турбуленция или внезапни препятствия на открито цикъл от 6 секунди между видеокадъра и решението е фатален. Истинската автономия изисква реакции в рамките на милисекунди, а не секунди мислене [1]. Затова в краткосрочен и средносрочен план ще виждаме хибридни йерархични архитектури: нисколатентен контур за стабилизация, оценка на дълбочината (като <a href="/pages/depth-anything-v2.html">Depth Anything V2</a>) и рефлексно избягване на сблъсъци, комбиниран с по-бавен семантичен „плановик“, който поставя междинни цели.</li>
+<li><strong>Ограниченията за размер, тегло и енергия (SWaP):</strong> При наземните роботи или автономните автомобили добавянето на сървърен хардуер и батерии с мощност стотици ватове е технически решим компромис. При малките летателни апарати всеки грам излишна маса и всеки ват консумация директно съкращават времето за полет [1]. Това прави невъзможно качването на тежки ускорители на борда на микро- и мини-дроновете и налага преход към специализирани компактни модели и <a href="/pages/local-inference.html">локалната инференция</a> — или на наземния хъб (като лаптопа M3 Pro в експеримента), или чрез вградени модули за <a href="/pages/edge-ai.html">периферния ИИ</a> като <a href="/pages/jetson.html">NVIDIA Jetson</a> при по-големите платформи [1].</li>
+</ol>
+<p>В икономически план експериментът показва и предимството на софтуерните защитни обвивки пред скъпия сензорен хардуер. Липсата на лидар или специализирани камери за дълбочина при <a href="/pages/ryze-tello.html">Ryze Tello</a> се компенсира успешно от софтуерен модел за монокулярна дълбочина, работещ за едва 100 милисекунди на потребителски хардуер [1]. Ако латентността на семантичното разсъждение бъде свалена под една секунда чрез специализирани чипове за инференция или дестилирани локални модели, икономиката на автономните инспекции, логистиката и спасителните операции може да се промени драстично: интелигентността ще престане да изисква платформи за десетки хиляди долари и ще стане достъпна за масов, лесно заменяем хардуер.</p>
+<p>В същото време разделянето между „мислещия“ модел и детерминистичния „предпазител“ (<em>harness</em>) очертава бъдещия стандарт за безопасност в автономната роботика. Дори когато моделите притежават силни визуални и логически способности, те остават склонни към халюцинации за постигната цел или пренебрегване на физически рискове. Независимата проверка на разстоянията и строгата валидация на крайното състояние превръщат вероятностния изкуствен интелект в система с предвидими граници на действие — необходимо условие, преди подобни технологии да напуснат дневните стаи и да навлязат в реални бедствени зони или индустриална инфраструктура [1].</p>
+<h2>Източници</h2>
+<ol>
+<li>Oleksandr Gorpynich – <a href="https://oleksgorpynich.com/blog/claude-drone">I gave Claude a $100 drone and some instructions</a> (05 декември 2026)</li>
+<li>Rich Sutton – <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">The Bitter Lesson</a></li>
+<li>Zipline – <a href="https://www.zipline.com/">Autonomous Delivery Systems</a></li>
+<li>Y Combinator – <a href="https://www.ycombinator.com/companies/brumby">Brumby</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/ryze-tello.html">Ryze Tello</a><p>Ryze Tello е компактен дрон от достъпния ценови клас (около 100 долара), оборудван с предна камера (960×720 H.</p></li><li><a href="/pages/drones.html">Безпилотни летателни апарати / Дронове (UAV / Drones)</a><p>Дроновете са автономни или дистанционно пилотирани въздухоплавателни средства, оборудвани със сензори, камери, навигационни модули и компютърно зрение...</p></li><li><a href="/pages/autonomous-drones.html">Автономни дронове (Autonomous Drones)</a><p>Автономните дронове (UAV) са безпилотни летателни апарати, оборудвани с бордови сензори, компютърно зрение и навигационни компютри, способни да изпълн...</p></li><li><a href="/pages/physical-ai.html">Физически ИИ (Physical AI)</a><p>Физическият ИИ се отнася до прилагането на изкуствен интелект в реалния свят, специално в области като роботика, индустриална автоматизация и автономн...</p></li><li><a href="/pages/frontier-models.html">Гранични модели (Frontier Models)</a><p>Граничните модели (Frontier Models) са най-усъвършенстваните и мащабни системи за изкуствен интелект, които разширяват границите на изчислителните въз...</p></li><li><a href="/pages/robotics.html">Роботика</a><p>Роботиката е интердисциплинарна област от науката и инженерството, фокусирана върху проектирането, изграждането и използването на роботи.</p></li><li><a href="/pages/zipline.html">Zipline</a><p>Zipline е водеща американска компания за автономна авиационна логистика и доставки с електрически дронове.</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/ffmpeg.html">FFmpeg</a><p>FFmpeg е водещ софтуерен пакет с отворен код за декодиране, кодиране и обработка на аудио и видео потоци, често използван за нисколатентно извличане н...</p></li><li><a href="/pages/telemetry.html">Телеметрия</a><p>Телеметрията е автоматизиран процес на събиране, измерване и предаване на системни данни, потребителско поведение и диагностична информация от отдалеч...</p></li><li><a href="/pages/depth-anything-v2.html">Depth Anything V2</a><p>Depth Anything V2 е модел за монокулярна оценка на дълбочина, който преобразува двуизмерни кадри от единична камера в пространствени карти с разстояни...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/local-inference.html">Локални невронни изводи (Local Inference)</a><p>Локалните невронни изводи (Local Inference) представляват изпълнение на модели за изкуствен интелект директно върху крайното потребителско устройство ...</p></li><li><a href="/pages/edge-ai.html">Периферен изкуствен интелект (Edge AI)</a><p>Периферният изкуствен интелект (Edge AI) обхваща внедряването и изпълнението на невронни мрежи директно върху вградени физически микросхеми, сензори и...</p></li><li><a href="/pages/jetson.html">NVIDIA Jetson</a><p>NVIDIA Jetson е линия от компактни изчислителни модули и платформи (system-on-module) на компанията NVIDIA, проектирани за периферни изчисления (edge ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

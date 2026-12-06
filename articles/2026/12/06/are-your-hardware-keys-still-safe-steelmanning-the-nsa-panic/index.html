@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Related names: Strickland, William; Jacobs, Jamie, transmitter; Tulloch, Margaret, historian; Tanner, Lewis, photographer; Mason, Anne, transmitter; Campbell, Joseph C.,..."><title>Безопасни ли са хардуерните ви ключове? Анализ на тревогата около NSA и P-256 - Светни.ме</title><meta property="og:title" content="Безопасни ли са хардуерните ви ключове? Анализ на тревогата около NSA и P-256 - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Related names: Strickland, William; Jacobs, Jamie, transmitter; Tulloch, Margaret, historian; Tanner, Lewis, photographer; Mason, Anne, transmitter; Campbell, Joseph C.,..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/are-your-hardware-keys-still-safe-steelmanning-the-nsa-panic/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/are-your-hardware-keys-still-safe-steelmanning-the-nsa-panic/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Безопасни ли са хардуерните ви ключове? Анализ на тревогата около NSA и P-256</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/06/are-your-hardware-keys-still-safe-steelmanning-the-nsa-panic/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Related names: Strickland, William; Jacobs, Jamie, transmitter; Tulloch, Margaret, historian; Tanner, Lewis, photographer; Mason, Anne, transmitter; Campbell, Joseph C., delineator; Stange, Richard C, delineator; Antonucci, Albert A, delineator; Tice, Tim, delineator; Tice, Amy, delineator; Gredell, Gary, delineator; Zeigler-Cihlar, Jessica L, delineator; Falstad, Michael, delineator; Marsh, Lauren, delineator (Public domain) – Details of Wood Doorstop, Guardrail Mounting Hardware, Handrails, and Cast Iron Columns - U. S. Naval Asylum, Biddle Hall, Gray&#39;s Ferry Avenue, Philadelphia, HABS PA,51-PHILA,577A- (sheet 25 of 30).png</small></p>
+<p>Хардуерните ключове за сигурност като <a href="/pages/yubikey.html">YubiKey</a> остават една от най-надеждните защити срещу <a href="/pages/phishing.html">фишинг</a> на потребителски данни, но същевременно се опират на <a href="/pages/cryptography.html">криптография</a>, която изненадващо попадна под интензивен преглед в началото на декември 2026 г. В задълбочен технически разбор софтуерният инженер и предприемач Виктор Петерсон конструира най-силния възможен аргумент („steelman“), че хардуерните ключове, <a href="/pages/tpm.html">TPM</a> чиповете, защитените елементи в смартфоните и хардуерните модули за сигурност (HSM) са изложени на риск — след което тества аргумента докрай и го превръща в конкретен списък за одит [1].</p>
+<p>Напрежението започна на 2 декември 2026 г., когато Агенцията за <a href="/pages/national-security.html">национална сигурност</a> на САЩ (<a href="/pages/nsa.html">NSA</a>) призова операторите на системи за национална сигурност незабавно да ускорят прехода към <a href="/pages/post-quantum-cryptography.html">постквантова криптография</a> чрез директивата <em>Immediate Actions to Push Toward Post-Quantum</em> (PP-26-4956) [2]. Поводът не е пробив в квантовите изчисления, а частно разкрити от лаборатории за изкуствен интелект открития, засягащи широко използвани днес криптографски примитиви [3]. Същия ден NSA, <a href="/pages/cisa.html">CISA</a> и киберофисът на <a href="/pages/white-house.html">Белия дом</a> публикуваха съвместно изявление, че тези открития не представляват непосредствена, масова заплаха [4]. На 5 декември криптографът <a href="/pages/bruce-schneier.html">Брус Шнайер</a> допълни оценката си, като посочи, че според него директивата отразява пробив при елиптичните криви, а надежден източник му е съобщил, че е засегната именно кривата P-256 — макар подробностите да остават непубликувани и информацията да е от втора ръка [5].</p>
+<h2>Какво се случи: от директивата на NSA до реакцията на браузърите</h2>
+<p>Тъй като нито правителствените агенции, нито частните изследователи са публикували техническите детайли на откритието, специалистите по <a href="/pages/cybersecurity.html">киберсигурност</a> разчитат на косвени сигнали в официалните документи и действията на производителите на браузъри. Филипо Валсорда, поддържащ криптографските библиотеки на езика Go, формулира една от най-премерените интерпретации: 256-битовите елиптични криви вероятно са компрометирани или съществено по-слаби от досегашните оценки [6]. Ако тази хипотеза е вярна, под въпрос попадат както NIST P-256, така и семейството Curve25519 (включително алгоритъмът за подписи Ed25519).</p>
+<p>За потребителите на <a href="/pages/yubico.html">Yubico</a> това засяга директно основата на ежедневната им <a href="/pages/authentication.html">автентикация</a>. Всеки YubiKey от серията 5 поддържа P-256 и я използва масово за <a href="/pages/fido2.html">FIDO2</a> и U2F вписвания, а по-новите версии на фърмуера добавят Ed25519 и P-384 [7]. Същите криви стоят и в сърцевината на TPM модулите в лаптопите и защитените анклави на мобилните телефони.</p>
+<h2>Силният аргумент: защо хардуерните ключове са под прицел</h2>
+<p>В опита си да изгради най-убедителната теза в полза на тревогата Петерсон отделя преките факти от индиректните изводи и очертава седем критични фактора [1]:</p>
+<ol>
+<li><strong>Директивата на NSA посочва кривите чрез пропуск.</strong> В стъпката за инвентаризация документът PP-26-4956 изрично изброява EdDSA и ECDH/<a href="/pages/ecdsa.html">ECDSA</a> криви извън P-384 и P-521, докато <a href="/pages/rsa.html">RSA</a> не фигурира сред тези примери [2]. За базови удостоверителни центрове агенцията препоръчва RSA-3072 или P-384, с бележка под линия за допустимост на RSA-2048 при наследени системи — но без аналогично изключение за P-256.</li>
+<li><strong>Браузърните доставчици поставят твърди срокове.</strong> <a href="/pages/google.html">Google</a> обяви, че <a href="/pages/chrome.html">Chrome</a> ще прекрати доверието си в коренови и междинни CA ключове с P-256 на 15 март 2027 г. и препоръча премахване на кривата и при сървърните ключове [8]. Криптографите на <a href="/pages/mozilla.html">Mozilla</a> уточниха, че не са запознати с точния механизъм на откритието, но го описват като съществен напредък в класическия криптоанализ, създаващ „непосредствена, но тясна заплаха“ за високостойностни цели [9].</li>
+<li><strong>Атаката изглежда класическа, а не квантова.</strong> Подобен напредък не изисква мащабен квантов компютър. Непотвърден външен анализ спекулира, че нов алгоритъм би могъл да подобри метода на Полард (Pollard’s rho) и да свали сложността срещу 256-битови криви от около $2^{128}$ до диапазона $2^{64}$–$2^{85}$ операции [10]. Дори $2^{64}$ операции с елиптични криви остават колосално изчисление, но практическата осъществимост зависи от паралелизацията, нужната памет и това дали предварителните изчисления могат да се преизползват за множество цели.</li>
+<li><strong>Съществуващите устройства YubiKey не се обновяват.</strong> Според техническата документация на Yubico фърмуерът на YubiKey 5 не подлежи на промяна след фабричното програмиране [11]. През 2024 г. <a href="/pages/vulnerability.html">уязвимост</a> по страничен канал в чиповете на <a href="/pages/infineon.html">Infineon</a> (YSA-2024-03) наложи физическа подмяна на засегнатите устройства [12]. По същия начин добавянето на постквантови алгоритми изисква нов хардуер с различен защитен елемент.</li>
+<li><strong>Потребителят рядко избира алгоритъма.</strong> Макар YubiKey 5 да поддържа P-256 в цялата серия, Ed25519 от фърмуер 5.2 и P-384 от 5.6, уеб услугите диктуват допустимите параметри при регистрация на passkey [7]. Крайният потребител обикновено не може принудително да изиска P-384 от произволен сайт.</li>
+<li><strong>Публичните ключове са по-достъпни от очакваното.</strong> При <a href="/pages/ssh.html">SSH</a> и OpenPGP публичните ключове често се публикуват умишлено. При WebAuthn те се съхраняват от доставчиците на услуги и могат да попаднат в резервни копия или журнали. Нещо повече: при ECDSA кандидат-публичният ключ може да се възстанови математически от самия подпис и подписаното съобщение (SEC 1, раздел 4.1.6) [13], а ако X25519 е отслабен, записаният в миналото TLS трафик без хибриден <a href="/pages/ml-kem.html">ML-KEM</a> обмен на ключове може да стане уязвим за по-късно декриптиране.</li>
+<li><strong>Хардуерната атестация също е класическа.</strong> Веригите за атестация на съществуващите ключове разчитат на класически подписи. Ако атестационните ключове станат подправими, софтуерен емулатор би могъл да се представи за одобрен хардуерен токен при корпоративна регистрация. Новото поколение ключове в публичната бета на Yubico въвежда обновен модел на атестация, съвместим с развиващите се FIDO стандарти [14].</li>
+</ol>
+<h2>Къде паниката се пропуква и функционален одит на YubiKey</h2>
+<p>Макар косвените доказателства да са сериозни, тревожната теза има съществени граници в практиката [1]:</p>
+<ul>
+<li><strong>Възможна е приемственост на политиката, а не спешно разкритие.</strong> Още от 2015 г. NSA насочва системите за национална сигурност към по-силни класически стандарти (CNSA 1.0). В списъка за инвентаризация попадат всички варианти на EdDSA (включително Ed448), докато P-521 е изключена от един пример въпреки отсъствието ѝ в приложението CNSA 1.0 — което подкрепя алтернативния прочит за ускорен преход по вече съществуващ план [15].</li>
+<li><strong>Вписването с YubiKey е подпис, а не криптирана тайна.</strong> За разлика от архив с поверителни данни, прихваната WebAuthn трансакция не съдържа секрет, който да се пази с десетилетия, и не може да бъде преизползвана директно срещу ново предизвикателство. Единствената опасност при реален математически пробив би била последваща имитация на самоличност, ако нападателят разполага с публичния ключ.</li>
+<li><strong>Хардуерната защита не е компрометирана физически.</strong> Пробив в математиката на публичните ключове не означава извличане на частния ключ от защитения елемент; ПИН кодовете, изискването за физическо докосване и забраната за експорт продължават да работят. Симетричните механизми като Yubico OTP, OATH-TOTP/HOTP и HMAC нямат известна пряка експозиция към уязвимостта.</li>
+<li><strong>„Тясна заплаха“ има решаващо значение.</strong> За огромното мнозинство потребители и организации непосредствените заплахи остават фишингът, кражбата на активни сесии и злоупотребите с механизмите за възстановяване на акаунти. Отказът от хардуерна <a href="/pages/mfa.html">многофакторна автентикация</a> заради неостойностен математически риск би премахнал доказана защита.</li>
+</ul>
+<pre><code class="hljs language-text">+----------------------------------------------------------------------+
+|          ЕКСПОЗИЦИЯ НА ХАРДУЕРНИТЕ КЛЮЧОВЕ ПРИ СЛАБ ECC (256-BIT)    |
++----------------------------------------------------------------------+
+  |
+  +--&gt; [1] OpenPGP / PIV криптиране (X25519, P-256 ECDH)
+  |        -&gt; Висок риск: Harvest-now-decrypt-later за архиви
+  |        -&gt; Мярка: P-384 / RSA-4096 (временно) -&gt; ML-KEM (PQC)
+  |
+  +--&gt; [2] SSH &amp; Подписване на код (ed25519-sk, ecdsa-sk, Ed25519)
+  |        -&gt; Висок риск: Публичните ключове са открити; подмяна
+  |        -&gt; Мярка: OpenSSH 10.6 ML-DSA или PIV (P-384/RSA) + логове
+  |
+  +--&gt; [3] FIDO2 Passkeys / U2F (P-256, Ed25519)
+  |        -&gt; Среден/тесен риск: Запазете защитата от фишинг
+  |        -&gt; Мярка: Планова миграция при поддръжка от услугите
+  |
+  +--&gt; [4] Yubico OTP / OATH-TOTP / HMAC (симетрична криптография)
+           -&gt; Нисък риск: Няма известна връзка с ECC уязвимостта
+           -&gt; Мярка: Продължаване на стандартната употреба</code></pre><p>Тъй като YubiKey обединява няколко независими криптографски приложения в един корпус, профилът на риска зависи от конкретната функция [1]:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Функция</th>
+<th align="left">Засегнати алгоритми</th>
+<th align="left">Експозиция и въздействие</th>
+<th align="left">Временна мярка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">OpenPGP ключ за <a href="/pages/encryption.html">криптиране</a></td>
+<td align="left">X25519, P-256 ECDH</td>
+<td align="left">Публичните ключове са открити; риск за стар и нов шифротекст</td>
+<td align="left">P-384 или RSA-4096; план за PQC</td>
+</tr>
+<tr>
+<td align="left">PIV управление на ключове (слот 9d и др.)</td>
+<td align="left">P-256, X25519</td>
+<td align="left">Сертификатни ключове; риск за криптирани данни и увити ключове</td>
+<td align="left">P-384 или RSA-3072/4096 (фърмуер 5.7+)</td>
+</tr>
+<tr>
+<td align="left">OpenPGP и PIV подписване</td>
+<td align="left">Ed25519, P-256</td>
+<td align="left">Публични ключове; риск от фалшиви софтуерни издания и комити</td>
+<td align="left">P-384 или RSA-4096; нови доверени корени</td>
+</tr>
+<tr>
+<td align="left">PIV (9a, 9e) и OpenPGP автентикация</td>
+<td align="left">P-256, Ed25519</td>
+<td align="left">Сертификати или публични ключове; риск от имитация</td>
+<td align="left">P-384 или съвместими RSA ключове</td>
+</tr>
+<tr>
+<td align="left">SSH с FIDO ключове</td>
+<td align="left"><code>ed25519-sk</code>, <code>ecdsa-sk</code> (P-256)</td>
+<td align="left">Широко разпространени публични ключове; неоторизиран достъп</td>
+<td align="left">Хибриден <a href="/pages/ml-dsa.html">ML-DSA</a> или PIV P-384/RSA</td>
+</tr>
+<tr>
+<td align="left">FIDO2 passkeys и U2F</td>
+<td align="left">P-256, Ed25519</td>
+<td align="left">Записи при услугите и евентуални прихванати подписи</td>
+<td align="left">Запазете хардуерния MFA; гответе миграция</td>
+</tr>
+<tr>
+<td align="left">FIDO, PIV и OpenPGP атестация</td>
+<td align="left">Зависи от веригата на доверие</td>
+<td align="left">Подправяне на хардуерния произход</td>
+<td align="left">Мерки от производители и верификатори</td>
+</tr>
+<tr>
+<td align="left">Yubico OTP, OATH-TOTP/HOTP, HMAC</td>
+<td align="left">Симетрични примитиви</td>
+<td align="left">Няма известна пряка експозиция</td>
+<td align="left">Запазване</td>
+</tr>
+</tbody></table>
+<p>Четири практически ограничения определят темпото на прехода:</p>
+<ul>
+<li><strong>Криптирането страда от модела „събери сега, декриптирай по-късно“.</strong> Преминаването към P-384 или RSA-4096 намалява риска от евентуална класическа атака, но не предпазва вече прихванатия трафик и не осигурява постквантова устойчивост. Старите ключове за декриптиране трябва да се съхраняват сигурно до прекриптирането на всички архиви.</li>
+<li><strong>Ключовете за подписване носят риск от подправяне със задна дата.</strong> При компрометиране на ключ за издаване на софтуер или фърмуер атакуващият може да подпише зловреден код с минала дата. Независимите времеви печати и журналите за прозрачност остават критична защита, а корените за фърмуер и Secure Boot изискват по-висок приоритет от личните ключове.</li>
+<li><strong>SSH изисква отделен подход.</strong> <a href="/pages/openssh.html">OpenSSH</a> 10.6 вече поддържа хибридната постквантова схема <code>ssh-mldsa44-ed25519</code>, но FIDO ключовете в OpenSSH все още са ограничени до <code>ed25519-sk</code> и <code>ecdsa-sk</code> [16]. Като временна хардуерна алтернатива може да се използва P-384 или RSA ключ в PIV слот на YubiKey чрез PKCS#11 посредник, като обменът на ключове (key exchange) в сесията може вече да е хибридно защитен независимо от метода за автентикация.</li>
+<li><strong>Версията на фърмуера определя възможностите.</strong> Под 5.7 липсва поддръжка на RSA-3072/4096 в PIV; под 5.6 липсва P-384 в FIDO2; нито един съществуващ YubiKey 5 не може да получи ML-DSA чрез софтуерно обновяване [7].</li>
+</ul>
+<h2>Отвъд YubiKey: TPM, смартфони, HSM и дилемата „хардуер срещу диск“</h2>
+<p>Препоръката на NSA не назовава конкретен хардуер, но изисква инвентаризация на ключовете за идентичност и отчитане на невъзможните за обновяване продукти като риск [2]. Както отбелязва Петерсон, същата зависимост от P-256 се проявява в цялата хардуерна екосистема [1]:</p>
+<ul>
+<li><strong>TPM модули.</strong> В <a href="/pages/microsoft.html">Microsoft</a> Windows TPM стои зад Windows Hello for Business, BitLocker, Measured Boot и атестацията на устройствата [17]. Профилът TCG PC Client изисква P-256, P-384, RSA-2048 и RSA-3072, но по-старите TPM чипове често поддържат само RSA-2048 и P-256 [18]. За разлика от YubiKey, фърмуерът на TPM може да се обновява на място (както при уязвимостта ROCA от 2017 г.) [19], а TCG вече добави ML-DSA и ML-KEM в библиотечната спецификация [20], макар масов хардуер с PQC все още да липсва.</li>
+<li><strong>Смартфони.</strong> При <a href="/pages/apple.html">Apple</a> P-256 е единствената класическа елиптична крива в Secure Enclave чрез CryptoKit, но от iOS 26 и macOS 26 чипът вече поддържа ML-KEM и ML-DSA (като синхронизираните в iCloud Keychain passkeys не са обвързани с един анклав) [21]. При <a href="/pages/android.html">Android</a> хардуерният чип StrongBox поддържа единствено RSA-2048 и P-256, докато Android 17 въвежда ML-DSA в Keystore на ниво TEE, но не и в StrongBox [22][23].</li>
+<li><strong>HSM и облачен KMS.</strong> Тук индустрията е в най-добра позиция: модулите подлежат на фърмуерен ъпдейт, поддържат P-384 и дълги RSA ключове, а <a href="/pages/aws.html">AWS</a> KMS, <a href="/pages/thales.html">Thales</a> Luna и Utimaco вече предлагат ML-DSA и ML-KEM (докато Google Cloud KMS ги предоставя на софтуерно ниво с план за HSM поддръжка през 2028 г.) [24][25].</li>
+</ul>
+<p>Пред разработчиците стои и стратегическата дилема, формулирана от Матю Гарет [26]: по-добре ли е по-слаб ключ (P-256) в хардуерен модул, или по-силен ключ (P-384) във файл на диска? Извличането на ключ от TPM физически струва десетки хиляди долари и изисква индивидуално усилие за всяко устройство, докато файлът с P-384 на диска може да бъде копиран тихомълком и масово от всеки зловреден софтуер. Докато цената на предполагаемата атака срещу P-256 не стане известна, изваждането на ключове от хардуера на диска е контрапродуктивно.</p>
+<p>За практическата инвентаризация Петерсон препоръчва да се започне от кратките скриптове на Сет Ларсън (за откриване на 256-битови SSH и PGP ключове с изключение на хибридните PQC варианти) [27], след което одитът на самия хардуерен токен да се разшири с безразрушителни проверки чрез YubiKey Manager (<code>ykman info</code>, <code>ykman fido credentials list --csv</code>, <code>ykman piv keys info</code> за слотове <code>9a</code>/<code>9c</code>/<code>9d</code>/<code>9e</code>/<code>f9</code>, <code>gpg --card-status</code> и <code>ssh-add -L</code>), като се отчете, че списъкът на FIDO показва само откриваемите (discoverable) ключове [1].</p>
+<h2>Дългосрочни системни, архитектурни и макроикономически последици</h2>
+<p>Отвъд конкретната тревога около P-256 събитията от декември 2026 г. разкриват фундаментално напрежение в модерната архитектура на сигурността: <strong>хардуерната изолация и криптографската гъвкавост (cryptographic agility) се намират в структурен конфликт</strong>. Защитните елементи в USB ключовете, смарткартите и мобилните чипове са проектирани да бъдат неизменяеми — именно невъзможността за презаписване на фърмуера гарантира, че атакуващ с администраторски права не може да подмени логиката на чипа. Същото свойство обаче превръща всяко неочаквано математическо отслабване на алгоритъм в хардуерен дълг за цяло поколение устройства.</p>
+<p>В организационен и финансов план това означава преосмисляне на циклите за подмяна на корпоративната инфраструктура за идентичност. Предприятията, които са инвестирали милиони в масово внедряване на FIDO2 ключове или в хардуерно обвързана атестация, не могат да си позволят внезапна подмяна на целия парк при всяка смяна на криптографските насоки — особено когато постквантовите заместители (като бета версията на Yubico или новите TCG TPM спецификации) все още не са достигнали зрялост в производствените доставки и в поддръжката от уеб услугите. Поради това препоръката за задържане на едровите поръчки на нов хардуер и паралелно провеждане на тримесечен одит по приоритет — от коренови сертификати и ключове за подписване на фърмуер към дългосрочно криптиране и едва накрая към ежедневна потребителска автентикация — се превръща в новия стандарт за управление на риска.</p>
+<p>На архитектурно ниво кризата ускорява два необратими процеса. Първият е отделянето на защитата на активните сесии и механизмите за възстановяване от сляпото доверие в един единствен асиметричен алгоритъм — чрез хибридни схеми (ML-KEM за конфиденциалност и ML-DSA за автентичност) и независими журнали за прозрачност на подписите. Вторият е натискът върху доставчиците на FIDO2 екосистемата — от W3C стандартите до облачните доставчици на идентичност — да изградят реална алгоритмична договаряемост и прозрачна ротация на ключовете. Урокът не е, че хардуерните ключове са се провалили, а че физическото заключване на частния ключ в силиций остава безполезно, ако математиката зад публичния ключ не може да бъде сменена по план.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОДИТ НА ХАРДУЕРНИТЕ КЛЮЧОВЕ: ТРЕВОГА СРЕЩУ РЕАЛНОСТ                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    СИЛЕН АРГУМЕНТ ЗА ТРЕВОГА    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">ОГРАНИЧЕНИЯ И ПРАКТИЧЕСКИ РЕАЛИЗЪМ</span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> NSA изключва P-256 и EdDSA от   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Няма публикувана атака; цената   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   новия базов стандарт            <span class="ai-frame">│</span>   може да е 2^64-2^85 операции     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Chrome спира доверието в P-256  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Mozilla оценява риска като тесен <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   CA ключове на 15.03.2027        <span class="ai-frame">│</span>   - за високостойностни цели       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Съществуващите YubiKey 5 не     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> FIDO2 входът е подпис, а не      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   подлежат на фърмуерен ъпдейт    <span class="ai-frame">│</span>   криптирана тайна за декриптиране <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Публичните ключове в SSH/PGP са <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изолацията в хардуер остава      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   открити; ECDSA разкрива ключ    <span class="ai-frame">│</span>   по-сигурна от P-384 ключ на      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Липсва масова PQC поддръжка в   <span class="ai-frame">│</span>   диска                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   FIDO2 атестацията и сайтовете   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Симетричните функции (OTP, TOTP, <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   HMAC) нямат известна уязвимост   <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> НЕ ИЗХВЪРЛЯЙТЕ ХАРДУЕРНИТЕ КЛЮЧОВЕ - НАПРАВЕТЕ ОДИТ И          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">МИГРИРАЙТЕ ПОЕТАПНО КЪМ P-384 / PQC                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнителна оценка на аргументите за тревога около 256-битовите елиптични криви и практическите ограничения при хардуерните ключове за сигурност.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Viktor Petersson — <a href="https://vpetersson.com/2026/12/05/are-your-hardware-keys-still-safe/">Are Your Hardware Keys Still Safe? Steelmanning the NSA Panic</a>, 5 декември 2026 г.</li>
+<li>NSA — <a href="https://www.aha.org/system/files/media/file/2026/12/national-security-agency-cybersecurity-advisory-immediate-actions-to-push-toward-post-quantum-december-2026.pdf">Immediate Actions to Push Toward Post-Quantum (PP-26-4956)</a>, декември 2026 г.</li>
+<li>Security Magazine — <a href="https://www.securitymagazine.com/articles/102759-nsa-urges-immediate-transition-to-post-quantum-cryptography">NSA Urges Immediate Transition to Post-Quantum Cryptography</a>, декември 2026 г.</li>
+<li>NSA, CISA и Белият дом — <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">Joint Encryption Statement</a>, декември 2026 г.</li>
+<li>Bruce Schneier — <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">NSA Urging Rapid Transition to Post-Quantum Cryptography</a>, 3–5 декември 2026 г.</li>
+<li>Filippo Valsorda — <a href="https://words.filippo.io/nsa-advisory/">What to Make of the NSA Advisory</a>, декември 2026 г.</li>
+<li>Yubico — <a href="https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-fido.html">YubiKey 5 Technical Manual: FIDO2, PIV, OpenPGP</a></li>
+<li>Google — <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Keeping HTTPS Connections Safe in Chrome</a>, 3 декември 2026 г.</li>
+<li>Mozilla — <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Accelerating our post-quantum transition</a>, 3 декември 2026 г.</li>
+<li>Dead Neurons — <a href="https://deadneurons.substack.com/p/interpreting-the-nsa-advisory">Interpreting the NSA Advisory</a></li>
+<li>Yubico — <a href="https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-firmware-overview.html">YubiKey 5 Firmware Overview</a></li>
+<li>Yubico — <a href="https://www.yubico.com/support/security-advisories/ysa-2024-03/">Security Advisory YSA-2024-03</a></li>
+<li>SECG — <a href="https://www.secg.org/sec1-v2.pdf">SEC 1: Elliptic Curve Cryptography v2.0, Section 4.1.6</a></li>
+<li>Yubico — <a href="https://www.yubico.com/pqc-beta-program/">PQC Beta Program</a></li>
+<li>PostQuantum.com — <a href="https://postquantum.com/security-pqc/nsa-post-quantum-advisory/">Accelerate, Don’t Panic</a></li>
+<li>OpenSSH — <a href="https://www.openssh.org/releasenotes.html">Release Notes (10.6)</a></li>
+<li>Microsoft — <a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/how-windows-uses-the-tpm">How Windows uses the TPM</a></li>
+<li>Trusted Computing Group — <a href="https://trustedcomputinggroup.org/wp-content/uploads/TCG-PC-Client-Platform-TPM-Profile-for-TPM-2.0-Version-1.06-Revision-32_5April24.pdf">PC Client Platform TPM Profile 1.06</a></li>
+<li>sbomify Insights — <a href="https://insights.sbomify.com/CVE-2017-15361/">CVE-2017-15361 (ROCA)</a></li>
+<li>Trusted Computing Group — <a href="https://trustedcomputinggroup.org/new-computing-specification-implements-pqc-measures-to-protect-users-from-quantum-attacks/">PQC in the TPM Library Specification</a></li>
+<li>Apple — <a href="https://developer.apple.com/documentation/cryptokit/secureenclave">CryptoKit SecureEnclave</a> и <a href="https://support.apple.com/en-us/102195">About the security of passkeys</a></li>
+<li>Android — <a href="https://developer.android.com/privacy-and-security/keystore">Android Keystore System</a></li>
+<li>Google Security Blog — <a href="https://blog.google/security/security-for-the-quantum-era-implementing-post-quantum-cryptography-in-android/">Implementing post-quantum cryptography in Android</a></li>
+<li>AWS — <a href="https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html">AWS KMS Asymmetric Key Specs</a></li>
+<li>Thales и Utimaco — <a href="https://cpl.thalesgroup.com/blog/encryption/luna-hsm-pqc-quantum-safe-encryption">Luna HSM PQC</a> и <a href="https://utimaco.com/products/firmware/quantum-protect">Quantum Protect</a></li>
+<li>Matthew Garrett — <a href="https://codon.org.uk/~mjg59/blog/p/what-do-we-do-with-keys/">What do we do with keys?</a>, 4 декември 2026 г.</li>
+<li>Seth Larson — <a href="https://sethmlarson.dev/how-to-find-and-upgrade-256-bit-curve-keys">How to find and upgrade 256-bit curve keys</a>, 4 декември 2026 г.</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/nsa.html">NSA</a><p>Агенцията за национална сигурност на САЩ (NSA) е разузнавателна агенция към Министерството на отбраната на САЩ, която отговаря за глобалния мониторинг...</p></li><li><a href="/pages/cisa.html">CISA</a><p>Агенцията за киберсигурност и сигурност на инфраструктурата (CISA) е федерална агенция на САЩ, част от Министерството на вътрешната сигурност (DHS).</p></li><li><a href="/pages/white-house.html">Белият дом (The White House)</a><p>Белият дом е официалната резиденция и работно място на президента на САЩ.</p></li><li><a href="/pages/bruce-schneier.html">Брус Шнайер</a><p>Брус Шнайер (Bruce Schneier) — известен американски криптограф, специалист по киберсигурност и автор.</p></li><li><a href="/pages/yubico.html">Yubico</a><p>Шведско-американска компания за киберсигурност, създател на хардуерните ключове YubiKey и съавтор на отворените стандарти за безпаролна автентикация F...</p></li><li><a href="/pages/yubikey.html">YubiKey</a><p>Серия хардуерни ключове за сигурност на Yubico, поддържащи FIDO2, WebAuthn, PIV, OpenPGP и еднократни пароли за защита срещу фишинг.</p></li><li><a href="/pages/fido2.html">FIDO2</a><p>Отворен стандарт за безпаролна и устойчива на фишинг автентикация, обединяващ протоколите WebAuthn и CTAP2 на FIDO Alliance.</p></li><li><a href="/pages/tpm.html">TPM (Trusted Platform Module)</a><p>Специализиран хардуерен чип за сигурност в компютрите, съхраняващ криптографски ключове за криптиране на дискове, измерено зареждане и атестация на ус...</p></li><li><a href="/pages/chrome.html">Chrome</a><p>Google Chrome е най-популярният уеб браузър в света, разработен и поддържан от технологичния гигант Google.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/mozilla.html">Mozilla</a><p>Mozilla е организация с нестопанска цел и едноименна корпорация, известна най-вече с разработването на уеб браузъра с отворен код Firefox.</p></li><li><a href="/pages/ecdsa.html">ECDSA (Elliptic Curve Digital Signature Algorithm)</a><p>ECDSA е криптографски алгоритъм за цифров подпис, базиран на алгебричната структура на елиптичните криви над крайни полета.</p></li><li><a href="/pages/rsa.html">RSA</a><p>RSA е един от първите и най-широко използвани алгоритми за асиметрична криптография с публичен ключ, чиято сигурност се базира на изчислителната трудн...</p></li><li><a href="/pages/post-quantum-cryptography.html">Постквантова криптография (Post-Quantum Cryptography / PQC)</a><p>Постквантовата криптография включва математически криптографски алгоритми, проектирани да бъдат сигурни срещу атаки както от класически компютри, така...</p></li><li><a href="/pages/cryptography.html">Криптография (Cryptography)</a><p>Криптографията е наука за сигурната комуникация и защитата на информация чрез математически протоколи, шифри и дигитални подписи.</p></li><li><a href="/pages/encryption.html">Криптиране (Encryption)</a><p>Криптирането е процес на преобразуване на информация в код за предотвратяване на неоторизиран достъп.</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/mfa.html">Многофакторна автентикация (MFA)</a><p>Многофакторната автентикация (MFA) е метод за сигурност при управление на достъпа, който изисква от потребителя да предостави поне два независими факт...</p></li><li><a href="/pages/phishing.html">Фишинг (Phishing)</a><p>Фишингът е форма на социално инженерство, при която нападателите се представят за легитимни лица, услуги или организации с цел подмамване на жертвата ...</p></li><li><a href="/pages/ssh.html">SSH протокол (Secure Shell)</a><p>SSH (Secure Shell) е криптографски мрежов протокол за сигурна комуникация, отдалечено управление на операционни системи и изпълнение на команди през н...</p></li><li><a href="/pages/openssh.html">OpenSSH</a><p>Свободна и широко разпространена имплементация на криптографския протокол SSH за сигурен отдалечен достъп и трансфер на файлове, разработвана от проек...</p></li><li><a href="/pages/infineon.html">Infineon Technologies</a><p>Infineon е най-големият европейски производител на специализирани полупроводникови компоненти, базиран в Германия.</p></li><li><a href="/pages/apple.html">Apple</a><p>Apple Inc.</p></li><li><a href="/pages/android.html">Android</a><p>Android е мобилна операционна система с отворен код, разработена от Google.</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/aws.html">AWS (Amazon Web Services)</a><p>Amazon Web Services (AWS) е най-всеобхватната и широко приета облачна платформа в света, предлагаща над 200 напълно функционални услуги от центрове за...</p></li><li><a href="/pages/thales.html">Thales</a><p>Thales Group е френска мултинационална компания, специализирана в отбраната, аерокосмическите технологии и киберсигурността.</p></li><li><a href="/pages/ml-dsa.html">ML-DSA (Module-Lattice-Based Digital Signature Algorithm)</a><p>Постквантов стандарт за цифрови подписи (NIST FIPS 204, базиран на CRYSTALS-Dilithium), проектиран да устои на атаки от квантови компютри.</p></li><li><a href="/pages/ml-kem.html">ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)</a><p>Постквантов стандарт за обмен на ключове (FIPS 203), проектиран да защитава криптирания трафик от бъдещи квантови атаки.</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/national-security.html">Национална сигурност и изкуствен интелект (National Security &amp; AI)</a><p>Националната сигурност и изкуственият интелект (National Security &amp;amp; AI) разглежда пресечната точка между граничните изчислителни технологии, военн...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

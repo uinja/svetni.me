@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The Decoder
+Изследователи от Microsoft и няколко китайски университета са разработили нов експериментален харнес за AI агенти на име Freehand, който поставя под въпрос досегашния начин, по ..."><title>„Горчивият урок“ вече важи и за софтуера, който управлява AI агентите - Светни.ме</title><meta property="og:title" content="„Горчивият урок“ вече важи и за софтуера, който управлява AI агентите - Светни.ме"><meta property="og:description" content="Снимка: The Decoder
+Изследователи от Microsoft и няколко китайски университета са разработили нов експериментален харнес за AI агенти на име Freehand, който поставя под въпрос досегашния начин, по ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/the-bitter-lesson-lesson-now-applies-to-the-software-that-ru/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/the-bitter-lesson-lesson-now-applies-to-the-software-that-ru/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>„Горчивият урок“ вече важи и за софтуера, който управлява AI агентите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/the-bitter-lesson-lesson-now-applies-to-the-software-that-ru/hero.png" alt=""><br><small>Снимка: The Decoder</small></p>
+<p>Изследователи от <a href="/pages/microsoft.html">Microsoft</a> и няколко китайски университета са разработили нов експериментален <a href="/pages/agent-harness.html">харнес за AI агенти</a> на име <a href="/pages/freehand.html">Freehand</a>, който поставя под въпрос досегашния начин, по който се изгражда софтуерната обвивка около големите езикови модели. Според публикация в специализираното издание <a href="/pages/the-decoder.html">The Decoder</a> [1], вместо да налага сложни, предварително програмирани работни потоци, Freehand предоставя на моделите директна <a href="/pages/bash.html">Bash</a> обвивка и ги оставя сами да управляват паметта си и почти всички оперативни решения.</p>
+<p>В проведените изпитания с водещи модели на <a href="/pages/openai.html">OpenAI</a>, <a href="/pages/anthropic.html">Anthropic</a> и <a href="/pages/google.html">Google</a>, минималистичният подход на Freehand е надминал собствените официални харнеси на разработчиците във всички 11 сравнения, при това на приблизително половината от средната цена за изпълнение на задача [1]. Резултатите илюстрират как прочутият <a href="/pages/bitter-lesson.html">„Горчив урок“</a> на Ричард Сътън — принципът, че общите методи, мащабиращи се с изчислителната мощ, в крайна сметка побеждават ръчно проектираните от човека правила — вече се пренася от обучението на невронните мрежи към софтуера, който управлява <a href="/pages/ai-agents.html">AI агентите</a>.</p>
+<h2>Как работи Freehand и с какво се различава от официалните среди</h2>
+<p>Подобно на утвърдени инструменти като <a href="/pages/openai-codex.html">OpenAI Codex</a>, <a href="/pages/claude-code.html">Claude Code</a> и <a href="/pages/gemini-cli.html">Gemini CLI</a>, Freehand изпълнява ролята на софтуерна среда около самия езиков модел [1]. Основната функция на такъв харнес е да подава контекст към модела, да изпълнява генерираните от него команди и да му връща получените резултати.</p>
+<p>Ключовата разлика при Freehand се състои в премахването на твърдо заложените ограничения и оркестрационни сценарии. Докато стандартните агентни платформи често съдържат сложни вътрешни правила за планиране, структурирано извличане на информация, управление на контекстния прозорец и последователност на стъпките, Freehand делегира тези отговорности почти изцяло на самия модел чрез два базови механизма:</p>
+<ul>
+<li><strong>Свободна Bash среда:</strong> Моделът получава достъп до стандартен команден интерпретатор, чрез който сам решава как да изследва файловата система, да пише и редактира файлове, да стартира тестове или да комбинира системни инструменти.</li>
+<li><strong>Самоуправлявана памет:</strong> Вместо харнесът да налага фиксирани алгоритми за сбиване на контекста или външни схеми за запаметяване, езиковият модел сам определя каква информация да съхранява, препрочита и актуализира в хода на задачата.</li>
+</ul>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+|                     АГЕНТЕН ЦИКЪЛ В FREEHAND                      |
++-------------------------------------------------------------------+
+|                                                                   |
+|  +-----------------------+          +--------------------------+  |
+|  |   Контекст и задача   | -------&gt; |  Водещ езиков модел      |  |
+|  +-----------------------+          |  (взема почти всички     |  |
+|              ^                      |   решения самостоятелно) |  |
+|              |                      +--------------------------+  |
+|              |                                   |                |
+|              |                                   v                |
+|  +-----------------------+          +--------------------------+  |
+|  | Резултат от команда и | &lt;------- |  Bash обвивка +          |  |
+|  | актуализирана памет   |          |  самоуправлявана памет   |  |
+|  +-----------------------+          +--------------------------+  |
+|                                                                   |
++-------------------------------------------------------------------+</code></pre><p>Тази архитектура превръща харнеса от „режисьор“, който направлява всяка стъпка на агента, в лек и прозрачен посредник между модела и операционната среда.</p>
+<h2>Сравнителните тестове и критичната граница при по-малките модели</h2>
+<p>Изследователският екип е тествал Freehand с водещи модели на трите големи лаборатории — OpenAI, Anthropic и Google — като го е съпоставил директно със собствените агентни среди на тези компании [1]. Във всички 11 директни сравнения Freehand е постигнал по-добър резултат от специализираните фирмени харнеси, намалявайки средния разход за задача приблизително наполовина [1].</p>
+<p>Същевременно експериментът разкрива важно разграничение, което предпазва от прибързаното заключение, че фиксираните правила са напълно излишни. При тестовете с по-малки езикови модели зависимостта се обръща: те са постигнали по-високи резултати именно когато работят с фиксирани инструкции [1]. Това показва, че способността на един модел да се възползва от пълна оперативна свобода и сам да организира паметта си в Bash среда е функция на неговия капацитет за разсъждение и планиране. Когато този капацитет е ограничен, външната структура на традиционния харнес действа като необходима подпора, а не като спирачка.</p>
+<h2>Дългосрочни системни, архитектурни и икономически последици</h2>
+<p>Появата на Freehand и данните, представени от екипа на Microsoft и партньорските университети, бележат потенциален поврат в инженерството на автономни системи. Доскоро значителна част от конкурентното предимство при агентните продукти се търсеше в изграждането на сложни, „умни“ софтуерни обвивки — персонализирани цикли за верификация, специални инструменти за търсене в код, йерархични системи за памет и твърди шаблони за диалог. Резултатите на Freehand подсказват, че при съвременните гранични модели подобна сложност може не просто да бъде излишна, а да влошава качеството и да оскъпява изпълнението.</p>
+<h3>От „дебел“ към „тънък“ оркестрационен слой</h3>
+<p>В архитектурно отношение констатацията следва логиката на „Горчивия урок“ с хирургическа точност. Всеки път, когато разработчиците вграждат собствените си предположения за това как трябва да се решава даден проблем в кода на харнеса, те ограничават пространството от стратегии, които моделът може да приложи. Водещите модели вече притежават достатъчно развито вътрешно разбиране за работа с командния ред, отстраняване на грешки и структуриране на междинни бележки. Когато им се даде универсален интерфейс като Bash и свобода да управляват собственото си състояние, те могат да изберат най-краткия път към решението, вместо да преминават през задължителни, но често неоптимални междинни фази, наложени от външния софтуер.</p>
+<h3>Икономика на токените и корпоративна рентабилност</h3>
+<p>Намаляването на средната цена на задача наполовина има пряко икономическо отражение върху внедряването на AI агенти в реални производствени процеси. Традиционните харнеси често натрупват сериозен разход на токени заради многократни системни подкани, задължителни стъпки за преразказ на контекста, вътрешни рутери и повтарящи се цикли на проверка. По-директната интеракция чрез Bash позволява на способния модел да извлича само нужните редове данни, да изпълнява компактни скриптове и да редуцира броя на обръщенията към интерфейса. При мащабно корпоративно използване — например за автоматизирана поддръжка на софтуерни хранилища или системна администрация — двукратното понижаване на цената на задача може да направи икономически жизнеспособни цели класове задачи, които досега са били твърде скъпи за автономно изпълнение.</p>
+<h3>Разслояване на пазара между гранични и компактни модели</h3>
+<p>Фактът, че по-малките модели се представят по-добре с фиксирани инструкции, очертава ясно разделение в бъдещата софтуерна архитектура:</p>
+<ol>
+<li><strong>Гранични облачни модели:</strong> При тях стойността се измества от сложната логика на харнеса към качеството на предоставената среда (инструменти, документирана инфраструктура, ясни критерии за успех). Софтуерната обвивка трябва да бъде максимално тънка и ненатрапчива.</li>
+<li><strong>Локални и компактни модели:</strong> При устройства с ограничени ресурси, специализирани корпоративни внедрявания с по-малки модели или системи с ниска латентност, структурираните работни потоци и фиксираните инструкции остават критични за надеждността.</li>
+</ol>
+<p>Това означава, че универсалният харнес „един размер за всички“ ще отстъпи място на адаптивни среди, които намаляват външните ограничения пропорционално на възможностите на използвания модел.</p>
+<h3>Сигурност, изолация и изместване на контрола</h3>
+<p>Предоставянето на директна Bash обвивка и пълна автономия върху паметта обаче поставя нови предизвикателства пред информационната сигурност. Когато логиката за безопасност и предвидимост не се налага чрез твърдо програмирани стъпки в харнеса, тя трябва да бъде гарантирана на по-ниско инфраструктурно ниво. Това налага строга изолация чрез контейнери, виртуални машини или ограничени пясъчници (sandboxes), детерминистични ограничения върху мрежовия достъп и правата върху файловата система, както и независими механизми за одит на изпълнените команди. С други думи, сложността не изчезва напълно — тя се премества от когнитивното направляване на агента към сигурната виртуализация на средата, в която той действа.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">FREEHAND СРЕЩУ СТАНДАРТНИТЕ АГЕНТНИ ХАРНЕСИ                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">     ТВЪРДИ ХАРНЕСИ (VENDOR)     </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    FREEHAND (МИНИМАЛИСТИЧЕН)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Твърдо зададени правила и       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Директна Bash обвивка без твърди <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   стъпки                          <span class="ai-frame">│</span>   релси                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Среди: Codex, Claude Code,      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Моделът сам управлява своята     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   Gemini CLI                      <span class="ai-frame">│</span>   памет                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> По-висок среден разход на       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Победа в 11 от 11 теста на       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   задача                          <span class="ai-frame">│</span>   водещи модели                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Помагат на по-малките модели    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Около 50% по-ниска средна цена   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   чрез рамка                      <span class="ai-frame">│</span>   на задача                        <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Свободата ускорява водещите модели; малките се нуждаят от      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">инструкции.                                                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между минималистичния подход на Freehand и традиционните агентни харнеси въз основа на докладваните тестове.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://the-decoder.com/the-bitter-lesson-lesson-now-applies-to-the-software-that-runs-ai-agents/">Jonathan Kemper, &quot;The &#39;Bitter Lesson&#39; lesson now applies to the software that runs AI agents&quot; — The Decoder (5 декември 2026 г.)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/freehand.html">Freehand</a><p>Експериментален харнес (софтуерна обвивка) за AI агенти, разработен от изследователи на Microsoft и китайски университети, който предоставя на моделит...</p></li><li><a href="/pages/agent-harness.html">AI Agent Harness (Тестови харнес за AI агенти)</a><p>Тестовият харнес за AI агенти (Agent Harness) е софтуерна рамка и тестова среда, която обвива езиковия модел с детерминистични инструменти за наблюден...</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/bitter-lesson.html">Горчивият урок (The Bitter Lesson)</a><p>Концепция в изследванията на изкуствения интелект, формулирана от Ричард Сътън, според която общите методи за учене и търсене с достатъчно изчисления ...</p></li><li><a href="/pages/bash.html">Bash</a><p>Широко разпространен Unix команден интерпретатор (shell) и скриптов език, който служи като гъвкав операционен интерфейс за автоматизация и автономни A...</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/openai-codex.html">OpenAI Codex</a><p>OpenAI Codex е базиран на архитектурата Transformer модел, обучен върху милиарди редове публичен и лицензиран програмен код, послужил за основа на Git...</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/gemini-cli.html">Gemini CLI</a><p>Gemini CLI е интерфейс за команден ред (command-line interface), разработен от Google, който позволява на разработчиците да използват възможностите на...</p></li><li><a href="/pages/the-decoder.html">The Decoder</a><p>The Decoder (the-decoder.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

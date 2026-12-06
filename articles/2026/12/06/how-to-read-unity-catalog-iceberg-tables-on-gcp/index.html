@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Databricks
+Управляваните таблици в Unity Catalog, базирани на Apache Iceberg, представляват стандартни метаданни и файлове във формат Apache Parquet, съхранявани директно в потребителски ко..."><title>Как отвореният Apache Spark в Google Cloud Dataproc чете и записва Iceberg таблици на Unity Catalog - Светни.ме</title><meta property="og:title" content="Как отвореният Apache Spark в Google Cloud Dataproc чете и записва Iceberg таблици на Unity Catalog - Светни.ме"><meta property="og:description" content="Снимка: Databricks
+Управляваните таблици в Unity Catalog, базирани на Apache Iceberg, представляват стандартни метаданни и файлове във формат Apache Parquet, съхранявани директно в потребителски ко..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/06/how-to-read-unity-catalog-iceberg-tables-on-gcp/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/06/how-to-read-unity-catalog-iceberg-tables-on-gcp/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как отвореният Apache Spark в Google Cloud Dataproc чете и записва Iceberg таблици на Unity Catalog</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->6 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/06/how-to-read-unity-catalog-iceberg-tables-on-gcp/hero.png" alt=""><br><small>Снимка: Databricks</small></p>
+<p>Управляваните таблици в <a href="/pages/unity-catalog.html">Unity Catalog</a>, базирани на <a href="/pages/apache-iceberg.html">Apache Iceberg</a>, представляват стандартни метаданни и файлове във формат <a href="/pages/parquet.html">Apache Parquet</a>, съхранявани директно в потребителски кош (bucket) на <a href="/pages/google-cloud-storage.html">Google Cloud Storage (GCS)</a>. В подробно техническо ръководство, публикувано от <a href="/pages/databricks.html">Databricks</a> и изготвено от Харика Марияла и Саурав Боумик [1], авторите демонстрират на практика как стандартен клъстер на <a href="/pages/apache-spark.html">Apache Spark</a> с <a href="/pages/open-source.html">отворен код</a> в <a href="/pages/google-cloud-dataproc.html">Google Cloud Dataproc</a> може да чете, създава и актуализира такива таблици без инсталиране на никакви специфични за Databricks библиотеки.</p>
+<p>Демонстрацията, чиито пълни скриптове са публикувани в придружаващо хранилище в <a href="/pages/github.html">GitHub</a> [2], разглежда два контрастни архитектурни подхода върху клъстер на Dataproc в <a href="/pages/google-cloud.html">Google Cloud</a>: директно свързване чрез отворения <a href="/pages/api.html">API</a> за Iceberg REST каталог и алтернативно регистриране на същите таблични файлове в метастора на <a href="/pages/apache-hive.html">Apache Hive</a>. Сравнението между двата метода илюстрира не само липсата на технологично обвързване на ниво файлове, но и критичните оперативни граници между споделеното управление на състоянието и простата преносимост за четене.</p>
+<h2>Трите отворени слоя зад преносимостта на данните</h2>
+<p>Според техническия анализ оперативната съвместимост на управляваните Iceberg таблици в Unity Catalog не разчита на проприетарни разширения, а се крепи на три независими стандартни слоя [1]:</p>
+<ol>
+<li><strong>Отворен формат за съхранение:</strong> Таблиците, създадени с клаузата <code>USING ICEBERG</code>, записват стандартни Iceberg метаданни (<code>metadata.json</code>, списъци с манифести и самите манифести) заедно с Parquet файлове с данни. Те се намират под управляваната локация в GCS коша в собствения проект на клиента в Google Cloud, без специални формати, изискващи софтуер на Databricks за разчитане.</li>
+<li><strong>Отворен API на каталога:</strong> Unity Catalog реализира официалната <a href="https://github.com/apache/iceberg/blob/main/open-api/rest-catalog-open-api.yaml">Iceberg REST Catalog спецификация</a> на крайната точка <code>/api/2.1/unity-catalog/iceberg-rest</code> [3]. Всеки аналитичен двигател, съвместим с този стандарт — включително Spark, <a href="/pages/trino.html">Trino</a>, <a href="/pages/apache-flink.html">Apache Flink</a>, PyIceberg, <a href="/pages/snowflake.html">Snowflake</a> и Dremio — използва едни и същи базови настройки (<code>type=rest</code>, <code>uri</code>, <code>warehouse</code> и токен за достъп). Пренасочването на същата задача в Dataproc към друг Iceberg REST каталог изисква промяна само на параметрите <code>uri</code> и <code>warehouse</code>.</li>
+<li><strong>Отворено делегиране на права (Credential Vending):</strong> Когато външен клиент зареди таблица през REST интерфейса, Unity Catalog проверява правата на заявителя и издава краткосрочни временни GCS идентификационни данни, ограничени строго до локацията на конкретната таблица. По този начин клъстерът в Dataproc не се нуждае от статични ключове за GCS коша, а сервизният му акаунт няма нужда от директни права върху хранилището — <a href="/pages/governance.html">управлението и контролът (Governance)</a> остават централизирани.</li>
+</ol>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+----------------------------------------------------------------------+</span>
+|                APACHE SPARK НА GCP DATAPROC (IMAGE 2.3)              |
+<span class="hljs-section">|        iceberg-spark-runtime-3.5_2.12 + iceberg-gcp-bundle 1.10.0    |
++-------------------+----------------------------------+---------------+</span>
+<span class="hljs-code">                    |                                  |</span>
+<span class="hljs-code">     [Път 1: Iceberg REST API]          [Път 2: Hive register_table]</span>
+<span class="hljs-code">     (Препоръчан / Продуктивен)         (Само преглед / Преносимост)</span>
+<span class="hljs-code">                    |                                  |</span>
+<span class="hljs-code">                    v                                  v</span>
+<span class="hljs-code">+-----------------------------------+</span>  <span class="hljs-code">+-------------------------------+</span>
+|  UNITY CATALOG REST ENDPOINT      |  |  DATAPROC HIVE METASTORE      |
+|  /api/2.1/unity-catalog/          |  |  Сочи към статичен            |
+|  iceberg-rest                     |  |  metadata.json (остарява)     |
+<span class="hljs-code">+-------------------+</span>---------------<span class="hljs-code">+  +</span>---------------<span class="hljs-code">+---------------+</span>
+<span class="hljs-code">                    |                                  |</span>
+<span class="hljs-code">    Проверка на права +                        Директен достъп чрез</span>
+<span class="hljs-code">    временни GCS ключове (Vending)             Dataproc Service Account</span>
+<span class="hljs-code">                    |                                  |</span>
+<span class="hljs-section">                    v                                  v
++----------------------------------------------------------------------+</span>
+|         GOOGLE CLOUD STORAGE (GCS) В СОБСТВЕНИЯ GCP ПРОЕКТ           |
+<span class="hljs-section">|     Apache Iceberg метаданни (metadata.json) + Parquet файлове       |
++----------------------------------------------------------------------+</span></code></pre><h2>Конфигуриране на Unity Catalog и клъстер в Dataproc</h2>
+<p>За да се осъществи външен достъп до примерната управлявана таблица <code>uc_iceberg_demo.sales.orders</code>, администраторът на метастора или собственикът на таблицата трябва да изпълни три еднократни стъпки в Unity Catalog [1]:</p>
+<ul>
+<li>Активиране на външния достъп до данни (External data access) в настройките на метастора.</li>
+<li>Избор на идентичност и създаване на токен за удостоверяване. В ръководството за бързо тестване се използва персонален токен за достъп (PAT), но авторите изрично подчертават, че за продуктивни и планирани натоварвания трябва да се използва сервизен принципал (service principal) с <a href="/pages/oauth.html">OAuth</a> клиентски удостоверения (<code>rest.auth.type=oauth2</code>, <code>oauth2-server-uri</code> и <code>scope=all-apis</code>).</li>
+<li>Предоставяне на привилегията <code>EXTERNAL USE SCHEMA</code>, която разрешава на Unity Catalog да издава временни GCS ключове към външни двигатели. Ако клъстерът в Dataproc ще записва данни или ще създава нови таблици, към схемата трябва да се добавят и правата <code>MODIFY</code> и <code>CREATE TABLE</code>.</li>
+</ul>
+<p>От страната на Google Cloud е достатъчен едновозлов клъстер с образ Dataproc 2.3, който към ноември 2026 г. идва с Apache Spark 3.5 върху <a href="/pages/scala.html">Scala</a> 2.12 [1]. Тъй като клъстерът се стартира без публичен IP адрес, мрежовата среда изисква изходен маршрут (например през Cloud NAT) за изтегляне на пакети от <a href="/pages/maven-central.html">Maven Central</a> и връзка с адреса на Databricks работното пространство, както и едночасов таймер за автоматично изключване при неактивност.</p>
+<h2>Свързване на Spark чрез стандартния Iceberg REST API</h2>
+<p>Конфигурацията на Spark използва единствено стандартни свойства на Apache Iceberg и два официални артефакта от Maven Central (версия <code>1.10.0</code> към момента на публикуване на ръководството): <code>iceberg-spark-runtime-3.5_2.12</code> и <code>iceberg-gcp-bundle</code> [1]. Двата пакета трябва да съвпадат по версия на Iceberg, а runtime библиотеката трябва точно да отговаря на версиите на Spark и Scala в образа на Dataproc.</p>
+<p>Практическият опит показва важен детайл около <code>iceberg-gcp-bundle</code>: този пакет доставя класа <code>GCSFileIO</code>. При липсата му Spark успява да се свърже с каталога през REST интерфейса, но се проваля при опит да отвори самите файлове в GCS с грешка за липсващ клас (<code>ClassNotFoundException</code>), която често бива погрешно диагностицирана като проблем с мрежовата свързаност или правата за достъп [1].</p>
+<p>При правилно конфигуриран псевдоним на каталога (например <code>uc</code>, насочен към <code>warehouse=uc_iceberg_demo</code>), Spark в Dataproc чете директно <code>uc.sales.orders</code>, а може и да създава и попълва нови таблици като <code>uc.sales.my_orders</code>. Тъй като трансакцията минава през REST каталога, указателят на Unity Catalog към актуалния <code>metadata.json</code> се премества веднага. Новата таблица се появява незабавно в Catalog Explorer, достъпна е за заявки през Databricks SQL Warehouse и наследява автоматично всички правила за сигурност, одит и проследяване на произхода (lineage), без да бъде маркирана като „външна“ [1].</p>
+<p>При този режим на работа обаче съществуват две ограничения за външните двигатели към края на 2026 г.: те не могат да изпълняват операции по поддръжка на таблицата като изчистване на стари снимки (snapshot expiry) или премахване на осиротели файлове (orphan file removal), а при таблици от поколение Iceberg v3 промените на ниво ред от външни клиенти трябва да използват copy-on-write или deletion vectors [1].</p>
+<h2>Регистрация в Hive метастор: преносимост и рискът от „split-brain“</h2>
+<p>За да докажат, че данните в GCS нямат технологична зависимост от услугите на Databricks, авторите демонстрират втори път — регистриране на същата таблица в стандартния Hive метастор на Dataproc [1]. Чрез единична заявка с <a href="/pages/curl.html">cURL</a> към REST крайната точка <code>loadTable</code> (или чрез преглед на директорията <code>metadata</code> в GCS) се извлича стойността на <code>metadata-location</code> в отговора в <a href="/pages/json.html">JSON</a> формат, след което в Spark се извиква стандартната процедура <code>register_table</code> на Apache Iceberg [4].</p>
+<p>Тъй като тук не се използва Unity Catalog като посредник, няма автоматично издаване на временни ключове — сервизният акаунт на Dataproc трябва сам да притежава права за четене върху GCS коша [1]. Веднъж регистрирана, таблицата връща идентичен брой редове пред каталог, който няма никаква представа за съществуването на Databricks.</p>
+<p>Тази демонстрация обаче носи съществени архитектурни рискове при неправилна употреба:</p>
+<ul>
+<li><strong>Неизбежно остаряване на данните:</strong> Регистрацията в Hive сочи към статичен файл <code>metadata.json</code>. Всяка операция за запис или поддръжка в Databricks (<code>INSERT</code>, <code>MERGE</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>OPTIMIZE</code>) създава нов файл с метаданни и мести указателя само в Unity Catalog. Hive каталогът продължава да чете старата версия, докато администраторът не извлече новата локация, не изпълни <code>DROP TABLE</code> в Hive <strong>без клаузата <code>PURGE</code></strong> и не регистрира таблицата наново. Използването на <code>PURGE</code> би изтрило самите Parquet файлове в GCS, принадлежащи на активната таблица в Databricks.</li>
+<li><strong>Разцепване на състоянието (Split-brain):</strong> Ако клиент запише нови редове директно през регистрираната в Hive таблица, операцията ще успее локално — Hive ще генерира нов <code>metadata.json</code> и ще актуализира своя указател, но Unity Catalog ще остане сляп за тази промяна. Така двата каталога започват да поддържат разминаващи се истории върху едно и също хранилище — класически сценарий на разцепване на състоянието, пред който официалната документация на <code>register_table</code> изрично предупреждава [4, 5].</li>
+</ul>
+<p>За реално прехвърляне на собствеността на таблица между каталози без риск от загуба на данни или повреда, правилният модел е последователността <code>UNREGISTER -&gt; REGISTER</code>, при която в даден момент винаги съществува само един каталог собственик (функционалността <code>UNREGISTER</code> в Unity Catalog е в статус Private Preview към ноември 2026 г.) [1, 5].</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ДОСТЪП ДО UNITY CATALOG ICEBERG В GCP DATAPROC                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">ICEBERG REST API (UNITY CATALOG) </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">HIVE РЕГИСТРАЦИЯ (REGISTER_TABLE) </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Споделен каталог: винаги        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Демонстрация на преносимост на   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   актуални четения                <span class="ai-frame">│</span>   файловете                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Безопасен запис: видим веднага  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Снимка към конкретен             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   в Databricks                    <span class="ai-frame">│</span>   metadata.json (остарява)         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Динамични GCS ключове (EXTERNAL <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Записът води до разминаване      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   USE SCHEMA)                     <span class="ai-frame">│</span>   (split-brain)                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Непрекъснат контрол на достъпа  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изисква преки GCS права и ръчно  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   при всяка заявка                <span class="ai-frame">│</span>   опресняване                      <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Използвайте REST API за всяка продуктивна работа и запис;      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">Hive регистрацията е само за краткотраен преглед за четене.         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на двата механизма за достъп до управлявани Iceberg таблици от външни Spark клъстери в GCP.</small></p>
+<h2>Системни и пазарни последици за отворената lakehouse архитектура</h2>
+<p>Възможността стандартен клъстер с отворен код в Google Cloud Dataproc да обработва директно таблици на Unity Catalog без нито един ред проприетарен клиентски код бележи важна промяна в конкурентната динамика на облачните платформи за данни и изкуствен интелект. Докато през последното десетилетие форматите за съхранение на данни (Parquet и ORC) се превърнаха в стандартна стока, истинското обвързване на клиентите се измести към слоя на табличните метаданни и управлението на достъпа. Стандартизирането около отворената REST спецификация на Apache Iceberg премества границата на конкуренцията още по-високо.</p>
+<p>От икономическа гледна точка това премахва един от основните скрити разходи в хибридните и мултиоблачните архитектури — дублирането на данни и поддръжката на ETL конвейери за синхронизация между различни изчислителни двигатели. Организациите, чиито данни се намират в Google Cloud Storage, вече могат да запазят единно физическо копие на данните и единна точка за одит и права в Unity Catalog, докато избират най-рентабилния или специализиран изчислителен двигател за конкретната задача — било то Databricks за трениране на модели, отворен Spark в Dataproc за пакетна обработка или Trino за интерактивни заявки.</p>
+<p>В същото време практическата граница, очертана от проблема със split-brain при двойна регистрация в Hive, подчертава ключов архитектурен урок за корпоративните екипи: отвореният файлов формат сам по себе си не е достатъчен за безопасна многомоторна работа. Истинската оперативна съвместимост изисква единен трансакционен контролен слой — роля, която все по-отчетливо се поема от протокола Iceberg REST Catalog и механизмите за динамично издаване на права. За доставчиците на облачни платформи това означава, че стойността на каталога за управление на данни вече не се измерва с това доколко трудно е клиентът да напусне платформата, а с това колко безпроблемно външни двигатели могат да работят с единния източник на истина.</p>
+<h2>Източници</h2>
+<ol>
+<li>Harika Mariyala, Saurav Bhowmick, <em>How to read Unity Catalog Iceberg tables on GCP</em>, Databricks Blog, 4 декември 2026 г. — <a href="https://www.databricks.com/blog/how-read-unity-catalog-iceberg-tables-gcp">databricks.com</a></li>
+<li>Harika Mariyala, <em>unity-catalog-iceberg-dataproc (Companion GitHub Repository)</em> — <a href="https://github.com/harika-mariyala_data/unity-catalog-iceberg-dataproc">github.com</a></li>
+<li>Apache Iceberg, <em>Iceberg REST Catalog OpenAPI Specification</em> — <a href="https://github.com/apache/iceberg/blob/main/open-api/rest-catalog-open-api.yaml">github.com</a></li>
+<li>Apache Iceberg Documentation, <em>Spark Procedures: register_table</em> — <a href="https://iceberg.apache.org/docs/latest/spark-procedures/#register_table">iceberg.apache.org</a></li>
+<li>Databricks Blog, <em>Unlocking Data Portability: Preventing Catalog Lock-in with REGISTER and UNREGISTER APIs</em> — <a href="https://www.databricks.com/blog/unlocking-data-portability-preventing-catalog-lock-register-and-unregister-apis">databricks.com</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li><li><a href="/pages/unity-catalog.html">Unity Catalog</a><p>Unity Catalog е решение на Databricks за управление на данните и изкуствения интелект в Lakehouse платформата.</p></li><li><a href="/pages/apache-iceberg.html">Apache Iceberg</a><p>Apache Iceberg е високопроизводителен формат на таблици с отворен код, предназначен за масивни аналитични масиви от данни.</p></li><li><a href="/pages/apache-spark.html">Apache Spark</a><p>Apache Spark е софтуерна рамка с отворен код за разпределена линейна обработка на големи масиви от данни (Big Data).</p></li><li><a href="/pages/parquet.html">Apache Parquet</a><p>Apache Parquet е свободен колонен формат за съхранение на данни, оптимизиран за висока компресия, паралелна обработка и ефективно изпълнение на компле...</p></li><li><a href="/pages/google-cloud.html">Google Cloud</a><p>Google Cloud (известна още като Google Cloud Platform или GCP) е пакет от облачни услуги, предлагани от Google, които се изпълняват на същата инфрастр...</p></li><li><a href="/pages/google-cloud-dataproc.html">Google Cloud Dataproc</a><p>Управлявана облачна услуга в Google Cloud за стартиране на клъстери с Apache Spark, Apache Hadoop и сродни инструменти с отворен код за обработка на г...</p></li><li><a href="/pages/google-cloud-storage.html">Google Cloud Storage (GCS)</a><p>Обектно хранилище в платформата Google Cloud за съхранение на неструктурирани и аналитични данни, включително отворени таблични формати като Apache Ic...</p></li><li><a href="/pages/apache-hive.html">Apache Hive</a><p>Система за съхранение и управление на метаданни върху разпределени файлови системи, чийто метастор служи като стандартен каталог за таблици в екосисте...</p></li><li><a href="/pages/trino.html">Trino</a><p>Разпределен SQL двигател с отворен код за интерактивен анализ на големи обеми данни върху различни източници и отворени таблични формати като Apache I...</p></li><li><a href="/pages/apache-flink.html">Apache Flink</a><p>Apache Flink е разпределена система с отворен код за високопроизводителна обработка на потоци от данни (stream processing) и пакетни масиви (batch pro...</p></li><li><a href="/pages/snowflake.html">Snowflake</a><p>Snowflake е облачна платформа за съхранение и анализ на данни (Data Cloud), базирана на модела Software-as-a-Service (SaaS).</p></li><li><a href="/pages/scala.html">Scala</a><p>Scala е компилируем многопарадигмен език за програмиране от високо ниво, който съчетава функции на обектно-ориентираното и функционалното програмиране...</p></li><li><a href="/pages/maven-central.html">Maven Central</a><p>Maven Central е най-мащабният и значим публичен регистър за софтуерни компоненти, написани на езика Java и други JVM базирани езици.</p></li><li><a href="/pages/oauth.html">OAuth</a><p>OAuth (Open Authorization) е отворен стандарт за делегирана оторизация, който позволява на потребителите да предоставят на уебсайтове или приложения д...</p></li><li><a href="/pages/governance.html">Управление и контрол (Governance)</a><p>Управление и контрол (Governance) в контекста на информационните технологии и изкуствения интелект се отнася до набора от политики, процеси и стандарт...</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/curl.html">cURL</a><p>cURL (Client URL) е софтуерен инструмент с команден ред и библиотека за прехвърляне на данни с URL синтаксис.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/json.html">JSON</a><p>JavaScript Object Notation (JSON) е лек формат за обмен на данни, който е лесен за четене и писане от хора и лесен за парсване и генериране от машини.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
