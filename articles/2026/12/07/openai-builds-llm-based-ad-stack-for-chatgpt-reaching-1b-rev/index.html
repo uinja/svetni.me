@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ (Editorial Source)
+OpenAI разкри техническата архитектура на своята платформа за разговорна реклама — ChatGPT Ads, която достигна годишен приходен темп (annualized revenue run rate) о..."><title>OpenAI изгради рекламен стек с LLM за ChatGPT и достигна $1 млрд. годишен приходен темп - Светни.ме</title><meta property="og:title" content="OpenAI изгради рекламен стек с LLM за ChatGPT и достигна $1 млрд. годишен приходен темп - Светни.ме"><meta property="og:description" content="Снимка: InfoQ (Editorial Source)
+OpenAI разкри техническата архитектура на своята платформа за разговорна реклама — ChatGPT Ads, която достигна годишен приходен темп (annualized revenue run rate) о..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/07/openai-builds-llm-based-ad-stack-for-chatgpt-reaching-1b-rev/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/07/openai-builds-llm-based-ad-stack-for-chatgpt-reaching-1b-rev/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>OpenAI изгради рекламен стек с LLM за ChatGPT и достигна $1 млрд. годишен приходен темп</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->7 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/07/openai-builds-llm-based-ad-stack-for-chatgpt-reaching-1b-rev/hero.png" alt=""><br><small>Снимка: InfoQ (Editorial Source)</small></p>
+<p><a href="/pages/openai.html">OpenAI</a> разкри техническата архитектура на своята платформа за разговорна реклама — ChatGPT Ads, която достигна годишен приходен темп (annualized revenue run rate) от 1 млрд. долара за по-малко от 200 дни след пускането си, съобщава <a href="/pages/infoq.html">InfoQ</a> [1], позовавайки се на официалния инженерен обзор на компанията [2]. По данни на OpenAI над 100 000 рекламодатели вече са провели кампании в средата на <a href="/pages/chatgpt.html">ChatGPT</a>, превръщайки <a href="/pages/advertising.html">дигиталната реклама в генеративния ИИ</a> в един от най-бързо мащабираните рекламни канали в индустрията.</p>
+<p>В основата на системата стои специално дообучен (post-trained) <a href="/pages/llm.html">голям езиков модел (LLM)</a>, който действа като интелигентен оркестратор. Вместо да разчита на статично съвпадение по ключови думи, рекламният стек интерпретира намеренията на потребителя в рамките на многоходови диалози, като същевременно остава архитектурно изолиран от основния генератор на отговори на ChatGPT [1, 2].</p>
+<h2>Архитектура на рекламния стек: сесиен LLM оркестратор и ANN търсене</h2>
+<p>За разлика от класическите рекламни мрежи при търсачките, които оценяват единична заявка без памет за предходни стъпки, системата на OpenAI поддържа <strong>сесии с информация за състоянието (stateful advertising sessions)</strong> [1]. С развитието на разговора през множество реплики и отделни диалози стекът запазва и актуализира контекстното разбиране за текущото намерение на потребителя.</p>
+<pre><code class="hljs language-plaintext">Потребителска заявка в ChatGPT
+       |<span class="hljs-string">
+       +----------------------------------------+
+       </span>|<span class="hljs-string"> (Път 1: Основен отговор — без зависимост)
+       v                                        </span>|<span class="hljs-string"> (Път 2: Асинхронен
+[Генератор на отговора]                         </span>|<span class="hljs-string">  рекламен стек)
+       </span>|<span class="hljs-string">                                        v
+       </span>|<span class="hljs-string">                             [LLM оркестратор (сесиен)]
+       </span>|<span class="hljs-string">                                        </span>|<span class="hljs-string">  Обобщение -&gt; Ембединги
+       </span>|<span class="hljs-string">                                        v
+       </span>|<span class="hljs-string">                             [ANN търсене (множество индекси)]
+       </span>|<span class="hljs-string">                                        </span>|
+       |<span class="hljs-string">                                        v
+       </span>|<span class="hljs-string">                             [Филтри и семантично оценяване]
+       </span>|<span class="hljs-string">                                        </span>|
+       |<span class="hljs-string">                                        v
+       </span>|<span class="hljs-string">                             [Отделна услуга за търг (Auction)]
+       </span>|<span class="hljs-string">                                        </span>|
+       v                                        v
+[Прозорец за доставка] <span class="hljs-variable">&lt;--- (Ако закъснее -&gt;</span> отхвърляне / без реклама)</code></pre><p>Работният процес по <a href="/pages/orchestration.html">оркестрация</a> и подбор на реклами преминава през няколко ясно обособени етапа [1]:</p>
+<ol>
+<li><strong>Контекстно обобщение и семантично извличане:</strong> LLM оркестраторът синтезира текущия диалогов контекст в заявки за извличане (retrieval queries) и ги преобразува в семантични векторни представяния (embeddings).</li>
+<li><strong>Търсене на приближени най-близки съседи (ANN):</strong> Чрез approximate nearest neighbor (ANN) търсене в множество индекси системата идентифицира първоначален набор от кандидат-реклами.</li>
+<li><strong>Филтриране за допустимост и оценяване:</strong> Оркестраторът координира проверки за таргетиране, ограничения на политиките (policy restrictions), бюджети, темп на изразходване (pacing) и наличност на кампаниите. Отделни модели за оценяване изчисляват семантичната релевантност и очакваната ангажираност.</li>
+<li><strong>Независима услуга за търг:</strong> Специализирана <a href="/pages/infrastructure.html">технологична инфраструктура</a> за търгове управлява праговете за допускане (admission thresholds), наддаването, коригираното спрямо качеството класиране, ценообразуването и финалния избор на реклама [1].</li>
+</ol>
+<h2>Изолация на услугите и предизвикателството на абстенцията</h2>
+<p>Ключов инженерен принцип в дизайна на OpenAI е строгата сервизна граница между рекламния стек и генерирането на отговори. Двата потока използват напълно отделни услуги, модели и кодови бази, като основният път за генериране на отговор няма никаква зависимост от рекламната инфраструктура [1].</p>
+<p>Ако рекламната услуга е временно недостъпна или превиши времевия бюджет, ChatGPT продължава да генерира и доставя отговора си без забавяне. Всяка реклама, която пропусне прозореца за доставка заедно с отговора, се отхвърля директно, а от OpenAI подчертават, че връщането на <strong>нулева реклама</strong> се разглежда като напълно успешен системен резултат [1, 2].</p>
+<p>Техническият преглед на OpenAI обаче не уточнява дали системата измерва отделно качеството на решенията да <em>не</em> показва реклама (т.нар. абстенция). Бийки Дас (Beeky Das), свързан с KeyIO AI, акцентира в професионалната мрежа LinkedIn върху риска от изместване на стимулите при липса на подобна метрика [1, 3]:</p>
+<blockquote>
+<p>„Качеството на абстенцията трябва да се измерва отделно от качеството на класирането, така че натискът за запълване на рекламни слотове да не може тихо да ерозира това поведение.“ [1, 3]</p>
+</blockquote>
+<p>Използването на диалогов контекст за таргетиране повдига и съществени въпроси около <a href="/pages/privacy.html">поверителността</a> и етичните граници на разговорната реклама. Мишел Епщайн (Michelle Epstein), вицепрезидент по филантропия в Individual Giving, отбелязва потенциална полза за <a href="/pages/philanthropy.html">корпоративната филантропия</a> и нестопанския сектор — ИИ би могъл да свързва потребители с каузи, преди те самите да са осъзнали желанието си за дарение [1, 4]. Същевременно тя предупреждава за рисковете при чувствителни разговори:</p>
+<blockquote>
+<p>„Само защото един разговор разкрива възможност за реклама, не означава, че е уместно да се рекламира.“ [1, 4]</p>
+</blockquote>
+<h2>Оценка чрез модели, човешки вкус и разработка с OpenAI Codex</h2>
+<p>За непрекъснатото усъвършенстване на рекламния стек OpenAI комбинира автоматизирана <a href="/pages/evaluation.html">оценка на модели</a> (model-based evaluations) и директна човешка обратна връзка [1]. По-способни и ресурсоемки модели оценяват крайните рекламни резултати, а тези оценки служат за подобряване на по-малките и по-бързи модели, отговарящи за оркестрацията и семантичното извличане в реално време.</p>
+<p>Обратната връзка в производствена среда включва потребителски кликове, скриване на реклами (ad hides), анкети и сигнали от самите рекламодатели. Инженерите на OpenAI Датта и Гопалратнам обобщават ролята на човешката преценка с формулировката, че макар моделите да могат да разбират потребителското намерение, „хората оформят вкуса“ [1].</p>
+<p>В процеса на изграждане екипът е използвал активно и <a href="/pages/openai-codex.html">OpenAI Codex</a>, съчетан с <a href="/pages/guardrails.html">предпазни бариери за ИИ</a> при генерирането на код и плъгини за инфраструктурата за данни, което е ускорило разследването на проблеми, внедряването на нови компоненти и системните оптимизации [1].</p>
+<h2>Системни и макроикономически последици: новата архитектура на разговорната реклама</h2>
+<p>Постигането на годишен приходен темп от 1 млрд. долара за по-малко от 200 дни и привличането на над 100 000 рекламодатели бележи структурен поврат в икономиката на интернет — прехода от <strong>реклама върху търсене по ключови думи</strong> към <strong>реклама върху контекстни разсъждения (reasoning-driven advertising)</strong>. На системно и макроикономическо равнище архитектурата на ChatGPT Ads очертава четири дългосрочни тенденции.</p>
+<h3>1. От обърнати индекси към семантична оркестрация с памет</h3>
+<p>Традиционната дигитална реклама в търсачките разчита на детерминистични обърнати индекси и мигновени аукциони върху изолирани низове от 2–5 думи. Разговорният интерфейс променя коренно сигнала за намерение: потребителите не формулират кратки заявки за покупка, а излагат сложни, многостепенни проблеми в рамките на десетки реплики. Сесийният LLM оркестратор решава този проблем чрез непрекъсната компресия на диалога във векторни заявки, но това превръща рекламния сървър в пълноценна система за инференция. За разлика от статичния уеб индекс, тук всяка импресия изисква GPU изчисления за обобщаване, векторно търсене и семантично оценяване преди изобщо да се стигне до търга.</p>
+<h3>2. Икономика на латентността и дестилация на оценъчните модели</h3>
+<p>Използването на по-мощни модели за офлайн оценка и обучение на по-малки оркестрационни модели е директно следствие от маржовата аритметика. За да остане рекламата печеливша при цена на хиляда импресии (CPM) или цена на действие (CPA), маргиналните изчислителни разходи за подбор на реклама трябва да бъдат с порядъци по-ниски от тези за генериране на самия LLM отговор. Това налага строга двуслойна йерархия: евтини, специализирани модели с ниска латентност в горещия път на заявките (hot path) и скъпи модели-оценители в асинхронния цикъл за контрол на качеството.</p>
+<h3>3. Изолацията като застраховка за доверието — и рискът от „тиха ерозия“</h3>
+<p>Решението на OpenAI да отдели физически кода, моделите и услугите за реклама от генератора на отговори представлява фундаментална архитектурна гаранция срещу замърсяване на самия отговор (in-text ad injection). Когато отговорът се генерира независимо и рекламата просто се „откача“, ако закъснее, платформата предпазва основния продукт от деградация на латентността и от конфликт на интереси в текста на модела. Въпреки това, както правилно отбелязва Бийки Дас, физическата изолация на отговора не гарантира сама по себе си дисциплина при показването на рекламния слот около него. Без отделно оптимизирана метрика за качество на абстенцията, натискът за максимизиране на приходите естествено ще измества праговете на търга надолу, увеличавайки честотата на слабо релевантни реклами в чувствителни диалози.</p>
+<h3>4. Преразпределение на рекламните бюджети и регулаторно напрежение</h3>
+<p>Бързото навлизане на над 100 000 рекламодатели показва, че марките и агенциите активно търсят достъп до „високоинтенционния“ етап на обмисляне — момента преди потребителят да знае точно какъв продукт или услуга ще търси в класическа търсачка. В дългосрочен план това създава пряк конкурентен натиск върху традиционните рекламни дуополи в търсенето и социалните мрежи. Същевременно поддържането на stateful рекламни сесии в разговори, в които потребителите споделят лични, здравни, финансови или професионални детайли, поставя платформите за генеративен ИИ под засилен регулаторен фокус по линия на защитата на данните (като GDPR и регулациите за таргетиране). Дали разговорната реклама ще запази доверието на потребителите при мащаб от милиарди долари, ще зависи именно от това доколко стриктните граници за абстенция и допустимост ще устоят на търговския натиск.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">CHATGPT ADS: АРХИТЕКТУРА И МАЩАБ                                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">       $1 млрд.        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">       &lt; 200 дни       </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        100 000+        </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Годишен приходен темп</span> <span class="ai-frame">│</span> <span class="ai-subtitle">Достигане на $1B run </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   Рекламодатели на   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        rate         </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     платформата      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> LLM оркестратор + семантично ANN търсене по контекст                <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Отделна услуга за търг и ценообразуване                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Пълна изолация от генератора на отговори без забавяне               <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови показатели и архитектурни принципи на ChatGPT Ads (по данни на OpenAI и InfoQ).</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/openai-chatgpt-llm-ad-stack/">InfoQ — OpenAI Builds LLM-Based Ad Stack for ChatGPT, Reaching $1B Revenue Run Rate (Leela Kumili)</a></li>
+<li><a href="https://openai.com/index/building-chatgpt-ad-stack/">OpenAI — Building ChatGPT&#39;s Ad Stack</a></li>
+<li><a href="https://lnkd.in/p/gvkxj6ij">Beeky Das (KeyIO AI) — Коментар относно оценката на абстенцията в LinkedIn</a></li>
+<li><a href="https://lnkd.in/p/gR7Bg6hn">Michelle Epstein (Individual Giving) — Коментар за контекстната реклама и чувствителните данни в LinkedIn</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/chatgpt.html">ChatGPT</a><p>ChatGPT е популярен интерфейс за чат с изкуствен интелект, разработен от компанията OpenAI.</p></li><li><a href="/pages/advertising.html">Дигитална реклама в генеративен AI</a><p>Дигиталната реклама в генеративните платформи представлява нов формат на онлайн маркетинг, при който промоционални съобщения, продуктови карусели и сп...</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/orchestration.html">Оркестрация на агенти</a><p>Оркестрацията на агенти обхваща архитектурните шаблони и среди за координиране на десетки или стотици автономни специализирани агенти.</p></li><li><a href="/pages/evaluation.html">Оценка на модели (Model Evaluation)</a><p>Оценката на модели (Model Evaluation) е методология за количествено и качествено измерване на точността, безопасността, устойчивостта на атаки и функц...</p></li><li><a href="/pages/openai-codex.html">OpenAI Codex</a><p>OpenAI Codex е базиран на архитектурата Transformer модел, обучен върху милиарди редове публичен и лицензиран програмен код, послужил за основа на Git...</p></li><li><a href="/pages/guardrails.html">Предпазни бариери за ИИ (AI Guardrails)</a><p>Предпазните бариери за ИИ (AI Guardrails) представляват програмируеми филтри, валидатори и правила за сигурност, които контролират входовете (prompts)...</p></li><li><a href="/pages/privacy.html">Поверителност (Privacy)</a><p>Поверителността (privacy) е фундаменталното право на индивида да контролира достъпа до своята лична информация и да бъде защитен от неоправдано наблюд...</p></li><li><a href="/pages/infrastructure.html">Технологична инфраструктура (Infrastructure)</a><p>Технологична инфраструктура (Infrastructure)
+Технологичната инфраструктура (Infrastructure) обхваща физическите, хардуерните и софтуерните ресурси, не...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/philanthropy.html">Корпоративна филантропия в AI индустрията</a><p>Корпоративната филантропия в сектора на изкуствения интелект представлява насочване на капитал, дарения на акции и грантове от технологични компании и...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

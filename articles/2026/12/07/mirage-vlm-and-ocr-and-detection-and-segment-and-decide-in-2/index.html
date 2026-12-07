@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Burkhard Mücke (CC BY 4.0) – Macro and wide lens für smartphone 1.jpg
+На 6 ноември 2026 г. екипът на Cactus Compute представи Mirage — свръхкомпактен визуално-езиков мод..."><title>Mirage на Cactus Compute: VLM, OCR, детекция, сегментация и решения в 22 MB - Светни.ме</title><meta property="og:title" content="Mirage на Cactus Compute: VLM, OCR, детекция, сегментация и решения в 22 MB - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Burkhard Mücke (CC BY 4.0) – Macro and wide lens für smartphone 1.jpg
+На 6 ноември 2026 г. екипът на Cactus Compute представи Mirage — свръхкомпактен визуално-езиков мод..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/07/mirage-vlm-and-ocr-and-detection-and-segment-and-decide-in-2/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/07/mirage-vlm-and-ocr-and-detection-and-segment-and-decide-in-2/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Mirage на Cactus Compute: VLM, OCR, детекция, сегментация и решения в 22 MB</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->7 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/07/mirage-vlm-and-ocr-and-detection-and-segment-and-decide-in-2/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Burkhard Mücke (CC BY 4.0) – Macro and wide lens für smartphone 1.jpg</small></p>
+<p>На 6 ноември 2026 г. екипът на <a href="/pages/cactus-compute.html">Cactus Compute</a> представи <a href="/pages/mirage.html">Mirage</a> — свръхкомпактен <a href="/pages/vision-language-models.html">визуално-езиков модел (VLM)</a> за смартфони, <a href="/pages/wearables.html">носима електроника</a>, роботи и други потребителски устройства [1]. При едва 51,3 милиона параметъра и размер от около 22 MB (21,6 MB файл при смесено 2-битово <a href="/pages/quantization.html">квантуване</a>) моделът обединява пет традиционно разделени задачи на <a href="/pages/computer-vision.html">компютърното зрение</a> в единично преминаване: описание на сцената, детекция на обекти с отворен речник, генериране на маски за сегментация, <a href="/pages/ocr.html">оптично разпознаване на символи (OCR)</a> и структурирано вземане на решения [1]. Според официалните измервания на авторите цялостната <a href="/pages/inference.html">инференция</a> от край до край отнема 74 милисекунди върху <a href="/pages/npu.html">невронен процесор (NPU)</a> на смартфон <a href="/pages/samsung.html">Samsung</a> Galaxy S26 и 107 милисекунди върху неговия <a href="/pages/cpu.html">процесор (CPU)</a> [1].</p>
+<h2>Един пас вместо каскада от отделни модели</h2>
+<p>Класическите системи за <a href="/pages/edge-ai.html">периферен ИИ (Edge AI)</a> обикновено разчитат на поредица от независими невронни мрежи — детектор на рамки, отделен модел за сегментация, специализиран OCR механизъм и евентуално лек VLM за общо описание [1]. Това увеличава разхода на памет, усложнява синхронизацията на координатите и натрупва латентност. Mirage подхожда различно, като връща единен структуриран запис в <a href="/pages/json.html">JSON</a>, в който всички визуални елементи са взаимно реферирани [1]:</p>
+<ul>
+<li><strong>Описание на сцената:</strong> тип на пространството, осветление, повърхности и фон на седем поддържани езика — английски, немски, френски, испански, италиански, нидерландски и полски (българският език не е сред поддържаните за текстово описание) [1].</li>
+<li><strong>Обекти, атрибути и онтология:</strong> имена на обекти, координатни рамки в относителна скала от 0 до 1000 и свойства като цвят, форма или материал [1]. Тъй като имената се генерират от езиковия декодер, детекторът не е ограничен до фиксиран списък от класове, а общото поле <code>id</code> групира множество екземпляри от една и съща същност (например две дървета споделят общ идентификатор) [1].</li>
+<li><strong>Сегментационни маски:</strong> пикселни контури (полигони), отделни фрагменти или битови маски за всеки описан обект [1].</li>
+<li><strong>Вграден OCR четец:</strong> откриване на текстови области с оценка за увереност и последващо четене на изрезките. Четецът поддържа <strong>само латинска писменост</strong> с общо 306 символа: 95 печатаеми ASCII знака (включително интервал), знаците от <code>À</code> до <code>ÿ</code> без <code>×</code> и <code>÷</code>, всички 128 символа от блока Latin Extended-A (<code>U+0100</code>–<code>U+017F</code>) и 21 типографски символа [1].</li>
+<li><strong>Релации, събития и структурирани решения:</strong> моделът изгражда мини граф на сцената (например кой знак към кой стълб е закрепен) и чрез метода <code>extract</code> оценява вероятности за предварително зададен списък от етикети, изброявания в диапазон или кратки текстови полета [1]. В отговора се включва и кратка следа <code>reasoning</code>, улесняваща инспекцията на потенциално погрешни допускания [1].</li>
+</ul>
+<h2>Архитектура: HConvGLU, Simple Attention и смесено квантуване</h2>
+<p>Високата плътност на функциите при едва 51,3 млн. параметъра се постига чрез тясно специализирана архитектура на енкодера и декодера, проектирана от същия екип зад моделите Needle и Whistle [1]:</p>
+<pre><code class="hljs language-text">+-----------------------------------------------------------------------+
+|  Входно изображение (RGB)                                             |
++-----------------------------------+-----------------------------------+
+                                    |
+          +-------------------------+-------------------------+
+          v                                                   v
++-------------------+                               +-------------------+
+| По-фини стъблени  |                               | Визуален енкодер  |
+| характеристики    |                               | 256 клетки, GQA   |
+| (Stem features)   |                               | HConvGLU (512x65) |
++---------+---------+                               | 4 регистър токена |
+          |                                         +---------+---------+
+          v                                                   |
++-------------------+      +----------------------------+     |
+| Детекционна и     |&lt;-----| Кеширана памет + 8-слоен   |&lt;----+
+| маск глава + OCR  |      | Simple Attention декодер   |
+|                   |      | Hadamard MLP + 4 mHC ленти |
++---------+---------+      +--------------+-------------+
+          |                               |
+          +---------------+---------------+
+                          v
++-----------------------------------------------------------------------+
+|  Синтезиращ двигател (cactus): JSON граф + маски + OCR + решения      |
++-----------------------------------------------------------------------+</code></pre><p>Във визуалния енкодер входът се свежда до 256 образни клетки [1]. За да се ограничи броят на параметрите при смесването на каналите, моделът използва блокове <strong>HConvGLU</strong>: фиксирани преобразувания на Уолш–Адамар (Walsh–Hadamard) обграждат три обучаеми лентови конволюции с по 65 канала и гейт механизъм [1]. Всяка конволюция съхранява матрица с размер 512 × 65 <a href="/pages/weights.html">тегла</a> — приблизително 8 пъти по-малко спрямо пълна матрица 512 × 512 — докато трансформациите осигуряват взаимодействие между всички канали [1]. Енкодерът комбинира групово <a href="/pages/attention.html">внимание</a> (GQA), 4 регистър <a href="/pages/tokens.html">токена</a> като временна работна памет, гейтирана памет между нивата (gated level memory) и Global Response Normalisation. По-фините начални характеристики (stem features) захранват директно главите за детекция и маски, което запазва пространствената детайлност без да натоварва целия енкодер при висока резолюция [1].</p>
+<p>Декодерът се състои от 8 слоя от фамилията Simple Attention, оборудвани с Hadamard MLP слоеве, engram търсения и четири остатъчни mHC ленти [1]. Вместо езиковият модел да генерира дълги списъци от координатни числа, декодерът записва кратки препратки към вече откритите рамки, а самият двигател сглобява крайния JSON от описанията, маските и OCR изхода [1]. При квантуването за файла от 21,6 MB повечето матрици се свеждат до 2 бита, таблиците за вграждане на токени (embeddings) и mHC рутирането остават на 4 бита, а HConvGLU лентите и спомагателните плаващи тензори се запазват в 16-битова плаваща запетая [1].</p>
+<h2>Интерфейс за разработчици и експеримент с Qwen3-0.6B</h2>
+<p>Разработчиците могат да стартират модела локално в браузър, през нативна C/C++ библиотека (<code>cactus_load</code> и <code>cactus_describe</code> върху файла <code>mirage.cact</code>) или чрез <a href="/pages/python.html">Python</a> пакета <code>cactus-compute</code> (<code>cactus.Mirage()</code>) [1]. Двигателят позволява съвместно зареждане на Needle, Whistle и Mirage в един и същи процес с отделни тегла, а заявките позволяват филтриране по секции (<code>sections</code>), полета (<code>fields</code>), прагове за увереност (<code>conf</code>, <code>text_conf</code>) и формат на маските [1]. Теглата са публикувани в <a href="/pages/hugging-face.html">Hugging Face</a>, а изходният код на двигателя — в <a href="/pages/github.html">GitHub</a> [1].</p>
+<p>Авторите проверяват и хипотезата доколко Mirage може да служи като чисто текстови „очи“ за отделен <a href="/pages/llm.html">голям езиков модел (LLM)</a>, който никога не вижда самите пиксели [1]. В експеримент върху 256 валидационни въпроса от 128 изображения в бенчмарка VQAv2 структурираният запис от Mirage се подава към <a href="/pages/qwen3.html">Qwen3</a>-0.6B [1]:</p>
+<ul>
+<li>С пълния запис и следата <code>reasoning</code> системата постига <strong>31,3 от 100</strong> точки по консенсусната метрика на VQA [1].</li>
+<li>При подаване на запис от друго, несвързано изображение резултатът пада до <strong>22,2 точки</strong> [1].</li>
+<li>При <strong>премахване</strong> на следата <code>reasoning</code> резултатът се повишава до <strong>33,1 точки</strong>, което показва, че в този формат генерираното междинно разсъждение не носи надеждна полза [1].</li>
+<li>Последващи тестове с по-големи чисто текстови модели не установяват стабилни подобрения и разкриват грешки при форматирането на отговорите [1].</li>
+</ul>
+<h2>Системни, архитектурни и пазарни последици от свръхкомпактното зрение</h2>
+<p>Появата на модели от класа на Mirage сигнализира съществена архитектурна промяна в дизайна на локалния мултимодален софтуер. През последните три години индустрията третираше визуалното разбиране предимно като мащабно разширение на големите езикови модели — модели с милиарди параметри, при които всяко изображение се превръща в стотици или хиляди визуални токени и изисква гигабайти оперативна памет. Този модел на разгръщане оставяше мобилните приложения, индустриалните сензори, дроновете и носимите очила зависими или от облачни API повиквания, или от специализирани еднозадачни CNN детектори без езикова гъвкавост.</p>
+<p>От инженерна гледна точка най-важният урок на Mirage не е единствено 2-битовото квантуване, а <strong>разделянето на труда между декодера и изпълнителния двигател</strong>. Вместо авторегресивният декодер да хаби изчислителни цикли за изписване на координати и полигони токен по токен, специализираните глави извличат геометрията и текста директно от фините стъблени карти на енкодера, а лекият декодер само семантично ги обвързва. В комбинация със смесената прецизност (2-bit за обемните линейни слоеве, 4-bit за чувствителните към грешка маршрутизатори и FP16 за компактните лентови конволюции) подобни модели превръщат ~22 MB памет — по-малко от размера на едно обикновено мобилно приложение или няколко снимки в RAW формат — в пълноценна сензорна подсистема. Така NPU и дори стандартният мобилен CPU получават суб-100-милисекундна латентност, достатъчна за непрекъсната обработка на видеопотоци от камера в реално време с над 10 кадъра в секунда.</p>
+<p>От пазарна и стратегическа перспектива подобни компактни „сензорни фронтенди“ променят икономиката на периферните устройства. Производителите на умни очила, домашна роботика, складови скенери и автомобилни подсистеми получават възможност да извършват локална инспекция, анонимизиране и структурирано извличане на данни без разходи за облачен трафик, без зависимост от мрежова свързаност и без изпращане на чувствителни изображения към външни сървъри. Същевременно опитът с Qwen3-0.6B ясно очертава границите на този подход: преводът на пикселна сцена в дискретен JSON граф неизбежно отсява фини визуални нюанси, които не са попаднали в схемата на детектора, а при по-сложни визуални въпроси загубата на директен достъп до изображението ограничава тавана на точност (33,1 точки на VQAv2 остават далеч под пълноразмерните облачни VLM системи). Освен това ограничението на вградения OCR до 306 латински символа и липсата на поддръжка на кирилица и азиатски писмености напомнят, че при 22 MB специализацията и компромисите в покритието са неизбежни. В средносрочен план обаче подобни модули вероятно ще се превърнат в стандартен първи филтър на устройството — локална система за бързо „рефлексно“ зрение, която обработва 90% от рутинните събития мигновено и се обръща към голям облачен или локален LLM само при нестандартни или високорискови ситуации.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MIRAGE: КОМПЮТЪРНО ЗРЕНИЕ В 22 MB                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">       51,3 млн.       </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        21,6 MB        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         74 ms          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Параметри на модела </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> 2-битово квантуване </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Galaxy S26 NPU (107 ms</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">         CPU)         </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Един пас: сцена, детекция на обекти, маски, OCR и структурирани     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    форми                                                               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Енкодер: 256 клетки, HConvGLU с Walsh-Hadamard и 4 регистър токена  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Декодер: 8 слоя Simple Attention, Hadamard MLP, engram lookups, 4   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    mHC ленти                                                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 7 езика за описание (EN/DE/FR/ES/IT/NL/PL) и 306 латински символа   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    за OCR                                                              <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на основните параметри, латентността и архитектурните компоненти на модела Mirage на Cactus Compute.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Henry Ndubuaku, Karen Mosoyan, Jakub Mroz, Parkirat Sandhu, Justin H. Lee, Satyajit Kumar, Roman Shemet, Cactus Compute Blog — „Mirage: VLM + OCR + Detection + Segment + Decide in 22 MB“ (6 ноември 2026 г.), <a href="https://cactuscompute.com/blog/mirage">https://cactuscompute.com/blog/mirage</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/cactus-compute.html">Cactus Compute</a><p>Платформа и екип за разработка на свръхкомпактни модели и двигател за локален AI инференс (Needle, Whistle, Mirage) върху смартфони, носими устройства...</p></li><li><a href="/pages/mirage.html">Mirage (Cactus Compute)</a><p>Компактен локален модел за компютърно зрение на Cactus Compute с 51,3 млн.</p></li><li><a href="/pages/vision-language-models.html">Визуално-езикови модели (VLM)</a><p>Визуално-езиковите модели (Vision-Language Models, VLM) са мултимодални невронни мрежи, които съвместно обработват изображения и текст.</p></li><li><a href="/pages/ocr.html">Оптично разпознаване на символи (OCR)</a><p>Оптичното разпознаване на символи (Optical Character Recognition - OCR) е технология за електронно преобразуване на изображения на печатен, ръкописен ...</p></li><li><a href="/pages/computer-vision.html">Компютърно зрение</a><p>Компютърното зрение е подполе на изкуствения интелект и компютърните науки, което се занимава с това как компютрите могат да придобият високо ниво на ...</p></li><li><a href="/pages/edge-ai.html">Периферен изкуствен интелект (Edge AI)</a><p>Периферният изкуствен интелект (Edge AI) обхваща внедряването и изпълнението на невронни мрежи директно върху вградени физически микросхеми, сензори и...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/npu.html">NPU</a><p>Невронният процесор (Neural Processing Unit - NPU) е специализиран микропроцесор или силициев блок, проектиран за хардуерно ускорение на алгоритми за ...</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/samsung.html">Samsung</a><p>Samsung Electronics е южнокорейски конгломерат и глобален технологичен гигант, който е най-големият производител на чипове с памет (DRAM и NAND) в све...</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/json.html">JSON</a><p>JavaScript Object Notation (JSON) е лек формат за обмен на данни, който е лесен за четене и писане от хора и лесен за парсване и генериране от машини.</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/wearables.html">Носима електроника с AI (AI Wearables)</a><p>Носимата електроника с AI (AI Wearables) обхваща интелигентни очила, значки, пръстени и слушалки, снабдени с микрофони, камери и биометрични сензори, ...</p></li><li><a href="/pages/attention.html">Внимание</a><p>Вниманието (Attention) е когнитивен процес на фокусиране върху специфичен аспект от информацията, като същевременно се игнорират други.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

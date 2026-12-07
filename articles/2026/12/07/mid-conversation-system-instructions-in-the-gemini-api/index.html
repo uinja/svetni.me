@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Илюстрация: Google (Официален блог на Google)
+Разработчиците на автономни ИИ агенти, изграждащи дълготрайни многоходови сесии, отдавна се сблъскват с фундаментален архитектурен конфликт между адапт..."><title>Динамични системни инструкции в Gemini API: адаптация на агенти без загуба на кеша - Светни.ме</title><meta property="og:title" content="Динамични системни инструкции в Gemini API: адаптация на агенти без загуба на кеша - Светни.ме"><meta property="og:description" content="Илюстрация: Google (Официален блог на Google)
+Разработчиците на автономни ИИ агенти, изграждащи дълготрайни многоходови сесии, отдавна се сблъскват с фундаментален архитектурен конфликт между адапт..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/07/mid-conversation-system-instructions-in-the-gemini-api/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/07/mid-conversation-system-instructions-in-the-gemini-api/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Динамични системни инструкции в Gemini API: адаптация на агенти без загуба на кеша</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->7 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/07/mid-conversation-system-instructions-in-the-gemini-api/hero.png" alt=""><br><small>Илюстрация: Google (Официален блог на Google)</small></p>
+<p>Разработчиците на автономни ИИ агенти, изграждащи дълготрайни многоходови сесии, отдавна се сблъскват с фундаментален архитектурен конфликт между адаптивността и ефективността на разходите. На 3 декември 2026 г. <a href="/pages/google.html">Google</a> обяви пускането в публичен преглед (public preview) на поддръжката за промяна на системните инструкции и наличните инструменти по средата на разговора в <a href="/pages/gemini-api.html">Gemini API</a> чрез специализирания <a href="/pages/interactions-api.html">Interactions API</a> [1]. Новата функционалност, представена от продуктовите мениджъри Трей Нгуен (Gemini API) и Даниел Кайм (<a href="/pages/google-cloud.html">Google Cloud</a>), позволява на моделите да приемат нови правила, права и функции в движение, без да се анулира активното <a href="/pages/prompt-caching.html">кеширане на промптове (prompt caching)</a> [1].</p>
+<p>Възможността е налична за всички модели от поколението <a href="/pages/gemini-4.html">Gemini 4</a> (част от екосистемата на <a href="/pages/gemini.html">серията Gemini</a>) чрез крайната точка <code>v1beta</code>, като предстои интеграция и в платформата Gemini Enterprise Agent Platform [1][2].</p>
+<h2>Дилемата на дългосрочните агенти: защо старите подходи се проваляха</h2>
+<p>При сложната <a href="/pages/orchestration.html">оркестрация на агенти</a> една работна сесия често обхваща десетки или стотици последователни ходове. В хода на изпълнението контекстът на задачата неизбежно се променя: потребителят преминава през <a href="/pages/authentication.html">автентикация</a>, променят се правата на достъп, външна услуга излиза в профилактика или се откриват специфични ограничения на работното пространство. До момента разработчиците бяха принудени да избират между два компромисни модела на работа [1]:</p>
+<ul>
+<li><strong>Вмъкване на инструкции в потребителско съобщение (<code>user_input</code>):</strong> Този подход запазва кеширания префикс на разговора, но има критичен недостатък по отношение на сигурността и надеждността. Инструкциите на ниво потребител не носят същия приоритет като системните директиви от най-високо ниво и отварят вектор, при който крайни потребители могат да се опитат да имитират или надделеят над правилата на приложението.</li>
+<li><strong>Презаписване на <code>system_instruction</code> или списъка <code>tools</code>:</strong> В стандартния програмен интерфейс (<a href="/pages/api.html">API</a>) системните инструкции и декларациите на инструментите стоят в самото начало на входния промпт. Всяка тяхна промяна нарушава идентичността на префикса, анулира кеша и принуждава модела да обработи наново цялата натрупана история на разговора, което води до рязък скок в цената и латентността [1].</li>
+</ul>
+<h2>Механизмът <code>system_input</code> в Interactions API</h2>
+<p>Решението на Google въвежда нов тип стъпка — <code>system_input</code>, която се подава в масива <code>input</code> директно преди <code>user_input</code> в рамките на текущия ход [1]. За да се запази валидността на кеша, разработчикът предава идентификатора на предходния ход чрез параметъра <code>previous_interaction_id</code>, като оставя параметрите на най-високо ниво <code>system_instruction</code> и <code>tools</code> напълно непроменени между отделните заявки [1][3].</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string"> НЕПРОМЕНЕН КЕШИРАН ПРЕФИКС (Prompt Cache Hit / Намалена цена)     </span>|
+|<span class="hljs-string">  [system_instruction] + [top-level tools] + [история до Ход N-1]  </span>|
++-------------------------------------------------------------------+
+                                  |<span class="hljs-string">
+                                  v
++-------------------------------------------------------------------+
+</span>|<span class="hljs-string"> ХОД N (previous_interaction_id = turn_N_minus_1.id)               </span>|
+|<span class="hljs-string">                                                                   </span>|
+|<span class="hljs-string">  1. system_input (нов системен приоритет)                         </span>|
+|<span class="hljs-string">     ├─ текст: &quot;Активно е замразяване на внедряванията...&quot;         </span>|
+|<span class="hljs-string">     ├─ removed_tools: [&quot;issue_refund&quot;]      (обработва се първо)  </span>|
+|<span class="hljs-string">     └─ added_tools:   [&quot;create_escalation&quot;] (обработва се второ)  </span>|
+|<span class="hljs-string">  2. user_input                                                    </span>|
+|<span class="hljs-string">     └─ текст: &quot;Възстанови сумата по поръчка 12345.&quot;               </span>|
++-------------------------------------------------------------------+
+                                  |<span class="hljs-string">
+                                  v
++-------------------------------------------------------------------+
+</span>|<span class="hljs-string"> ОТГОВОР НА МОДЕЛА (model_output) + ОДИТНА СЛЕДА                   </span>|
+|<span class="hljs-string">  client.interactions.get() пази точния ред:                       </span>|
+|<span class="hljs-string">  [system_input] -&gt; [user_input] -&gt; [model_output]                 </span>|
++-------------------------------------------------------------------+</code></pre><p>Понеже <code>system_input</code> се добавя на границата на текущия ход (append-only), всички предходни <a href="/pages/tokens.html">токени</a> остават бит по бит идентични от ход на ход и продължават да използват кешираните изчисления [1]. За архитектурата на взаимодействията са характерни следните правила:</p>
+<ul>
+<li><strong>Пълен системен авторитет:</strong> Стъпката <code>system_input</code> притежава същата тежест като първоначалната <code>system_instruction</code> и има безусловен приоритет над потребителските съобщения (<code>user_input</code>).</li>
+<li><strong>Натрупване и разрешаване на конфликти:</strong> Всяка стъпка <code>system_input</code> остава активна до края на сесията заедно с началната системна инструкция. Правила по различни теми действат едновременно; при противоречие между по-стара и по-нова директива моделът дава предимство на най-скорошната <code>system_input</code> стъпка [1].</li>
+<li><strong>Ограничение за един ход:</strong> В рамките на един ход може да се изпрати една стъпка <code>system_input</code> непосредствено преди <code>user_input</code>, съдържаща текстови насоки, промени по инструментите или и двете едновременно.</li>
+<li><strong>Проследимост и дебъгване:</strong> При извличане на сесия чрез <code>client.interactions.get(id=...)</code> интерфейсът връща масива <code>steps</code> в точния хронологичен ред (<code>system_input</code>, <code>user_input</code>, <code>model_output</code>), което улеснява одита на сложни агентни трасета [1].</li>
+</ul>
+<h2>Динамично управление на инструменти чрез <code>added_tools</code> и <code>removed_tools</code></h2>
+<p>По същата причина, поради която промяната на системната инструкция анулира кеша, директната модификация на началния списък <code>tools</code> принуждава модела да преизчисли целия контекст [1]. Затова Interactions API въвежда полетата <code>added_tools</code> и <code>removed_tools</code> вътре в самата стъпка <code>system_input</code>.</p>
+<p>Когато в една стъпка присъстват и двете полета, API първо обработва <code>removed_tools</code>, а след това прилага <code>added_tools</code>. Това позволява на разработчиците не само да включват и изключват функции, но и да подменят дефиницията на даден инструмент на място в хода на сесията [1]. Направените промени остават в сила до следваща стъпка <code>system_input</code>, която ги измени. От екипа на Google препоръчват при премахване на инструмент да се добавя и кратко текстово пояснение в <code>system_input</code>, за да може моделът адекватно да обясни на потребителя причината за временното ограничение (например спряно възстановяване на суми при проверка на фактуриране) [1].</p>
+<p>Същевременно документацията отбелязва две важни граници на текущата реализация [1][2]:</p>
+<ol>
+<li><strong>Само функционални инструменти (Function Tools):</strong> Към момента динамичното добавяне и премахване чрез <code>added_tools</code> и <code>removed_tools</code> се поддържа единствено за стандартни дефиниции на функции (<code>&quot;type&quot;: &quot;function&quot;</code>), но не и за сървъри по протокола <a href="/pages/mcp.html">MCP (Model Context Protocol)</a> [1].</li>
+<li><strong>Изискване за бекенд оторизация:</strong> Механизмите <code>system_input</code>, <code>added_tools</code> и <code>removed_tools</code> служат като оркестрационен контрол за насочване на поведението на модела, а не като самостоятелна бариера за сигурност. Приложенията задължително трябва да проверяват правата за всяко извикване на функция на ниво сървър и да не допускат попадане на недоверено външно или потребителско съдържание в <code>system_input</code> [1].</li>
+</ol>
+<h2>Практически сценарии и модел на ценообразуване</h2>
+<p>От Google очертават пет основни категории сценарии, в които новият механизъм променя изграждането на агентни работни процеси [1]:</p>
+<ul>
+<li><strong>Ограничения, зависещи от сесията:</strong> Прилагане на правила, открити едва след началото на разговора — например специфични настройки на работно пространство, нива на абонамент или финансови лимити.</li>
+<li><strong>Подсилване на инструкции при дълъг хоризонт:</strong> Периодично припомняне на ключови правила за форматиране, тон или съответствие дълбоко в многоходови сесии с нарастващ контекст.</li>
+<li><strong>Динамични права и превключване на режими:</strong> Отключване на инструменти за запис или промяна на профили едва след потвърдена автентикация или одобрен план, и последващото им премахване при връщане към режим само за четене.</li>
+<li><strong>Оперативни промени в реално време:</strong> Незабавно изключване на инструмент при отказ на външна зависимост в продукция (напр. замразяване на внедрявания) и възстановяването му след нормализиране на услугата.</li>
+<li><strong>Управление на големи каталози от инструменти:</strong> Стартиране на агента с минимален базов набор от функции и постепенно зареждане на специализирани инструменти според задачата, без цялата схема да се декларира предварително и без риск за кеша.</li>
+</ul>
+<p>По отношение на тарифирането използването на междинни системни инструкции не носи отделна такса [1]. Токените в стъпките <code>system_input</code> се таксуват по стандартната тарифа за входни токени на избрания модел, докато всички предходни ходове запазват правото си на намалените тарифи за кеширани токени (<code>cached-token rates</code>) [1].</p>
+<h2>Архитектурни и икономически последици за автономните агентни системи</h2>
+<p>Въвеждането на <code>system_input</code> в Interactions API сигнализира важен преход в дизайна на интерфейсите за големи езикови модели: преминаване от статични, безсъстоятелни (stateless) заявки тип „преизчисли целия промпт“ към протоколи с контролирано натрупване на състояние (stateful append-only streams). На ниво изчислителна инфраструктура кеширането на префикси (KV-cache reuse) отдавна е най-ефективният лост за намаляване на цената за инференция и латентността до първия токен при дълги контексти. Досега обаче строгостта на префиксното съвпадение превръщаше всяка динамична бизнес логика — от смяна на потребителска роля до временно спиране на API — в скъп кеш-пропуск (cache miss), при който десетки хиляди токени трябва да се обработват наново.</p>
+<p>В икономически план това развързва мащабирането на сложните корпоративни агенти от линейния или квадратичния ръст на разходите при промяна на правилата. Когато даден агент управлява 50 или 100 инструмента, предварителното им описване в началния промпт не само хаби входни токени на всеки ход, но и влошава точността при избор на функции. Моделът на „прогресивно разкриване“ на инструменти чрез <code>added_tools</code> позволява на оркестратора да стартира с олекотен базов контекст и да инжектира специализирани схеми само в точния момент на нужда, запазвайки достъпа до вече кеширания разговор. Така оптимизацията на разходите престава да изисква компромис със сигурността на инструкциите.</p>
+<p>От гледна точка на сигурността и управлението на рисковете отделянето на <code>system_input</code> от <code>user_input</code> е пряк отговор на един от най-честите анти-шаблони при изграждането на агенти — вмъкването на динамични системни правила в потребителски или инструментни съобщения. Макар подобен трик да съхраняваше кеша, той размиваше границата между доверения контролен канал и недоверения вход, улеснявайки атаки с подмяна на инструкции (prompt injection). Формализирането на <code>system_input</code> възстановява ясната йерархия на доверие в трасето на сесията, макар предупреждението на Google да остава решаващо: моделът следва йерархията статистически, но реалната оторизация на всяко действие трябва да остане детерминистично защитена в бекенда на приложението.</p>
+<p>Показателно е и текущото ограничение, при което <code>added_tools</code> и <code>removed_tools</code> работят само за локално дефинирани функции, но все още не обхващат инструменти през MCP. В реални производствени среди все повече агенти разчитат именно на динамично откривани MCP сървъри за достъп до корпоративни бази данни и вътрешни системи. Докато динамичното прикачване и откачване не се разшири и към MCP конектори, разработчиците със смесени архитектури ще трябва внимателно да разделят статичните интеграции в началния списък от функциите с променливи права, управлявани през <code>system_input</code>. Въпреки това посоката е ясна: бъдещите агентни платформи ще третират контекста не като монолитен текст за презаписване, а като версиониран, кешируем поток от събития с ясни граници на авторитет.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОБНОВЯВАНЕ НА ИНСТРУКЦИИ И ИНСТРУМЕНТИ В GEMINI API                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   СТАРИ ПОДХОДИ (КОМПРОМИСИ)    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     НОВ ПОДХОД: SYSTEM_INPUT     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Инструкции в user_input: нисък  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Пълен системен авторитет над     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   авторитет и риск от подмяна     <span class="ai-frame">│</span>   потребителските съобщения        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Презапис на system_instruction: <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Запазване на кеша чрез           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   анулира кеша на промпта         <span class="ai-frame">│</span>   непроменени префикс и tools      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Повторна обработка на цялата    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Динамични функции с added_tools  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   история при всяка промяна       <span class="ai-frame">│</span>   и removed_tools                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> По-висока латентност и разходи  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Пълна одитна следа в             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   при дълги агентни сесии         <span class="ai-frame">│</span>   client.interactions.get()        <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Агентите се адаптират в реално време без анулиране на prompt   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">cache.                                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между досегашните компромисни подходи и новия механизъм system_input в Interactions API на Google.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/">Introducing mid-conversation instructions in the Gemini API — Google Blog</a></li>
+<li><a href="https://aistudio.google.com/docs/mid-conversation-instructions">Mid-conversation instructions documentation — Google AI Studio</a></li>
+<li><a href="https://aistudio.google.com/docs/interactions-overview">Interactions API overview — Google AI Studio</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/google-cloud.html">Google Cloud</a><p>Google Cloud (известна още като Google Cloud Platform или GCP) е пакет от облачни услуги, предлагани от Google, които се изпълняват на същата инфрастр...</p></li><li><a href="/pages/gemini-api.html">Gemini API</a><p>Официалният програмен интерфейс (API) на Google за достъп до моделите от серията Gemini, включително инструменти за агенти, мултимодална обработка, ке...</p></li><li><a href="/pages/interactions-api.html">Interactions API</a><p>Специализиран интерфейс в Gemini API за управление на многоходови сесии и дългосрочни агенти чрез проследяване на състоянието (previous_interaction_id...</p></li><li><a href="/pages/gemini-4.html">Google Gemini 4</a><p>Google Gemini 4 (включително версията Argon) е водещо поколение мултимодални модели с възможности за разсъждение, разработено от Google DeepMind.</p></li><li><a href="/pages/gemini.html">Серията Gemini</a><p>Gemini е най-мощната фамилия модели на Google DeepMind, създадена да бъде „мултимодална по рождение“ (natively multimodal).</p></li><li><a href="/pages/prompt-caching.html">Prompt Caching (Кеширане на промптове)</a><p>Механизъм за оптимизация при големите езикови модели, който съхранява изчисленията за неизменния начален контекст (префикс, системни инструкции и инст...</p></li><li><a href="/pages/orchestration.html">Оркестрация на агенти</a><p>Оркестрацията на агенти обхваща архитектурните шаблони и среди за координиране на десетки или стотици автономни специализирани агенти.</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

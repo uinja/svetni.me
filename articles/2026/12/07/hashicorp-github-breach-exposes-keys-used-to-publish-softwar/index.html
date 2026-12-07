@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: BleepingComputer
+Нападатели са компрометирали два автоматизирани бот акаунта на HashiCorp в GitHub и са изпълнили злонамерени работни потоци за кражба на пълномощия в 12 хранилища на комп..."><title>Пробив в GitHub профилите на HashiCorp изложи на риск ключове за подписване и публикуване на софтуер - Светни.ме</title><meta property="og:title" content="Пробив в GitHub профилите на HashiCorp изложи на риск ключове за подписване и публикуване на софтуер - Светни.ме"><meta property="og:description" content="Източник: BleepingComputer
+Нападатели са компрометирали два автоматизирани бот акаунта на HashiCorp в GitHub и са изпълнили злонамерени работни потоци за кражба на пълномощия в 12 хранилища на комп..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/07/hashicorp-github-breach-exposes-keys-used-to-publish-softwar/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/07/hashicorp-github-breach-exposes-keys-used-to-publish-softwar/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Пробив в GitHub профилите на HashiCorp изложи на риск ключове за подписване и публикуване на софтуер</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->7 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/07/hashicorp-github-breach-exposes-keys-used-to-publish-softwar/hero.png" alt=""><br><small>Източник: BleepingComputer</small></p>
+<p>Нападатели са компрометирали два автоматизирани бот акаунта на <a href="/pages/hashicorp.html">HashiCorp</a> в <a href="/pages/github.html">GitHub</a> и са изпълнили злонамерени работни потоци за кражба на пълномощия в 12 хранилища на компанията, съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a> на 7 декември 2026 г. [1]. Според анализ на компанията за приложна сигурност <a href="/pages/aikido-security.html">Aikido Security</a>, инцидентът е осъществен на 5 декември и почти сигурно е довел до изтичане на ключове и идентификационни данни за криптографско подписване и разпространение на официални софтуерни издания [1][2].</p>
+<p>Залогът пред индустрията е висок заради мащаба на внедряване на продуктите на HashiCorp в корпоративната <a href="/pages/cloud-infrastructure.html">облачна инфраструктура</a> и <a href="/pages/cybersecurity.html">киберсигурност</a>. Компанията, която <a href="/pages/ibm.html">IBM</a> придоби през февруари 2025 г. за 6,4 млрд. долара [1][3], обслужва над 4 800 корпоративни клиенти, включително 85% от организациите в списъка Fortune 500 — сред които Bloomberg, Comcast, Deutsche Bank, GitHub, JPMorgan Chase, Starbucks и Vodafone [1][4]. Портфолиото ѝ обхваща критични инструменти като <a href="/pages/terraform.html">Terraform</a>, <a href="/pages/hashicorp-vault.html">HashiCorp Vault</a>, <a href="/pages/consul.html">Consul</a> и <a href="/pages/packer.html">Packer</a> [1].</p>
+<h2>Механизъм на атаката и ексфилтрация чрез CI/CD</h2>
+<p>По данни на Aikido Security на 5 декември 2026 г. двата компрометирани бот акаунта — <code>hc-github-team-secure-vault-core</code> и <code>hashibot-web</code> — са качили временни клонове в 12 хранилища на HashiCorp [1][2]. В тези клонове са били внедрени модифицирани работни потоци на <a href="/pages/github-actions.html">GitHub Actions</a> и тестове на езика <a href="/pages/golang.html">Go</a>, проектирани специално да извличат тайни от <a href="/pages/ci-cd.html">CI/CD</a> средата и облачни <a href="/pages/tokens.html">токени</a> за идентичност [1].</p>
+<p>За да активират изпълнението на злонамерения код в автоматизираните тестови задачи, атакуващите са отворили заявки за сливане (<a href="/pages/pull-request.html">Pull Request</a>) към целевите хранилища [1]. Скоро след задействането на задачите и събирането на тайните, по-голямата част от временните клонове са били изтрити, а съответните заявки за сливане — затворени, в опит да се заличат следите в активния код [1].</p>
+<pre><code class="hljs language-plaintext">[Компрометирани ботове: secure-vault-core / hashibot-web]
+                            |<span class="hljs-string">
+                            v
+  [Временни клонове + злонамерени GitHub Actions / Go тестове]
+                            </span>|
+                            v
+       [Pull Request -&gt; задействане на CI/CD тестови задачи]
+                            |<span class="hljs-string">
+         +------------------+------------------+
+         </span>|<span class="hljs-string">                                     </span>|
+         v                                     v
+[Външни сървъри и                 [Публични логове: Base64 / hex
+ уебкуки за изнасяне]              заобикаляне на маскирането]
+         |<span class="hljs-string">                                     </span>|
+         +------------------+------------------+
+                            |<span class="hljs-string">
+                            v
+     [Изтриване на клоновете и затваряне на Pull Request]</span></code></pre><p>Полезният товар е използвал два паралелни канала за ексфилтрация [1]. Първият е изпращал събраните тайни и токени за автентикация директно към външни сървъри и <a href="/pages/webhooks.html">уебкуки</a> под контрола на нападателите [1]. Вторият е злоупотребявал със самите публични логове на задачите в GitHub Actions: за да заобиколи вградения механизъм на GitHub за автоматично маскиране на тайни в логовете, зловредният код е кодирал откраднатите стойности във формат Base64 или шестнадесетичен (hex) запис преди отпечатването им [1].</p>
+<h2>Засегнати хранилища и компрометирани пълномощия</h2>
+<p>Изследователите на Aikido Security потвърждават успешна ексфилтрация на пълномощия от най-малко шест критични хранилища: HashiCorp Vault, Packer, доставчиците на Terraform за <a href="/pages/aws.html">AWS</a>, <a href="/pages/google.html">Google</a> и <a href="/pages/azure.html">Microsoft Azure</a>, както и портала за разработчици на HashiCorp [1][2].</p>
+<p>Списъкът с откраднатите удостоверения засяга ключови звена от инфраструктурата за публикуване на софтуер [1][2]:</p>
+<ul>
+<li><strong>Ключове за издания:</strong> производствени (production) и тестови (staging) ключове за подписване, както и пълномощия за услугата за криптографско подписване.</li>
+<li><strong>Хранилища на артефакти и регистри:</strong> токен за <a href="/pages/artifactory.html">JFrog Artifactory</a> и токен за синхронизация с Terraform Registry.</li>
+<li><strong>Контрол на кода и уеб инфраструктура:</strong> множество GitHub токени и API токен за <a href="/pages/vercel.html">Vercel</a>, който дава потенциална възможност за промяна на връзките за изтегляне и инструкциите за инсталиране в официалния сайт за разработчици на HashiCorp.</li>
+<li><strong>Среда за изграждане:</strong> CI/CD тайни и облачни токени за идентичност от засегнатите хранилища.</li>
+</ul>
+<p>Съчетанието от ключове за подписване, токени за регистри и достъп до портала в Vercel теоретично позволява изграждане, валидно подписване и разпространение на зловредни версии на софтуер през официалните канали на HashiCorp [1]. Към момента на разкриването обаче Aikido Security отбелязва, че не е открила внедрен зловреден код в основните клонове (<code>default</code>), клоновете за издания, вече публикуваните софтуерни пакети или производствения портал за разработчици [1].</p>
+<h2>Препоръки за защита и статус на разследването</h2>
+<p>Към момента на публикацията на 7 декември нито HashiCorp, нито компанията майка IBM са излезли с официално публично изявление по инцидента, като запитванията на BleepingComputer остават без отговор [1]. Липсата на официално потвърждение за ротация на ключовете поставя корпоративните потребители в режим на повишен риск [1].</p>
+<p>Aikido Security подчертава, че тъй като пълномощията за подписване са били откраднати, валидният цифров подпис на бъдещи издания на HashiCorp не бива да се приема автоматично като гаранция за автентичност [1]. До излизането на официално потвърждение от HashiCorp, че всички изложени ключове и токени са подменени и инцидентът е овладян, експертите препоръчват на организациите да предприемат следните незабавни мерки [1]:</p>
+<ol>
+<li>Да фиксират (pin) текущо използваните версии на продуктите и доставчиците на HashiCorp.</li>
+<li>Да преустановят автоматичните обновления (auto-upgrades) в своите CI/CD и инфраструктурни конвейери.</li>
+<li>Да запазят съществуващите lock файлове на Terraform, за да предотвратят неочаквана подмяна на криптографски хешове на доставчиците.</li>
+<li>Да избягват инсталирането на нови издания до официалното приключване на ротацията на пълномощията.</li>
+</ol>
+<h2>Системни, архитектурни и макроикономически последици за софтуерните вериги за доставки</h2>
+<p>Инцидентът с HashiCorp очертава фундаментална архитектурна уязвимост в съвременната <a href="/pages/ci-cd-security.html">сигурност на CI/CD</a> процесите при доставчиците на инфраструктурен софтуер. При стандартни работни потоци, задействани от Pull Request заявки, границата на доверие между тестовата среда и производствените тайни често остава прекалено тънка, особено когато автоматизирани бот акаунти притежават права за директно създаване на клонове и стартиране на работни процеси. Компрометирането на два такива профила превръща стандартния механизъм за интеграция и тестване на Go код в директна платформа за събиране на секретни стойности.</p>
+<p>Особено показателен е вторичният вектор за ексфилтрация чрез Base64 и шестнадесетично кодиране в публичните логове на GitHub Actions [1]. Защитните филтри за маскиране на тайни в повечето платформи разчитат на точно съвпадение на низове, което лесно се обезсилва чрез елементарна трансформация на данните преди извеждането им на стандартния изход. За инженерните екипи това означава, че сигурността на <a href="/pages/software-supply-chain.html">софтуерната верига за доставки</a> не може да разчита единствено на маскиране на логове или на забрана за изходящ мрежов трафик към непознати адреси — самата публична видимост на логовете от тестови задачи, докосващи чувствителен контекст, представлява канал за изтичане.</p>
+<p>От системна и макроикономическа гледна точка всяка потенциална <a href="/pages/supply-chain-attack.html">атака срещу веригата за доставки</a> на доставчик с обхвата на HashiCorp създава мултиплициращ ефект върху глобалната цифрова инфраструктура. Terraform и Vault не са периферни инструменти, а централната нервна система за провизиониране на облачни ресурси и съхранение на криптографски тайни в 85% от най-големите компании в Fortune 500 [1]. Ако атакуващ придобие способност да подписва валидни бинарни файлове за Vault или доставчиците за AWS, Google и Azure, традиционният модел на доверие, основан на проверка на цифрови подписи, престава да функционира като надеждна бариера.</p>
+<p>Допълнително измерение на риска произтича от едновременната компрометираност на токени за Artifactory, Terraform Registry и Vercel [1][2]. В съвременното разпространение на софтуер атаката вече не е ограничена само до самите пакетни регистри — промяна на инструкциите за инсталиране или URL адресите за изтегляне в портала за разработчици може да пренасочи нови внедрявания директно към инфраструктура на атакуващите, дори без да се модифицира основното хранилище с изходен код.</p>
+<p>На корпоративно и управленско ниво случилото се тества интеграцията на процесите за сигурност след мащабното придобиване на HashiCorp от IBM за 6,4 млрд. долара през 2025 г. [1][3]. Преминаването от статични, дългоживеещи токени в CI/CD към краткотрайни криптографски сесии (като ефимерна OIDC федерация с ограничени права само в защитени клонове за издания) и пълното отделяне на тестовите задания от средите за подписване на софтуер се превръщат от добра практика в критично изискване за устойчивост на корпоративните клиенти.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">КОМПРОМЕТИРАНЕТО НА HASHICORP В GITHUB                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        2 бота         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">       12 репота       </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          85%           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   Компрометирани    </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Засегнати хранилища </span> <span class="ai-frame">│</span> <span class="ai-subtitle">От Fortune 500 (над 4 </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">акаунта (5 декември) </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> (6 с теч на данни)  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     800 клиенти)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Изнесени ключове за подписване на издания, Artifactory, Vercel и    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    Terraform Registry токени                                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Ексфилтрация към външни уебкуки и чрез Base64/hex кодиране в        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    публични логове на GitHub Actions                                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Препоръка: фиксиране на версиите и спиране на автоматичните         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    обновления до официална ротация                                     <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови параметри и изводи от пробива в GitHub инфраструктурата на HashiCorp (по данни на BleepingComputer и Aikido Security).</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/hashicorp-github-breach-exposes-keys-used-to-publish-software/">BleepingComputer — HashiCorp GitHub breach exposes keys used to publish software</a></li>
+<li><a href="https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk">Aikido Security — Stolen HashiCorp release keys put users at risk</a></li>
+<li><a href="https://newsroom.ibm.com/2025-02-27-ibm-completes-acquisition-of-hashicorp,-creates-comprehensive,-end-to-end-hybrid-cloud-platform">IBM Newsroom — IBM Completes Acquisition of HashiCorp</a></li>
+<li><a href="https://www.hashicorp.com/en/blog/hashicorp-2024-year-in-review">HashiCorp Blog — HashiCorp 2024 Year in Review</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/hashicorp.html">HashiCorp</a><p>Американска софтуерна компания за облачна инфраструктура и киберсигурност, придобита от IBM през 2025 г.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/github-actions.html">GitHub Actions</a><p>GitHub Actions е платформа за непрекъсната интеграция и непрекъсната доставка (CI/CD), която позволява на разработчиците да автоматизират работните пр...</p></li><li><a href="/pages/hashicorp-vault.html">HashiCorp Vault</a><p>Платформа на HashiCorp за централизирано управление на тайни, криптографски ключове, токени и контрол на достъпа в облачни среди.</p></li><li><a href="/pages/terraform.html">Terraform</a><p>Популярен инструмент с отворен код на HashiCorp за автоматизирано управление и провизиониране на облачна инфраструктура като код (IaC).</p></li><li><a href="/pages/packer.html">Packer</a><p>Инструмент на HashiCorp за автоматизирано изграждане на идентични машинни и контейнерни образи за различни облачни платформи.</p></li><li><a href="/pages/consul.html">Consul</a><p>Решение на HashiCorp за мрежова свързаност между услуги, откриване на услуги и разпределена конфигурация.</p></li><li><a href="/pages/ibm.html">IBM</a><p>IBM (International Business Machines Corporation) е глобален технологичен лидер, предоставящ облачни услуги, когнитивни изчисления (като Watson) и кор...</p></li><li><a href="/pages/aikido-security.html">Aikido Security</a><p>Компания за приложна сигурност (AppSec), специализирана в откриването на уязвимости в кода, зависимостите и CI/CD веригите.</p></li><li><a href="/pages/aws.html">AWS (Amazon Web Services)</a><p>Amazon Web Services (AWS) е най-всеобхватната и широко приета облачна платформа в света, предлагаща над 200 напълно функционални услуги от центрове за...</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/azure.html">Microsoft Azure</a><p>Microsoft Azure е платформа за облачни изчисления, управлявана от Microsoft.</p></li><li><a href="/pages/artifactory.html">JFrog Artifactory</a><p>JFrog Artifactory е водещ мениджър на софтуерни хранилища и пакети (repository manager), разработен от JFrog.</p></li><li><a href="/pages/vercel.html">Vercel</a><p>Vercel е облачна платформа за разработка, проектирана за фронтенд инженери и екипи.</p></li><li><a href="/pages/golang.html">Go (Golang)</a><p>Go (често наричан Golang) е компилиран, статично типизиран програмен език с отворен код, разработен от Google, отличаващ се с висока производителност,...</p></li><li><a href="/pages/ci-cd.html">CI/CD (Непрекъсната интеграция и доставка)</a><p>CI/CD (Continuous Integration and Continuous Delivery/Deployment) е набор от практики за автоматизиране на процеса по интеграция на код и внедряването...</p></li><li><a href="/pages/ci-cd-security.html">Сигурност на CI/CD за агенти (Agentic CI/CD Security)</a><p>Сигурността на конвейерите за непрекъсната интеграция и доставка в ерата на агентите обхваща защитата на производствените тайни, API ключове и среди з...</p></li><li><a href="/pages/supply-chain-attack.html">Атака срещу веригата за доставки</a><p>Атака срещу веригата за доставки (supply chain attack) е кибер анексия, която се насочва към слабости в софтуерните компоненти или услуги на трети стр...</p></li><li><a href="/pages/software-supply-chain.html">Софтуерна верига за доставки (Software Supply Chain)</a><p>Софтуерната верига за доставки обхваща всички компоненти, пакети, инструменти и инфраструктурни етапи, участващи в разработката и компилацията на прил...</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li><li><a href="/pages/webhooks.html">Уебкуки (Webhooks)</a><p>Уебкуките (Webhooks) са метод за комуникация между уеб приложения чрез дефинирани от потребителя HTTP обратни извиквания (callbacks).</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/cloud-infrastructure.html">Облачна инфраструктура (Cloud Infrastructure)</a><p>Облачната инфраструктура (Cloud Infrastructure) обхваща виртуалните сървъри, хранилища, виртуални частни облаци (VPC) и оркестрационни системи, осигур...</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

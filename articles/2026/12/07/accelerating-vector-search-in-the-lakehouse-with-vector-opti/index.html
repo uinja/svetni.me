@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Databricks
+Компанията Databricks представи публична бета версия на технологията Vector Optimization — нов механизъм за векторно индексиране, предназначен да ускори приблизителното търсене..."><title>Databricks ускорява векторното търсене в лейкхауса с бета версията на Vector Optimization - Светни.ме</title><meta property="og:title" content="Databricks ускорява векторното търсене в лейкхауса с бета версията на Vector Optimization - Светни.ме"><meta property="og:description" content="Източник: Databricks
+Компанията Databricks представи публична бета версия на технологията Vector Optimization — нов механизъм за векторно индексиране, предназначен да ускори приблизителното търсене..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/07/accelerating-vector-search-in-the-lakehouse-with-vector-opti/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/07/accelerating-vector-search-in-the-lakehouse-with-vector-opti/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Databricks ускорява векторното търсене в лейкхауса с бета версията на Vector Optimization</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->7 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/07/accelerating-vector-search-in-the-lakehouse-with-vector-opti/hero.png" alt=""><br><small>Източник: Databricks</small></p>
+<p>Компанията <a href="/pages/databricks.html">Databricks</a> представи публична бета версия на технологията <strong>Vector Optimization</strong> — нов механизъм за векторно индексиране, предназначен да ускори приблизителното търсене на най-близки съседи (ANN) при пакетни задачи директно върху данни в корпоративния <a href="/pages/lakehouse.html">лейкхаус</a> [1]. Новото решение работи в комбинация с вече общодостъпния (GA) <a href="/pages/sql.html">SQL</a> оператор <code>NEAREST BY</code>, като позволява на инженерните екипи да изпълняват мащабно <a href="/pages/vector-search.html">векторно търсене</a> върху таблици в отворени формати с по-висока производителност и значително по-ниски изчислителни разходи.</p>
+<h2>Пакетно векторно търсене в лейкхауса с NEAREST BY</h2>
+<p>Традиционно платформите за векторно търсене са проектирани за приложения в реално време — например чатботове или търсачки, които трябва да върнат релевантни резултати за единични заявки в рамките на милисекунди [1]. В екосистемата на Databricks подобни интерактивни натоварвания се обслужват от системата <a href="/pages/lakebase.html">Lakebase</a> Search.</p>
+<p>Наред с приложенията в реално време обаче предприятията все по-често разчитат на семантично сравнение при аналитични и офлайн задачи за <a href="/pages/machine-learning.html">машинно обучение</a>. При тези пакетни сценарии приоритетът не е латентността на отделна заявка, а максималната пропускателна способност — едновременното намиране на най-близки съседи за хиляди или милиони вектори за заявка върху масивни таблици, които вече се съхраняват в лейкхауса [1].</p>
+<p>Според Databricks четири са основните корпоративни приложения на пакетното векторно търсене:</p>
+<ul>
+<li><strong>Разрешаване на идентичности (Entity resolution):</strong> съгласуване на записи в разпокъсани бази данни, като свързване на платежни транзакции с конкретни търговци или обединяване на дублирани профили на доставчици между различни системи [1].</li>
+<li><strong>Дедупликация на данни:</strong> идентифициране и премахване на семантично сходни документи, изображения и записи от <a href="/pages/training-data.html">данните за обучение</a> на модели за изкуствен интелект [1].</li>
+<li><strong><a href="/pages/classification.html">Машинна класификация</a> и тагиране:</strong> автоматично етикетиране на документи, категоризиране на клиентски запитвания и съотнасяне на продуктови каталози към сложни таксономии [1].</li>
+<li><strong>Генериране на препоръки:</strong> изчисляване на персонализирани продуктови или съдържателни препоръки за милиони потребители чрез редовни офлайн конвейери [1].</li>
+</ul>
+<p>Използването на класически <a href="/pages/vector-databases.html">векторни бази данни</a> и услуги за обслужване в реално време за подобни пакетни задачи се оказва неефективно. То изисква оркестриране на огромен брой мрежови заявки и поддържане на скъп капацитет за обслужване, което води до високи разходи и ниска производителност [1]. За да преодолее това ограничение, Databricks въведе <code>NEAREST BY</code> — SQL съединение (join), което изпълнява векторно търсене директно в средата Databricks Runtime върху данни в отворени таблични формати.</p>
+<h2>Архитектура на Vector Optimization: EXACT срещу APPROX NEAREST BY</h2>
+<p>Когато векторното търсене се изпълнява върху таблица с голям брой кандидати, пълното пресмятане може да стане бавно и ресурсоемко. Вариантът <code>EXACT NEAREST BY</code> извършва изчерпателно сравнение (brute-force) на всеки вектор за заявка с всеки вектор в таблицата с кандидати [1]. Този подход гарантира математически точните <code>top-k</code> съвпадения, но изчислителната му цена расте квадратично с мащаба на данните.</p>
+<p>За сценарии, при които приблизителните резултати са напълно приемливи, бета версията на Vector Optimization ускорява оператора <code>APPROX NEAREST BY</code> [1]. Когато оптимизацията е активирана за колоната с векторни представяния (embeddings) чрез една-единствена SQL заявка — с изрично зададена функция за оценка на сходството — системата автоматично използва векторен индекс, за да ограничи търсенето само до най-перспективните кандидати [1]. При мащабни пакетни търсения в набори с милиарди вектори този механизъм осигурява ускорение от <strong>над 20 пъти</strong>, като същевременно запазва висок дял на разпознатите релевантни съвпадения (recall) [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-----------------------+</span>       <span class="hljs-code">+----------------------------------+</span>
+|   Таблица със заявки  |       |  Таблица с кандидати (Delta)     |
+|   (милиони вектори)   |       |  + векторна колона ARRAY&lt;FLOAT&gt;  |
+<span class="hljs-code">+-----------+</span>-----------<span class="hljs-code">+       +</span>--------<span class="hljs-code">+----------------+</span>--------+
+<span class="hljs-code">            |                            |                |</span>
+<span class="hljs-code">            |                            v                v</span>
+<span class="hljs-code">            |                   +----------------+  +--------------+</span>
+<span class="hljs-code">            |                   |  Индекс чрез   |  | Неиндексирани|</span>
+<span class="hljs-code">            |                   | Predictive Opt.|  | нови записи  |</span>
+<span class="hljs-code">            |                   +--------+-------+  +------+-------+</span>
+<span class="hljs-code">            |                            |                 |</span>
+<span class="hljs-section">            v                            v                 v
++------------------------------------------------------------------+</span>
+|     APPROX NEAREST BY SQL Join (Databricks Runtime)              |
+<span class="hljs-section">|  Обединява индексираното ANN търсене и най-новите редове         |
++--------------------------------+---------------------------------+</span>
+<span class="hljs-code">                                 |</span>
+<span class="hljs-section">                                 v
++------------------------------------------------------------------+</span>
+<span class="hljs-section">|  Резултат: Top-K съвпадения за директно SQL съединяване/запис    |
++------------------------------------------------------------------+</span></code></pre><p>Ключова архитектурна особеност е управлението на индекса. Databricks изгражда векторния индекс асинхронно и го поддържа автоматично чрез механизма Predictive Optimization (PO) при всяка промяна в таблицата [1]. Наред с това системата гарантира актуалност на резултатите: новодобавените редове в таблицата се включват в търсенето веднага, още преди фоновият процес да ги е индексирал [1].</p>
+<h2>Практически сценарии: препоръки и пречистване на данни за обучение</h2>
+<p>Предимството на интеграцията директно в SQL се вижда ясно при комбинирането на векторно търсене с релационна бизнес логика. При изчисляване на препоръки например заявката може да намери десетте най-подходящи артикула за цяла група клиенти от каталог с милиони продукти паралелно, а резултатите веднага да бъдат съединени с други таблици за наличности, маржове или правила за кампания и записани за следващи етапи от обработката [1].</p>
+<p>В официалната документация на публикацията е описан и конкретен нощен конвейер за пречистване на данни за дообучение (fine-tuning) на асистент за клиентска поддръжка [1]:</p>
+<ol>
+<li><strong>Подготовка на базовата таблица:</strong> Върху съществуващата <a href="/pages/delta-lake.html">Delta Lake</a> таблица <code>support_training_examples</code> (съдържаща <code>ticket_id</code>, въпрос, решение и вектор <code>embedding</code> от тип <code>ARRAY&lt;FLOAT&gt;</code>) се активират проследяване на редовете (row tracking) и Vector Optimization [1].</li>
+<li><strong>Подготовка на дневната партида:</strong> Новите разрешени тикети се зареждат в междинната таблица <code>daily_resolved_tickets</code> със същия модел за векторни представяния и включено проследяване на редове [1].</li>
+<li><strong>Семантично филтриране на дубликати:</strong> Чрез <code>APPROX NEAREST BY</code> системата търси до 10 потенциални съвпадения за всеки нов тикет и задържа само двойките с оценка на сходство <code>0.95</code> или по-висока [1].</li>
+<li><strong>Инкрементално обновяване:</strong> В тренировъчния масив се добавят единствено новите тикети, за които не е открито съвпадение над прага <code>0.95</code> [1].</li>
+</ol>
+<p>Следващият цикъл на обучение чете директно обновената Delta таблица, докато Predictive Optimization автоматично поддържа индекса при нарастването на архива [1].</p>
+<h2>Пътна карта: оптимизатор, квантуване и автоматично преобучение</h2>
+<p>Екипът на Databricks очертава три основни направления за по-нататъшно развитие на пакетното векторно търсене в лейкхауса [1]:</p>
+<ul>
+<li><strong>Подобрения в оптимизатора на заявки и ядрата за изпълнение:</strong> преизползване на прочетени данни между по-голям брой вектори за заявка, което ще намали многократното четене от паметта и ще повиши ефективността при еднакъв хардуерен ресурс — както със, така и без активиран индекс [1].</li>
+<li><strong>Векторно <a href="/pages/quantization.html">квантуване</a>:</strong> по-компактно съхранение и сравнение на векторите, с цел ограничаване на обема памет и изчислителните ресурси, нужни за търсене в масиви от милиарди записи [1].</li>
+<li><strong>Автоматично преобучение на индекса:</strong> механизъм, който да адаптира индекса самостоятелно при промяна в разпределението на новопостъпващите данни, премахвайки нуждата от ръчно наблюдение и преизграждане от страна на инженерите [1].</li>
+</ul>
+<p>Операторът <code>NEAREST BY</code> вече е общодостъпен за всички потребители, а бета версията на Vector Optimization може да бъде активирана през портала за предварителни функции (Previews) чрез опцията „SQL: Vector Index Optimization“ [1].</p>
+<h2>Системни и икономически последици: краят на разделената векторна инфраструктура</h2>
+<p>Появата на индексирано пакетно векторно търсене в ядрото на SQL двигателя сигнализира за по-дълбока структурна промяна в корпоративната инфраструктура за изкуствен интелект. През последните три години архитектурата за работа с векторни представяния беше доминирана от специализирани векторни бази данни, изискващи изнасяне на данните извън основното хранилище чрез отделни ETL конвейери. Това създаваше дублиране на съхранението, риск от разминаване на състоянието между оперативните таблици и индекса и усложнено управление на правата за достъп (governance).</p>
+<p>Чрез вграждането на <code>NEAREST BY</code> и Vector Optimization директно върху отворените таблични формати в лейкхауса, векторното търсене се превръща от самостоятелен инфраструктурен компонент в стандартен релационно-аналитичен оператор. Това ясно разделя пазара на два технологични класа с различна физика на натоварването:</p>
+<ul>
+<li><strong>Системи за обслужване с ниска латентност (OLTP/Serving):</strong> архитектури като Lakebase Search, оптимизирани за предвидимо време за отговор в рамките на милисекунди при паралелни единични заявки на крайни потребители или AI агенти.</li>
+<li><strong>Системи за висока пропускателна способност (OLAP/Batch):</strong> двигатели като Databricks Runtime с <code>NEAREST BY</code>, проектирани да сканират, преизползват кеширани блокове памет и съединяват милиони вектори наведнъж в рамките на единни SQL транзакции.</li>
+</ul>
+<p>От икономическа гледна точка промяната засяга пряко управлението на данните за обучение (Data-Centric AI). Когато семантичната дедупликация на стотици милиони документи или тикети вече не изисква поддръжка на отделен клъстер от векторни бази данни, а се описва с декларативна SQL заявка, разходът за непрекъснато пречистване на корпоративните данни спада драстично. По-качествените и обездублирани тренировъчни набори от своя страна намаляват необходимите GPU часове при дообучение на езикови модели и ограничават риска от запаметяване и повтаряне на шаблони.</p>
+<p>В дългосрочен план комбинацията от ANN индексиране, оптимизация на паметта между заявките и планираното векторно квантуване ще определи доколко масови ще станат семантичните операции в стандартните бизнес анализи. При мащаби от порядъка на милиарди вектори основното тясно място е пропускателната способност на паметта (memory bandwidth), а не само суровата изчислителна мощ. Свиването на векторните отпечатъци чрез квантуване и автоматизираната поддръжка през Predictive Optimization позволяват на лейкхауса да поеме задачи, които доскоро изискваха скъпи специализирани клъстери в паметта, утвърждавайки SQL като универсален контролен слой не само за структурирани, но и за семантични корпоративни данни.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ВЕКТОРНО ТЪРСЕНЕ В DATABRICKS LAKEHOUSE                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    EXACT NEAREST BY (ПЪЛНО)     </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2"> APPROX NEAREST BY + VECTOR OPT.  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Пълно обхождане (brute-force)   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Асинхронен векторен индекс за    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   на всички вектори               <span class="ai-frame">│</span>   ANN търсене                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Гарантирани точни top-k         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Над 20x ускорение при милиардни  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   съвпадения                      <span class="ai-frame">│</span>   масиви                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Висока изчислителна цена при    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Автоматична поддръжка чрез       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   милиарди записи                 <span class="ai-frame">│</span>   Predictive Optimization          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Подходящо при нулева            <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Новите данни са достъпни още     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   толерантност към грешки         <span class="ai-frame">│</span>   преди индексиране                <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Изберете APPROX за мащабни пакетни SQL задачи с висока         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">пропускателна способност                                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между пълното (<code>EXACT NEAREST BY</code>) и индексираното приблизително (<code>APPROX NEAREST BY</code>) векторно търсене в Databricks Lakehouse.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.databricks.com/blog/accelerating-vector-search-lakehouse-vector-optimization">Accelerating Vector Search in the Lakehouse with Vector Optimization — Databricks Blog</a> (автори: Alex Jiang, Zero Qu, Ognjen Marinkovic, 7 декември 2026 г.)</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li><li><a href="/pages/vector-search.html">Векторно търсене</a><p>Векторното търсене (Vector Search) е метод за търсене, при който данните (текст, изображения) се превръщат в математически вектори.</p></li><li><a href="/pages/lakehouse.html">Лейкхаус (Data Lakehouse)</a><p>Хибридна архитектура за управление на данни, която обединява гъвкавостта и ниската цена на езерата от данни (data lakes) с транзакционната надеждност,...</p></li><li><a href="/pages/delta-lake.html">Delta Lake</a><p>Отворен слой за съхранение на данни върху облачни езера от данни, разработен първоначално от Databricks, който осигурява ACID транзакции, мащабируемо ...</p></li><li><a href="/pages/sql.html">SQL (Structured Query Language)</a><p>Стандартен декларативен език за заявки към релационни бази данни, прилаган от ИИ агентите за детерминистично извличане на събития.</p></li><li><a href="/pages/lakebase.html">Lakebase</a><p>Lakebase е сървърна, състояниева (stateful) база данни, разработена от Databricks, специално проектирана за нуждите на агентските приложения.</p></li><li><a href="/pages/vector-databases.html">Векторни бази данни (Vector Databases)</a><p>Векторните бази данни (Vector Databases) са специализирани системи за съхранение и индексен анализ на високоразмерни векторни ембединги (embeddings), ...</p></li><li><a href="/pages/machine-learning.html">Машинно обучение (Machine Learning)</a><p>Машинното обучение (ML) е подполе на изкуствения интелект, фокусирано върху изграждането на системи, които се учат от данни, за да подобрят работата с...</p></li><li><a href="/pages/classification.html">Машинна класификация</a><p>Машинната класификация е един от най-старите и практически значими клонове на изкуствения интелект, фокусиран върху присвояване на етикети на данни.</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/training-data.html">Данни за обучение</a><p>Данните за обучение (Training data) са масиви от информация, използвани за „научаване“ на модели с изкуствен интелект и машинно обучение да разпознава...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
