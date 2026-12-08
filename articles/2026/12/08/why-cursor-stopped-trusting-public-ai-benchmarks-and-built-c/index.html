@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hello, World! System Design Newsletter
+През последните години почти всяко ново поколение гранични модели се появява с впечатляващи графики и рекорди в публични тестове за програмиране. В ре..."><title>Защо Cursor спря да вярва на публичните ИИ бенчмаркове и създаде CursorBench - Светни.ме</title><meta property="og:title" content="Защо Cursor спря да вярва на публичните ИИ бенчмаркове и създаде CursorBench - Светни.ме"><meta property="og:description" content="Снимка: Hello, World! System Design Newsletter
+През последните години почти всяко ново поколение гранични модели се появява с впечатляващи графики и рекорди в публични тестове за програмиране. В ре..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/08/why-cursor-stopped-trusting-public-ai-benchmarks-and-built-c/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/08/why-cursor-stopped-trusting-public-ai-benchmarks-and-built-c/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Защо Cursor спря да вярва на публичните ИИ бенчмаркове и създаде CursorBench</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->8 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/08/why-cursor-stopped-trusting-public-ai-benchmarks-and-built-c/hero.png" alt=""><br><small>Снимка: Hello, World! System Design Newsletter</small></p>
+<p>През последните години почти всяко ново поколение <a href="/pages/frontier-models.html">гранични модели</a> се появява с впечатляващи графики и рекорди в публични тестове за програмиране. В реалната инженерна практика обаче се наблюдава все по-осезаемо разминаване: два модела с почти идентични резултати на хартия могат да се държат коренно различно при работа върху сложен софтуерен проект. Според подробен технически анализ в бюлетина <em>Hello, World! System Design Newsletter</em> [1], базиран на официалната публикация на екипа зад <a href="/pages/cursor.html">Cursor</a> [2], именно това разминаване е принудило компанията да спре да разчита на публичните <a href="/pages/benchmarks.html">бенчмаркове за ИИ</a> и да изгради собствена затворена система за оценка — <a href="/pages/cursorbench.html">CursorBench</a>.</p>
+<p>Като платформа за <a href="/pages/ai-coding.html">AI подпомагано програмиране</a>, Cursor ежедневно трябва да решава прагматичен архитектурен въпрос: кой модел действително помага най-много на разработчиците и как да настрои своите <a href="/pages/coding-agents.html">програмиращи агенти</a> около него. Когато публичните класации престанат да отразяват реалното потребителско изживяване, изборът на модел по общоприети метрики се превръща в инженерен риск.</p>
+<h2>Трите структурни дефекта на публичните тестове за код</h2>
+<p>Допреди две години ИИ инструментите се използваха основно за дописване на отделни редове или генериране на кратки функции. Днес разработчиците възлагат на програмиращите агенти многостъпкови задачи, обхващащи десетки файлове, различни инструменти, преглед на логове от продукционна среда и работа в големи монорепозитории. За да бъде полезен при подобно натоварване, един бенчмарк трябва да изпълнява две условия: да разделя ясно моделите с различно практическо качество и да съответства на реалния опит на инженерите [1].</p>
+<p>Според анализа на Cursor публичните тестове се провалят и по двата критерия поради три взаимосвързани причини:</p>
+<ul>
+<li><strong>Несъответствие на задачите (alignment):</strong> Повечето тестове от семейството на <a href="/pages/swe-bench.html">SWE-bench</a> остават силно фокусирани върху изолирано отстраняване на софтуерни грешки, докато <a href="/pages/terminal-bench.html">Terminal-Bench</a> клони към задачи тип пъзели, например намиране на най-добрия шахматен ход от дадена позиция на дъската [1]. Макар тези умения да са полезни, те не отразяват ежедневната софтуерна разработка.</li>
+<li><strong>Твърдо оценяване с един верен отговор:</strong> В практиката разработчиците подават кратки, недоизказани инструкции като <em>„Добави кеширане към този ендпойнт“</em>, за които съществуват множество валидни архитектурни решения. Публичните бенчмаркове или наказват алтернативните правилни реализации, или добавят изкуствени уточнения в условието, което лишава задачата от реализъм [1].</li>
+<li><strong>Замърсяване на данните (contamination):</strong> Тестове като SWE-bench Verified, SWE-bench Pro и SWE-bench Multilingual черпят задачи от публични хранилища в <a href="/pages/github.html">GitHub</a>, а именно публичният код е основен източник на <a href="/pages/training-data.html">данни за обучение</a> на съвременните модели. Проблемът не е само теоретичен: <a href="/pages/openai.html">OpenAI</a> наскоро прекрати публикуването на резултати за SWE-bench Verified, след като установи, че водещите модели възпроизвеждат точните пачове по памет, а близо 60% от нерешените задачи съдържат дефектни тестове [1].</li>
+</ul>
+<p>В резултат на тези три фактора горната част на публичните класации е силно наситена (saturated) — на някои тестове по-малък модел като Haiku на <a href="/pages/anthropic.html">Anthropic</a> може да се изравни или дори да изпревари <a href="/pages/gpt-5.html">GPT-5</a>, въпреки ясната разлика в поведението им при комплексна работа [1].</p>
+<h2>Архитектурата на Cursor: затворен офлайн-онлайн цикъл</h2>
+<p>За да избегне капана на „суетните метрики“, Cursor изгражда двукомпонентна система, в която офлайн тестовете и онлайн експериментите в реална среда взаимно се проверяват и калибрират [1], [2].</p>
+<pre><code class="hljs language-plaintext">+----------------------------------------------------------------------+
+|<span class="hljs-string">              ОФЛАЙН-ОНЛАЙН ЦИКЪЛ ЗА ОЦЕНКА НА CURSOR                 </span>|
++----------------------------------------------------------------------+
+|<span class="hljs-string">                                                                      </span>|
+|<span class="hljs-string">  1. Реална сесия в Cursor  ---&gt;  2. Cursor Blame                     </span>|
+|<span class="hljs-string">     (кратка заявка + код)           (свързва комита със заявката)    </span>|
+|<span class="hljs-string">                                           </span>|<span class="hljs-string">                          </span>|
+|<span class="hljs-string">                                           v                          </span>|
+|<span class="hljs-string">  4. Онлайн оценки (продукция) &lt;---  3. CursorBench (офлайн)          </span>|
+|<span class="hljs-string">     (множество сигнали +            (агентни оценители: верност,      </span>|
+|<span class="hljs-string">      контролирани аблации)           качество, токени, поведение)    </span>|
+|<span class="hljs-string">            </span>|<span class="hljs-string">                                                         </span>|
+|<span class="hljs-string">            +------&gt; Периодично обновяване и калибриране &lt;------------+
++----------------------------------------------------------------------+</span></code></pre><p>Тази обратна връзка решава основен недостатък на самостоятелното офлайн тестване: понякога дадено решение минава през автоматизирания проверяващ механизъм, но в реалния работен поток оставя усещане за бавна, тромава или подвеждаща помощ. Онлайн експериментите върху живия трафик улавят именно такива разминавания и служат като арбитър за валидността на офлайн бенчмарка [1].</p>
+<h2>Как е изграден CursorBench</h2>
+<p>Основата на всяка надеждна оценка е двойката „реална заявка — прието решение“. Вместо да пише синтетични задачи или да копира отворени GitHub проблеми, екипът използва вътрешния инструмент <strong>Cursor Blame</strong>, който проследява окончателно приетия (committed) код назад до конкретната заявка към агента, породила промяната в реална сесия на инженерите на Cursor [1].</p>
+<p>Това решение носи няколко ключови предимства:</p>
+<ol>
+<li><strong>Контрол срещу запаметяване:</strong> Голяма част от задачите произлизат от вътрешната кодова база на Cursor и други контролирани източници, недостъпни в публичните хранилища за обучение. Наборът от тестове се обновява на всеки няколко месеца, за да следва еволюцията на потребителските навици [1].</li>
+<li><strong>Мащаб и сложност:</strong> От първата версия до <strong>CursorBench-3</strong> размерът на задачите се е удвоил приблизително два пъти — както по брой редове код, така и по среден брой засегнати файлове, надминавайки съществено мащаба на задачите в SWE-bench Verified, Pro и Multilingual [1]. Включени са сценарии с многоработни монорепозитории, разследване на логове от продукция и продължителни експерименти.</li>
+<li><strong>Умишлено кратки заявки и агентни оценители:</strong> Вместо детайлни описания с готови стъпки за възпроизвеждане, CursorBench запазва кратките и често непълни формулировки на реалните програмисти. Тъй като при такива задания има много верни подходи, оценяването се извършва от <strong>агентни оценители (agentic graders)</strong> — специализирани ИИ агенти, които преценяват по същество дали предложените промени изпълняват целта на заявката [1].</li>
+<li><strong>Многоизмерно измерване:</strong> Освен коректността на решението, Cursor оценява <a href="/pages/code-quality.html">качеството на софтуерния код</a>, ефективността и поведението при взаимодействие с разработчика. Един от ключовите показатели съпоставя коректността с медианния брой генерирани <a href="/pages/tokens.html">токени</a>, тъй като модел, който е точен, но прекалено бавен или скъп, е непригоден за ежедневна работа [1].</li>
+</ol>
+<p>Екипът подчертава и строга дисциплина при версиите: след актуализацията до <strong>CursorBench 3.1</strong> с още по-трудни задачи, директното сравняване на числени резултати между версии 3.0 и 3.1 е невалидно, тъй като представлява сравнение между два различни изпита [1].</p>
+<h2>Онлайн проверки и контролирани аблации</h2>
+<p>За да провери дали по-доброто разделяне на моделите в CursorBench отговаря на реалната стойност за потребителите, компанията следи съвкупност от високоуровневи сигнали върху живия трафик, отразяващи както взаимодействието с агента, така и качеството на крайния код. Принципът е да не се оптимизира една-единствена метрика, а да се търси съгласувано подобрение по множество индикатори едновременно [1].</p>
+<p>Освен пасивното наблюдение, Cursor провежда и контролирани експерименти (аблации), при които целенасочено премахва даден компонент, за да измери реалния му принос. При усъвършенстването на системата за <a href="/pages/semantic-search.html">семантично търсене</a> — намиране на релевантен код по смисъл, а не по точно съвпадение на ключови думи — инженерите временно изключват инструмента напълно [1]. Експериментът показва точно къде семантичното търсене е незаменимо: при отговаряне на въпроси за архитектурата и поведението на големи кодови бази, където без него агентът се затруднява да открие правилния контекст. В крайна сметка класирането в CursorBench се оказва значително по-близко до онлайн сигналите за удовлетвореност, отколкото резултатите в публичните бенчмаркове [1].</p>
+<h2>Системни последици: от затворена телеметрия към оценка на многочасови агенти</h2>
+<p>Случаят с CursorBench маркира по-дълбока структурна промяна в индустрията за софтуерно инженерство с ИИ. Доскоро публичните бенчмаркове играеха ролята на общ пазарен стандарт — неутрална линейка, по която лабораториите за фундаментални модели доказваха напредък, а разработчиците избираха инструменти. Днес обаче действието на закона на Гудхарт (<em>„Когато една мярка стане цел, тя престава да бъде добра мярка“</em>) превръща статичните публични тестове в маркетингов инструмент с намаляваща диагностична стойност.</p>
+<p>В този контекст се оформя нова асиметрия на властта между създателите на модели и платформите в приложния слой. Докато лабораториите за обучение разчитат предимно на синтетични тестове и публични корпуси, компании като Cursor разполагат с най-ценния актив за оценка на агентни системи: <strong>затворен, непрекъснато обновяван поток от реални потребителски намерения, междинни стъпки на агента и финални, прегледани от хора промени в кода</strong>. Тази собствена телеметрична верига се превръща в конкурентно предимство, което трудно може да бъде репликирано отвън. Подобен модел на затворена валидация позволява не просто избор на по-добър базов модел, а фина настройка на системните подсказки, инструментите за търсене и баланса между цена (токени) и латентност.</p>
+<p>Същевременно хоризонтът на оценяването се усложнява рязко. Дори задачите в CursorBench-3 все още се изпълняват в рамките на една работна сесия. Прогнозата на Cursor е, че през следващата година значителна част от разработката ще премине към <strong>дълготрайни агенти (long-running agents)</strong>, работещи автономно в продължение на часове на собствени виртуални машини [1]. Подобен преход поставя три сериозни инженерни и икономически бариери пред бъдещите системи за тестване:</p>
+<ol>
+<li><strong>Икономика на оценяването:</strong> Използването на агентни оценители за проверка на няколко часа автономна работа и хиляди редове промени изисква значителен изчислителен бюджет, което налага драстично поевтиняване на самия процес на оценяване [1].</li>
+<li><strong>Възпроизводимост при външни зависимости:</strong> Колкото по-дълго и автономно работи един агент, толкова по-често той взаимодейства с външни услуги, API интерфейси и променливи среди, които не се държат детерминистично при всяко повторно пускане на теста [1].</li>
+<li><strong>Синхронизация с потребителския опит:</strong> Поддържането на връзката между офлайн тестовете и реалната продуктивност става критично, когато разработчикът вече не следи агента в реално време ред по ред, а преглежда резултатите часове по-късно.</li>
+</ol>
+<p>В крайна сметка урокът зад CursorBench надхвърля рамките на ИИ инструментите за програмиране: в среда, в която моделите бързо поглъщат и запаметяват всеки публично достъпен тест, единственият надежден компас за инженерно качество остава постоянната проверка срещу реалното производство.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПУБЛИЧНИ БЕНЧМАРКОВЕ СРЕЩУ CURSORBENCH                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">  ПУБЛИЧНИ ТЕСТОВЕ (SWE-BENCH)   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   CURSORBENCH + ОНЛАЙН ОЦЕНКИ    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Задачи от публични GitHub       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Реални сесии чрез Cursor Blame   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   хранилища                       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Вътрешен код и редовно           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Риск от запаметяване            <span class="ai-frame">│</span>   обновяване                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (контаминация)                  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Кратки заявки и агентни          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Подробни описания и един верен  <span class="ai-frame">│</span>   оценители                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   отговор                         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Проверка в продукция и           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Насищане при граничните модели  <span class="ai-frame">│</span>   монорепота                       <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Цикълът офлайн + онлайн измерва реалната полза за              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">разработчиците.                                                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционните публични тестове и подхода на Cursor чрез CursorBench и онлайн оценки.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Hello, World! System Design Newsletter — <em>Why Cursor Stopped Trusting Public AI Benchmarks (and Built CursorBench)</em>: <a href="https://hw.glich.co/p/why-cursor-stopped-trusting-public-ai-benchmarks-and-built-cursorbench">https://hw.glich.co/p/why-cursor-stopped-trusting-public-ai-benchmarks-and-built-cursorbench</a></li>
+<li>Cursor Official Blog — <em>How we compare model quality in Cursor</em>: <a href="https://cursor.com/blog/cursorbench">https://cursor.com/blog/cursorbench</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/cursor.html">Cursor</a><p>Cursor е ИИ базирана среда за разработка (IDE), изградена върху VS Code.</p></li><li><a href="/pages/cursorbench.html">CursorBench</a><p>Вътрешен бенчмарк на компанията Cursor за оценка на програмиращи ИИ агенти върху реални софтуерни задачи, извлечени от инженерни сесии чрез инструмент...</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/swe-bench.html">SWE-bench</a><p>SWE-bench е софтуерен бенчмарк за тестване на способностите на езиковите модели и автономните агенти да разрешават реални софтуерни проблеми (GitHub i...</p></li><li><a href="/pages/terminal-bench.html">Terminal-Bench</a><p>Terminal-Bench е специализиран бенчмарк за оценка на автономни софтуерни агенти и големи езикови модели при изпълнение на реални инженерни и системни ...</p></li><li><a href="/pages/coding-agents.html">Програмиращи агенти (Coding Agents)</a><p>Програмиращите агенти (Coding Agents) са автономни или полуавтономни софтуерни системи, задвижвани от големи езикови модели, които са способни да анал...</p></li><li><a href="/pages/ai-coding.html">AI подпомагано програмиране (AI-Assisted Coding)</a><p>AI подпомаганото програмиране обхваща софтуерни инструменти, редакторски разширения и терминални агенти (като Claude Code, Cursor и GitHub Copilot), к...</p></li><li><a href="/pages/frontier-models.html">Гранични модели (Frontier Models)</a><p>Граничните модели (Frontier Models) са най-усъвършенстваните и мащабни системи за изкуствен интелект, които разширяват границите на изчислителните въз...</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/gpt-5.html">GPT-5</a><p>GPT-5 е мултимодален модел с голям езиков капацитет, разработен от OpenAI.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/training-data.html">Данни за обучение</a><p>Данните за обучение (Training data) са масиви от информация, използвани за „научаване“ на модели с изкуствен интелект и машинно обучение да разпознава...</p></li><li><a href="/pages/semantic-search.html">Семантично търсене</a><p>Семантичното търсене (Semantic Search) е технология за извличане на информация, която се фокусира върху значението и контекста на запитването, вместо ...</p></li><li><a href="/pages/code-quality.html">Качество на софтуерния код (Code Quality)</a><p>Качеството на софтуерния код измерва доколко дадена кодова база отговаря на стандартите за четимост, поддържаемост, сигурност, модулност и липса на ск...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

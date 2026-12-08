@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The JetBrains Blog
+Автономните инструменти за програмиране стават все по-умели в анализа на статичен сорс код, но реалното поведение на един софтуер често остава скрито до момента на негово..."><title>Агентът на вашия агент: как дебъгерът на IntelliJ IDEA дава на AI инструментите поглед в реално време - Светни.ме</title><meta property="og:title" content="Агентът на вашия агент: как дебъгерът на IntelliJ IDEA дава на AI инструментите поглед в реално време - Светни.ме"><meta property="og:description" content="Снимка: The JetBrains Blog
+Автономните инструменти за програмиране стават все по-умели в анализа на статичен сорс код, но реалното поведение на един софтуер често остава скрито до момента на негово..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/08/your-agents-agent/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/08/your-agents-agent/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Агентът на вашия агент: как дебъгерът на IntelliJ IDEA дава на AI инструментите поглед в реално време</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->8 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/08/your-agents-agent/hero.png" alt=""><br><small>Снимка: The JetBrains Blog</small></p>
+<p>Автономните инструменти за програмиране стават все по-умели в анализа на статичен сорс код, но реалното поведение на един софтуер често остава скрито до момента на неговото изпълнение. В подробен технически анализ инженерният екип на <a href="/pages/jetbrains.html">JetBrains</a> разкрива вътрешната архитектура на специализирания дебъг агент в <a href="/pages/intellij-idea.html">IntelliJ IDEA</a> и обяснява защо излагането му към <a href="/pages/ai-agents.html">AI агентите</a> чрез умения като <code>ij-debugger</code> и протокола <a href="/pages/mcp.html">MCP</a> решава фундаментални ограничения на стандартното дебъгване в <a href="/pages/java.html">Java</a> [1].</p>
+<p>Докато командните инструменти като <code>jdb</code> позволяват основна проверка на работещи процеси, те разчитат изцяло на стандартните примитиви на <a href="/pages/jdwp.html">JDWP</a> (Java Debug Wire Protocol) [1, 2]. В сложни асинхронни или отдалечени приложения тези примитиви водят до сериозни загуби на производителност и липса на контекст — бариери, които специализираната <a href="/pages/ide.html">интегрирана среда за разработка (IDE)</a> преодолява чрез директна инструментация на байткода, улавяне на потоци и нативни разширения [1].</p>
+<h2>Отвъд стандартния JDWP: двуслойната архитектура на дебъгера</h2>
+<p>При стандартно дебъгване на приложение за <a href="/pages/jvm.html">JVM</a> целевата виртуална машина се стартира с вградения в JDK агент на <a href="/pages/jdwp.html">JDWP</a> (чрез опцията <code>-agentlib:jdwp</code>) [1, 2]. Както е описано в официалната документация на <a href="/pages/oracle.html">Oracle</a>, комуникацията между външния дебъгер и работещия процес протича чрез предварително дефинирани съобщения за заявки и събития: спиране на определен ред, инспекция на стека, четене на променливи и възобновяване на нишките [1, 2].</p>
+<p><a href="/pages/intellij-idea.html">IntelliJ IDEA</a> запазва този модел като основа, но зарежда в целевата <a href="/pages/jvm.html">JVM</a> и свой собствен дебъг агент, както и специализиран агент за паметта [1]. Вместо да заменя стандартния протокол, агентът на <a href="/pages/jetbrains.html">JetBrains</a> го разширява там, където класическият механизъм налага тежки спирания на нишките или изобщо не съхранява необходимия контекст [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">|             Разработчик или AI агент (ij-debugger)                |
++---------------------------------+---------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-code">                         DAP / MCP / IDE UI</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">|                   Дебъгер на IntelliJ IDEA                        |
++----------------+---------------------------------+----------------+</span>
+<span class="hljs-code">                 |                                 |</span>
+<span class="hljs-code">      Стандартен JDWP                   Разширен канал за контрол</span>
+<span class="hljs-code">                 |                                 |</span>
+<span class="hljs-section">                 v                                 v
++---------------------------------+---------------------------------+</span>
+|  Вграден JDWP агент (JDK)       |  Персонализиран агент на IDEA   |
+|  • Брейкпойнти, стъпково        |  • Компилирани логпойнти/усл.   |
+|    изпълнение, стекове          |  • Асинхронни стекове (async)   |
+<span class="hljs-section">|  • Емулирани метод брейкпойнти  |  • Улавяне на stdout и памет    |
++----------------+----------------+----------------+----------------+</span>
+<span class="hljs-code">                 |                                 |</span>
+<span class="hljs-code">                 +----------------+----------------+</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">|         Целева JVM (HotSpot JIT + байткод + Java/Kotlin код)      |
++-------------------------------------------------------------------+</span></code></pre><p>Тази двуслойна архитектура е достъпна не само през графичния интерфейс на средата, но и чрез протокола DAP (Debug Adapter Protocol), <a href="/pages/mcp.html">MCP</a> и разширението на <a href="/pages/jetbrains.html">JetBrains</a> за VS Code и <a href="/pages/cursor.html">Cursor</a> [1, 3]. Това превръща вътрешните механизми на дебъгера в директно използваеми инструменти за код агенти при работа с <a href="/pages/java.html">Java</a> и <a href="/pages/kotlin.html">Kotlin</a> проекти [1, 3].</p>
+<h2>Инструментация на логпойнти и условни прекъсвания без спиране на JIT</h2>
+<p>Една от най-съществените оптимизации, въведени с версия <code>2026.2</code> на <a href="/pages/intellij-idea.html">IntelliJ IDEA</a>, засяга условните брейкпойнти и логпойнтите — точки в кода, които записват диагностична информация без да спират работния процес пред потребителя [1, 4]. При класическата реализация през JDWP обаче приложението всъщност спира при всяко преминаване през реда [1]:</p>
+<ol>
+<li>JVM изпраща събитие за достигнат брейкпойнт и замразява съответната нишка.</li>
+<li>Дебъгерът изпраща заявка за рамката на стека (<code>stack frame</code>), втора за стойността на локалната променлива и при нужда допълнителни заявки за извикване на методи или четене на полета.</li>
+<li>След оценка на условието дебъгерът изпраща команда за възобновяване на нишката.</li>
+</ol>
+<p>Дори четенето на една локална променлива изисква най-малко три последователни двупосочни обмена между дебъгера и JVM [1]. При отдалечено дебъгване с мрежова латентност това забавяне се умножава многократно [1]. В тест на <a href="/pages/jetbrains.html">JetBrains</a> с 40 преминавания през условен брейкпойнт (<code>value == -1</code>) през локално прокси с 50 ms латентност стандартният JDWP подход натрупва драматично закъснение именно заради тези последователни мрежови цикли [1].</p>
+<p>Още по-критичен е вътрешният ефект в HotSpot: поставянето на стандартен JDWP брейкпойнт може да деоптимизира вече компилиран код, който зависи от съответния метод, и да попречи на JIT компилатора да го оптимизира, докато прекъсването е активно [1]. Агентът на <a href="/pages/intellij-idea.html">IntelliJ IDEA</a> решава и двата проблема чрез динамична инструментация [1]:</p>
+<ul>
+<li>При задаване на логпойнт или условен брейкпойнт агентът генерира компилиран фрагмент за проверка или логване.</li>
+<li>Изчаква безопасен момент и извършва гореща замяна (hot-swap) на инструментирания метод директно в работещото приложение.</li>
+<li>При всяко следващо изпълнение условието се оценява локално вътре в JVM без нито едно JDWP спиране, мрежов обмен или команда за възобновяване.</li>
+</ul>
+<p>Тъй като в метода не присъства реален JDWP брейкпойнт, HotSpot продължава да го компилира чрез JIT [1]. Това обяснява парадоксалния факт, отбелязан от екипа на <a href="/pages/jetbrains.html">JetBrains</a>: от версия <code>2026.2</code> насам код с условен брейкпойнт в <a href="/pages/intellij-idea.html">IntelliJ IDEA</a> може да се изпълнява по-бързо от същия код с обикновен безусловен брейкпойнт, като механизмът работи и върху външни библиотеки без наличен сорс код [1].</p>
+<h2>Асинхронни стекове, улавяне на stdout и профилиране на паметта</h2>
+<p>Съвременните сървърни приложения рядко изпълняват заявките си в една нишка. При код с <code>CompletableFuture.supplyAsync</code> стандартният стек на работната нишка показва само текущото изпълнение, но губи информацията кой HTTP обработчик първоначално е планирал асинхронната задача [1].</p>
+<p>Агентът на <a href="/pages/intellij-idea.html">IntelliJ IDEA</a> инструментира точките в библиотеките, където асинхронната работа се създава или насрочва, записва текущия стек срещу обекта на задачата и го свързва със стека на нишката, която впоследствие я изпълнява [1]. Така при спиране или изключение в конзолата дебъгерът възстановява пълната верига от асинхронни преходи, включително през границите между отделни пулове от нишки [1].</p>
+<p>По сходен начин работи и механизмът за улавяне на <code>stdout</code> [1]. Агентът прихваща записите на байтови масиви през <code>FileOutputStream</code>, прикачва към всеки изведен ред собствен асинхронен стек и го съхранява за навигация [1]. Това позволява на разработчиците и инструментите за анализ да проследят точния ред код, отпечатал даден лог или дори стартов банер в конзолата, дълго след като съответната задача е приключила [1].</p>
+<p>За анализ на потреблението на памет <a href="/pages/intellij-idea.html">IntelliJ IDEA</a> включва отделен нативен агент [1]. Докато стандартният JDWP позволява разглеждане на обекти в Java heap, нативната библиотека на <a href="/pages/jetbrains.html">JetBrains</a> изчислява точния отпечатък в паметта на обектите директно в работещия процес, без да се налага генериране и анализ на тежки heap dump файлове [1]. Към момента тази функция работи само за локални процеси поради зависимостта си от нативна библиотека, но компанията вече разработва поддръжка и за отдалечени процеси [1].</p>
+<h2>Емулирани брейкпойнти за методи и работа извън IDE</h2>
+<p>Интересен архитектурен контраст представляват т.нар. емулирани брейкпойнти за методи (emulated method breakpoints) [1]. Истинските брейкпойнти за методи в Java разчитат на JVMTI събитията <code>method-entry</code> и <code>method-exit</code>, чието активиране принуждава HotSpot да превключи засегнатите нишки в чисто интерпретаторен режим и да деоптимизира компилираните рамки [1]. Това забавя драстично дори съседни методи по същата нишка, които не са обект на проверка [1].</p>
+<p>Вместо да натоварва агента с тези събития, <a href="/pages/intellij-idea.html">IntelliJ IDEA</a> намира конкретните имплементации на метода и инструктира стандартния JDWP агент да постави обикновени байткод брейкпойнти на първата инструкция и на всяка инструкция за връщане (<code>return</code>) [1]. Макар да е оптимизация на ниво IDE над стандартния протокол, подходът избягва превключването в интерпретаторен режим и спестява огромно време при горещи пътища на изпълнение [1].</p>
+<p>За процеси, стартирани извън IDE, потребителите и агентите могат да прикачват агентите на <a href="/pages/intellij-idea.html">IntelliJ IDEA</a> чрез параметри за стартиране, а <a href="/pages/jetbrains.html">JetBrains</a> проучва и динамичното им зареждане в вече работещи отдалечени процеси [1]. Паралелно с това разширените нишкови дъмпове (включително за виртуални нишки от Project Loom) вече се предоставят директно на <a href="/pages/ai-agents.html">AI агентите</a> през умението <code>ij-debugger</code>, MCP и DAP [1, 5].</p>
+<h2>Системни и архитектурни последици: от дебъгер за хора към среда за изпълнение на AI агенти</h2>
+<p>Публикацията на <a href="/pages/jetbrains.html">JetBrains</a> осветява структурна промяна в еволюцията на софтуерното инженерство: класическите инструменти за диагностика, изграждани десетилетия наред за човешко възприятие, се превръщат в сензорната система на автономните агенти за програмиране. Докато първата вълна от AI асистенти разчиташе почти изцяло на статичен анализ, векторен индекс на кода и слепи цикли от типа „редакция — тест — грешка“, сложните производствени дефекти в сървърни екосистеми като <a href="/pages/java.html">Java</a> и <a href="/pages/kotlin.html">Kotlin</a> почти винаги зависят от състоянието в паметта, състезанията между нишки и динамичното поведение на зависимости без сорс код.</p>
+<p>От архитектурна гледна точка директната инструментация на байткода променя фундаментално икономиката на агентните цикли. Когато един автономен агент използва обикновено конзолно дебъгване или добавя временни <code>System.out.println</code> редове, той плаща двойна цена: принуден е да променя сорс кода, да прекомпилира и рестартира приложението, като същевременно променя времевите характеристики на грешките (т.нар. наблюдателен ефект). Логпойнтите с гореща замяна и асинхронните стекове елиминират този цикъл. Агентът може да инжектира диагностична сонда в жив процес, да улови стойностите на променливите без спиране на JIT компилатора и да проследи произхода на задачата през множество нишки — всичко това за милисекунди и без замърсяване на работния клон с временен код.</p>
+<p>В по-широк индустриален план отварянето на тези възможности чрез стандартни интерфейси като DAP и <a href="/pages/mcp.html">MCP</a> сигнализира пренареждане на конкурентното предимство при създателите на <a href="/pages/ide.html">IDE</a>. Тъй като редакторите на код се комодитизират от леки среди и автономни терминални агенти, истинската технологична ровова защита (moat) на компании като <a href="/pages/jetbrains.html">JetBrains</a> се измества от визуалния интерфейс към дълбоката инфраструктура за анализ в реално време: нативни агенти за памет, инструментиран байткод и хибридни графове от асинхронни стекове. Превръщането на дебъгера в „агент на вашия агент“ прехвърля тази дълбочина от затворения графичен прозорец директно в екосистеми като <a href="/pages/cursor.html">Cursor</a>, VS Code и автономни CI/CD процеси, превръщайки наблюдаемостта по време на изпълнение в ключов ресурс за надеждността на AI-генерирания софтуер.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">JDWP СРЕЩУ ДЕБЪГ АГЕНТА НА INTELLIJ IDEA                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      СТАНДАРТЕН JDWP АГЕНТ      </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">      АГЕНТ НА INTELLIJ IDEA      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Спира нишката при всяко условие <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Инструментира и компилира кода в <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   или логпойнт                    <span class="ai-frame">│</span>   движение                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 3+ мрежови заявки за четене и   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изпълнява условия директно в JVM <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   оценка                          <span class="ai-frame">│</span>   без пауза                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Деоптимизира JIT кода при       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Запазва JIT оптимизациите на     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   активни брейкпойнти             <span class="ai-frame">│</span>   горещите методи                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Показва само текущия синхронен  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Свързва асинхронни стекове,      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   стек                            <span class="ai-frame">│</span>   stdout и памет                   <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> По-бърза диагностика и контекст в реално време за              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">разработчици и AI агенти                                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между стандартния JDWP агент в JDK и разширения дебъг агент на IntelliJ IDEA.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.jetbrains.com/idea/2026/12/your-agent-s-agent/">The JetBrains Blog — Your Agent’s Agent: Under the Hood of IntelliJ IDEA’s Debugger</a></li>
+<li><a href="https://docs.oracle.com/en/java/javase/17/docs/specs/jpda/architecture.html">Oracle Java SE Documentation — Java Platform Debugger Architecture (JPDA)</a></li>
+<li><a href="https://blog.jetbrains.com/idea/2026/10/java-and-kotlin-by-intellij-idea-the-lsp-based-extension-reaches-release-candidate/">The JetBrains Blog — Java and Kotlin by IntelliJ IDEA: The LSP-Based Extension Reaches Release Candidate</a></li>
+<li><a href="https://blog.jetbrains.com/idea/2026/09/logpoints-walkthrough/">The JetBrains Blog — Logpoints Walkthrough and the ij-debugger AI Agent Skill</a></li>
+<li><a href="https://blog.jetbrains.com/idea/2025/12/thread-dumps-and-project-loom-virtual-threads/">The JetBrains Blog — Thread Dumps and Project Loom Virtual Threads</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/jetbrains.html">JetBrains</a><p>JetBrains е водеща софтуерна компания, специализирана в разработването на инструменти за програмиране и среди за разработка (IDEs) като IntelliJ IDEA,...</p></li><li><a href="/pages/intellij-idea.html">IntelliJ IDEA</a><p>Водеща интегрирана среда за разработка (IDE) на JetBrains за Java, Kotlin и други езици на JVM, предлагаща разширен дебъгер и инструменти за агенти.</p></li><li><a href="/pages/jdwp.html">JDWP (Java Debug Wire Protocol)</a><p>Стандартен комуникационен протокол и агент в JDK за връзка между дебъгери и работеща виртуална машина на Java (JVM).</p></li><li><a href="/pages/java.html">Java</a><p>Java е един от най-популярните и широко използвани езици за програмиране в света, известен със своята надеждност, мащабируемост и преносимост.</p></li><li><a href="/pages/jvm.html">JVM (Java Virtual Machine)</a><p>JVM (Java Virtual Machine) е виртуална машина, която изпълнява Java байткод.</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/ide.html">Интегрирана среда за разработка (IDE)</a><p>Интегрираната среда за разработка (Integrated Development Environment - IDE) е софтуерно приложение, предоставящо цялостен набор от инструменти за соф...</p></li><li><a href="/pages/oracle.html">Oracle</a><p>Oracle Corporation е един от най-големите доставчици на софтуер и хардуер за нуждите на бизнеса в света.</p></li><li><a href="/pages/cursor.html">Cursor</a><p>Cursor е ИИ базирана среда за разработка (IDE), изградена върху VS Code.</p></li><li><a href="/pages/kotlin.html">Kotlin</a><p>Kotlin е съвременен, статично типизиран език за програмиране, създаден от JetBrains и официално поддържан от Google като предпочитан език за разработк...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
