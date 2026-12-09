@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Google DeepMind представи новия Gemini Decisions API — специализиран програмен интерфейс, проектиран да оценява до 1000 независими въпроса в рамките на една заявка върху споделен мулт..."><title>Gemini Decisions API отговаря на до 1000 въпроса по мултимодални данни за милисекунди без генериране на текст - Светни.ме</title><meta property="og:title" content="Gemini Decisions API отговаря на до 1000 въпроса по мултимодални данни за милисекунди без генериране на текст - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Google DeepMind представи новия Gemini Decisions API — специализиран програмен интерфейс, проектиран да оценява до 1000 независими въпроса в рамките на една заявка върху споделен мулт..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/09/gemini-decisions-api-answers-questions-on-multimodal-inputs/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/09/gemini-decisions-api-answers-questions-on-multimodal-inputs/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Gemini Decisions API отговаря на до 1000 въпроса по мултимодални данни за милисекунди без генериране на текст</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->9 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/09/gemini-decisions-api-answers-questions-on-multimodal-inputs/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p><a href="/pages/google-deepmind.html">Google DeepMind</a> представи новия <a href="/pages/gemini-decisions-api.html">Gemini Decisions API</a> — специализиран програмен интерфейс, проектиран да оценява до 1000 независими въпроса в рамките на една заявка върху споделен <a href="/pages/multimodal.html">мултимодален вход</a>, без да генерира свободен текст [1]. Според техническия обзор на <a href="/pages/infoq.html">InfoQ</a> от Хайен Луу, системата връща калибрирани вероятности вместо текстови отговори, постигайки медианна латентност от 150 до 250 милисекунди при цена от $0.10 за милион входни <a href="/pages/tokens.html">токени</a> [1].</p>
+<p>За разлика от стандартните големи езикови модели от фамилията <a href="/pages/gemini.html">Gemini</a>, които изискват авторегресивно декодиране токен по токен и последващо парсване на структуриран JSON, новият <a href="/pages/api.html">API</a> изцяло пропуска фазата на текстово генериране. Това го позиционира директно за високочестотни задачи като маршрутизиране на заявки при ИИ агенти, проверка за съответствие с политики, класификация на намерения и автоматизация на потребителски интерфейси.</p>
+<h2>Архитектура без декодиране и три режима на решение</h2>
+<p>В основата на услугата стои специализираният модел <code>gemini-decision-1</code> на <a href="/pages/google.html">Google</a>, който извършва директно еднопасово оценяване (single forward pass) върху общ контекстен прозорец с капацитет до 262 144 токена. В този споделен вход разработчиците могат да комбинират текст, изображения, аудио, видео и PDF документи, след което да прикачат масив от предварително дефинирани въпроси, които да се оценят паралелно върху съдържанието.</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+| Споделен мултимодален вход (до 262 144 токена)                    |
+| Текст, изображения, аудио, видео, PDF                             |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| Еднопасово оценяване (gemini-decision-1, без декодиране на текст) |
+| Икономия: $0.10 / 1M входни токена, $0 за изходни токени          |
++-------------------------------------------------------------------+
+          |                       |                       |
+          v                       v                       v
++-------------------+   +-------------------+   +-------------------+
+| Да/Не (noul)      |   | Избор (choice)    |   | Скала (score)     |
+| Бинарна оценка    |   | Категоризация     |   | Градирана оценка  |
+| + вероятност      |   | + проверка обхват |   | + увереност       |
++-------------------+   +-------------------+   +-------------------+</code></pre><p>Системата поддържа три формализирани типа запитвания, всеки от които връща числова вероятност и оценка за увереност (<code>confidence</code>):</p>
+<ul>
+<li><strong>Бинарни въпроси Да/Не (<code>noul</code>):</strong> Подходящи за проверки за сигурност, модерация на съдържание или валидиране на конкретни критерии в документи и изображения.</li>
+<li><strong>Въпроси с множествен избор (<code>choice</code>):</strong> Предназначени за класификация и насочване на входящи заявки към конкретни инструменти, отдели или работни потоци.</li>
+<li><strong>Оценяване по градирана скала (<code>score</code>):</strong> Използва се при рубрики за качество, приоритизиране на сигнали и степенуване на съответствието.</li>
+</ul>
+<p>Тъй като не се генерират текстови отговори, цената за изходни токени е $0. Споделянето на един и същ мултимодален контекст между стотици въпроси елиминира необходимостта от многократно преизчисляване на входните представяния (KV кеша), което обяснява както ниската цена, така и времето за реакция под четвърт секунда.</p>
+<h2>Ранни тестове и уловката при въпросите с избор</h2>
+<p>Въпреки високата производителност, ранните изпитвания, цитирани от InfoQ, разкриват съществено ограничение при работата с въпросите от тип <code>choice</code> [1]. Когато входните данни са извън тематичния обхват на предварително зададените категории, моделът е склонен да маршрутизира сигнала с висока увереност към някоя от наличните грешни опции, вместо да сигнализира за несъответствие [1].</p>
+<p>За да се избегне подобно „уверено грешно маршрутизиране“, практическото внедряване изисква изрични защитни механизми в дефиницията на въпросите:</p>
+<ol>
+<li><strong>Добавяне на резервна категория „друго“:</strong> Включването на неутрален избор в списъка с опции дава на разпределението на вероятностите изход за некласифицируеми или извънтемови входове [1].</li>
+<li><strong>Предварителна проверка на обхвата:</strong> Комбинирането на бинарен въпрос (<code>noul</code>) за релевантност преди или паралелно с <code>choice</code> оценката позволява на приложението да отхвърли неподходящи входове, преди да задейства последващи действия [1].</li>
+</ol>
+<h2>Системни, архитектурни и икономически последици за AI инфраструктурата</h2>
+<p>Появата на Gemini Decisions API бележи структурно разделение в архитектурата на съвременните приложения с изкуствен интелект: отделянето на <strong>инференцията за вземане на решения</strong> от <strong>генеративния синтез на текст</strong>. В досегашните системи разработчиците често използват пълномащабни генеративни модели с милиарди параметри само за да получат един булев флаг или име на категория, обгърнати в JSON формат. Този подход налага плащането на скъпо време за последователно декодиране, носи риск от синтактични грешки при форматирането и изкуствено надува латентността на потребителските интерфейси.</p>
+<p>Когато класификацията, валидацията и маршрутизирането се преместят към еднопасов вероятностен механизъм с медианна латентност от 150–250 ms, ИИ конвейерите придобиват нови оперативни свойства. Един агент може едновременно да провери стотици правила за поверителност, да оцени потребителското намерение и да избере подходящ инструмент за действие в рамките на един мрежов цикъл, без да чака линейното генериране на текстови токени. При цена от $0.10 на милион входни токена и нулева такса за изход, прагът на икономическа рентабилност за масово оценяване на големи масиви от видео, аудио или PDF архиви спада драстично.</p>
+<p>Същевременно, описаният в ранните тестове проблем с извънтемовото маршрутизиране подчертава фундаментална разлика между калибрираните вероятности върху затворено множество от опции и отвореното разсъждение. Когато един модел е ограничен да разпредели вероятностната си маса между фиксиран списък от избори, математическата нормализация го принуждава да посочи „най-малко неправдоподобната“ опция дори при напълно ирелевантен вход. Затова инженерите, които интегрират подобни интерфейси — вече достъпни през Gemini Developer API и Google AI Studio и навлизащи в екосистеми като LangChain, OpenRouter, LiteLLM и Vercel AI SDK — ще трябва да третират проверката на обхвата като задължителен архитектурен слой, а не като второстепенна настройка на промпта.</p>
+<p>В по-широк план специализираните интерфейси за директно оценяване променят начина, по който се изграждат корпоративните стекове за маршрутизиране на модели (model routing). Вместо да прехвърлят всяка сурова мултимодална заявка към скъпи флагмански модели за разсъждение, организациите могат да поставят ултрабърз слой за решения на входа на системата, който да филтрира, приоритизира и насочва трафика към точно правилния изчислителен ресурс.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">GEMINI DECISIONS API — КЛЮЧОВИ ПАРАМЕТРИ                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Безтекстова класификация и маршрутизиране от Google DeepMind        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">      150–250 ms       </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">       до 1 000        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">       $0.10 / 1M       </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Медианна латентност </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Въпроса в 1 заявка  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Входни токени ($0   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        изход)        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Еднопасова оценка без декодиране на текст (модел                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    gemini-decision-1)                                                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Режими: бинарен (noul), избор (choice) и градирана скала (score)    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Споделен мултимодален вход до 262 144 токена (текст, аудио, видео,  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    PDF)                                                                <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Внимание: choice изисква опция „друго“ или проверка за извънтемови  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    входове                                                             <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Източник: InfoQ / Google DeepMind                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни технически параметри, ценови модел и оперативни особености на Gemini Decisions API.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Hien Luu, InfoQ — <a href="https://www.infoq.com/news/2026/12/gemini-decisions-api/">Gemini Decisions API Answers Questions on Multimodal Inputs in Milliseconds without Generating Text</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/gemini-decisions-api.html">Gemini Decisions API</a><p>Gemini Decisions API е специализиран програмен интерфейс на Google, задвижван от модела gemini-decision-1, който заменя свободното генериране на текст...</p></li><li><a href="/pages/google-deepmind.html">Google DeepMind</a><p>Google DeepMind е подразделението за изкуствен интелект на Google (Alphabet), създадено след сливането на лондонската лаборатория DeepMind и Google Br...</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/gemini.html">Серията Gemini</a><p>Gemini е най-мощната фамилия модели на Google DeepMind, създадена да бъде „мултимодална по рождение“ (natively multimodal).</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/multimodal.html">Мултимодален изкуствен интелект (Multimodal AI)</a><p>Мултимодалният изкуствен интелект (Multimodal AI) обхваща невронни мрежи, проектирани да обработват, разбират и генерират едновременно разнородни типо...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

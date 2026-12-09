@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Databricks
+Инженерните екипи, които разчитат на Apache Spark за мащабна аналитика, но се нуждаят от латентност в рамките на десетки милисекунди, досега обикновено бяха принудени да поддържа..."><title>Apache Spark 4.3: Как Real-Time Mode затваря разликата с Flink и обединява пакетната и стрийминг обработката - Светни.ме</title><meta property="og:title" content="Apache Spark 4.3: Как Real-Time Mode затваря разликата с Flink и обединява пакетната и стрийминг обработката - Светни.ме"><meta property="og:description" content="Снимка: Databricks
+Инженерните екипи, които разчитат на Apache Spark за мащабна аналитика, но се нуждаят от латентност в рамките на десетки милисекунди, досега обикновено бяха принудени да поддържа..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/09/spark-is-now-the-best-engine-for-batch-and-real-time-process/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/09/spark-is-now-the-best-engine-for-batch-and-real-time-process/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Apache Spark 4.3: Как Real-Time Mode затваря разликата с Flink и обединява пакетната и стрийминг обработката</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->9 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/09/spark-is-now-the-best-engine-for-batch-and-real-time-process/hero.png" alt=""><br><small>Снимка: Databricks</small></p>
+<p>Инженерните екипи, които разчитат на <a href="/pages/apache-spark.html">Apache Spark</a> за мащабна аналитика, но се нуждаят от латентност в рамките на десетки милисекунди, досега обикновено бяха принудени да поддържат втори специализиран двигател като <a href="/pages/apache-flink.html">Apache Flink</a>. В официален технически анализ [1], публикуван на 9 декември 2026 г. от Джери Пенг, Навнийт Наир, Джей Паланиапан и Дататрая Уалаке от <a href="/pages/databricks.html">Databricks</a>, компанията представя архитектурните промени в Apache Spark 4.3, които целят да премахнат необходимостта от тази двойна инфраструктура.</p>
+<p>Според данните на Databricks [1] новата версия въвежда две ключови нововъведения в режима за работа в реално време (<strong>Real-Time Mode — RTM</strong>), добавен първоначално в Spark 4.1: асинхронно проследяване на прогреса (<em>asynchronous progress tracking</em>), което съкращава P99 латентността от край до край при безсъстоятелните конвейери с над 90% (от 849 ms на 61.3 ms), както и поддръжка за състоятелни (<em>stateful</em>) операции чрез преработен механизъм за паралелно планиране и поточно прехвърляне на данни.</p>
+<h2>Асинхронно проследяване на прогреса и край на паузите при чекпойнт</h2>
+<p>Въведеният в Spark 4.1 режим Real-Time Mode обработва всяко събитие веднага при постъпването му вместо в микропакети (<em>micro-batches</em>), което понижава латентността до 100 пъти спрямо класическия микропакетен режим [1][3]. Въпреки ниската медианна латентност обаче, Spark 4.1 страдаше от сериозни пикове в опашната латентност (P99). Причината беше синхронният механизъм за запис на прогреса в края на всеки интервал за контролна точка (<em>checkpoint</em>), при който обработката на потока спираше, докато записът на състоянието на напредъка приключи.</p>
+<p>В Spark 4.3 е добавено асинхронно проследяване на прогреса за Real-Time Mode (задача <code>SPARK-58131</code> в системата на проекта), което изнася записа на прогреса във фонов процес [1][3]. Така записите продължават да текат без прекъсване през конвейера. По подразбиране тази оптимизация е активирана за всички безсъстоятелни заявки в Real-Time Mode. От Databricks и документацията на Apache Spark уточняват, че състоятелните заявки — включително <code>transformWithState</code> — все още не поддържат асинхронно проследяване на прогреса и продължават да записват състоянието си синхронно при всяко преминаване през контролна точка [1][3].</p>
+<p>За да измери реалния ефект, екипът на Databricks тества безсъстоятелен конвейер от <a href="/pages/apache-kafka.html">Apache Kafka</a> към Kafka при натоварване от 100 000 събития в секунда в клъстер на <a href="/pages/eks.html">Amazon Elastic Kubernetes Service (EKS)</a> [1][2]. Средата е конфигурирана със 7 процесорни ядра и 14 GB оперативна памет (идентичен ресурс с този, който тестовият стенд предоставя на Flink), като устойчивите контролни точки се записват в <a href="/pages/amazon-s3.html">Amazon S3</a>. Резултатите за P99 латентността от край до край (включваща четенето от Kafka, обработката в Spark и записа обратно в Kafka) показват драстичен спад при активиране на фоновия запис:</p>
+<ul>
+<li><strong>Scala API:</strong> P99 латентността спада от 849 ms (при синхронен запис) на <strong>61.3 ms</strong> — ускорение от 13.8 пъти.</li>
+<li><strong>PySpark (Python API):</strong> P99 латентността спада от 782 ms на <strong>66.8 ms</strong> — ускорение от 11.7 пъти.</li>
+</ul>
+<h2>Сравнение с Apache Flink 2.3 при 100 000 събития в секунда</h2>
+<p>По-ранен независим бенчмарк, сравняващ Spark 4.1 и Flink 2.2 при същия безсъстоятелен Kafka конвейер [5], показа, че макар медианните времена да са близки, P99 латентността на Spark в <a href="/pages/scala.html">Scala</a> достига 702 ms срещу едва 33 ms за Flink DataStream. При повторното провеждане на същия тест от Databricks с актуалните версии <strong>Spark 4.3</strong> и <strong>Flink 2.3</strong> на Amazon EKS с 60-секундни контролни точки в S3 (средногеометрични стойности от множество пускания) [1][2], разликата в опашната латентност изчезва:</p>
+<ul>
+<li><strong>Scala срещу Flink DataStream (Java):</strong> Вътрешната латентност на конвейера (без времето за четене и запис в Kafka) при P99 достига <strong>27.7 ms</strong> за Spark 4.3 срещу <strong>27.4 ms</strong> за Flink 2.3 — на практика статистическо равенство. Медианните стойности са съответно <strong>6.3 ms</strong> и <strong>6.1 ms</strong>.</li>
+<li><strong>Python (PySpark RTM срещу PyFlink):</strong> При конвейери, изградени върху DataFrame операции на <a href="/pages/python.html">Python</a>, PySpark Real-Time Mode постига по-ниска медианна латентност от PyFlink (<strong>6.3 ms</strong> срещу <strong>8.6 ms</strong>) и изравнява резултата при P99 (<strong>30.1 ms</strong> срещу <strong>30.7 ms</strong>).</li>
+<li><strong>Изолиран 10-минутен тест:</strong> В отделно 10-минутно измерване на Databricks със Scala API Spark 4.3 регистрира 29.3 ms P99 вътрешна латентност на конвейера и 61.3 ms P99 латентност от край до край.</li>
+</ul>
+<h2>Състоятелен Real-Time Mode: PipelinedShuffle и Streaming Shuffle</h2>
+<p>За много реални <a href="/pages/streaming.html">стрийминг</a> сценарии — като <a href="/pages/fraud-detection.html">разкриване на финансови измами</a> чрез следене на трансакции на карта, системен мониторинг с текущи агрегации или персонализация в реално време — безсъстоятелната обработка е недостатъчна. Spark 4.3 разширява Real-Time Mode със състоятелни оператори: поточна агрегация (<em>streaming aggregation</em>), <code>dropDuplicates</code> и <code>transformWithState</code> за Scala и <a href="/pages/java.html">Java</a> (<code>SPARK-58635</code>, <code>SPARK-58508</code>, <code>SPARK-57228</code>) [1][6]. Според тестовете при представянето на версия 4.3 и трите вида състоятелни натоварвания остават под 150 ms на ниво P99 от край до край [1][6].</p>
+<p>Поддръжката на състояние в непрекъснат режим обаче изисква фундаментална промяна в начина, по който двигателят на Spark управлява границите между етапите (<em>stages</em>) и прехвърлянето на данни (<em>shuffle</em>). В класическия пакетно-ориентиран модел етапът производител трябва да завърши напълно и да материализира резултата си, преди етапът потребител да стартира. За безкрайни потоци, при които производителите работят непрекъснато, този модел е неприложим.</p>
+<pre><code class="hljs language-plaintext">Традиционен BlockingShuffle (пакетна обработка):
+[Производител] --(материализация)--&gt; [Буфер] --&gt; [Потребител]
+                                     ^ чака край на етапа
+
+Spark <span class="hljs-number">4.3</span> PipelinedShuffle + Streaming Shuffle (Real-<span class="hljs-keyword">Time</span> <span class="hljs-keyword">Mode</span>):
++-------------------+  по ключ (инкр.)  +-------------------------+
+| <span class="hljs-type">Етап производител | ================&gt; | Етап потребител (State</span>) |
+<span class="hljs-type">+-------------------+ (съвместен график)+-------------------------+
+         |                                           |
+         +---(Stateless</span>: асинхронен прогрес)------&gt; [Amazon S3]</code></pre><p>За да реши проблема, Spark 4.3 въвежда две общи промени в ядрото на двигателя: <strong>паралелно планиране на етапите</strong> (<em>concurrent stage scheduling</em>) и <strong>конвейерно прехвърляне</strong> (<em>pipelined shuffle</em>) [1]. Етапите, свързани чрез конвейерно прехвърляне, се планират съвместно като единна изпълнителна група. Spark вече формализира два режима на <em>shuffle</em>:</p>
+<ol>
+<li><strong>BlockingShuffle:</strong> традиционният модел за пакетна обработка, който материализира междинния изход преди стартиране на следващия етап.</li>
+<li><strong>PipelinedShuffle:</strong> нов режим, при който етапите производител и потребител работят едновременно, а записите се прехвърлят инкрементално към задачата потребител, отговорна за съответния ключ.</li>
+</ol>
+<p>Специално за Real-Time Mode е реализиран <strong>Streaming Shuffle</strong> (<code>SPARK-57141</code>) — конвейерна имплементация за дълготрайни поточни задачи [1][3]. Важно е, че състоятелните оператори запазват съществуващото хранилище за състояние (<em>state store</em>) и механизма за възстановяване при отказ на Structured Streaming, така че ниската латентност не променя модела за надеждност [1]. От програмна гледна точка превключването на съществуваща Structured Streaming заявка към този режим изисква единствено промяна на тригера на <code>trigger(realTime=...)</code> в PySpark или <code>Trigger.RealTime(...)</code> в Scala.</p>
+<h2>Единен спектър: от дневни пакетни задачи до субсекунден стрийминг</h2>
+<p>Използването на познатите DataFrame интерфейси, <a href="/pages/sql.html">Spark SQL</a> и семантиката на Structured Streaming означава, че един и същи програмен код, каталожни дефиниции и модели за <a href="/pages/governance.html">управление и контрол (Governance)</a> могат да обслужват задачи с коренно различни изисквания за актуалност на данните [1]. Режимът Real-Time Mode поддържа дефиниран набор от източници, приемници и оператори и работи само в режим на обновяване на изхода (<em>update-output mode</em>) [3].</p>
+<table>
+<thead>
+<tr>
+<th align="left">Необходима актуалност</th>
+<th align="left">Тригер</th>
+<th align="left">Начин на изпълнение</th>
+<th align="left">Модел на заплащане за изчисления</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Веднъж дневно или на час</td>
+<td align="left"><code>trigger(availableNow=True)</code></td>
+<td align="left">Обработва новите данни и спира</td>
+<td align="left">Само по време на активното изпълнение</td>
+</tr>
+<tr>
+<td align="left">От секунди до минути</td>
+<td align="left"><code>trigger(processingTime=&quot;1 minute&quot;)</code></td>
+<td align="left">Работи непрекъснато на микропакети</td>
+<td align="left">Постоянно за времето на работа на заявката</td>
+</tr>
+<tr>
+<td align="left">Под една секунда</td>
+<td align="left"><code>trigger(realTime)</code></td>
+<td align="left">Винаги активен; обработва всяко събитие при постъпване</td>
+<td align="left">Постоянно заделен изчислителен ресурс</td>
+</tr>
+</tbody></table>
+<p>Apache Spark 4.3 е достъпен за изтегляне от официалния сайт на проекта, чрез <code>pip install pyspark==4.3.0</code>, както и в облачната среда Databricks Runtime 19 [1][4][6].</p>
+<h2>Системни, архитектурни и икономически последици за платформите за данни</h2>
+<p>Превръщането на Apache Spark от двигател за пакетни и микропакетни трансформации в пълноценен конкурент на Apache Flink при субсекундни натоварвания засяга пряко икономиката и организационната структура на модерните платформи за данни. През последното десетилетие индустрията плащаше т.нар. „данък на двойния двигател“: организациите изграждаха своите езера от данни, машинно обучение и регулярни ETL процеси върху Spark, но при поява на оперативни изисквания под 100 милисекунди (например антифрод системи в реално време, динамично ценообразуване или телеметрия) трябваше да въвеждат паралелен клъстер с Flink. Това удвояваше не само инфраструктурния отпечатък, но и административната сложност — два набора от политики за сигурност и контрол на достъпа, две системи за наблюдение, дублирана логика за трансформация и разделени екипи с различни умения.</p>
+<p>С изравняването на P99 латентността на ~27–30 ms (вътр.) и ~61 ms от край до край на същия хардуерен бюджет като Flink, основният технически аргумент за поддържане на втори стрийминг двигател при безсъстоятелните и базовите състоятелни конвейери отслабва значително. Консолидацията позволява преизползване на едни и същи каталози, метаданни и правила за управление на данните от дневния пакет до 50-милисекундния поток. Още по-силен пазарен лост е предимството при Python екосистемата: фактът, че PySpark RTM изпреварва PyFlink в медианната латентност (6.3 ms срещу 8.6 ms) и го изравнява при P99, улеснява прякото внедряване на модели и бизнес логика на Python в реално време без пренаписване на Java или Scala.</p>
+<p>Същевременно обективната инженерна оценка изисква да се отчетат границите, които все още разделят Spark 4.3 RTM от зрялостта на специализиран двигател като Flink:</p>
+<ul>
+<li><strong>Синхронен чекпойнт при състояние:</strong> За разлика от безсъстоятелните заявки, състоятелните RTM конвейери в Spark 4.3 все още нямат асинхронно проследяване на прогреса. При голям обем локално състояние и чести контролни точки опашната латентност ще остане чувствителна към паузите за запис, което обяснява границата „под 150 ms“ при тестовете на Databricks спрямо ~61 ms при безсъстоятелните потоци.</li>
+<li><strong>Ограничен обхват на API и операторите:</strong> Real-Time Mode поддържа специфично подмножество от конектори и изисква <code>update-output</code> режим, а новият <code>transformWithState</code> в RTM към момента обхваща Scala и Java, но не и Python.</li>
+<li><strong>Дисциплина при разходите за непрекъснати изчисления:</strong> Както таблицата с тригерите ясно показва, субсекундният режим изисква постоянно заделени изчислителни ресурси (<em>always-on compute</em>). Без стриктно архитектурно разграничение организациите рискуват да прехвърлят към скъп непрекъснат режим процеси, за които 1-минутен микропакет или почасов <code>availableNow</code> пакет са напълно достатъчни.</li>
+</ul>
+<p>В дългосрочен план въвеждането на <code>PipelinedShuffle</code> и паралелното планиране на етапите като базови примитиви в ядрото на Spark променя самата дефиниция на двигателя. За доставчици на платформени решения като Databricks това е ключов стратегически ход, с който се предотвратява изтичането на оперативните ИИ и стрийминг натоварвания към алтернативни управлявани Flink услуги. За инженерните отдели пък остава по-гъвкав избор: единна кодова база и единен модел за управление, при които цената на всяка милисекунда свежест на данните се регулира чрез един ред конфигурация на тригера.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">P99 ЛАТЕНТНОСТ ПРИ 100 000 СЪБИТИЯ/СЕК (SPARK VS FLINK)             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Spark 4.3 Scala (синхр.) <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████████</span><span class="ai-bar-empty"></span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">849.0 ms E2E      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Spark 4.3 Python (синх.) <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">782.0 ms E2E      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Spark 4.1 Scala (преди)  <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">702.0 ms вътр.    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Spark 4.3 Python (асин.) <span class="ai-frame">[</span><span class="ai-bar-low">██</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">66.8 ms E2E       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Spark 4.3 Scala (асинх.) <span class="ai-frame">[</span><span class="ai-bar-low">██</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">61.3 ms E2E       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Spark 4.3 Scala (вътр.)  <span class="ai-frame">[</span><span class="ai-bar-low">█</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">27.7 ms вътр.     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Flink 2.3 DataStream     <span class="ai-frame">[</span><span class="ai-bar-low">█</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">27.4 ms вътр.     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Amazon EKS (7 vCPU, 14 GB RAM, S3). E2E: с Kafka; вътр.:   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">само конвейерът.                                                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на P99 латентността между Spark 4.1/4.3 и Apache Flink 2.3 при 100 000 събития/сек (данни: Databricks / GitHub).</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Databricks Blog (Jerry Peng, Navneeth Nair, Jay Palaniappan, Dattatraya Walake) – <a href="https://www.databricks.com/blog/spark-now-best-engine-batch-and-real-time-processing">Spark is now the best engine for batch and real-time processing</a></li>
+<li>GitHub (Databricks Solutions) – <a href="https://github.com/databricks-solutions/databricks-blogposts/tree/main/2026-10-rtm-apt-vs-flink">Код и резултати от сравнителните тестове Spark 4.3 RTM срещу Flink 2.3</a></li>
+<li>Apache Spark Documentation – <a href="https://apache.github.io/spark/streaming/real-time-mode.html">Real-Time Mode в Structured Streaming</a></li>
+<li>Apache Spark 4.3.0 – <a href="https://spark.apache.org/releases/spark-release-4-3-0.html">Бележки към изданието (Release Notes)</a></li>
+<li>Medium (F. Morillo) – <a href="https://medium.com/@fmorillo/spark-4-1-real-time-mode-vs-flink-i-benchmarked-both-to-100k-events-sec-68c9a9d0687a">Независим бенчмарк: Spark 4.1 Real-Time Mode срещу Flink 2.2 при 100k събития/сек</a></li>
+<li>Databricks Blog – <a href="https://www.databricks.com/blog/introducing-apache-spark-43-now-available-databricks-runtime-19">Представяне на Apache Spark 4.3 в Databricks Runtime 19</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/apache-spark.html">Apache Spark</a><p>Apache Spark е софтуерна рамка с отворен код за разпределена линейна обработка на големи масиви от данни (Big Data).</p></li><li><a href="/pages/apache-flink.html">Apache Flink</a><p>Apache Flink е разпределена система с отворен код за високопроизводителна обработка на потоци от данни (stream processing) и пакетни масиви (batch pro...</p></li><li><a href="/pages/apache-kafka.html">Apache Kafka</a><p>Apache Kafka е разпределена платформа за стрийминг на събития с отворен код, използвана за изграждане на тръбопроводи за данни в реално време и стрийм...</p></li><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li><li><a href="/pages/amazon-s3.html">Amazon S3</a><p>Amazon Simple Storage Service — мащабируема услуга на AWS за обектно съхранение на данни, аналитика и управление на таблици.</p></li><li><a href="/pages/eks.html">Amazon Elastic Kubernetes Service (EKS)</a><p>Amazon Elastic Kubernetes Service (Amazon EKS) е управлявана Kubernetes услуга, предоставяна от Amazon Web Services (AWS).</p></li><li><a href="/pages/scala.html">Scala</a><p>Scala е компилируем многопарадигмен език за програмиране от високо ниво, който съчетава функции на обектно-ориентираното и функционалното програмиране...</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/java.html">Java</a><p>Java е един от най-популярните и широко използвани езици за програмиране в света, известен със своята надеждност, мащабируемост и преносимост.</p></li><li><a href="/pages/sql.html">SQL (Structured Query Language)</a><p>Стандартен декларативен език за заявки към релационни бази данни, прилаган от ИИ агентите за детерминистично извличане на събития.</p></li><li><a href="/pages/streaming.html">Стрийминг</a><p>Стриймингът е технология за предаване на аудио и видео данни в реално време през интернет, без необходимост от предварително изтегляне на целия файл.</p></li><li><a href="/pages/fraud-detection.html">Разкриване на финансови измами (Fraud Detection)</a><p>Разкриването на измами е комплекс от автоматизирани системи, евристики и модели за машинно обучение, предназначени за идентификация и предотвратяване ...</p></li><li><a href="/pages/governance.html">Управление и контрол (Governance)</a><p>Управление и контрол (Governance) в контекста на информационните технологии и изкуствения интелект се отнася до набора от политики, процеси и стандарт...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Изследователският институт Ai2 (Allen Institute for AI) представи SPECTER3 — ново поколение фамилия от модели за вграждане (embedding models), специализирани за търсене ..."><title>SPECTER3 на Ai2: дългоконтекстни векторни модели за научно търсене и извличане на патенти - Светни.ме</title><meta property="og:title" content="SPECTER3 на Ai2: дългоконтекстни векторни модели за научно търсене и извличане на патенти - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Изследователският институт Ai2 (Allen Institute for AI) представи SPECTER3 — ново поколение фамилия от модели за вграждане (embedding models), специализирани за търсене ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/09/specter3-embeddings-for-scientific-search-and-patent-retriev/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/09/specter3-embeddings-for-scientific-search-and-patent-retriev/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>SPECTER3 на Ai2: дългоконтекстни векторни модели за научно търсене и извличане на патенти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->9 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/09/specter3-embeddings-for-scientific-search-and-patent-retriev/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Изследователският институт <a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a> представи <a href="/pages/specter3.html">SPECTER3</a> — ново поколение фамилия от <a href="/pages/embedding-models.html">модели за вграждане (embedding models)</a>, специализирани за търсене в научна литература и извличане на патентни документи, придружена от новия пакет за обучение и оценка SPECTER-Bench [1]. Моделите, наборите от данни и кодът за оценка са публикувани с отворен достъп в платформата <a href="/pages/hugging-face.html">Hugging Face</a> и GitHub [1][3][4].</p>
+<p>За разлика от общопредназначените векторни модели, базирани на <a href="/pages/large-language-models.html">големи езикови модели</a>, SPECTER3 е настроен директно върху реални изследователски заявки и патентни корпуси. Целта на Ai2 е да преодолее ограниченията на предшественика SPECTER2 от 2023 г. и да осигури по-надеждна инфраструктура за извличане на доказателства както за учени, така и за автономни изследователски агенти.</p>
+<h2>От SPECTER2 към SPECTER3: скок в контекста и архитектурата</h2>
+<p>Първият модел SPECTER излиза през 2020 г. на базата на SciBERT и се обучава върху графа на цитиранията в <a href="/pages/semantic-scholar.html">Semantic Scholar</a>, използвайки единствено заглавия и резюмета [1]. През 2023 г. SPECTER2 добавя адаптери за отделни задачи и се превръща в стандарт в академичната инфраструктура — моделът има над 12 милиона изтегляния в Hugging Face и се използва в платформи като OpenReview за автоматично съпоставяне на научни публикации с рецензенти в процеса на <a href="/pages/peer-review.html">рецензиране (peer review)</a> [1].</p>
+<p>Новото поколение променя четири фундаментални елемента в дизайна:</p>
+<ul>
+<li><strong>Пълнотекстов контекст до 32 000 токена</strong>: докато SPECTER2 обработваше до 512 <a href="/pages/tokens.html">токена</a> (на практика само заглавие и абстракт), SPECTER3 чете цели научни статии и патенти [1].</li>
+<li><strong>Инструкции вместо адаптери</strong>: вместо да превключва между отделни тегловни адаптери, SPECTER3 използва текстови инструкции за всяка задача [1]. При търсене на литература заявката се кодира с целева инструкция и се сравнява с документи, индексирани еднократно без промпт, докато при препоръчване на статии самият документ служи като заявка и използва същия вектор [1].</li>
+<li><strong>Включване на патенти и агентски логове</strong>: освен цитирания от Semantic Scholar, <a href="/pages/training-data.html">данните за обучение</a> вече включват наскоро добавени в корпуса патенти, както и реални заявки, кликове и цитирани пасажи от изследователските асистенти на Ai2 от системата Asta (Paper Finder и Theorizer) [1].</li>
+<li><strong>Фокус върху компресията</strong>: моделите са обучавани с оглед на мащаба на индекси като този на Semantic Scholar чрез Matryoshka обучение и оценка при двоично <a href="/pages/quantization.html">квантуване</a> [1].</li>
+</ul>
+<h2>Четири варианта на модела и ролята на късното взаимодействие</h2>
+<p>Фамилията SPECTER3 покрива спектър от 270 милиона до 4 милиарда параметъра, като дообучава съвременни отворени базови модели за векторно представяне [1]:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Модел</th>
+<th align="left">Базов модел</th>
+<th align="left">Параметри / механизъм</th>
+<th align="left">Основно предимство</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>SPECTER3-small</strong></td>
+<td align="left">Harrier-270M (<a href="/pages/microsoft.html">Microsoft</a>)</td>
+<td align="left">270M, плътен вектор</td>
+<td align="left">Минимална памет и изчислителна цена</td>
+</tr>
+<tr>
+<td align="left"><strong>SPECTER3-base</strong></td>
+<td align="left">Harrier-0.6B (Microsoft)</td>
+<td align="left">0.6B, плътен вектор</td>
+<td align="left">Баланс между точност и мащабируемост</td>
+</tr>
+<tr>
+<td align="left"><strong>SPECTER3-large</strong></td>
+<td align="left">Octen-Embedding-4B</td>
+<td align="left">4B, плътен вектор</td>
+<td align="left">Най-високо качество при сложни задачи</td>
+</tr>
+<tr>
+<td align="left"><strong>SPECTER3-late</strong></td>
+<td align="left">pplx-embed-v2-late-0.6b (<a href="/pages/perplexity.html">Perplexity</a>)</td>
+<td align="left">0.6B, късно взаимодействие</td>
+<td align="left">По-токеново съпоставяне на фрагменти</td>
+</tr>
+</tbody></table>
+<p>Вариантът <strong>SPECTER3-late</strong> прилага архитектура с късно взаимодействие (<em>late interaction</em>), при която вместо един общ вектор за целия документ се съхраняват отделни вектори за всеки токен [1]. Това позволява прецизно съвпадение между конкретни части на въпроса и пасажи от текста, но значително увеличава обема на индекса за съхранение [1].</p>
+<h2>Филтриране на фалшиви негативи и селективна дистилация</h2>
+<p>Един от основните проблеми при обучението на системи за научно търсене е непълнотата на сигналите за релевантност: дадена статия може да съдържа точното доказателство, без да е била цитирана или кликната [1]. Ако алгоритъмът я третира като нерелевантна („фалшив негатив“), моделът се научава да потиска полезни резултати [1].</p>
+<p>За да реши този проблем в SPECTER-Bench, екипът на Ai2 изгражда двуетапен конвейер за пречистване и обучение, съчетаващ класическо лексикално търсене с <a href="/pages/bm25.html">BM25</a>, кръстосано оценяване и <a href="/pages/distillation.html">дистилация</a>:</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+| 1. Генериране на трудни негативи                                  |
+<span class="hljs-section">|    BM25 извлича лексикално сходни документи от други заявки       |
++---------------------------------+---------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+| 2. Филтриране на фалшиви негативи                                 |
+|    - Обучение: ModernBERT cross-encoder отсява вероятни съвпадения|
+<span class="hljs-section">|    - Оценка:   GPT-6.1 сравнява позитив vs. кандидат-негатив      |
++---------------------------------+---------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+| 3. Контрастивно обучение (InfoNCE) + селективна дистилация        |
+|    - In-batch негативи + оценки от реранкера zerank-2 (Qwen3-4B)  |
+<span class="hljs-section">|    - Изключена дистилация за задачи с директно цитиране на пасажи |
++-------------------------------------------------------------------+</span></code></pre><p>При изграждането на тестовите набори авторите използват <a href="/pages/gpt-6.html">GPT-6.1</a>, за да сравнява известни релевантни документи с кандидат-негативи и да запазва само случаите, в които позитивният пример е недвусмислено по-подходящ [1]. За самото обучение Ai2 пуска и своя филтър на базата на ModernBERT [1].</p>
+<p>При дистилацията от по-мощния реранкер <code>zerank-2</code> (обучен върху <a href="/pages/qwen3.html">Qwen3</a>-4B) изследователите установяват интересен компромис: прехвърлянето на ранжиращите оценки подобрява представянето при нови, невиждани задачи, но влошава част от познатите тренировъчни задачи, например извличането на конкретни цитирани пасажи [1]. Селективното изключване на дистилацията за тези задачи възстановява точността им, като запазва почти целия напредък върху външните тестове [1].</p>
+<h2>SPECTER-Bench и резултати при компресирано търсене</h2>
+<p>Новият бенчмарк <strong>SPECTER-Bench</strong> заменя досегашния SciRepEval и удвоява броя на задачите, включвайки <strong>827 700</strong> реда за обучение в <strong>11</strong> задачи, <strong>28</strong> набора за валидация (<strong>96 200</strong> инстанции) и <strong>54</strong> тестови набора (<strong>230 400</strong> инстанции) в области от научни статии и патентно предшестващо състояние (<em>prior art</em>) до нетренирани задачи като клинично отговаряне на въпроси и верификация на твърдения [1][4].</p>
+<p>В проведената <a href="/pages/evaluation.html">оценка на модели</a> по два протокола — ранжиране на кандидати (nDCG@10 над 54 тестови набора) и пълнокорпусно извличане (Recall@100 над 48 набора) — SPECTER3 демонстрира устойчиво превъзходство не само над SPECTER2, но и над общопредназначените модели с по-голям брой параметри [1]:</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">SPECTER-BENCH: ИЗВЛИЧАНЕ НА НАУЧНИ ДОКУМЕНТИ (RECALL@100)           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  SPECTER3-large (4B)      <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">83.8%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  SPECTER3-base (0.6B)     <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">82.4%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Harrier-0.6B (база)      <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">79.6%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  SPECTER2 (2023)          <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">67.1%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Среден Recall@100 над 48 пълни корпуса. При ранжиране (54  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">набора) SPECTER3-base достига 0.828 nDCG@10 спрямо 0.721 за         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">SPECTER2.                                                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на средния Recall@100 върху 48 тестови корпуса и резултатите при ранжиране в SPECTER-Bench по данни на Ai2.</small></p>
+<p>При ранжиране <strong>SPECTER3-base</strong> постига средно <strong>0.828 nDCG@10</strong> спрямо <strong>0.792</strong> за изходния Harrier-0.6B и <strong>0.721</strong> за SPECTER2, като бележи ръст и на деветте напълно изключени от обучението тестови набора (+0.033) [1]. Вариантът с късно взаимодействие <strong>SPECTER3-late</strong> постига <strong>0.830 nDCG@10</strong> върху 50-те поддържани от него тестови набора (наравно с 0.833 за SPECTER3-base при същите набори), докато <strong>SPECTER3-large</strong> остава лидер при пълнокорпусното извличане с <strong>83.8% Recall@100</strong> [1]. При компресия до едва 256 измерения или 1-битово двоично квантуване (с 32 пъти по-малко битове на измерение) всеки модел от серията SPECTER3 все още изпреварва своя базов модел при пълен размер [1].</p>
+<p>Въпреки това авторите отбелязват ясни граници: върху задачи, изключени от обучението, дори 4-милиардният SPECTER3-large продължава да изостава от учителя си — реранкера <code>zerank-2</code> — което налага хибридни архитектури в критични приложения [1].</p>
+<h2>Системни и икономически последици за научните и патентните екосистеми</h2>
+<p>Публикуването на SPECTER3 и SPECTER-Bench илюстрира три по-дълбоки трансформации в инфраструктурата за знание и <a href="/pages/rag.html">Retrieval-Augmented Generation (RAG)</a>, които излизат далеч извън рамките на академичния бенчмаркинг.</p>
+<p>Първо, променя се самият обект на търсене. В класическата епоха на библиографските бази данни търсенето се опираше на ключови думи и граф от цитирания — подход, който системно пропуска релевантни трудове от съседни дисциплини или нецитирани методични раздели. С прехода от 512 към 32 000 токена и използването на логове от реални изследователски агенти като Asta, векторните индекси започват да моделират не просто сходство между резюмета, а верифицируеми доказателствени връзки на ниво отделни пасажи и експериментални твърдения.</p>
+<p>Второ, обединяването на научни публикации и патентни претенции в общо векторно пространство има пряко икономическо значение за интелектуалната собственост и индустриалната R&amp;D дейност. Проучването на предшестващото състояние (<em>prior art</em>) често се проваля заради терминологичната пропаст между академичния език и юридическите формулировки в патентите. Дългоконтекстни модели, обучени едновременно върху цитирания между статии и патенти, намаляват риска ключово научно откритие да остане невидимо за патентните експерти и корпоративните правни екипи.</p>
+<p>Трето, данните за Matryoshka съкращаване и 1-битово квантуване показват къде се измества икономиката на AI търсачките. При стотици милиони индексирани документи цената на векторното търсене не се определя само от скоростта на графичните процесори при инференс, а от капацитета на оперативната памет за съхранение на индекса. Способността на дообучен 0.6B модел с 256-измерен или бинарен вектор да надминава по-големи неспециализирани модели означава, че специализираната доменна дистилация и агресивната компресия се превръщат в основен лост за икономическа устойчивост на мащабните научни платформи и автономните изследователски агенти.</p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/allenai/specter3">SPECTER3: Embeddings for scientific search and patent retrieval — Ai2 / Kyle Wiggers на Hugging Face Blog</a></li>
+<li><a href="https://allenai.org/papers/specter3">SPECTER3 Technical Report — Allen Institute for AI (Ai2)</a></li>
+<li><a href="https://huggingface.co/collections/allenai/specter3">SPECTER3 Model Collection — Hugging Face</a></li>
+<li><a href="https://huggingface.co/datasets/allenai/specter-bench">SPECTER-Bench Dataset — Hugging Face</a></li>
+<li><a href="https://github.com/allenai/specter3">SPECTER3 Code and Evaluation Repository — GitHub</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/specter3.html">SPECTER3</a><p>Фамилия модели за векторно вграждане (embeddings) от Ai2 с поддръжка на контекст до 32 000 токена, предназначена за научно търсене, изследователски аг...</p></li><li><a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a><p>Нестопански изследователски институт за изкуствен интелект, създаден от Пол Алън, фокусиран върху отворени модели, набори от данни и научни изследвани...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/embedding-models.html">Модели за вграждане (Embedding Models)</a><p>Моделите за вграждане са тип алгоритми за машинно обучение, които превръщат текст, изображения или аудио в цифрови вектори (масиви от числа).</p></li><li><a href="/pages/large-language-models.html">Големи езикови модели (Large Language Models)</a><p>Големите езикови модели (Large Language Models - LLM) представляват архитектури за изкуствен интелект, обучени върху огромни обеми текстови и мултимод...</p></li><li><a href="/pages/semantic-scholar.html">Semantic Scholar</a><p>Безплатна научна търсачка и платформа за анализ на научна литература, разработена от Института Алън за изкуствен интелект (Ai2), която индексира научн...</p></li><li><a href="/pages/peer-review.html">Рецензиране (Peer Review)</a><p>Рецензирането (peer review) е фундаментален процес в научната общност, при който работата на даден автор се подлага на критична оценка от експерти в с...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/perplexity.html">Perplexity</a><p>Perplexity (известна още като Perplexity AI) е технологична компания, специализирана в разработката на разговорна търсачка с изкуствен интелект (conve...</p></li><li><a href="/pages/distillation.html">Дистилация (Distillation)</a><p>Дистилацията на знание (Knowledge Distillation) е процес в машинното обучение, при който по-малък, по-ефективен модел (наричан „ученик“) се обучава да...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/rag.html">Retrieval-Augmented Generation (RAG)</a><p>RAG е архитектурна рамка, която комбинира способностите на големите езикови модели (LLM) с външни системи за извличане на информация.</p></li><li><a href="/pages/bm25.html">BM25</a><p>BM25 (Best Matching 25) е класически алгоритъм за ранжиране на документи, използван в информационното търсене.</p></li><li><a href="/pages/gpt-6.html">GPT-6</a><p>GPT-6 е шестото основно поколение флагмански невронни мрежи на OpenAI, представено през втората половина на 2026 г.</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/evaluation.html">Оценка на модели (Model Evaluation)</a><p>Оценката на модели (Model Evaluation) е методология за количествено и качествено измерване на точността, безопасността, устойчивостта на атаки и функц...</p></li><li><a href="/pages/training-data.html">Данни за обучение</a><p>Данните за обучение (Training data) са масиви от информация, използвани за „научаване“ на модели с изкуствен интелект и машинно обучение да разпознава...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

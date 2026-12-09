@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / OJB Quantum (CC BY 4.0) – Cryogenic Coaxial Cables and Cryogenic Flex Cables with Dispersive Background.png
+Досегашните оценки за заплахата от квантовите изчисления за к..."><title>Квантови атаки срещу ECC: Извличане на частни ключове за 21 секунди в рамките на блок-времето на криптовалутите - Светни.ме</title><meta property="og:title" content="Квантови атаки срещу ECC: Извличане на частни ключове за 21 секунди в рамките на блок-времето на криптовалутите - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / OJB Quantum (CC BY 4.0) – Cryogenic Coaxial Cables and Cryogenic Flex Cables with Dispersive Background.png
+Досегашните оценки за заплахата от квантовите изчисления за к..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/09/quantum-attacks-on-ecc-within-the-block-times-of-most-crypto/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/09/quantum-attacks-on-ecc-within-the-block-times-of-most-crypto/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Квантови атаки срещу ECC: Извличане на частни ключове за 21 секунди в рамките на блок-времето на криптовалутите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->9 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/09/quantum-attacks-on-ecc-within-the-block-times-of-most-crypto/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / OJB Quantum (CC BY 4.0) – Cryogenic Coaxial Cables and Cryogenic Flex Cables with Dispersive Background.png</small></p>
+<p>Досегашните оценки за заплахата от <a href="/pages/quantum-computing.html">квантовите изчисления</a> за <a href="/pages/cryptocurrency.html">криптовалутите</a> често разчитаха на успокоителната предпоставка, че разбиването на един частен ключ би отнело часове или поне минути — достатъчно дълго, за да може дадена трансакция да бъде включена в блок и финализирана, преди атакуващият да успее да извлече ключа и да подмени трансакцията. Ново изследване, публикувано в <a href="/pages/arxiv.html">arXiv</a> от изследователя Танудж Катар [1], променя тази сметка из основи: чрез разпределено изпълнение на <a href="/pages/shors-algorithm.html">алгоритъма на Шор</a> времето за извличане на частен ключ за кривата <a href="/pages/secp256k1.html">secp256k1</a> може да бъде сведено до около <strong>21 секунди</strong> върху бързотактова свръхпроводяща архитектура.</p>
+<p>Според предпечатната публикация (<code>arXiv:2612.13694</code>) [1], подобно съкращаване на латентността се постига или с най-много <strong>13 квантово свързани машини</strong>, или с най-много <strong>37 класически свързани машини</strong>. Това увеличава вероятността за успех на т.нар. атаки по време на харчене (<em>on-spend attacks</em>) в <a href="/pages/bitcoin.html">Bitcoin</a> от приблизително <strong>61% на около 96%</strong> и за първи път поставя под реален риск от подобни атаки в реално време и мрежата на <a href="/pages/ethereum.html">Ethereum</a>.</p>
+<h2>Разделяне на алгоритъма на Шор: фаза преди ключа и фаза след ключа</h2>
+<p>В основата на <a href="/pages/cryptography.html">криптографията</a> на повечето публични блокчейн мрежи стои <a href="/pages/elliptic-curve-cryptography.html">елиптичната криптография (ECC)</a> и проблемът за дискретния логаритъм. Стандартното схващане за алгоритъма на Шор го разглежда като монолитен процес, който стартира едва след като атакуващият види публичния ключ на жертвата в непотвърдена трансакция. Катар обаче структурира анализа си около фундаменталното разделяне на алгоритъма на две фази [1]:</p>
+<ol>
+<li><strong>Фаза преди ключа (pre-key phase):</strong> Квантовият компютър (или флотът от компютри) се „подготвя“ (priming), като използва единствено математическото описание и генератора на групата (например параметрите на кривата <code>secp256k1</code>). Тази фаза <strong>не зависи от целевия публичен ключ</strong> и може да бъде извършена предварително, извън критичния времеви прозорец на атаката.</li>
+<li><strong>Фаза след ключа (post-key phase):</strong> Тя стартира едва след появата на целевия публичен ключ и определя реалното време за реакция при атака в реално време.</li>
+</ol>
+<p>На една-единствена подготвена квантова машина извличането на $m$-битов частен ключ изисква приблизително $m/w$ прозоречни групови операции (<em>windowed group operations</em>) във фазата след ключа, където $w$ е размерът на прозореца в кубити [1]. Ключовото достижение на труда е показването как тези $m/w$ операции могат да бъдат разпределени върху мрежа от подготвени квантови компютри, така че латентността след появата на публичния ключ да падне <strong>до едва една-единствена прозоречна групова операция</strong> [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+| ФАЗА 1: ПРЕДИ КЛЮЧА (подготовка без целеви публичен ключ)        |
+| Вход: описание на групата + генератор (напр. secp256k1)           |
+<span class="hljs-section">|   -&gt; Подготвено квантово състояние (преизползваемо за много цели) |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">| ПОЯВА НА ПУБЛИЧЕН КЛЮЧ (напр. непотвърдена трансакция в мемпула)  |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+| ФАЗА 2: СЛЕД КЛЮЧА (разпределена върху флота от машини)           |
+<span class="hljs-section">| Латентност: ~ m/w операции (1 машина) ---&gt; 1 операция (~21 сек)   |
++-------------------------------------------------------------------+</span></code></pre><p>Не по-малко съществен е фактът, че и при двата разгледани подхода <strong>веднъж подготвеното квантово състояние може да бъде преизползвано многократно</strong> [1]. След като машините са преминали фазата преди ключа, атакуващият може последователно да атакува множество различни частни ключове един след друг, заплащайки единствено цената на фазата след ключа за всяка нова цел.</p>
+<h2>Класически срещу квантово свързани флотилии от компютри</h2>
+<p>Изследването сравнява два технологични пътя за постигане на латентност от една групова операция, като подчертава ясен компромис между изискванията за <a href="/pages/networking.html">мрежова свързаност</a> и размера на хардуерния флот [1]:</p>
+<ul>
+<li><strong>Само класическа мрежова свързаност (многократни компромиси на Екера):</strong> За умерени дължини $m$ на ключа желаната ниска латентност може да се достигне чрез класически мрежи и многократните компромиси на Екера (<em>Ekerå&#39;s multi-run tradeoffs</em>). Този подход обаче изисква значително по-голям флот — до <strong>37 класически свързани машини</strong> за <code>secp256k1</code> [1], — в който всяка машина изпълнява фазата преди ключа напълно независимо. Освен това класическата решетъчна последваща обработка (<em>lattice-based post-processing</em>) ограничава мащабирането с нарастването на $m$ при фиксиран размер на прозореца $w$ [1].</li>
+<li><strong>Квантова мрежа с предварително сплитане:</strong> При наличие на квантова мрежа, която сплита приблизително $m/w$ машини <strong>още преди началото на подготовката</strong>, размерът на флота спада почти тройно — до <strong>най-много 13 квантово свързани машини</strong> за <code>secp256k1</code> [1]. Критично предимство на този метод е, че след установяването на началното квантово сплитане <strong>не е необходима никаква последваща квантова комуникация</strong>. Изчислението се свежда до работата на една логическа машина, разпределена върху флота, а самата фаза преди ключа се изпълнява почти толкова бързо, колкото и фазата след ключа, като подходът се мащабира за произволно $m$ [1].</li>
+</ul>
+<h2>Уязвимост при харчене (on-spend attacks) в Bitcoin и Ethereum</h2>
+<p>Когато един потребител подпише и излъчи трансакция в публичен блокчейн, неговият публичен ключ става видим в мрежата (в мемпула), докато трансакцията чака да бъде включена в блок и да получи потвърждения. При атака по време на харчене атакуващият се опитва да извлече частния ключ от току-що разкрития публичен ключ по-бързо от времето за създаване на блок, за да подпише конкурентна трансакция с по-висока такса и да отклони средствата към собствен адрес.</p>
+<p>Изчисленията на Катар показват защо границата от <strong>~21 секунди</strong> е повратна точка [1]:</p>
+<ul>
+<li>В <strong>Bitcoin</strong> съществуващите оценки за успех на атака в прозореца на харчене при единична машина са около <strong>61%</strong>, тъй като понякога блоковете се изкопават по-бързо от необходимото за атаката време. Свалянето на времето за възстановяване на ключа до 21 секунди повишава вероятността за успех до <strong>~96%</strong>, превръщайки атаката от вероятностен риск в почти сигурен изход за трансакции с отворени публични ключове [1].</li>
+<li>В <strong>Ethereum</strong>, където времето между блоковете е многократно по-кратко от това при Bitcoin, единичните квантови машини досега се смятаха за твърде бавни, за да застрашат трансакция в реално време. Латентността от ~21 секунди за първи път поставя Ethereum в обхвата на атаки по време на харчене, особено при трансакции, които се задържат в мемпула повече от един блок или при по-бавно включване [1].</li>
+</ul>
+<h2>Системни, архитектурни и макроикономически последици за блокчейн екосистемата</h2>
+<p>Резултатите от <code>arXiv:2612.13694</code> изместват разговора за квантовата сигурност на дигиталните активи от далечна теоретична бариера („колко милиона физически кубита трябват на един компютър“) към архитектурен проблем на паралелизацията и оперативната латентност. Дори без пробив в единичните гигантски процесори, възможността да се координират <strong>13 до 37 по-малки квантови модула</strong> — при това без нужда от постоянен квантов обмен по време на самото изчисление при сплетения вариант — променя икономиката и времевия хоризонт на риска.</p>
+<p>Първата системна последица засяга <strong>икономическия модел на преизползваемото подготвено състояние</strong>. Докато разходите по фазата преди ключа се амортизират, а подготвеният квантов ресурс може да остане в готовност и да преизползва състоянието си за последователно разбиване на различни публични ключове [1], цената на една атака пада рязко. Това означава, че атакуващият не би подбирал само единични „спящи“ адреси с исторически огромни баланси, при които публичният ключ отдавна е известен (например ранни P2PK адреси). Вместо това всеки високостойностен превод в реално време, независимо дали е от адрес с хеширан публичен ключ (P2PKH/P2WPKH) или от стандартен акаунт в Ethereum, се превръща в потенциална мишена в секундите след подписването му.</p>
+<p>Втората дълбока последица е <strong>асиметрията между защитните механизми на ниво протокол и инерцията на децентрализираното управление</strong>. При централизираните уеб услуги преминаването към <a href="/pages/post-quantum-cryptography.html">постквантова криптография</a> (например стандартите на NIST за цифрови подписи като ML-DSA / Dilithium или SLH-DSA / SPHINCS+) е предимно въпрос на софтуерни обновления на сървъри и клиенти. При децентрализираните блокчейн мрежи миграцията изисква консенсусни промени (хард форкове или сложни софт форкове), преоразмеряване на блоковете заради значително по-големите размери на постквантовите подписи и публични ключове, както и решение на критичния въпрос какво се случва с милионите монети на неактивни адреси, чиито собственици не мигрират навреме. Колкото по-ниска става латентността на атаката по време на харчене, толкова по-тесен става прозорецът за плавна миграция без паника на пазарите.</p>
+<p>На трето място, изследването подчертава значението на <strong>класическите мрежови клъстери като междинен преходен риск</strong>. Изискването за 37 класически свързани квантови машини е технически по-постижимо в краткосрочен и средносрочен план, отколкото изграждането на стабилна квантова мрежа за предварително сплитане на 13 машини, макар класическият вариант да носи ограничения при мащабирането за по-дълги ключове [1]. За институционалните попечители, борсите и операторите на блокчейн инфраструктура това налага преосмисляне на хигиената на ключовете още днес: пълно избягване на повторната употреба на адреси, проучване на механизми за частно подаване на трансакции директно към валидатори/копачи (избягвайки публичния мемпул) и ускорено планиране на хибридни или постквантови схеми за подпис.</p>
+<p>Накрая, от макроикономическа гледна точка, доверието в сигурността на <a href="/pages/bitcoin.html">Bitcoin</a> и <a href="/pages/ethereum.html">Ethereum</a> се основава не само на момента, в който квантов компютър реално открадне средства, а на момента, в който пазарът оцени вероятността за подобно събитие в рамките на блок-времето като ненулева. Намаляването на времето за извличане на частен ключ от <code>secp256k1</code> до 21 секунди превръща защитата на трансакционния прозорец в едно от най-важните инженерни предизвикателства пред криптографската индустрия през следващото десетилетие.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">РАЗПРЕДЕЛЕН АЛГОРИТЪМ НА ШОР: КЛАСИЧЕСКА СРЕЩУ КВАНТОВА МРЕЖА       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    КЛАСИЧЕСКА МРЕЖА (EKERÅ)     </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    КВАНТОВА МРЕЖА (СПЛИТАНЕ)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> До 37 машини за secp256k1 (~21  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> До 13 машини за secp256k1 (~21   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   сек)                            <span class="ai-frame">│</span>   сек)                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Независима подготовка на всяка  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Еднократно сплитане на ~m/w      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   машина                          <span class="ai-frame">│</span>   машини                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Решетъчната обработка           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Без квантов обмен след           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   ограничава m                    <span class="ai-frame">│</span>   подготовката                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Приложимо за умерени дължини m  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Мащабиране за произволна дължина <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   m                                <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Bitcoin: 61% -&gt; 96% риск при харчене | Ethereum: първи реален  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">риск                                                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Светни.ме • Сравнение на изискванията и мащабирането между класически и квантово свързани клъстери за разпределен алгоритъм на Шор по данни от [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Tanuj Khattar, <em>Quantum attacks on elliptic curve cryptography within the block times of most cryptocurrencies</em>, arXiv:2612.13694 [quant-ph], 8 декември 2026 г. — <a href="https://arxiv.org/abs/2612.13694">https://arxiv.org/abs/2612.13694</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/quantum-computing.html">Квантови изчисления (Quantum Computing)</a><p>Квантовите изчисления (Quantum Computing) използват принципите на квантовата механика (суперпозиция и квантово вплитане) за извършване на специфични и...</p></li><li><a href="/pages/shors-algorithm.html">Алгоритъм на Шор (Shor&#x27;s Algorithm)</a><p>Квантов алгоритъм, предложен от Питър Шор през 1994 г.</p></li><li><a href="/pages/elliptic-curve-cryptography.html">Елиптична криптография (ECC)</a><p>Криптографски методи с публичен ключ, базирани на алгебричната структура на елиптични криви над крайни полета.</p></li><li><a href="/pages/secp256k1.html">secp256k1</a><p>Елиптична крива на Коблиц над 256-битово крайно поле, дефинирана в стандарта SEC 2 и използвана за криптографски подписи (ECDSA и Schnorr) в мрежи кат...</p></li><li><a href="/pages/cryptography.html">Криптография (Cryptography)</a><p>Криптографията е наука за сигурната комуникация и защитата на информация чрез математически протоколи, шифри и дигитални подписи.</p></li><li><a href="/pages/bitcoin.html">Биткойн (Bitcoin)</a><p>Децентрализирана криптовалута и блокчейн мрежа, чиято сигурност разчита на криптографски алгоритми с елиптични криви и хеширане.</p></li><li><a href="/pages/ethereum.html">Ethereum</a><p>Ethereum е водещата децентрализирана блокчейн платформа с поддръжка на умни договори (Smart Contracts), създадена през 2015 г.</p></li><li><a href="/pages/cryptocurrency.html">Криптовалути</a><p>Криптовалутите (Cryptocurrencies) са децентрализирани дигитални или виртуални активи, защитени чрез криптографски методи и поддържани от разпределени ...</p></li><li><a href="/pages/networking.html">Мрежови технологии и свързаност</a><p>Мрежовите технологии осигуряват преноса на данни, свързвайки разпределени изчислителни центрове, облачни платформи и крайни устройства.</p></li><li><a href="/pages/post-quantum-cryptography.html">Постквантова криптография (Post-Quantum Cryptography / PQC)</a><p>Постквантовата криптография включва математически криптографски алгоритми, проектирани да бъдат сигурни срещу атаки както от класически компютри, така...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

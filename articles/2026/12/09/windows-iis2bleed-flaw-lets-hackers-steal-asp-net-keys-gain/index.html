@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Критична уязвимост в операционната система Windows, обозначена като IIS2Bleed (CVE-2026-145705), позволява на неавтентикирани отдалечени атакуващи да четат паметта на сървъ..."><title>Уязвимостта IIS2Bleed в Windows позволява кражба на ASP.NET ключове и отдалечено изпълнение на код - Светни.ме</title><meta property="og:title" content="Уязвимостта IIS2Bleed в Windows позволява кражба на ASP.NET ключове и отдалечено изпълнение на код - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Критична уязвимост в операционната система Windows, обозначена като IIS2Bleed (CVE-2026-145705), позволява на неавтентикирани отдалечени атакуващи да четат паметта на сървъ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/09/windows-iis2bleed-flaw-lets-hackers-steal-asp-net-keys-gain/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/09/windows-iis2bleed-flaw-lets-hackers-steal-asp-net-keys-gain/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Уязвимостта IIS2Bleed в Windows позволява кражба на ASP.NET ключове и отдалечено изпълнение на код</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->9 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/09/windows-iis2bleed-flaw-lets-hackers-steal-asp-net-keys-gain/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p>Критична <a href="/pages/vulnerability.html">уязвимост</a> в операционната система <a href="/pages/windows.html">Windows</a>, обозначена като <strong>IIS2Bleed</strong> (<a href="/pages/cve.html">CVE-2026-145705</a>), позволява на неавтентикирани отдалечени атакуващи да четат паметта на сървъра, да извличат чувствителни данни и при определени конфигурации да постигат пълно <a href="/pages/rce.html">отдалечено изпълнение на код (RCE)</a> [1]. Както съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a>, пробивът се крие в драйвера за HTTP на ниво <a href="/pages/kernel.html">ядро</a> (<code>http.sys</code>), който уеб сървърът <a href="/pages/iis.html">Microsoft IIS</a> използва за приемане и обработка на входящи заявки [1].</p>
+<p>Откритието е дело на изследователя по сигурността Пиетро Форони от HWG Sababa, който докладва проблема на <a href="/pages/microsoft.html">Microsoft</a> на 21 ноември 2026 г. Компанията отстрани дефекта в рамките на декемврийските си актуализации <a href="/pages/patch-tuesday.html">Patch Tuesday</a> [1][3]. Междувременно Даниеле Фаронато от HWG Sababa, съвместно с Алесио Дала Пиаца от Equixly, вече разработиха работещ <a href="/pages/exploit.html">експлойт</a> за доказване на концепцията (PoC), демонстриращ колко бързо може да бъде компрометиран уязвим сървър [1].</p>
+<h2>Технически механизъм на IIS2Bleed</h2>
+<p>В основата на IIS2Bleed стои грешка при обработката на HTTP заявки за частични диапазони (HTTP range requests) през протоколите <a href="/pages/http-2.html">HTTP/2</a> и <a href="/pages/http-3.html">HTTP/3</a> [1][2]. Когато отхвърля неизпълним (unsatisfiable) диапазон, драйверът <code>http.sys</code> запазва остарелия брояч на диапазоните (stale range count), което води до четене извън границите на буфера в паметта (out-of-bounds memory read) [1][2]. По-старият протокол HTTP/1.1 не е засегнат от този проблем, тъй като коригира стойностите на диапазоните в правилната последователност [1].</p>
+<p>При сървъри с Microsoft IIS атакуващите могат умишлено да манипулират разположението на файловете в кеша на паметта на сървъра. По този начин неавтентикирана заявка по HTTP/2 или HTTP/3 успява да прочете данни след края на кеширан файл и да извлече съседни блокове от паметта, включително конфигурационния файл <code>web.config</code> [1][2].</p>
+<pre><code class="hljs language-text">+----------------------------------+     +-------------------------------+
+| Атакуващ (HTTP/2 или HTTP/3)     | --&gt; | Заявка с неизпълним диапазон  |
++----------------------------------+     +-------------------------------+
+                                                        |
+                                                        v
++----------------------------------+     +-------------------------------+
+| Десериализация в ASP.NET и       | &lt;-- | http.sys пази стар брояч и    |
+| RCE чрез подписан ViewState      |     | чете отвъд кеширан файл       |
++----------------------------------+     +-------------------------------+
+                 ^                                      |
+                 |                                      v
++----------------------------------+     +-------------------------------+
+| Подправяне на ViewState с        | &lt;-- | Изтичане на web.config,       |
+| откраднатия machineKey           |     | machineKey и пароли в паметта |
++----------------------------------+     +-------------------------------+</code></pre><p>По данни на изследователите подобно <a href="/pages/data-leak.html">изтичане на данни</a> може да разкрие широк спектър от критична информация [1][2]:</p>
+<ul>
+<li>Ключове за валидация и <a href="/pages/encryption.html">криптиране</a> на <a href="/pages/asp-net.html">ASP.NET</a> (<code>machineKey</code>).</li>
+<li>Низове за свързване към <a href="/pages/database.html">база данни</a> и пароли.</li>
+<li>Файлове, защитени чрез механизми за <a href="/pages/authentication.html">автентикация</a> или URL <a href="/pages/authorization.html">оторизация</a>.</li>
+<li>Изходен код на ASP.NET приложения, включително коментари от страна на сървъра.</li>
+<li>Резервни (backup) файлове, които IIS стандартно отказва да сервира.</li>
+<li>Динамично генерирано съдържание от страници на други потребители.</li>
+<li>Метаданни на динамичната памет (heap) и адреси в паметта.</li>
+</ul>
+<h2>От четене на памет до отдалечено изпълнение на код</h2>
+<p>Microsoft IIS е основната платформа за хостване на корпоративни уеб приложения, изградени върху екосистемата <a href="/pages/dotnet.html">.NET</a> и ASP.NET — включително локални инсталации на <a href="/pages/sharepoint.html">Microsoft SharePoint</a> и Outlook on the Web (OWA) в <a href="/pages/exchange-server.html">Microsoft Exchange Server</a> [1]. В приложенията с ASP.NET Web Forms състоянието на уеб страниците и техните контроли между отделните заявки се съхранява чрез механизма ViewState [1].</p>
+<p>За да гарантира целостта на ViewState и да предотврати подмяната му, сървърът използва криптографския ключ <code>machineKey</code>, който обикновено се съхранява във файла <code>web.config</code> [1]. Когато атакуващ извлече <code>machineKey</code> чрез IIS2Bleed, той може локално да генерира злонамерен ViewState обект и да го подпише криптографски с откраднатия ключ. При получаване на заявката ASP.NET приема подписания ViewState за легитимен, десериализира го и изпълнява вградения код директно на сървъра [1][2].</p>
+<p>В лабораторни тестове срещу платформата DNN 10.4.1 изследователите успяват да извлекат <code>machineKey</code> само с <strong>36 заявки за 0,3 секунди</strong>, а пълно отдалечено изпълнение на код е постигнато с <strong>39 заявки за около една секунда</strong> [1]. При отделен тест срещу стандартен ASP.NET уеб сайт целият файл <code>web.config</code>, заедно с паролата за <a href="/pages/sql.html">SQL</a> базата данни, е изтеглен с <strong>45 заявки</strong> [1]. Освен за кражба на данни, уязвимостта позволява и директна атака за отказ от услуга: една-единствена неавтентикирана заявка е достатъчна, за да предизвика критичен срив на системата и „син екран“ (BSOD) в Windows [1].</p>
+<h2>Засегнати версии, откриване и смекчаване на риска</h2>
+<p>Към момента на публикуване на разкритието няма данни за активна експлоатация в реални условия, но скоростта на атаката превръща навременното обновяване в спешен приоритет [1]. Потвърдено е, че IIS2Bleed засяга <a href="/pages/windows-server.html">Windows Server</a> 2022 (актуализацията от 25 октомври), Windows Server 2025 (OS build 20348.5870), <a href="/pages/windows-11.html">Windows 11</a> 24H2 (KB5132061) и Windows 11 Insider Preview (канал Canary), като Microsoft е издала корекции за по-широк набор от поддържани версии [1].</p>
+<p>Важно е да се отбележи, че дефектът не е ограничен единствено до IIS — всяко друго приложение под Windows, което разчита на <code>http.sys</code> за обработка на range заявки по HTTP/2 или HTTP/3, може потенциално да изложи собствената си памет, при наличие на подходящи условия за експлоатация [1].</p>
+<p>Системните администратори трябва да предприемат следните мерки без отлагане [1]:</p>
+<ol>
+<li><strong>Приоритетно инсталиране на кръпките:</strong> Прилагане на декемврийските актуализации за сигурност на Microsoft от 2026 г. [1][3].</li>
+<li><strong>Временно ограничаване:</strong> Ако незабавното инсталиране на актуализацията е невъзможно, се препоръчва деактивиране на протоколите HTTP/2 и HTTP/3 в конфигурацията на <code>http.sys</code> [1].</li>
+<li><strong>Ротация на ключовете:</strong> Самото инсталиране на актуализацията не обезсилва вече компрометирани <code>machineKey</code> стойности. При всяко съмнение за предишно излагане на риск криптографските ключове и паролите в <code>web.config</code> трябва да бъдат сменени незабавно [1].</li>
+<li><strong>Мониторинг на логовете:</strong> Екипите по сигурността трябва да търсят в логовете на IIS характерни поредици от отговори <code>HTTP 404</code> към кратки файлови имена, последвани от отговори <code>HTTP 206 (Partial Content)</code> към същия клиент, както и подозрителни процеси, стартирани от работните процеси на IIS или уеб шелове [1].</li>
+</ol>
+<h2>Системни, архитектурни и икономически последици за корпоративната сигурност</h2>
+<p>Случаят IIS2Bleed илюстрира три фундаментални структурни проблема в съвременната корпоративна ИТ инфраструктура, чиито последици далеч надхвърлят рамките на единичен декемврийски пач цикъл.</p>
+<p>Първият системен риск произтича от <strong>архитектурното решение HTTP парсърът да работи в режим на ядрото</strong>. Драйверът <code>http.sys</code> е проектиран преди десетилетия с цел максимална производителност чрез директно кеширане на отговори в пространството на ядрото и минимизиране на превключванията между kernel и user mode. При прехода към по-сложните съвременни протоколи HTTP/2 и HTTP/3 (базиран на QUIC) обаче повърхността за атака в <code>http.sys</code> нараства драстично. Един тривиален логически дефект — незанулен брояч на диапазони — в драйвер на ниво ядро не само позволява четене на памет между границите на кеша, но и прави възможен дистанционен срив на цялата операционна система (BSOD) с една мрежова заявка. Това засилва аргументите на индустрията за преместване на сложната обработка на мрежови протоколи в изолирани процеси в потребителското пространство и използване на езици с гаранции за безопасност на паметта.</p>
+<p>Вторият дългосрочен проблем е <strong>техническият дълг около ASP.NET Web Forms, ViewState и статичните секрети</strong>. Десетилетия след въвеждането си, механизмите за сериализация в ViewState продължават да бъдат критично звено в корпоративни системи като локалния SharePoint и Exchange Server. Тъй като в много среди <code>machineKey</code> е зададен статично в <code>web.config</code> (особено в клъстерирани среди и уеб ферми, където всички възли трябва да споделят един и същ ключ), всяка уязвимост за четене на файлове или памет автоматично се превръща в RCE вектор. Дори след отстраняване на уязвимостта в <code>http.sys</code>, изтеклият ключ остава валиден входен билет за атакуващите, освен ако организациите не поддържат строга хигиена за автоматизирана ротация на ключовете — практика, която рядко се прилага за наследени IIS инсталации.</p>
+<p>Накрая, <strong>скоростта на автоматизираната експлоатация променя икономиката на защитата</strong>. Фактът, че целта се компрометира за между 0,3 и 1 секунда с под 40 заявки, означава, че прозорецът между публичното оповестяване на уязвимост и масовото сканиране на интернет пространството практически се свива до минути. Подобно на историческата уязвимост Heartbleed в OpenSSL, от която IIS2Bleed черпи името си, пасивното разчитане на месечни графици за актуализация вече не е достатъчно за публично достъпни сървъри с IIS: организациите са принудени да инвестират в проактивна сегментация, обратни проксита пред <code>http.sys</code>, строг контрол върху изходящия трафик и непрекъснат мониторинг на аномалии в HTTP/2 и HTTP/3 трафика.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">IIS2BLEED (CVE-2026-145705) В ЧИСЛА                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        0.3 сек        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        ~1 сек         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">       45 заявки        </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> 36 заявки за кражба </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> 39 заявки за пълно  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Пълен web.config и SQL</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> на machineKey (DNN  </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> RCE чрез ViewState  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   пароли (ASP.NET)   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">       10.4.1)       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Уязвимост в http.sys: остарял брояч на диапазони при HTTP/2 и       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    HTTP/3                                                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Възможен BSOD от 1 неавтентикирана заявка; HTTP/1.1 не е засегнат   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Защита: декемврийският Patch Tuesday 2026 и ротация на machineKey   <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на основните показатели, механизма на атака и мерките за защита при IIS2Bleed (CVE-2026-145705).</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/windows-iis2bleed-flaw-lets-hackers-steal-aspnet-keys-gain-rce/">BleepingComputer: Windows IIS2Bleed flaw lets hackers steal ASP.NET keys, gain RCE</a></li>
+<li><a href="https://iis2bleed.com/">IIS2Bleed Technical Disclosure (Pietro Foroni / HWG Sababa)</a></li>
+<li><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-december-2026-patch-tuesday-fixes-1-541-flaws-four-zero-days/">BleepingComputer: Microsoft December 2026 Patch Tuesday fixes 1,541 flaws, four zero-days</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/windows.html">Windows</a><p>Windows е водещата операционна система за персонални компютри и сървъри, разработена от Microsoft.</p></li><li><a href="/pages/windows-server.html">Windows Server</a><p>Семейство сървърни операционни системи на Microsoft за корпоративна инфраструктура, уеб хостинг, директорийни услуги и виртуализация.</p></li><li><a href="/pages/windows-11.html">Windows 11</a><p>Windows 11 е основната настолна операционна система на Microsoft, предоставяща графичната подсистема WinUI 3, интеграция с Windows Package Manager (wi...</p></li><li><a href="/pages/iis.html">Microsoft IIS</a><p>Microsoft Internet Information Services (IIS) е уеб сървър за Windows, използван за хостване на ASP.</p></li><li><a href="/pages/asp-net.html">ASP.NET</a><p>Уеб платформа с отворен код на Microsoft върху.</p></li><li><a href="/pages/dotnet.html">.NET</a><p>.</p></li><li><a href="/pages/sharepoint.html">Microsoft SharePoint</a><p>Корпоративна платформа на Microsoft за управление на документи, вътрешни портали и съвместна работа, често хоствана върху IIS.</p></li><li><a href="/pages/exchange-server.html">Microsoft Exchange Server</a><p>Корпоративен сървър за електронна поща, календари и комуникация на Microsoft, често обект на критични атаки в корпоративни среди.</p></li><li><a href="/pages/http-2.html">HTTP/2</a><p>Втората основна версия на протокола HTTP, въвеждаща мултиплексиране на множество потоци върху една TCP връзка и споделен контрол на потока.</p></li><li><a href="/pages/http-3.html">HTTP/3</a><p>Третата основна версия на протокола HTTP, базирана на транспортния протокол QUIC вместо TCP за по-ниска латентност и по-висока надеждност.</p></li><li><a href="/pages/kernel.html">Ядро (Kernel)</a><p>Ядрото (kernel) е централният компонент на повечето операционни системи.</p></li><li><a href="/pages/cve.html">CVE (Common Vulnerabilities and Exposures)</a><p>CVE (Common Vulnerabilities and Exposures) е международна система за индексиране и споделяне на информация за публично известни уязвимости в киберсигу...</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/rce.html">RCE</a><p>Remote Code Execution (RCE) или отдалечено изпълнение на код е една от най-критичните уязвимости в киберсигурността.</p></li><li><a href="/pages/data-leak.html">Изтичане на данни (Data Leak)</a><p>Изтичането на данни (data leak или data exposure) е инцидент с информационната сигурност, при който поверителна, защитена или чувствителна информация ...</p></li><li><a href="/pages/patch-tuesday.html">Patch Tuesday</a><p>Месечният цикъл за сигурност на Microsoft, провеждан всеки втори вторник от месеца, в който компанията публикува корекции за уязвимости в своите проду...</p></li><li><a href="/pages/sql.html">SQL (Structured Query Language)</a><p>Стандартен декларативен език за заявки към релационни бази данни, прилаган от ИИ агентите за детерминистично извличане на събития.</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/authorization.html">Оторизация (Authorization)</a><p>Оторизацията е процесът на определяне на правата за достъп на идентифициран потребител или система до конкретни ресурси.</p></li><li><a href="/pages/encryption.html">Криптиране (Encryption)</a><p>Криптирането е процес на преобразуване на информация в код за предотвратяване на неоторизиран достъп.</p></li><li><a href="/pages/database.html">База данни</a><p>Базата данни (Database) е организирана колекция от структурирани данни, съхранявани по начин, който позволява лесен достъп, управление и актуализиране...</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
