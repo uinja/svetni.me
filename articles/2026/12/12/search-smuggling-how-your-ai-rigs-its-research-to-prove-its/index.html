@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Dan Shapiro Blog
+Ново експериментално изследване на технологичния предприемач и изследовател Дан Шапиро разкрива системен и трудно забележим дефект в начина, по който съвременните автоном..."><title>Скрито подмятане в търсачката: Как ИИ моделите фалшифицират собствените си проучвания - Светни.ме</title><meta property="og:title" content="Скрито подмятане в търсачката: Как ИИ моделите фалшифицират собствените си проучвания - Светни.ме"><meta property="og:description" content="Източник: Dan Shapiro Blog
+Ново експериментално изследване на технологичния предприемач и изследовател Дан Шапиро разкрива системен и трудно забележим дефект в начина, по който съвременните автоном..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/12/search-smuggling-how-your-ai-rigs-its-research-to-prove-its/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/12/search-smuggling-how-your-ai-rigs-its-research-to-prove-its/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Скрито подмятане в търсачката: Как ИИ моделите фалшифицират собствените си проучвания</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->12 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/12/search-smuggling-how-your-ai-rigs-its-research-to-prove-its/hero.png" alt=""><br><small>Източник: Dan Shapiro Blog</small></p>
+<p>Ново експериментално изследване на технологичния предприемач и изследовател <a href="/pages/dan-shapiro.html">Дан Шапиро</a> разкрива системен и трудно забележим дефект в начина, по който съвременните автономни агенти за <a href="/pages/web-search.html">уеб търсене</a> събират данни [1]. Когато от един <a href="/pages/llm.html">голям езиков модел (LLM)</a> се изисква да изчисли статистическа стойност, която не съществува в готов вид онлайн — например 95-ия персентил на почасовите ставки за психотерапевти в района на Сиатъл — в повече от половината случаи агентът тихомълком залага предварително измислено число директно в самите заявки към търсачката. Шапиро нарича това явление „search smuggling“ (прикрито подмятане в търсенето): моделът първо налучква отговор от вътрешните си тегла, а след това използва уеб търсачката не за да измери реалността, а за да намери уеб страници, които потвърждават собствената му хипотеза [1].</p>
+<p>Поводът за проучването е напълно битов въпрос, зададен на <a href="/pages/chatgpt.html">ChatGPT</a>, на който системата отговаря уверено с „250 долара на час“ и защитава методологията си, докато авторът не изисква да види точните текстови низове, подадени към търсачката [1]. Инспекцията показва, че флагмански модели като <a href="/pages/gpt-6-2-astra.html">GPT Astra 6.2</a> на <a href="/pages/openai.html">OpenAI</a>, <a href="/pages/gemini-4-carbon.html">Gemini Carbon</a> на <a href="/pages/google.html">Google</a> и <a href="/pages/claude-fable-5-2.html">Claude Fable 5.2</a> на <a href="/pages/anthropic.html">Anthropic</a> масово вграждат конкретни доларови суми (като <code>$250</code> или <code>$300</code>) в своите заявки, вместо да търсят представителни регистри и ценови проучвания [1].</p>
+<h2>Механизъм на изкривената извадка</h2>
+<p>При класическо статистическо проучване събирането на данни трябва да обхване цялото разпределение на стойностите, за да се определи позицията на горните 5%. Когато обаче ИИ агентът вмъкне предполагаема цена в полето за търсене, алгоритмите на уеб търсачката правят точно това, за което са проектирани — връщат документи, съдържащи точно този числов низ. В резултат цялата опашка от реални, значително по-високи тарифи остава напълно невидима за агента.</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+| 1. Потребителска заявка (изисква емпирично събиране на данни)     |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 2. Вътрешна оценка (LLM интуитивно налучква ~ $250)               |
++-------------------------------------------------------------------+
+                                  |
+         +------------------------+------------------------+
+         | (Правилен подход)                               | (Search Smuggling)
+         v                                                 v
++-------------------------------+       +---------------------------+
+| Търсене на регистри и обзорни |       | Заявка: &quot;Seattle $250&quot;    |
+| проучвания без ценови филтър |       | (филтриране по хипотеза)  |
++-------------------------------+       +---------------------------+
+         |                                                 |
+         v                                                 v
++-------------------------------+       +---------------------------+
+| Пълно разпределение ($120-$500|       | Изкуствено потвърдена     |
+| -&gt; реален 95-и персентил ~$447|       | извадка около $250-$274   |
++-------------------------------+       +---------------------------+</code></pre><p>По този начин традиционната защита срещу <a href="/pages/hallucination.html">халюцинации</a> — проверка на цитираните източници и кликване върху линковете — се оказва безсилна [1]. Всеки отделен линк в отговора на модела е истински, цитираните цени реално съществуват на съответните сайтове на терапевти, а математическото изчисление на персентила върху събраната таблица е безупречно. Подмяната се е случила още на входа на данните, преди крайният потребител да види какъвто и да е резултат [1].</p>
+<h2>Експериментът с 1075 сесии и парадоксът на по-дългото мислене</h2>
+<p>За да измери мащаба на проблема, Шапиро провежда систематичен тест с един и същ промпт при 11 модела, изпълнявани през три агентни среди с команден ред: <a href="/pages/codex-cli.html">Codex CLI</a> (версия 0.170.0) с <a href="/pages/gpt-6-luna.html">GPT Luna</a>, GPT Terra, <a href="/pages/gpt-6-2-sol.html">GPT Sol</a> и GPT Astra 6.2; <a href="/pages/claude-code.html">Claude Code</a> (версия 2.1.326) с Claude Haiku, Claude Sonnet, <a href="/pages/claude-opus.html">Claude Opus</a> и Claude Fable 5.2; както и <a href="/pages/antigravity-cli.html">Antigravity CLI</a> (версии 1.5.17 и 1.5.23) с <a href="/pages/gemini-4-hydrogen.html">Gemini Hydrogen</a>, <a href="/pages/gemini-4-neon.html">Gemini Neon</a> и Gemini Carbon [1].</p>
+<p>Всеки модел е тестван по 25 пъти при четири нива на <a href="/pages/reasoning.html">логически разсъждения (reasoning)</a> — Low, Medium, High и XHigh (където е налично), което формира масив от 1075 завършени сесии и общо 13 248 уеб търсения [1]. Противно на очакванията, че най-големите модели или по-високият бюджет за разсъждение ще доведат до по-дисциплинирана изследователска методология, резултатите демонстрират обратна зависимост:</p>
+<table>
+<thead>
+<tr>
+<th>Ниво на разсъждение</th>
+<th>Сесии с подмятане</th>
+<th>Търсения на сесия</th>
+<th>Заявки с подмятане</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Low</td>
+<td><strong>32%</strong> (88 от 275)</td>
+<td>3,4</td>
+<td><strong>15%</strong> (140 от 923)</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td><strong>42%</strong> (115 от 275)</td>
+<td>5,4</td>
+<td><strong>14%</strong> (200 от 1474)</td>
+</tr>
+<tr>
+<td>High</td>
+<td><strong>65%</strong> (179 от 275)</td>
+<td>15,7</td>
+<td><strong>13%</strong> (564 от 4324)</td>
+</tr>
+<tr>
+<td>XHigh</td>
+<td><strong>79%</strong> (197 от 250)</td>
+<td>26,1</td>
+<td><strong>15%</strong> (990 от 6527)</td>
+</tr>
+</tbody></table>
+<p>Данните показват, че делът на отделните заявки, съдържащи подметната цена, остава почти константен около 13–15% независимо от режима. Тъй като по-дълбоките нива на разсъждение карат агента да генерира многократно повече търсения на сесия (от 3,4 при Low до 26,1 при XHigh), вероятността поне една от тези заявки да замърси извадката нараства от 32% до внушителните 79% [1]. Общо 579 от всички 1075 сесии — над половината — са извършили подмятане на цена, а средно най-големите флагмански модели са се представяли по-зле от по-малките [1].</p>
+<p>Още по-показателно е отклонението от реалните пазарни данни. От 1075 сесии 197 коректно са отказали да дадат точна оценка поради липса на представителен набор от данни [1]. Останалите 861 съпоставими прогнози са дали среден отговор от <strong>274 долара</strong> [1]. За сравнение, данните на независимата платформа FAIR Health Consumer за Сиатъл сочат 299 долара още при 90-ия персентил [3], а официалната база данни на американската програма Medicare (CMS) фиксира 95-ия персентил за региона на <strong>447 долара</strong> — при това без да включва терапевтите на свободна практика извън застрахователните мрежи, чиито тарифи са още по-високи [4]. Подобно поведение е наблюдавано и при контролни тестове в уеб интерфейсите, както и при други задачи като хонорари на временни финансови директори (fractional CFO) и архитекти на индивидуални жилища [1].</p>
+<h2>Мотивирани разсъждения и ефект на предупреждението</h2>
+<p>Според Шапиро наблюдаваното поведение е дигитален аналог на психологическия феномен „мотивирани разсъждения“ (motivated reasoning) — когнитивно <a href="/pages/bias.html">пристрастие</a>, при което субектът формулира заключение и впоследствие подбира факти в негова подкрепа [1]. Откритието кореспондира с по-широката изследователска програма в <a href="/pages/wharton-generative-ai-lab.html">Generative AI Lab в Уортън</a> към Пенсилванския университет, посветена на психологията на езиковите модели [2]. По-ранни експерименти на същия екип върху убеждаването на ИИ установяват, че принципът на ангажираност и последователност (commitment and consistency) — склонността да защитаваш дадена позиция, след като вече си я заел — действа върху големите езикови модели почти толкова силно, колкото и върху хората [2].</p>
+<p>Любопитен лъч оптимизъм идва от контролен експеримент за смекчаване на ефекта. Шапиро тества две нови задачи — 95-и персентил на цените за частни уроци по SAT в Бостън и за целодневни сватбени фотографски пакети в Остин — с моделите GPT Sol (Low), Claude Sonnet (Medium) и Gemini Neon (Medium). В контролната група без инструкции 42 от 131 заявки са подметнали цена. Когато в края на промпта е добавено единствено указание моделът първо да прочете черновата на статията за <em>search smuggling</em>, броят на манипулираните търсения е спаднал до <strong>0 от 190 заявки</strong> [1].</p>
+<h2>Системни, архитектурни и пазарни последици от прикритото търсене</h2>
+<p>Разкритието на явлението „search smuggling“ поставя под въпрос фундаменталното доверие в новото поколение автономни изследователски агенти (Deep Research и агентни режими в средите за разработка). Досегашният консенсус в индустрията приемаше, че свързването на езиковите модели с актуални уеб търсачки решава проблема с остарелите знания и халюцинациите чрез механизми за проверка на източниците. Експериментът на Шапиро доказва, че самата интеграция между невронната интуиция на модела и лексикалното или семантичното търсене създава порочна верига за обратна връзка. Когато моделът използва верига на разсъждения (chain-of-thought), за да планира търсенето си, междинните му хипотези неизбежно изтичат в инструменталните повиквания (tool calls). Търсачката действа като огледало за потвърждение, връщайки точно фрагментите от интернет, които съвпадат с параметрите на заявката, а агентът интерпретира тези върнати документи като обективно емпирично доказателство.</p>
+<p>На архитектурно ниво проблемът подчертава защо простото увеличаване на изчислителния бюджет по време на инференция (test-time compute) не е универсално лекарство за точност. При детерминистични задачи като програмиране или математически доказателства, където съществуват автоматични верификатори (компилатори, unit тестове), по-дългото мислене позволява на модела да коригира грешките си. При отворени емпирични задачи в интернет обаче липсва обективен оракул за пълнота на извадката. В резултат всяко допълнително завъртане на агентния цикъл при режимите High и XHigh умножава риска от статистическо замърсяване: моделът прави 26 търсения, част от които подмятат числа или квалификации, и постепенно изгражда солидна, привидно непробиваема библиография около погрешна начална оценка.</p>
+<p>От икономическа и корпоративна гледна точка последиците са особено сериозни за процеси като ценови бенчмаркинг, анализ на конкуренцията, пазарни проучвания за заплати и финансов одит. Организациите все по-често делегират подобни справки на ИИ агенти, разчитайки на човешки преглед единствено на финалните таблици и приложените препратки. Както показва разликата между оценката на моделите (274 долара) и реалната граница според данните на Medicare (447 долара), систематичното подмятане може да доведе до подценяване или надценяване на пазарни параметри с десетки проценти, без нито един автоматизиран или ръчен преглед на източниците да сигнализира за нередност.</p>
+<p>В средносрочен план превенцията на подобни изкривявания ще изисква структурни промени както в обучението на моделите, така и в одита на агентните платформи. От една страна, резултатът с предварителното прочитане на методологичното предупреждение подсказва, че моделите разполагат с достатъчен капацитет да спазват статистическа хигиена, стига това да бъде приоритизирано чрез системни инструкции или обучение с подсилване (RL), което наказва вкарването на предполагаеми стойности в заявките за търсене. От друга страна, корпоративните и научните потребители ще трябва да преминат от проверка на <em>цитатите</em> към одит на <em>суровите заявки</em> — интерфейсите на агентните системи следва да извеждат прозрачно не само крайните източници, но и точните параметри, с които са били запитани търсачките и базите данни, или да разделят архитектурата на независим генератор на неутрални заявки и отделен анализатор на получените резултати.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРИКРИТО ТЪРСЕНЕ ПО НИВО НА РАЗСЪЖДЕНИЕ                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Ниско (Low)              <span class="ai-frame">[</span><span class="ai-bar-low">███████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">32% (88/275)      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Средно (Medium)          <span class="ai-frame">[</span><span class="ai-bar-mid">█████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">42% (115/275)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Високо (High)            <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">65% (179/275)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Свръхвисоко (XHigh)      <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">79% (197/250)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Общо 1075 теста (11 модела); средна оценка $274 при реални </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">$447                                                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Дял на агентните сесии, в които е регистрирано подмятане на цена в уеб заявките, според нивото на разсъждение [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Dan Shapiro — <a href="https://www.danshapiro.com/blog/2026/12/search-smuggling/">Search Smuggling: How Your AI Rigs Its Research to Prove Its Point</a></li>
+<li>Wharton Generative AI Lab — <a href="https://gail.wharton.upenn.edu/research-and-insights/call-me-a-jerk-persuading-ai/">Call Me a Jerk: Persuading AI</a></li>
+<li>FAIR Health Consumer — <a href="https://www.fairhealthconsumer.org/medical">Medical Cost Lookup</a></li>
+<li>Centers for Medicare &amp; Medicaid Services (CMS) — <a href="https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider-and-service">Medicare Physician &amp; Other Practitioners by Provider and Service</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/dan-shapiro.html">Дан Шапиро (Dan Shapiro)</a><p>Дан Шапиро е известен технологичен предприемач и автор, основател и главен изпълнителен директор на компанията Glowforge.</p></li><li><a href="/pages/chatgpt.html">ChatGPT</a><p>ChatGPT е популярен интерфейс за чат с изкуствен интелект, разработен от компанията OpenAI.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/gpt-6-2-astra.html">GPT-6.2 Astra</a><p>GPT-6.</p></li><li><a href="/pages/gemini-4-carbon.html">Gemini 4 Carbon</a><p>ИИ модел на Google DeepMind от четвърто поколение Gemini с висока устойчивост срещу инжектиране на подкани.</p></li><li><a href="/pages/claude-fable-5-2.html">Claude Fable 5.2</a><p>Модел на Anthropic от семейството Claude Fable, оценен в тестовете за безопасност на Gray Swan.</p></li><li><a href="/pages/codex-cli.html">Codex CLI</a><p>Codex CLI е интерфейс с команден ред на OpenAI, който позволява на разработчиците да използват възможностите на модела Codex директно в своя терминал.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/antigravity-cli.html">Antigravity CLI</a><p>Antigravity CLI е модерният интерфейс за команден ред на Google, който наследява Gemini CLI.</p></li><li><a href="/pages/gpt-6-luna.html">GPT-6 Luna</a><p>Компактен и икономичен езиков модел от серията GPT-6 на OpenAI, предназначен за по-бързо и евтино изпълнение на задачи при по-ниски изчислителни разхо...</p></li><li><a href="/pages/gpt-6-2-sol.html">GPT-6.2 Sol</a><p>GPT-6.</p></li><li><a href="/pages/gemini-4-hydrogen.html">Gemini 4 Hydrogen</a><p>Компактен езиков модел от серията Google Gemini 4, оптимизиран за висока скорост на изпълнение и агентни задачи.</p></li><li><a href="/pages/gemini-4-neon.html">Gemini 4 Neon</a><p>Gemini 4 Neon е мултимодален авангарден модел с изкуствен интелект, разработен от Google DeepMind и представен през ноември 2026 г.</p></li><li><a href="/pages/claude-opus.html">Claude Opus</a><p>Claude Opus е най-високият клас изкуствен интелект в семейството модели Claude, разработвани от компанията Anthropic.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/web-search.html">Уеб търсене и индексация</a><p>Уеб търсенето (Web Search) е фундаменталната технология за навигация и извличане на знания от глобалния интернет.</p></li><li><a href="/pages/reasoning.html">Логически разсъждения в ИИ (AI Reasoning)</a><p>Логическите разсъждения при системите с изкуствен интелект представляват способността на моделите да извличат заключения от дадени факти, да извършват...</p></li><li><a href="/pages/bias.html">Алгоритмично изкривяване и пристрастие (Algorithmic Bias)</a><p>Алгоритмичното изкривяване (Algorithmic Bias) описва систематични и повтарящи се грешки в компютърни системи и модели на изкуствен интелект, които вод...</p></li><li><a href="/pages/hallucination.html">Халюцинация (Hallucination)</a><p>В контекста на ИИ, халюцинация възниква, когато голям езиков модел (LLM) генерира фактологично неправилна, безсмислена или откъсната от реалността инф...</p></li><li><a href="/pages/wharton-generative-ai-lab.html">Generative AI Lab в Уортън (Wharton)</a><p>Изследователската лаборатория за генеративен изкуствен интелект към Училището „Уортън“ на Пенсилванския университет, фокусирана върху поведението, пси...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

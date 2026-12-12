@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: ZDNET (og:image към оригиналната публикация)
+Microsoft публикува втора за седмицата извънредна актуализация за сигурност, след като призна „активна експлоатация“ на уязвимост в Internet I..."><title>Microsoft пусна извънредна кръпка за IIS заради активна експлоатация на уязвимост - Светни.ме</title><meta property="og:title" content="Microsoft пусна извънредна кръпка за IIS заради активна експлоатация на уязвимост - Светни.ме"><meta property="og:description" content="Източник: ZDNET (og:image към оригиналната публикация)
+Microsoft публикува втора за седмицата извънредна актуализация за сигурност, след като призна „активна експлоатация“ на уязвимост в Internet I..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/12/microsoft-issues-emergency-security-patch-to-business-users/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/12/microsoft-issues-emergency-security-patch-to-business-users/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Microsoft пусна извънредна кръпка за IIS заради активна експлоатация на уязвимост</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->12 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/12/microsoft-issues-emergency-security-patch-to-business-users/hero.png" alt="Microsoft прекъсва седмичния цикъл с извънредна кръпка за IIS"><br><small>Източник: ZDNET (og:image към оригиналната публикация)</small></p>
+<p><a href="/pages/microsoft.html">Microsoft</a> публикува втора за седмицата извънредна актуализация за сигурност, след като призна „активна експлоатация“ на уязвимост в <a href="/pages/iis.html">Internet Information Services</a> (IIS) за Windows и <a href="/pages/windows-server.html">Windows Server</a>. Според <a href="/pages/zdnet.html">ZDNET</a> [1] компанията препоръчва незабавно инсталиране най-вече на IIS сървъри, достъпни от интернет, и на системи с чувствителни или бизнес-критични приложения.</p>
+<h2>Какво е уязвимо</h2>
+<p>Пробивът е заведен като <a href="/pages/cve.html">CVE-2026-105519</a>. Според <a href="/pages/msrc.html">MSRC</a> [2] неудостоверен атакуващ може да заобиколи определени ограничения за достъп на приложението. В зависимост от конфигурацията последствията включват изтичане на чувствителна информация, достъп до защитена функционалност, отказ на услуга или <a href="/pages/rce.html">отдалечено изпълнение на код</a>. Именно активната експлоатация е причината за поправка извън обичайния график.</p>
+<h2>Втори удар за седмица</h2>
+<p>Актуализацията следва корекцията за уязвимост в <a href="/pages/asp-net.html">ASP.NET</a> (част от екосистемата на <a href="/pages/dotnet.html">.NET</a>), позната като „NemesIIS“ и оценена с 8,1/10. Тя е слабост от типа „неправилен контрол върху генерирането на код“ (code injection). Атаката изисква приложението да ползва ASP.NET Forms автентикация и конфигурационни ограничения на защитена крайна точка. Тези настройки не присъстват във всяко внедряване, което стеснява, но не елиминира рисковата повърхност.</p>
+<pre><code class="hljs language-plaintext">+--------------------+     +---------------------+
+|<span class="hljs-string"> Неудостоверен      </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> IIS / ASP.NET с     </span>|
+|<span class="hljs-string"> атакуващ           </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> ограничения за достъп</span>|
++--------------------+     +---------------------+
+                                     |<span class="hljs-string">
+                                     v
++------------------+   +-----------------------------+
+</span>|<span class="hljs-string"> Заобикаляне на   </span>|<span class="hljs-string">--&gt;</span>|<span class="hljs-string"> Изтичане на данни, DoS или  </span>|
+|<span class="hljs-string"> контрола         </span>|<span class="hljs-string">   </span>|<span class="hljs-string"> отдалечено изпълнение на код</span>|
++------------------+   +-----------------------------+</code></pre><h2>Препоръки към бизнеса</h2>
+<ul>
+<li>Приоритет: IIS сървъри, достъпни отвън, особено с административни функции или поверителни данни, и бизнес-критични системи.</li>
+<li>Инсталиране на последните Windows и .NET Framework актуализации и необходимите рестарти, след което проверка чрез наличните инструменти за управление на ъпдейти.</li>
+<li>Обновяване и на останалите засегнати системи, дори да не попадат в горните категории.</li>
+<li>Ротация на компрометирани машинни ключове: крадени ключове остават използваеми и след кръпката.</li>
+</ul>
+<p>Други заобиколни решения няма. Приложенията зад Azure Front Door могат да получат допълнително смекчаване чрез <a href="/pages/azure.html">Azure</a> <a href="/pages/waf.html">WAF</a>, но то не замества актуализацията.</p>
+<h2>Какво означава това в по-дългосрочен план</h2>
+<p>Уязвимостта е добавена от <a href="/pages/cisa.html">CISA</a> в <a href="/pages/kev.html">каталога на известните експлоатирани уязвимости (KEV)</a>, със задължителен срок за поправка за федералните цивилни агенции на САЩ до 13 декември [3]. Това показва как публичният и частният сектор все повече зависят от един и същ стек, а <a href="/pages/cybersecurity.html">киберсигурността</a> на критична инфраструктура често се решава в прозореца между разкриването на <a href="/pages/exploit.html">експлойт</a> и внедряването на кръпката.</p>
+<p>Две свързани корекции за седмица подсказват, че уеб слоят на Windows остава привлекателна цел. Уеб сървърите стоят на границата на мрежата, а грешките в логиката на автентикацията и достъпа се експлоатират без потребителско взаимодействие. За организациите това означава, че управлението на кръпките трябва да има изрично бърз път за извънредни ъпдейти, а не само месечен цикъл. Инвентар на IIS инстанциите, видимост за това кои са изложени към интернет и процедури за ротация на ключове се оказват не по-малко важни от самата кръпка.</p>
+<p>Има и системен урок за архитектурата. Мерки като WAF пред приложението дават време, но не премахват грешката, а конфигурационно зависимите уязвимости са трудни за оценка без добра документация на средата. Предприятията с хибридни разгръщания ще трябва да комбинират автоматизирано сканиране с ясно разпределена отговорност между екипите по инфраструктура и приложения. <a href="/pages/vulnerability.html">Уязвимостите</a> от този клас вероятно ще продължат да се появяват в бързи серии, а времето за реакция ще остава основната метрика на защитата.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ДВЕ СПЕШНИ КОРЕКЦИИ ЗА СЕДМИЦА                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">8 дек         </span> <span class="ai-accent-3">●</span> <span class="ai-title">ASP.NET (NemesIIS)                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> RCE, оценка 8.1/10                                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">11 дек        </span> <span class="ai-accent-3">●</span> <span class="ai-title">Извънредна поправка за IIS                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Активна експлоатация                                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">13 дек        </span> <span class="ai-accent-3">●</span> <span class="ai-title">Срок на CISA                                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Задължителен за FCEB                                 <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронология на двете извънредни корекции и срока на CISA.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.zdnet.com/business/microsoft-emergency-security-patch-business-active-exploit/">ZDNET: Microsoft issues emergency Windows patch to business users after „active exploitation“</a></li>
+<li><a href="https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519">MSRC: Customer guidance for the out-of-band IIS security update (CVE-2026-105519)</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA: Known Exploited Vulnerabilities Catalog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/iis.html">Microsoft IIS</a><p>Microsoft Internet Information Services (IIS) е уеб сървър за Windows, използван за хостване на ASP.</p></li><li><a href="/pages/windows-server.html">Windows Server</a><p>Семейство сървърни операционни системи на Microsoft за корпоративна инфраструктура, уеб хостинг, директорийни услуги и виртуализация.</p></li><li><a href="/pages/asp-net.html">ASP.NET</a><p>Уеб платформа с отворен код на Microsoft върху.</p></li><li><a href="/pages/dotnet.html">.NET</a><p>.</p></li><li><a href="/pages/cve.html">CVE (Common Vulnerabilities and Exposures)</a><p>CVE (Common Vulnerabilities and Exposures) е международна система за индексиране и споделяне на информация за публично известни уязвимости в киберсигу...</p></li><li><a href="/pages/cisa.html">CISA</a><p>Агенцията за киберсигурност и сигурност на инфраструктурата (CISA) е федерална агенция на САЩ, част от Министерството на вътрешната сигурност (DHS).</p></li><li><a href="/pages/azure.html">Microsoft Azure</a><p>Microsoft Azure е платформа за облачни изчисления, управлявана от Microsoft.</p></li><li><a href="/pages/waf.html">WAF (Web Application Firewall)</a><p>WAF (Web Application Firewall) е специализирана защитна стена за уеб приложения, която анализира, филтрира и блокира злонамерен HTTP и HTTPS трафик ме...</p></li><li><a href="/pages/rce.html">RCE</a><p>Remote Code Execution (RCE) или отдалечено изпълнение на код е една от най-критичните уязвимости в киберсигурността.</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/msrc.html">MSRC</a><p>MSRC (Microsoft Security Response Center) е специализираното звено на Microsoft, отговорно за идентифицирането, анализа и отстраняването на уязвимости...</p></li><li><a href="/pages/zdnet.html">ZDNET</a><p>ZDNET е едно от най-авторитетните технологични издания в света, фокусирано върху новини, анализи и подробни ревюта на софтуерни и хардуерни продукти.</p></li><li><a href="/pages/kev.html">CISA KEV (Known Exploited Vulnerabilities)</a><p>Официалният каталог на Агенцията за киберсигурност и инфраструктурна сигурност на САЩ (CISA) за уязвимости с потвърдена активна експлоатация и задължи...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

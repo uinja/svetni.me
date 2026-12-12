@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Високопроизводителен изчислителен клъстер (HIVE Computing at FDA), The U.S. Food and Drug Administration / Wikimedia Commons (Public domain)
+Ново изследване, публикувано в arXiv (с послед..."><title>Край на backpropagation при финото настройване на LLM? Еволюционните стратегии вече мащабират до милиарди параметри - Светни.ме</title><meta property="og:title" content="Край на backpropagation при финото настройване на LLM? Еволюционните стратегии вече мащабират до милиарди параметри - Светни.ме"><meta property="og:description" content="Източник: Високопроизводителен изчислителен клъстер (HIVE Computing at FDA), The U.S. Food and Drug Administration / Wikimedia Commons (Public domain)
+Ново изследване, публикувано в arXiv (с послед..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/12/we-may-not-need-backpropagation-to-fine-tune-llms-anymore/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/12/we-may-not-need-backpropagation-to-fine-tune-llms-anymore/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Край на backpropagation при финото настройване на LLM? Еволюционните стратегии вече мащабират до милиарди параметри</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->12 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/12/we-may-not-need-backpropagation-to-fine-tune-llms-anymore/hero.png" alt=""><br><small>Източник: Високопроизводителен изчислителен клъстер (HIVE Computing at FDA), The U.S. Food and Drug Administration / <a href="https://commons.wikimedia.org/wiki/File:HIVE_Computing_at_FDA_(1708)_(14654715305).jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (Public domain)</small></p>
+<p>Ново изследване, публикувано в <a href="/pages/arxiv.html">arXiv</a> (с последна ревизия от 14 юли 2026 г.) и прието в основната програма на престижната конференция <a href="/pages/icml.html">ICML</a> 2026, поставя под въпрос една от най-дълбоко вкоренените догми в съвременния <a href="/pages/artificial-intelligence.html">изкуствен интелект</a> <a href="https://arxiv.org/abs/2509.24372">[1]</a>. В научния труд <em>„Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning“</em>, подаден от Син Цю (Xin Qiu), за първи път се демонстрира успешното прилагане на <a href="/pages/evolution-strategies.html">еволюционни стратегии</a> (Evolution Strategies, ES) за пълнопараметрично <a href="/pages/fine-tuning.html">фино настройване</a> на <a href="/pages/large-language-models.html">големи езикови модели</a> (LLM) в мащаб от милиарди параметри — без намаляване на размерността и без използване на <a href="/pages/backpropagation.html">обратно разпространение на грешката (backpropagation)</a> <a href="https://arxiv.org/abs/2509.24372">[1]</a>.</p>
+<p>Резултатите директно опровергават дългогодишното схващане в общността по <a href="/pages/machine-learning.html">машинно обучение</a>, че методите без градиенти не могат да търсят ефективно в пространства с толкова висока размерност. Според авторите на публикацията еволюционните стратегии не просто са жизнеспособна алтернатива на доминиращото досега <a href="/pages/reinforcement-learning.html">обучение чрез подкрепление (RL)</a>, но и го превъзхождат по редица ключови оперативни показатели по време на <a href="/pages/post-training.html">следобучението (post-training)</a> <a href="https://arxiv.org/abs/2509.24372">[1]</a>.</p>
+<h2>Защо досега backpropagation и RL доминираха в следобучението</h2>
+<p>След етапа на предварително обучение (pre-training), в който един <a href="/pages/llm.html">голям езиков модел (LLM)</a> усвоява езикови и фактологични зависимости върху огромни текстови корпуси, съвременните системи преминават през етап на фино настройване за конкретни задачи, логическо разсъждение и следване на инструкции. В тази фаза обучението чрез подкрепление се утвърди като стандартен подход, залегнал в основата на водещите модели в индустрията <a href="https://arxiv.org/abs/2509.24372">[1]</a>.</p>
+<p>Всички класически RL реализации обаче стъпват на обратното разпространение на грешката. От алгоритмична гледна точка това изисква диференцируема формулировка на оптимизационната цел, изчисляване на градиенти на политиката и съхраняване на междинни активации в паметта на графичните ускорители по време на тренировъчния цикъл. Този механизъм носи и системни слабости:</p>
+<ul>
+<li><strong>Чувствителност към отложени награди:</strong> При задачи с дълъг хоризонт на действие или рядък сигнал за успех разпределянето на заслугата (credit assignment) чрез градиенти на стъпка по стъпка става шумно и нестабилно.</li>
+<li><strong>Уязвимост към <a href="/pages/reward-hacking.html">reward hacking</a>:</strong> Градиентната оптимизация често открива и експлоатира „преките пътища“ в модела за награда (reward model), увеличавайки числения резултат без реално подобряване на качеството на отговорите.</li>
+<li><strong>Нестабилност при различни базови модели:</strong> Настройването на хиперпараметрите при RL силно зависи от архитектурата и началното състояние на базовия LLM.</li>
+</ul>
+<h2>Как еволюционните стратегии работят без градиенти и намаляване на размерността</h2>
+<p>Досега в академичната литература се приемаше, че еволюционните стратегии — алгоритми от нулев порядък (zeroth-order), които оценяват множество леко променени версии на параметрите само чрез право преминаване (forward pass) — губят ефективност с нарастването на броя на параметрите. За да заобиколят това ограничение, по-ранни опити при по-малки мрежи разчитаха на нискоразмерни подпространства (като адаптери или случайни проекции), вместо да обновяват цялата матрица от тегла.</p>
+<p>Публикацията в arXiv:2509.24372 преодолява точно тази бариера, като прилага ES директно върху пълния набор от параметри на LLM в милиарден мащаб без редукция на размерността <a href="https://arxiv.org/abs/2509.24372">[1]</a>.</p>
+<pre><code class="hljs language-text">+--------------------------------+  +--------------------------------+
+|  RL с Backpropagation (класика)|  | ES без Backpropagation (нов)   |
++--------------------------------+  +--------------------------------+
+                |                                   |
+                v                                   v
++--------------------------------+  +--------------------------------+
+| 1. Forward pass + съхранение   |  | 1. Генериране на популация от  |
+|    на активации в паметта      |  |    пертурбирани тегла (само    |
+| 2. Оценка на текущата награда  |  |    forward-pass изпълнение)    |
+| 3. Backward pass за градиенти  |  | 2. Оценка на крайния резултат  |
+| 4. Обновяване на теглата       |  |    върху целия дълъг хоризонт  |
+|    (висок риск от нестабилност)|  | 3. Претеглена стъпка по посока |
+|                                |  |    на най-успешните варианти   |
++--------------------------------+  +--------------------------------+</code></pre><p>Тъй като при еволюционните стратегии не се изчисляват производни през графа на невронната мрежа, процесът оценява поведението на целия модел като единна „черна кутия“ спрямо крайния резултат. В сравнение с утвърдените RL реализации експериментите от труда демонстрират четири отчетливи предимства <a href="https://arxiv.org/abs/2509.24372">[1]</a>:</p>
+<ol>
+<li><strong>По-висока толерантност към дълги хоризонти и отложени награди:</strong> Тъй като оценката може да се случва на ниво цяла завършена траектория или задача, липсата на междинни награди не разрушава сигнала за оптимизация.</li>
+<li><strong>Устойчивост при разнообразни базови LLM:</strong> Методът запазва ефективността си при различни изходни модели без нужда от крехко калибриране.</li>
+<li><strong>Намалена податливост към reward hacking:</strong> Глобалното търсене в пространството на параметрите чрез пертурбации избягва агресивното локално изкривяване на политиката, характерно за градиентния RL.</li>
+<li><strong>Повишена стабилност на обучението:</strong> Липсата на градиентни експлозии или колапс на политиката прави процеса значително по-предсказуем.</li>
+</ol>
+<h2>Архитектурни, системни и икономически последици за индустрията на изкуствения интелект</h2>
+<p>Приемането на <em>„Evolution Strategies at Scale“</em> в основната конференция на ICML 2026 бележи потенциален структурен завой в начина, по който се проектира инфраструктурата за следобучение на езикови модели <a href="https://arxiv.org/abs/2509.24372">[1]</a>. Дори самото изследване да се фокусира върху алгоритмичната доказуемост и качеството на финото настройване в милиарден мащаб, системните ефекти от премахването на backpropagation в пост-тренировъчната фаза засягат целия технологичен стек на изкуствения интелект.</p>
+<p>На първо място стои <strong>профилът на паметта и хардуерната използваемост</strong>. Стандартното обучение чрез backpropagation изисква видеопаметта (VRAM) да побира не само теглата на модела и състоянията на оптимизатора, но и огромни буфери за междинните активации, необходими при обратното преминаване. Еволюционните стратегии оперират изцяло чрез forward pass — същата математическа операция, за която са оптимизирани съвременните клъстери за инференс (inference). В дългосрочен план това отваря вратата за използване на разпределен инференс хардуер, квантувани ядра и специализирани чипове с ниска прецизност, които изобщо не поддържат обратно разпространение на грешката, за директно дообучение на модели.</p>
+<p>На второ място, <strong>премахването на изискването за диференцируемост</strong> променя обхвата на задачите, за които могат да се оптимизират LLM. В реални корпоративни среди и автономни агентни системи успехът често се измерва с дискретни, недиференцируеми и силно отложени критерии: дали даден програмен код преминава пълен интеграционен тест след десетки стъпки на отстраняване на грешки, дали сложен научен експеримент дава валиден резултат или дали многоетапен бизнес процес завършва без човешка намеса. Традиционните RL алгоритми изпитват сериозни затруднения при такива дълги хоризонти и често изискват сложни модели за междинни награди, които от своя страна пораждат reward hacking. Ако ES може да мащабира стабилно върху пълните параметри на модела, оптимизацията може да се върже директно към крайните детерминистични верификатори.</p>
+<p>Третото измерение е <strong>организационната и изчислителната паралелизация</strong>. При класическото разпределено обучение чрез backpropagation възлите трябва непрекъснато да синхронизират плътни градиенти с огромна пропускателна способност на мрежата (като InfiniBand или NVLink). При еволюционните стратегии всяко оценяване на кандидат-параметри е почти напълно независимо: отделните машини могат да получат компактно начално число (random seed) за генериране на пертурбацията, да оценят модела локално върху задачата и да върнат единствено скаларна стойност за наградата. Този комуникационен модел драстично намалява нуждата от скъпи високоскоростни междусъединения и прави географски разпределеното или федеративното фино настройване много по-практично.</p>
+<p>Разбира се, преходът от лабораторен пробив към масова индустриална практика не е автоматичен. Скептиците в областта традиционно посочват, че методите от нулев порядък изискват значителен брой оценки на популацията, за да постигнат същата информационна плътност на стъпка, каквато дава точният градиент. Освен това работата е фокусирана върху етапа на следобучение и фино настройване на вече обучени базови модели, а не върху началното обучение от нула <a href="https://arxiv.org/abs/2509.24372">[1]</a>. Въпреки това фактът, че пълнопараметричните еволюционни стратегии вече функционират успешно при милиарди параметри и надминават утвърдени RL подходи по стабилност и устойчивост на reward hacking, превръща backpropagation-free парадигмата от теоретично любопитство в сериозен стратегически конкурент на съвременния стек за следобучение.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ES СРЕЩУ RL ПРИ СЛЕДОБУЧЕНИЕ НА LLM                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">     RL (С BACKPROPAGATION)      </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     ES (БЕЗ BACKPROPAGATION)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Зависи от градиенти и           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Пълно фино настройване (милиарди <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   диференциране                   <span class="ai-frame">│</span>   параметри)                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> По-уязвимо към reward hacking   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Без намаляване на размерността   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Трудности при отложени награди  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> По-висока устойчивост на дълги   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Висок риск от нестабилност      <span class="ai-frame">│</span>   хоризонти                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> По-стабилно обучение при         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   различни LLM                     <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> ICML 2026: Еволюционните стратегии мащабират успешно при LLM   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">и изпреварват утвърдени RL подходи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между класическото обучение чрез подкрепление с backpropagation и еволюционните стратегии при фино настройване на големи езикови модели (по данни от arXiv:2509.24372).</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Xin Qiu — <a href="https://arxiv.org/abs/2509.24372">Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning</a>, arXiv:2509.24372v3 (ICML 2026 main conference), 14 юли 2026 г.</li>
+<li>DataCite / arXiv DOI — <a href="https://doi.org/10.48550/arXiv.2509.24372">https://doi.org/10.48550/arXiv.2509.24372</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/evolution-strategies.html">Еволюционни стратегии (Evolution Strategies)</a><p>Семейство от чернокътийни оптимизационни алгоритми без обратно разпространение на грешката, вдъхновени от биологичната еволюция.</p></li><li><a href="/pages/backpropagation.html">Обратно разпространение на грешката (Backpropagation)</a><p>Основен алгоритъм за изчисляване на градиенти и актуализиране на теглата в изкуствените невронни мрежи.</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/large-language-models.html">Големи езикови модели (Large Language Models)</a><p>Големите езикови модели (Large Language Models - LLM) представляват архитектури за изкуствен интелект, обучени върху огромни обеми текстови и мултимод...</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/fine-tuning.html">Фино настройване (Fine-Tuning)</a><p>Финото настройване е процес на вземане на вече обучен модел (Pre-trained model) и допълнителното му обучение върху специфичен, по-малък набор от данни...</p></li><li><a href="/pages/post-training.html">Следобучение (Post-training)</a><p>Етапът след предварителното обучение на големи езикови модели, включващ фино настройване и подравняване.</p></li><li><a href="/pages/reward-hacking.html">Reward Hacking</a><p>Reward hacking (манипулиране на наградата) е явление в обучението с подсилване (RL), при което моделът с изкуствен интелект открива непредвидени врати...</p></li><li><a href="/pages/icml.html">ICML</a><p>ICML (International Conference on Machine Learning) е една от най-авторитетните академични конференции за машинно обучение и изкуствен интелект в свет...</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/machine-learning.html">Машинно обучение (Machine Learning)</a><p>Машинното обучение (ML) е подполе на изкуствения интелект, фокусирано върху изграждането на системи, които се учат от данни, за да подобрят работата с...</p></li><li><a href="/pages/artificial-intelligence.html">Изкуствен интелект</a><p>Изкуственият интелект (AI) е широка област от компютърните науки, занимаваща се със създаването на системи, способни да изпълняват задачи, които обикн...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

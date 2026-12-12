@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: lakeFS (официална илюстрация към публикацията на lakeFS)
+Инженерният екип на lakeFS публикува подробен технически анализ [1], според който клиентът lakeFS Mount (версия 0.15.0) постига зн..."><title>lakeFS Mount изпревари Mountpoint for Amazon S3 в бенчмарка MLPerf Storage - Светни.ме</title><meta property="og:title" content="lakeFS Mount изпревари Mountpoint for Amazon S3 в бенчмарка MLPerf Storage - Светни.ме"><meta property="og:description" content="Източник: lakeFS (официална илюстрация към публикацията на lakeFS)
+Инженерният екип на lakeFS публикува подробен технически анализ [1], според който клиентът lakeFS Mount (версия 0.15.0) постига зн..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/12/lakefs-outperformed-mountpoint-for-amazon-s3-on-mlperf-stora/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/12/lakefs-outperformed-mountpoint-for-amazon-s3-on-mlperf-stora/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>lakeFS Mount изпревари Mountpoint for Amazon S3 в бенчмарка MLPerf Storage</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->12 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/12/lakefs-outperformed-mountpoint-for-amazon-s3-on-mlperf-stora/hero.png" alt=""><br><small>Източник: lakeFS (официална илюстрация към публикацията на lakeFS)</small></p>
+<p>Инженерният екип на <a href="/pages/lakefs.html">lakeFS</a> публикува подробен технически анализ [1], според който клиентът <strong>lakeFS Mount</strong> (версия 0.15.0) постига значително по-висока пропускателна способност от официалния драйвер на <a href="/pages/aws.html">AWS</a> — <strong>Mountpoint for Amazon S3</strong> (версия 1.24.0) — в стандартизирания тест за съхранение на данни <a href="/pages/mlperf.html">MLPerf</a> Storage. В сценариите за четене върху облачното обектно хранилище <a href="/pages/amazon-s3.html">Amazon S3</a>, lakeFS Mount регистрира <strong>24,8% по-висока скорост при „студен“ старт</strong> (директно изтегляне от S3) и <strong>56,7% предимство при „топъл“ кеш</strong> (четене от локален NVMe диск), при това без да изисква администраторски (<code>root</code>) права в операционната система [1].</p>
+<p>Докато достъпът през стандартния S3 <a href="/pages/api.html">API</a> е удобен за обектна интеграция, огромната част от съществуващите рамки за машинно обучение и научни изчисления разчитат на класически POSIX операции за последователно и произволно четене на файлове [1]. Изграждането на високопроизводителна <a href="/pages/fuse.html">FUSE</a> (Filesystem in Userspace) файлова система върху отдалечено обектно хранилище обаче поставя редица архитектурни бариери, свързани с латентността до първия байт, ограниченията на ядрото и излишните превключвания на контекста.</p>
+<h2>Методология и резултати в MLPerf Storage v1.0.1</h2>
+<p>За да оцени реалната производителност на двете решения в контекста на ИИ натоварвания, екипът на lakeFS (Яли Рамберг и Ариел Шакед) провежда изпитанията с фазата на четене от <a href="/pages/benchmarks.html">бенчмарка</a> <strong>MLPerf Storage v1.0.1</strong> на MLCommons, използвайки модела <strong>3D U-Net</strong> [1]. Пълният набор от данни за 3D U-Net е 40 TiB (280 000 обекта), поради което за теста е подбрана представителна случайна извадка от <strong>2400 файла с общ обем около 334 GB</strong> — размер, достатъчно голям, за да надхвърли наличната RAM памет (и да избегне изцяло обслужването от системния кеш), но достатъчно малък, за да се побере в локалния NVMe кеш на сървъра [1].</p>
+<p>Тестовата инфраструктура под <a href="/pages/linux.html">Linux</a> включва инстанция <strong>AWS EC2 <code>m6idn.8xlarge</code></strong> с 32 vCPU ядра, 128 GiB оперативна памет, 50 Gbps мрежова пропускателна способност и 1900 GB локален NVMe диск, като lakeFS Cloud endpoint-ът е разположен в същия AWS регион и остава извън директния поток на данните [1]. Симулацията имитира две епохи на обучение с два емулирани ускорителя NVIDIA A100: първата епоха измерва студеното четене от S3, а втората — топлото четене от локалния диск след предварително изчистване на кеша на страниците (<code>page cache</code>) между отделните пускания [1].</p>
+<table>
+<thead>
+<tr>
+<th align="left">Показател (MLPerf Storage v1.0.1, 3D U-Net)</th>
+<th align="left">lakeFS Mount 0.15.0</th>
+<th align="left">Mountpoint for Amazon S3 1.24.0</th>
+<th align="left">Разлика</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Пропускателна способност при студен старт</strong></td>
+<td align="left"><strong>1171 MB/s</strong></td>
+<td align="left">938 MB/s</td>
+<td align="left">+24,8%</td>
+</tr>
+<tr>
+<td align="left"><strong>Пропускателна способност при топъл кеш</strong></td>
+<td align="left"><strong>2522 MB/s</strong></td>
+<td align="left">1609 MB/s</td>
+<td align="left">+56,7%</td>
+</tr>
+</tbody></table>
+<p><em>Конфигурации: lakeFS Mount 0.15.0 е тестван с включено междинно буфериране при четене (read staging), 8 MiB блокове (chunks) и предварително извличане (read-ahead) на 32 блока. AWS Mountpoint 1.24.0 използва локален дисков кеш, 128 нишки, стандартен размер на частите от 8 MiB и безсрочен TTL на метаданните [1].</em></p>
+<h2>Неизменност на данните и работа без root привилегии</h2>
+<p>Ключово структурно предимство на lakeFS пред директното монтиране на S3 произтича от самата природа на обектното хранилище. Данните в Amazon S3 са променливи (mutable) — всеки обект може да бъде презаписан по всяко време. Поради тази причина AWS Mountpoint по подразбиране трябва да извършва допълнителни <code>HEAD</code> заявки за проверка на ETag хешовете, или да приеме риск от остарели данни чрез флага <code>--metadata-ttl</code> (чиято стандартна стойност е 1 минута) [1, 2]. В бенчмарка на AWS ETag проверките са изключени изрично чрез безсрочен TTL, което е безопасно само при гарантирано статични масиви.</p>
+<p>При lakeFS Mount това компромисно решение отпада изцяло. Монтираната файлова система наблюдава <strong>конкретен неизменен (immutable) commit в lakeFS</strong>, аналогичен на Git ревизия [1]. Тъй като съдържанието на един commit никога не се променя, кешираните блокове на локалния диск са винаги валидни и консистентни без нужда от повторни API заявки за проверка на състоянието, а промените от нови записи се изолират в отделен клон и се синхронизират само в изрично дефинирани моменти [1].</p>
+<p>Вторият фундаментален принцип в дизайна на lakeFS Mount е <strong>работата изцяло в потребителското пространство без root права</strong> [1]. Докато mount решенията под <a href="/pages/macos.html">macOS</a> (чрез NFS) и <a href="/pages/windows.html">Windows</a> (в режим само за четене) също са поддържани, под Linux системата разчита единствено на стандартен непривилегирован достъп до <code>/dev/fuse</code>. Това я прави директно приложима в споделени изчислителни клъстери и среди като <a href="/pages/kubernetes.html">Kubernetes</a>, където администраторите строго забраняват привилегировани контейнери и модификации на системни параметри на ядрото [1].</p>
+<h2>Архитектура на студения път: окрупняване, предварителни URL адреси и буфериране</h2>
+<p>При първоначално четене от отдалечено обектно хранилище времето за получаване на първия байт (TTFB) доминира над реалния трансфер на данни. Стандартният FUSE интерфейс в <a href="/pages/linux-kernel.html">Linux ядрото</a> чете на блокове от по <strong>128 KiB</strong>, което е ефективно за локални дискове, но катастрофално бавно за облачно съхранение. Нещо повече — въпреки че самият FUSE може да се конфигурира за по-големи заявки без root права, подсистемата за блок-устройства (BDI) в ядрото твърдо ограничава <code>max_reads</code> до 128 KiB без администраторски привилегии [1].</p>
+<pre><code class="hljs language-plaintext">+----------------+     128 KiB      +-------------------+   Presigned URL   +-----------+
+|<span class="hljs-string"> ИИ Приложение  </span>|<span class="hljs-string"> &lt;==============&gt; </span>|<span class="hljs-string">  Linux ядро       </span>|<span class="hljs-string"> &lt;---------------&gt; </span>|<span class="hljs-string">  lakeFS   </span>|
+|<span class="hljs-string"> (read / pread) </span>|<span class="hljs-string">                  </span>|<span class="hljs-string">  (FUSE + BDI)     </span>|<span class="hljs-string">  (1 път на файл)  </span>|<span class="hljs-string">  Сървър   </span>|
++----------------+                  +---------+---------+                   +-----------+
+                                              |<span class="hljs-string">
+                            /dev/fuse (128 KiB или splice / staging)
+                                              v
++----------------+   8 MiB блокове  +-------------------+   8 MiB обхвати   +-----------+
+</span>|<span class="hljs-string"> Локален NVMe   </span>|<span class="hljs-string"> &lt;==============&gt; </span>|<span class="hljs-string"> lakeFS Mount      </span>|<span class="hljs-string"> &lt;===============&gt; </span>|<span class="hljs-string"> Amazon S3 </span>|
+|<span class="hljs-string"> дисков кеш     </span>|<span class="hljs-string">  (Запис &amp; Топло  </span>|<span class="hljs-string"> (Go + go-fuse)    </span>|<span class="hljs-string"> (32-chunk prefetch</span>|<span class="hljs-string"> (Директен </span>|
+|<span class="hljs-string">                </span>|<span class="hljs-string">   четене)        </span>|<span class="hljs-string">                   </span>|<span class="hljs-string">  и кеш на части)  </span>|<span class="hljs-string">  трансфер)</span>|
++----------------+                  +-------------------+                   +-----------+</code></pre><p>За да преодолее това тясно място при студено четене, lakeFS Mount прилага четири инженерни техники [1]:</p>
+<ol>
+<li><strong>Подравняване към 8 MiB блокове (Chunks):</strong> Въпреки че по подразбиране клиентът използва блокове от 1 MiB (за да не разхищава трафик при малки случайни четения), за интензивни потокови натоварвания като MLPerf размерът се увеличава до 8 MiB, подравнени по граници от 8 MiB. Всички изтеглени блокове се записват незабавно в локалния NVMe кеш [1].</li>
+<li><strong>Кеширане на предварително подписани URL адреси (Presigned URLs):</strong> При първото докосване на даден файл lakeFS Mount изисква от сървъра на lakeFS временен presigned URL и го кешира. Всички последващи заявки за байтови диапазони от същия файл се насочват директно към S3, напълно заобикаляйки контролната равнина на lakeFS [1].</li>
+<li><strong>Агресивно предварително извличане (Chunk Prefetching):</strong> Тъй като ядрото ограничава FUSE read-ahead прозореца до 128 KiB, самият lakeFS Mount поема инициативата и зарежда предварително цели поредици от 8 MiB блокове (в теста — до 32 блока напред), докато предава първите пристигнали данни на ядрото веднага щом текущият блок е готов [1].</li>
+<li><strong>Проследяване на частични четения:</strong> Механизмът поддържа карта на вече изтеглените блокове, което позволява ефективно произволно четене (random access) на сложни формати като ZIP архиви или колонно ориентирани таблици като <a href="/pages/parquet.html">Parquet</a>, без да се налага свалянето на целия файл [1].</li>
+</ol>
+<p>Авторите отбелязват и защо две популярни FUSE оптимизации са умишлено избегнати. Опцията <code>FUSE_PASSTHROUGH</code> би заобиколила FUSE сървъра изцяло при четене, но тя изисква повишени привилегии и пречи на поддръжката на запис и споделяне на данни. От своя страна флагът <code>FOPEN_DIRECT_IO</code> (често препоръчван заради думата „direct“) всъщност деактивира кеша на страниците (<code>page cache</code>) в ядрото, което принуждава всяка последваща операция да прави скъпи превключвания на контекста обратно към потребителския процес [1].</p>
+<h2>Оптимизация на топлия път: Splice и буфер за предварително зареждане</h2>
+<p>При втората епоха всички данни вече са на локалния NVMe диск и S3 излиза от уравнението. На теория тук lakeFS Mount и AWS Mountpoint би трябвало да имат сходна скорост, но именно тук разликата достига почти 57%.</p>
+<p>При наивна реализация на FUSE сървър, четенето на файл от локалния дисков кеш предизвиква тежка верига от разходи: процесът чете файла от диска (1-во превключване на контекста и копиране в паметта на сървъра), изпраща данните обратно през <code>/dev/fuse</code> към ядрото (2-ро превключване и копие), ядрото записва данните в <em>втори</em> буфер в своя <code>page cache</code> (дублирайки заеманата RAM памет!), и накрая ги копира към ИИ приложението (3-то превключване и 3-то копие) [1]. Когато работният набор надхвърли половината от наличния <code>page cache</code>, дублирането води до постоянно изтласкване на страници и нови обръщения към FUSE сървъра.</p>
+<p>Екипът на lakeFS решава този проблем на два етапа [1]:</p>
+<ul>
+<li><strong>Splicing през тръбен режим (pipe mode):</strong> Използвайки библиотеката <a href="https://github.com/hanwen/go-fuse">go-fuse</a> [3], lakeFS Mount не копира данните през собственото си адресно пространство, а „снажда“ (splice) файловите дескриптори директно към FUSE ядрото (без експерименталния флаг <code>SPLICE_F_MOVE</code>, който все още не се поддържа). Това елиминира излишните копирания и доближава скоростта до директното дисково четене, въпреки че двойното заемане на <code>page cache</code> остава [1].</li>
+<li><strong>Потребителски буфер за предварително четене (Staging Buffer):</strong> За да заобиколи неотменимия без root лимит от 128 KiB на BDI слоя в Linux, lakeFS Mount въвежда собствен буфер в паметта на приложението (<code>read staging</code>), който чете много по-големи порции от локалния кеш (пропускайки <code>page cache</code> за самия кеш файл) и ги сервира директно на FUSE при поискване. Макар това да добавя едно контролирано копиране в паметта, то драстично намалява броя на физическите дискови операции и отключва пълния потенциал на локалните NVMe масиви [1].</li>
+</ul>
+<p>Сред предстоящите цели на проекта са пренасянето на буфера за предварително зареждане и към режима на запис, запазването на локалния кеш за непроменените обекти при превключване между различни lakeFS клонове, както и официална сертификация в <strong>MLPerf Storage v3.0</strong> — вътрешен прототип на новия бенчмарк вече е достигнал <strong>96,9% натоварване на ускорителите (Accelerator Utilization)</strong> и пропускателна способност от <strong>5848 MiB/s</strong> [1].</p>
+<h2>Системни, архитектурни и икономически последици за ИИ инфраструктурата</h2>
+<p>Публикуваните резултати от lakeFS Mount не са просто победа в изолиран бенчмарк — те илюстрират по-широка структурна промяна в начина, по който се проектира инфраструктурата за съхранение на данни при обучението на големи модели.</p>
+<p>Първо, <strong>изчезването на границата между обектно хранилище и POSIX файлова система</strong> променя икономиката на облачните изчисления. Исторически компаниите, обучаващи модели върху големи обеми от неструктурирани данни (медицински изображения в 3D U-Net, видео, аудио или хиляди Parquet файлове), бяха принудени да поддържат скъпи управляеми паралелни файлови системи като Amazon FSx for Lustre или локални NFS клъстери, прехвърляйки данни от S3 преди всяко обучение. Показвайки, че стандартен FUSE клиент в потребителското пространство може да достави над 2,5 GB/s на единичен възел (и близо 5,85 GB/s в прототипа за v3.0 при 96,9% утилизация на GPU), lakeFS доказва, че евтиното и практически безкрайно обектно хранилище може да захранва модерни ускорители без „глад за данни“ (GPU starvation), стига локалният NVMe слой на изчислителните възли да бъде управляван интелигентно.</p>
+<p>Второ, <strong>архитектурното предимство на неизменността (immutability)</strong> се превръща от инструмент за одит в директен двигател на производителността. Традиционните кеширащи проксита пред S3 водят вечна битка между производителност и коректност: агресивното кеширане рискува тиха корупция на тренировъчния цикъл при подмяна на обект, а постоянните ETag проверки разрушават латентността. Обвързването на локалния кеш с криптографски или логически неизменен commit (както в lakeFS) премахва целия клас проблеми с инвалидацията на кеша. В мащабни клъстери, където десетки работни възли четат едни и същи данни многократно по време на десетки епохи, премахването на координационните проверки спестява милиони API заявки и прави локалното дисково кеширане математически сигурно.</p>
+<p>Трето, <strong>безопасността без привилегии е решаваща за многопотребителските (multi-tenant) среди</strong>. В съвременните Kubernetes платформи за машинно обучение даването на <code>CAP_SYS_ADMIN</code> или модифицирането на параметри на ядрото като <code>bdi/read_ahead_kb</code> за отделни контейнери е неприемлив риск за сигурността. Решението на lakeFS Mount да компенсира системните ограничения на Linux BDI (128 KiB) чрез алгоритми в потребителското пространство (<code>splice</code> и собствен staging буфер) задава прагматичен шаблон за системно програмиране в облака: вместо да се бори с политиките за изолация на контейнерите, софтуерът адаптира пътя на данните в рамките на стандартните POSIX гаранции.</p>
+<p>Накрая, в по-широката конкуренция между доставчиците на облачни платформи и независимите проекти с отворен код, случаят показва как специализираният контрол на версиите на данни може да надмине дори собствения високопроизводителен клиент на AWS върху неговата собствена инфраструктура. Истинската битка за ефективност на ИИ центровете за данни все по-малко се свежда до суровата скорост на мрежовите карти и все повече зависи от това колко превключвания на контекста, копия в паметта и излишни метаданни могат да бъдат елиминирани по пътя между диска и графичния процесор.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРОИЗВОДИТЕЛНОСТ ПРИ ЧЕТЕНЕ: LAKEFS MOUNT СРЕЩУ AWS MOUNTPOINT      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  lakeFS Mount (Топъл)     <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">2522 MB/s (+56.7%)</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  AWS Mountpoint (Топъл)   <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">1609 MB/s         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  lakeFS Mount (Студен)    <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">1171 MB/s (+24.8%)</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  AWS Mountpoint (Студен)  <span class="ai-frame">[</span><span class="ai-bar-low">████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">938 MB/s          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: MLPerf Storage v1.0.1 (3D U-Net, 2400 файла / ~334 GB, EC2 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">m6idn.8xlarge)                                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на пропускателната способност при студено и топло четене в бенчмарка MLPerf Storage v1.0.1 между lakeFS Mount и Mountpoint for Amazon S3.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://lakefs.io/blog/s3-fuse-mount-performance-lakefs-mount/">How lakeFS Outperformed Mountpoint for Amazon S3 on MLPerf Storage — Yahli Ramberg, Ariel Shaqed (Scolnicov), lakeFS Blog</a></li>
+<li><a href="https://github.com/awslabs/mountpoint-s3/blob/main/doc/SEMANTICS.md#optional-metadata-and-object-content-caching">Mountpoint for Amazon S3 Semantics: Optional metadata and object content caching — AWS Labs (GitHub)</a></li>
+<li><a href="https://github.com/hanwen/go-fuse">go-fuse: FUSE bindings for Go — Han-Wen Nienhuys (GitHub)</a></li>
+<li><a href="https://docs.lakefs.io/mount/">lakeFS Mount Official Documentation — lakeFS</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/lakefs.html">lakeFS</a><p>Платформа с отворен код за управление на версии на данни в обектни хранилища (data version control), предоставяща Git-подобни операции и POSIX достъп ...</p></li><li><a href="/pages/amazon-s3.html">Amazon S3</a><p>Amazon Simple Storage Service — мащабируема услуга на AWS за обектно съхранение на данни, аналитика и управление на таблици.</p></li><li><a href="/pages/fuse.html">FUSE (Filesystem in Userspace)</a><p>Механизъм в ядрото на операционни системи като Linux, който позволява създаването и монтирането на напълно функционални файлови системи в потребителск...</p></li><li><a href="/pages/mlperf.html">MLPerf</a><p>Набор от индустриални бенчмаркове на консорциума MLCommons за измерване на производителността на хардуер, софтуер и системи за съхранение при обучение...</p></li><li><a href="/pages/aws.html">AWS (Amazon Web Services)</a><p>Amazon Web Services (AWS) е най-всеобхватната и широко приета облачна платформа в света, предлагаща над 200 напълно функционални услуги от центрове за...</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/linux-kernel.html">Linux ядро</a><p>Linux ядрото (Linux kernel) е основният компонент на операционната система Linux.</p></li><li><a href="/pages/kubernetes.html">Kubernetes</a><p>Kubernetes (често съкращаван като K8s) е водеща платформа с отворен код за автоматизиране на разгръщането, мащабирането и управлението на контейнеризи...</p></li><li><a href="/pages/parquet.html">Apache Parquet</a><p>Apache Parquet е свободен колонен формат за съхранение на данни, оптимизиран за висока компресия, паралелна обработка и ефективно изпълнение на компле...</p></li><li><a href="/pages/macos.html">macOS</a><p>macOS е операционната система, разработена от Apple за нейните персонални компютри от серията Mac.</p></li><li><a href="/pages/windows.html">Windows</a><p>Windows е водещата операционна система за персонални компютри и сървъри, разработена от Microsoft.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
