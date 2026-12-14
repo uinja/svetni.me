@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Илюстрация: Allen Institute for AI (Ai2) чрез The Decoder
+Американският изследователски институт Allen Institute for AI (Ai2) представи Molmo 3 — ново поколение отворени визуално-езикови модели, пр..."><title>Molmo 3 пренася отвореното 3D пространствено разбиране в компактни визуални модели - Светни.ме</title><meta property="og:title" content="Molmo 3 пренася отвореното 3D пространствено разбиране в компактни визуални модели - Светни.ме"><meta property="og:description" content="Илюстрация: Allen Institute for AI (Ai2) чрез The Decoder
+Американският изследователски институт Allen Institute for AI (Ai2) представи Molmo 3 — ново поколение отворени визуално-езикови модели, пр..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/13/molmo-3-brings-open-source-3d-spatial-understanding-to-compa/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/13/molmo-3-brings-open-source-3d-spatial-understanding-to-compa/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Molmo 3 пренася отвореното 3D пространствено разбиране в компактни визуални модели</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->13 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/13/molmo-3-brings-open-source-3d-spatial-understanding-to-compa/hero.png" alt=""><br><small>Илюстрация: Allen Institute for AI (Ai2) чрез The Decoder</small></p>
+<p>Американският изследователски институт <a href="/pages/ai2.html">Allen Institute for AI (Ai2)</a> представи <a href="/pages/molmo-3.html">Molmo 3</a> — ново поколение отворени визуално-езикови модели, проектирани да разбират триизмерните пространствени зависимости в изображения, съобщава <em>The Decoder</em> [1]. Предлаган в компактни варианти с 4 милиарда и 8 милиарда параметри, моделът оценява реални разстояния в метри, определя ориентацията на повърхности и проследява обекти в 3D пространство, като в редица метрични задачи изпреварва значително по-големи затворени системи като <a href="/pages/gemini-4-argon.html">Gemini 4 Argon</a> и <a href="/pages/gpt-6-astra.html">GPT-6 Astra</a> [1][2].</p>
+<p>Докато съвременните мултимодални модели обикновено разпознават без затруднение какви обекти присъстват на дадена снимка, те често допускат съществени грешки при въпроси за точното разстояние до обекта, наклона на дадена повърхност или съответствието между една и съща точка от два различни ъгъла на камерата. Според публикацията на Ai2 именно преодоляването на този структурен дефицит е основната инженерна цел зад новата архитектура [2].</p>
+<h2>Архитектура на триизмерното възприятие и вграденото сегментиране</h2>
+<p>За разлика от стандартните визуални модели, които разчитат предимно на двумерна семантична асоциация, Molmo 3 обединява няколко геометрични и пространствени способности в рамките на един компактен модел [1][3]. Системата може да изчислява разстояния до конкретни точки в метри, да идентифицира посоката, към която са обърнати повърхностите (повърхностни нормали), както и да свързва съответстващи точки между множество изгледи от различни камери — включително да отчита кога дадена точка е закрита в един от кадрите [1].</p>
+<p>По заявка на потребителя или управляващия софтуер моделът може да маркира обект с единична точка, да очертае неговия контур или да генерира триизмерна ограничителна кутия около него. Ключова архитектурна особеност е, че очертаването на контурите се извършва директно от самия модел, без необходимост от външен специализиран инструмент за сегментиране като <a href="/pages/sam-3.html">SAM 3</a> на <a href="/pages/meta.html">Meta</a> [1].</p>
+<pre><code class="hljs language-plaintext">+-----------------------+     +---------------------------------------+
+| Вход: Снимка /        | --&gt; | Единен визуален модел <span class="hljs-type">Molmo</span> <span class="hljs-number">3</span> (4B/8B)  |
+| Множество камери      |     +---------------------------------------+
++-----------------------+       |
+                                +--&gt; <span class="hljs-number">1</span>. Дълбочина в метри и 3D кутии
+                                +--&gt; <span class="hljs-number">2</span>. Ориентация на повърхности
+                                +--&gt; <span class="hljs-number">3</span>. Многокамерно съвпадение / скриване
+                                +--&gt; <span class="hljs-number">4</span>. Вградено сегментиране на контури
+                                +--&gt; <span class="hljs-number">5</span>. <span class="hljs-type">DoPoints</span>: стъпки, точки и стрелки</code></pre><p>В контраст с практиката на много индустриални лаборатории, които публикуват единствено моделни параметри, Ai2 предоставя едновременно отворените <a href="/pages/weights.html">тегла</a>, изходния код и пълните <a href="/pages/training-data.html">данни за обучение</a> в <a href="/pages/hugging-face.html">Hugging Face</a> и <a href="/pages/github.html">GitHub</a> [1][4][5]. Освен това версията с 8 милиарда параметри е достъпна за директно тестване в интерактивната среда Ai2 Playground [1].</p>
+<h2>DoPoints: превод на визуалното разбиране в стъпки за действие</h2>
+<p>Едно от най-практичните нововъведения в Molmo 3 е функционалността <em>DoPoints</em>, чрез която моделът генерира нагледни инструкции за работа с физически устройства директно върху подадена фотография [1][2]. При предоставяне на снимка на уред — например дестилатор за вода — и въпрос как се използва, моделът извежда последователни стъпки и маркира точния елемент за всяко действие, като дръжка или бутон за старт [1].</p>
+<p>Към всяка маркирана точка системата добавя графична стрелка или икона, указваща конкретното механично движение: задържане, плъзгане, натискане или издърпване. За изграждането на обучителния набор за DoPoints езикови модели първо са изготвили текстовите инструкции по стъпки, след което 552 човешки анотатори са маркирали точните координати и посоки на движение върху съответните изображения [1].</p>
+<h2>Представяне в бенчмаркове: лидерство в дълбочината срещу компромиси</h2>
+<p>Данните от техническия доклад на Ai2 очертават ясна специализация в резултатите на Molmo 3 в сравнителните <a href="/pages/benchmarks.html">бенчмаркове</a> [3]. При оценката на разстоянията до отделни точки в изображението моделът достига точност от 83% близо до реалната стойност, докато Gemini 4 Argon постига 62% [1][3]. Преднината на Molmo 3 е най-силно изразена при задачи, изискващи съпоставяне на точка в няколко кадъра и изчисляване на разстоянието до нея, където GPT-6 Astra изостава със значителна разлика [1].</p>
+<p>При определянето на ориентацията на повърхностите Molmo 3 изпреварва с малка преднина специализирания модел Metric3D v2 в собствения тест на Ai2, а при точкова оценка на дълбочина се нарежда пред тясно специализирания MoGe-2 [1]. Въпреки това утвърдените <a href="/pages/specialized-models.html">специализирани модели</a> запазват лидерството си в класически набори от данни като NYUv2 [1].</p>
+<p>Картината при останалите визуални задачи показва отчетливи граници на компромиса:</p>
+<ul>
+<li><strong>Сегментиране на обекти:</strong> Gemini 4 Argon и SAM 3 на Meta остават по-точни от Molmo 3 при прецизно отделяне и изрязване на обекти от изображения [1].</li>
+<li><strong>Пространствени въпроси:</strong> Molmo 3 се позиционира като най-силния отворен модел в тази категория, като дори по-малката версия с 4B параметри надминава значително по-обемистия <a href="/pages/qwen3-8-27b.html">Qwen3.8-27B</a> [1]. Някои комерсиални системи обаче продължават да постигат по-високи общи резултати при сложни въпроси за пространствени отношения [1].</li>
+<li><strong>Обработка на видео:</strong> Институтът отчита, че Molmo 3 запазва общите възможности на предшественика си Molmo 2, но показва леко отстъпление при анализа на дълги видеопотоци [1].</li>
+</ul>
+<h2>Приложение в роботиката и финал на серията „Beyond the Model“</h2>
+<p>Триизмерното възприятие е директно тествано като основа за контролери в <a href="/pages/robotics.html">роботиката</a>. При базови симулационни задачи контролер, базиран на Molmo 3, постига сходни резултати с модели от фамилията Qwen със същия брой параметри [1]. При сложни сценарии с високи изисквания към пространствената ориентация обаче роботите, задвижвани от Molmo 3, отчитат многократно по-висок процент на успеваемост [1][3].</p>
+<p>Реалните тестове с физическа роботизирана ръка потвърждават тези наблюдения: модифициран вариант на модела за роботика <a href="/pages/molmobot.html">MolmoBot</a>, изграден върху Molmo 3, захваща и поставя предмети с по-висока надеждност спрямо оригиналната версия [1].</p>
+<p>С пускането на Molmo 3 Ai2 приключва поредицата от четири издания в инициативата <em>Beyond the Model</em> [1][6]. По-рано в рамките на същия цикъл институтът представи изследователския агент <a href="/pages/dr-tulu-2.html">DR Tulu 2</a>, обучен в симулирана миниатюрна интернет среда, както и симулационно базираните роботизирани модели MolmoBot през март, докато при настолните задачи на StationeryBench моделът MolmoAct2 наскоро отстъпи на GPT-6 Astra [1].</p>
+<h2>Системни, архитектурни и икономически последици от компактното 3D зрение</h2>
+<p>Публикуването на Molmo 3 маркира повратна точка в архитектурата на визуално-езиковите модели, тъй като премества метричната триизмерна геометрия от домейна на тясно специализираните невронни мрежи и гигантските облачни модели в класа на компактните системи с 4 до 8 милиарда параметри. Досега разработчиците на автономни системи и промишлена автоматизация бяха принудени да поддържат сложни, крехки конвейери — комбиниращи отделен модел за оценка на дълбочина, втори модел за сегментиране на маски и трети голям езиков модел за планиране на действията. Интегрирането на тези функции в единни тегла намалява латентността при натрупване на грешки между отделните етапи и опростява софтуерната поддръжка.</p>
+<p>На ниво изчислителна икономика размерът от 4B–8B параметри има решаващо значение за физическите устройства на ръба на мрежата (edge computing). За разлика от API модели с десетки или стотици милиарди параметри, които изискват високоскоростна облачна свързаност и генерират неприемливи закъснения за управление в реално време, компактен модел от мащаба на Molmo 3 може да бъде квантизиран и изпълняван локално върху вградени графични ускорители в роботизирани ръце, дронове или сервизни машини. Възможността локален модел да превъзхожда гиганти като Gemini 4 Argon и GPT-6 Astra по метрична оценка на разстояние (83% срещу 62%) доказва, че целевите обучителни данни и геометричната постановка на задачите компенсират недостига на суров мащаб.</p>
+<p>От системна и геополитическа гледна точка решението на Ai2 да отвори не само теглата и кода, но и пълните обучителни масиви — включително анотираните от 552 души траектории за DoPoints — създава важен прецедент срещу тенденцията към „отворени тегла при затворени данни“. За европейски и независими индустриални компании в сектора на роботиката достъпът до пълната верига за възпроизводимост означава независимост от лицензионни ограничения на затворени API платформи и способност за одит на сигурността и прецизността при работа в критична физическа среда.</p>
+<p>В дългосрочен план въвеждането на визуално-действени примитиви като DoPoints подсказва конвергенция между потребителските асистенти и индустриалната роботика. Когато един и същ модел може едновременно да обучи човек как да обслужи непозната машина чрез насложени стрелки и да управлява манипулатор за същата операция, границата между софтуера за добавена реалност и автономното управление започва да изчезва. Изоставането при сегментирането спрямо SAM 3 и при дългите видеозаписи спрямо Molmo 2 показва, че унификацията все още изисква архитектурни компромиси, но тенденцията към компактни, геометрично осведомени и напълно отворени модели вече задава новия стандарт за въплътения изкуствен интелект.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MOLMO 3 (AI2) СРЕЩУ ЗАТВОРЕНИ И СПЕЦИАЛИЗИРАНИ МОДЕЛИ               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   MOLMO 3 (4B / 8B, ОТВОРЕН)    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">КОНКУРЕНТИ (API И СПЕЦИАЛИЗИРАНИ) </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 83% точност за точково          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Gemini 4 Argon: 62% дълбочина,   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   разстояние                      <span class="ai-frame">│</span>   води в SAM                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Многокамерно съвпадение и       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> GPT-6 Astra: изостава при 3D     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   скриване                        <span class="ai-frame">│</span>   многокамерност                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 3D кутии и контури без външен   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Qwen3.8-27B: победен от Molmo    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   модел                           <span class="ai-frame">│</span>   3-4B                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> DoPoints: стрелки и стъпки за   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> SAM 3 / NYUv2: по-точни при      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   действие                        <span class="ai-frame">│</span>   изрязване                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Отворени тегла, код и данни     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Затворени тегла и липса на данни <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (HF/GitHub)                     <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Отворен 4B/8B модел изпреварва гигантите в 3D метриката        <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на 3D пространствените способности и отвореността на Molmo 3 спрямо затворени API и специализирани модели.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://the-decoder.com/molmo-3-brings-open-source-3d-spatial-understanding-to-compact-vision-models/">Molmo 3 brings open-source 3D spatial understanding to compact vision models — The Decoder</a></li>
+<li><a href="https://allenai.org/blog/molmo3">Molmo 3 Official Release Blog — Allen Institute for AI</a></li>
+<li><a href="https://allenai.org/papers/molmo3">Molmo 3 Technical Report — Allen Institute for AI</a></li>
+<li><a href="https://huggingface.co/collections/allenai/molmo3">Molmo 3 Weights and Datasets — Hugging Face</a></li>
+<li><a href="https://github.com/allenai/molmo3">Molmo 3 Source Code Repository — GitHub</a></li>
+<li><a href="https://allenai.org/blog/beyond-the-model">Beyond the Model Series — Allen Institute for AI</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a><p>Нестопански изследователски институт за изкуствен интелект, създаден от Пол Алън, фокусиран върху отворени модели, набори от данни и научни изследвани...</p></li><li><a href="/pages/molmo-3.html">Molmo 3</a><p>Семейство отворени визуално-езикови модели (4B и 8B) на Ai2 за триизмерно възприятие, сегментиране и въплътено разсъждение.</p></li><li><a href="/pages/gemini-4-argon.html">Gemini 4 Argon</a><p>Gemini 4 Argon е флагмански мултимодален модел на Google DeepMind, проектиран за високоефективно изпълнение на инженерни, аналитични и програмни задач...</p></li><li><a href="/pages/gpt-6-astra.html">GPT-6 Astra</a><p>GPT-6 Astra е вътрешен специализиран модел на OpenAI, разработен за автономно решаване на сложни инженерни задачи, физически дизайн и интеграция на ел...</p></li><li><a href="/pages/qwen3-8-27b.html">Qwen3.8-27B</a><p>Qwen3.</p></li><li><a href="/pages/meta.html">Meta AI</a><p>Meta AI е изследователското звено за изкуствен интелект на Meta (компанията майка на Facebook, Instagram и WhatsApp).</p></li><li><a href="/pages/sam-3.html">SAM 3</a><p>SAM 3 (Segment Anything Model 3) е модел за сегментиране на изображения и видео на Meta AI, който обединява езиковото разбиране с прецизното отделяне ...</p></li><li><a href="/pages/molmobot.html">MolmoBot</a><p>MolmoBot е семейство отворени модели за роботика на Allen Institute for AI (Ai2), обучени изцяло в симулация за управление на физически роботизирани р...</p></li><li><a href="/pages/dr-tulu-2.html">DR Tulu 2</a><p>Отворен агент за задълбочено изследване (Deep Research) с 4 милиарда параметъра (DR-Tulu2-4B), разработен от Ai2 и обучен чрез обучение с подсилване в...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/robotics.html">Роботика</a><p>Роботиката е интердисциплинарна област от науката и инженерството, фокусирана върху проектирането, изграждането и използването на роботи.</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/training-data.html">Данни за обучение</a><p>Данните за обучение (Training data) са масиви от информация, използвани за „научаване“ на модели с изкуствен интелект и машинно обучение да разпознава...</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li><li><a href="/pages/specialized-models.html">Специализирани модели срещу генерални LLM</a><p>Дебатът между специализирани модели и универсални генерални LLM засяга архитектурния избор в софтуерното инженерство.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

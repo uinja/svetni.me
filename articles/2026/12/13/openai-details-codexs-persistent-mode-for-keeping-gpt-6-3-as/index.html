@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: The Decoder (заглавно изображение към публикацията)
+OpenAI публикува подробна документация за начина, по който новият постоянен режим (Persistent Mode) в Codex позволява на модела GPT-6.3..."><title>OpenAI разкрива как Persistent Mode в Codex оставя GPT-6.3 Astra да работи автономно без повторни промптове - Светни.ме</title><meta property="og:title" content="OpenAI разкрива как Persistent Mode в Codex оставя GPT-6.3 Astra да работи автономно без повторни промптове - Светни.ме"><meta property="og:description" content="Източник: The Decoder (заглавно изображение към публикацията)
+OpenAI публикува подробна документация за начина, по който новият постоянен режим (Persistent Mode) в Codex позволява на модела GPT-6.3..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/13/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-as/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/13/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-as/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>OpenAI разкрива как Persistent Mode в Codex оставя GPT-6.3 Astra да работи автономно без повторни промптове</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->13 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/13/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-as/hero.png" alt=""><br><small>Източник: <a href="https://the-decoder.com/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-astra-working-without-repeated-prompts/">The Decoder</a> (заглавно изображение към публикацията)</small></p>
+<p><a href="/pages/openai.html">OpenAI</a> публикува подробна документация за начина, по който новият постоянен режим (Persistent Mode) в <a href="/pages/codex.html">Codex</a> позволява на модела <a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a> да изпълнява сложни многостъпкови проекти без нужда от нови подкани след всяка отделна стъпка [1][2]. Технологията прехвърля взаимодействието с агента от класическия диалогов цикъл към продължително автономно итериране, но поставя потребителите пред нов баланс между дълбочината на работа и разхода на изчислителни ресурси [1].</p>
+<h2>Активиране и архитектура на Persistent Mode</h2>
+<p>Постоянният режим беше представен заедно с <a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a> като инструмент за дългосрочни задачи, при които моделът сам търси възможности за подобрение и продължава цикъла на работа, вместо да спира и да чака човешка намеса [1][5]. По подразбиране функцията е изключена. За да я активират, потребителите трябва да я включат в менюто <em>Settings &gt; General</em> в настолното приложение <a href="/pages/chatgpt.html">ChatGPT</a>, което добавя символ за безкрайност (<code>∞</code>) до плъзгача за <a href="/pages/reasoning.html">логическите разсъждения</a> в избора на модел [1][2].</p>
+<p>При стартиране на сесия с избран Persistent Mode индикаторът показва състояние „Persistent“, а нивото на усилие за разсъждение остава фиксирано през целия жизнен цикъл на задачата [1]. От архитектурна гледна точка новият режим обединява и заменя стария механизъм с напомняния между отделните ходове. Докато предишната команда <code>/goal</code> разчиташе на периодични вътрешни напомняния между ходовете, при поддържаните модели както <code>/persistent</code>, така и <code>/goal</code> вече активират директно Persistent Mode в рамките на едно непрекъснато изпълнение [1].</p>
+<p>Когато Persistent Mode не е наличен за конкретен модел или среда, командата <code>/goal</code> стартира стандартния Goal Mode в настолното приложение ChatGPT, в <a href="/pages/cli.html">интерфейса с команден ред (CLI)</a> на Codex или в <a href="/pages/ide.html">разширението за IDE</a>, където зададената цел служи едновременно за начален промпт и за критерий за приключване [1]. В случаите, когато крайният резултат все още не е ясно очертан, документацията на OpenAI препоръчва процесът да започне с командата <code>/plan</code>: чрез нея ChatGPT задава уточняващи въпроси, изяснява ограниченията и формулира структурирана цел с измерими критерии за успех, преди задачата да бъде стартирана с <code>/goal</code> [1]. Всички стандартни изисквания за потребителски разрешения, одобрения и <a href="/pages/sandboxing.html">изолирана среда за изпълнение</a> остават в сила и при новия режим [1][3].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+----------------------------------------------------------------------+</span>
+<span class="hljs-section">|  1. Инициализация: /plan -&gt; уточняване на цел, ограничения и тестове |
++----------------------------------------------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++----------------------------------------------------------------------+</span>
+<span class="hljs-section">|  2. Активиране: /persistent или /goal (GPT-6.3 Astra, фикс. усилия)  |
++----------------------------------------------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++----------------------------------------------------------------------+</span>
+|  3. Автономно изпълнение -&gt; Код / 3D рендеринг -&gt; Самопроверка       |
+|     ^                                            |                   |
+|     |  Корекции от потребителя / нови коментари  v                   |
+|     +--- [ Състояние Resting: 0 токена при изчакване на събития ]    |
+<span class="hljs-code">+----------------------------------------------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++----------------------------------------------------------------------+</span>
+<span class="hljs-section">|  4. Верификация: преминаване на тестове и зададени критерии за край  |
++----------------------------------------------------------------------+</span></code></pre><h2>Многофазни миграции и състоянието „Resting“ с нулев разход на токени</h2>
+<p>Основното предназначение на Persistent Mode са многофазните софтуерни и творчески проекти, които разработчиците не желаят да стартират ръчно стъпка по стъпка [1]. Като показателен пример OpenAI посочва преобразуването на мобилно приложение, изградено с <a href="/pages/react-native.html">React Native</a>, в две напълно отделни нативни приложения — на <a href="/pages/kotlin.html">Kotlin</a> за <a href="/pages/android.html">Android</a> и на <a href="/pages/swift.html">Swift</a> за <a href="/pages/ios.html">iOS</a> [1]. В този сценарий Codex използва съществуващия код като референция и мигрира функционалност след функционалност. Ако потребителят подаде обратна връзка за конкретен модул по време на процеса, агентът прилага корекцията и веднага възобновява останалата част от миграцията в същото изпълнение [1].</p>
+<p>Ключова особеност на новия работен цикъл е способността да поддържа задача отворена в режим на изчакване без излишно натоварване на бюджета от <a href="/pages/tokens.html">токени</a> [1]. Потребителят може да зададе какво условие да следи системата, как да реагира при промяна и кога да спре окончателно. В интервалите между проверките Codex преминава в състояние „Resting“, за което OpenAI изрично посочва, че не изразходва моделни токени [1]. Потреблението на ресурси се възобновява единствено в моментите, когато агентът проверява за промени или предприема действия по тях [1].</p>
+<p>Като практическо приложение на този асинхронен механизъм компанията описва съвместната работа по страница в ChatGPT Space: докато екипът преглежда текста и оставя бележки, Codex може периодично да проверява за нови коментари, да нанася редакции в документа, да отговаря директно в дискусионните нишки и отново да преминава в режим на изчакване до следващия кръг от обратна връзка [1][4].</p>
+<h2>Визуални итерации, навигация в реално време и цената на автономията</h2>
+<p>Освен при софтуерни миграции, постоянният режим намира приложение и при визуални и симулационни задачи [1]. При генерирането и настройката на 3D сцени потребителят може да опише желания краен вид и да остави конкретните конструктивни решения на модела. Ако рендерирането от нов ъгъл на камерата разкрие зона с недостатъчна детайлност, Codex може самостоятелно да инспектира изображението, да коригира геометрията или осветлението и да рендерира сцената отново [1].</p>
+<p>В публикувани от компанията сравнителни демонстрации едно и също задание — анимиране на доказателство, свързано с уравненията на Навие-Стокс — показва съществената разлика във времевия хоризонт на моделите [1]. В режим Ultra Mode агентът е работил около 7 минути, докато в Persistent Mode е инвестирал приблизително 25 минути в последователно доизграждане и визуално прецизиране на резултата [1].</p>
+<p>По време на тези продължителни сесии потребителят запазва контрола да насочва модела в движение. Ако например разработчикът попита за първопричината за даден дефект, докато Codex го отстранява, системата може да прекъсне за кратко, да обясни откритията си и след това автоматично да се върне към довършването на поправката без нов промпт [1]. OpenAI обаче предупреждава за ясния компромис: тъй като агентът сам решава да итерира при откриване на слабости, някои задачи изразходват значително повече токени и потребителите могат да достигнат плановите си лимити по-бързо от очакваното [1].</p>
+<h2>Преход към декларативни промптове: цел, ограничения и верификация</h2>
+<p>За да може моделът надеждно да оценява собствения си напредък без човешко потвърждение на всяка стъпка, OpenAI съветва авторите на заявки да описват желания краен резултат, а не конкретната поредица от действия за постигането му [1]. Един ефективен промпт за Persistent Mode трябва да съдържа три ясни компонента:</p>
+<ol>
+<li><strong>Крайната цел</strong> — какво точно трябва да бъде постигнато.</li>
+<li><strong>Ограниченията</strong> — кои инструменти да се използват, какви са границите на промените, какво трябва да остане обратно съвместимо и кои подходи да се избягват.</li>
+<li><strong>Критериите за проверка</strong> — автоматизирани тестове, софтуерни <a href="/pages/metrics.html">метрики</a> или формални проверки, по които агентът да установи, че задачата е завършена [1].</li>
+</ol>
+<p>В документацията това е илюстрирано с примерен промпт за трансформация на софтуерен проект: <em>„Migrate this codebase from JavaScript to TypeScript. Preserve existing behavior, compile in strict mode without explicit <code>any</code> types, and make the full test suite pass.“</em> [1]. В него преминаването от <a href="/pages/javascript.html">JavaScript</a> към <a href="/pages/typescript.html">TypeScript</a> задава целта, запазването на съществуващото поведение и строгата компилация без изрични <code>any</code> типове определят ограниченията, а успешното преминаване на целия тестов пакет служи като обективен критерий за приключване [1].</p>
+<h2>Системни и икономически последици от автономните цикли</h2>
+<p>Въвеждането на Persistent Mode бележи важен структурен преход в индустрията на софтуерното инженерство и корпоративната автоматизация: изместване на фокуса от синхронното управление на отделни промптове към асинхронната оркестрация на цели. Докато класическите чат интерфейси и ранните агентни инструменти изискваха инженерът да играе ролята на постоянен диспечер между отделните стъпки, модели от класа на <a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a> вече поемат целия вътрешен цикъл на изпълнение, самоинспекция и корекция. Това променя и самата квалификационна тежест в разработката на софтуер: умението да се пишат изолирани фрагменти код отстъпва място на способността да се дефинират непротиворечиви системни ограничения, архитектурни инварианти и надеждни тестови верификатори, които да предпазват автономния агент от отклоняване или привидни решения.</p>
+<p>В същото време моделът на потребление разкрива ново икономическо напрежение при облачните ИИ услуги. Механизмът „Resting“ с нулев разход на токени решава проблема с пасивното изчакване на външни събития или човешки коментари, превръщайки Codex в постоянно активен наблюдател, който не генерира излишни разходи в покой. От друга страна, активното самоподобряване — особено при задачи без стриктно формален край като визуален дизайн, 3D моделиране или мащабно рефакториране — създава риск от непредсказуемо бързо изчерпване на квотите. В средносрочен план това вероятно ще принуди доставчиците и корпоративните екипи да въведат по-фини финансови предпазители, като тавани на токените за отделна цел, динамично превключване на нивото на разсъждение и автоматично спиране при намаляваща възвръщаемост от поредните итерации.</p>
+<p>Не на последно място, удължаването на автономните сесии от секунди до десетки минути — а потенциално и до часове — превръща контрола върху средата за изпълнение в първостепенен въпрос на киберсигурността и оперативната надеждност. Когато един агент има капацитета да пренапише цяло мобилно приложение, да инспектира собствения си рендеринг или да взаимодейства в споделени работни пространства, границите на <a href="/pages/sandboxing.html">изолираната среда за изпълнение</a> и политиката за одобрения се превръщат в единствения реален механизъм за управление на риска. Дълготрайната автономия без строга верификация на всяка граница лесно може да пренесе локална грешка в мащабен структурен проблем, поради което стандартизацията на <code>/plan -&gt; /goal</code> работните процеси и обективните тестови бариери ще определят доколко Persistent Mode ще се наложи в критична производствена среда.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">CODEX: PERSISTENT MODE СРЕЩУ СТАНДАРТНИ РЕЖИМИ                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3"> PERSISTENT MODE (GPT-6.3 ASTRA) </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     ULTRA MODE / СТАР /GOAL      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Автономна работа без повторни   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> По-кратък цикъл (~7 мин. при     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   промптове (~25 мин. тест)       <span class="ai-frame">│</span>   анимация Navier-Stokes)          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Състояние Resting: 0 токена при <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Старият /goal разчита на         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   изчакване на промени            <span class="ai-frame">│</span>   напомняния между ходовете        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Приема насочване в реално време <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> По-честа нужда от нови подкани   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   в същата сесия                  <span class="ai-frame">│</span>   при многофазни задачи            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> По-висок риск от ранно          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> По-умерен и предвидим разход на  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   достигане на лимита токени      <span class="ai-frame">│</span>   токени                           <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Препоръка на OpenAI: описвайте целта, ограниченията и          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">тестовете (/plan -&gt; /goal)                                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между Persistent Mode с GPT-6.3 Astra и стандартните режими на работа в Codex въз основа на документацията и тестовете на OpenAI.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Bastian, Matthias. „OpenAI details Codex&#39;s Persistent Mode for keeping GPT-6.3 Astra working without repeated prompts“. <em>The Decoder</em>, 12 декември 2026 г. <a href="https://the-decoder.com/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-astra-working-without-repeated-prompts/">the-decoder.com</a></li>
+<li>OpenAI. „Long-running work — Use Persistent Mode“. <em>ChatGPT Documentation</em>. <a href="https://learn.chatgpt.com/docs/long-running-work?surface=app#app-use-persistent-mode">learn.chatgpt.com</a></li>
+<li>OpenAI. „Sandboxing and approvals“. <em>ChatGPT Documentation</em>. <a href="https://learn.chatgpt.com/docs/sandboxing?surface=app">learn.chatgpt.com</a></li>
+<li>OpenAI. „ChatGPT Space — Comment and collaborate“. <em>ChatGPT Documentation</em>. <a href="https://learn.chatgpt.com/docs/space/pages#comment-and-collaborate">learn.chatgpt.com</a></li>
+<li>The Decoder. „OpenAI launches GPT-6.3 Astra with direct audio-video processing and a day-long persistent mode“. <em>The Decoder</em>, декември 2026 г. <a href="https://the-decoder.com/openai-launches-gpt-6-3-astra-with-direct-audio-video-processing-and-a-day-long-persistent-mode/">the-decoder.com</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/codex.html">Codex</a><p>Codex е модел на изкуствен интелект, разработен от OpenAI, специализиран в генерирането и анализа на програмен код.</p></li><li><a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a><p>Флагмански мултимодален ИИ модел на OpenAI с директно възприятие на звук и движение, постоянен режим за продължителни автономни задачи и подобрени инж...</p></li><li><a href="/pages/chatgpt.html">ChatGPT</a><p>ChatGPT е популярен интерфейс за чат с изкуствен интелект, разработен от компанията OpenAI.</p></li><li><a href="/pages/reasoning.html">Логически разсъждения в ИИ (AI Reasoning)</a><p>Логическите разсъждения при системите с изкуствен интелект представляват способността на моделите да извличат заключения от дадени факти, да извършват...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/react-native.html">React Native</a><p>React Native е популярна рамка за разработка на мобилни приложения с отворен код, първоначално създадена от Meta.</p></li><li><a href="/pages/kotlin.html">Kotlin</a><p>Kotlin е съвременен, статично типизиран език за програмиране, създаден от JetBrains и официално поддържан от Google като предпочитан език за разработк...</p></li><li><a href="/pages/android.html">Android</a><p>Android е мобилна операционна система с отворен код, разработена от Google.</p></li><li><a href="/pages/swift.html">Swift</a><p>Swift е модерен, бърз и сигурен език за програмиране с общо предназначение, разработен от Apple през 2014 г.</p></li><li><a href="/pages/ios.html">iOS</a><p>iOS е мобилната операционна система на Apple, захранваща смартфоните iPhone.</p></li><li><a href="/pages/sandboxing.html">Изолирана среда за изпълнение (Sandboxing)</a><p>Изолираната среда (Sandboxing) е механизъм за сигурност, който ограничава правата на дадена софтуерна програма само до строго определени ресурси на оп...</p></li><li><a href="/pages/cli.html">Интерфейс с команден ред (Command-Line Interface / CLI)</a><p>Интерфейсът с команден ред (CLI) е текстов механизъм за взаимодействие с операционни системи и софтуерни програми чрез въвеждане на текстови команди и...</p></li><li><a href="/pages/ide.html">Интегрирана среда за разработка (IDE)</a><p>Интегрираната среда за разработка (Integrated Development Environment - IDE) е софтуерно приложение, предоставящо цялостен набор от инструменти за соф...</p></li><li><a href="/pages/javascript.html">JavaScript</a><p>JavaScript е основният език за програмиране в уеб браузърите, позволяващ създаването на интерактивно съдържание.</p></li><li><a href="/pages/typescript.html">TypeScript</a><p>TypeScript е строго типизиран език за програмиране, създаден от Microsoft, който надгражда JavaScript чрез добавяне на статични типове и интерфейси.</p></li><li><a href="/pages/metrics.html">Софтуерни метрики (Software Metrics)</a><p>Софтуерните метрики (Software Metrics) са количествени показатели за оценка на размера, сложността, качеството и поддържаемостта на изходния код.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

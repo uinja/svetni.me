@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Концептуална илюстрация за статичен анализ и безопасност на паметта, генерирана за Svetni.me
+Проектът Safe C и Safe C++ представя вграден в Clang статичен анализатор и компилаторен режим,..."><title>Safe C и Safe C++: проверка за безопасност на паметта в Clang още при компилация - Светни.ме</title><meta property="og:title" content="Safe C и Safe C++: проверка за безопасност на паметта в Clang още при компилация - Светни.ме"><meta property="og:description" content="Източник: Концептуална илюстрация за статичен анализ и безопасност на паметта, генерирана за Svetni.me
+Проектът Safe C и Safe C++ представя вграден в Clang статичен анализатор и компилаторен режим,..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/13/memory-safe-c-and-c-checked-at-compile-time/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/13/memory-safe-c-and-c-checked-at-compile-time/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Safe C и Safe C++: проверка за безопасност на паметта в Clang още при компилация</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->13 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/13/memory-safe-c-and-c-checked-at-compile-time/hero.png" alt=""><br><small>Източник: Концептуална илюстрация за статичен анализ и безопасност на паметта, генерирана за Svetni.me</small></p>
+<p>Проектът <a href="/pages/safe-c.html">Safe C и Safe C++</a> представя вграден в <a href="/pages/clang.html">Clang</a> статичен анализатор и компилаторен режим, който проверява код на <a href="/pages/c-language.html">C</a> и <a href="/pages/c-plus-plus.html">C++</a> за <a href="/pages/memory-safety.html">безопасност на паметта</a> още по време на компилация, без да изисква преминаване към изцяло нов програмен език [1]. Инициативата е създадена от Чад Смит — участник в разработката на <a href="/pages/llvm.html">LLVM</a> и автор на инструментите <code>gdbgui</code> и <code>pipx</code> — след повече от десетилетие инженерен опит със софтуер на C и C++ в авиониката и в мащабната инфраструктура на <a href="/pages/meta.html">Meta</a> [1]. Вместо да предлага паралелна екосистема, инструментът налага строго проверяемо подмножество на стандартите на <a href="/pages/iso.html">ISO</a> за C и C++, като отхвърля опасни операции като директно управление с <code>new</code>/<code>delete</code>, указателна аритметика и висящи референции (dangling references) [1].</p>
+<h2>Два режима на внедряване без подмяна на текущия компилатор</h2>
+<p>Ключово практическо предимство на Safe C и Safe C++ е възможността да бъдат въведени безрисково като чист статичен анализатор до вече съществуващата компилаторна верига [1]. Чрез изпълнение на <code>safec++ -fsyntax-only</code> за C++ или <code>safecc -fsyntax-only</code> за C локално или в система за непрекъсната интеграция (CI), екипите получават списък с грешки за нарушения на паметта, докато продукционните бинарни файлове продължават да се изграждат със стандартните <a href="/pages/compiler.html">компилатори</a> като GCC, Clang или MSVC [1].</p>
+<p>Когато даден проект е готов да разчита на инструмента и като основен компилатор, <code>safec++</code> и <code>safecc</code> генерират обектни и изпълними файлове, добавяйки проверки на границите по време на изпълнение (runtime bounds checks) навсякъде, където индексирането не може да бъде доказано безопасно статично [1]. Според измерванията на авторите това внася между 0% и около 50% допълнително време за изпълнение в зависимост от гъстотата на индексиране в конкретния код [1].</p>
+<pre><code class="hljs language-plaintext">                 +----------------------+
+                 |<span class="hljs-string">   Изходен код        </span>|
+                 |<span class="hljs-string">  src/*.cpp, src/*.c  </span>|
+                 +----------+-----------+
+                            |<span class="hljs-string">
+          +-----------------+-----------------+
+          </span>|<span class="hljs-string">                                   </span>|
+          v                                   v
++--------------------+             +---------------------+
+|<span class="hljs-string"> Текущ компилатор   </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> safec++ / safecc    </span>|
+|<span class="hljs-string"> (GCC, Clang, MSVC) </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> (пълен режим)       </span>|
++---------+----------+             +----------+----------+
+          |<span class="hljs-string">                                   </span>|
+          v                                   v
++--------------------+             +---------------------+
+|<span class="hljs-string"> app.o / app.exe    </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> app.o / app.exe     </span>|
+|<span class="hljs-string"> + паралелен анализ </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> с вградени проверки </span>|
+|<span class="hljs-string"> (-fsyntax-only)    </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> на границите (0-50%)</span>|
++--------------------+             +---------------------+</code></pre><p>Този двупистов модел премахва най-голямата бариера пред експериментирането в големи хранилища: инженерите могат да коригират докладваните проблеми файл по файл със собствено темпо, без да блокират текущите издания на продукта [1]. За участъци, чието пренаписване е икономически неоправдано или зависи от нисконивови хардуерни достъпи, е предвиден изричен механизъм за изолиране чрез блока <code>__unsafe { ... }</code>, който ясно маркира границите на отговорност за ръчен одит [1].</p>
+<h2>Подмножество на ISO C/C++, насочващи грешки и анотации за собственост</h2>
+<p>Вместо да изобретява нов синтаксис за C++, Safe C++ превръща повечето поправки в идиоматично пренаписване към съвременния стандарт ISO C++ [1]. Данните от реалните портове на проекта показват, че двете най-чести нарушения в съществуващ код са ненужното взимане на адрес на обект и създаването на временни обекти от класове, които съдържат заемка (borrow) [1]. Типична функция, приемаща суров указател и дължина като <code>int sum(const int *a, int n)</code>, се заменя директно с <code>int sum(std::span&lt;const int&gt; a)</code>, а директното индексиране върху C-масиви или сурови указатели се заменя с <code>std::array</code>, <code>std::vector</code> или <code>std::span</code>, чиито оператори <code>[]</code> подлежат на проверка [1].</p>
+<p>При езика C, където стандартната библиотека не разполага с аналогични обвиващи типове, Safe C надгражда последните подобрения в Clang за анализ на жизнения цикъл (lifetime analysis), <code>-fbounds-safety</code> и анализ за нишкова безопасност, като добавя специални компилаторни макроси за изразяване на собственост [1]. Така например динамично заделена памет се анотира явно чрез <code>char *_Owned buf = malloc(n);</code>, което позволява на анализатора да проследи освобождаването и валидността на буфера през целия му жизнен цикъл [1].</p>
+<p>Концептуално подходът съчетава дългогодишни разработки в общността на LLVM с идеи от езика <a href="/pages/rust.html">Rust</a> и експерименталния компилатор Circle на Шон Бакстър [1]. Съществен акцент е поставен върху диагностичните съобщения: всяка грешка съдържа директна препоръка за безопасна замяна, така че както програмист, така и автономни агенти за писане на код да могат да приложат корекцията в една стъпка [1].</p>
+<h2>Формално доказателство в Lean и тестове срещу реални уязвимости</h2>
+<p>Проектът подкрепя претенциите си за коректност с комбинация от формална верификация и емпирично тестване [1]. Ядрото на логиката за проверка на заемките и жизнените цикли обхваща 46 правила, всички от които (46 от 46) са формално доказани за непротиворечивост (soundness) в системата за доказване на теореми <a href="/pages/lean.html">Lean</a> [1]. На ниво имплементация анализаторът в Clang се проверява непрекъснато чрез <a href="/pages/fuzzing.html">фъзинг</a> и потребителски доклади за проблеми в <a href="/pages/github.html">GitHub</a> [1].</p>
+<p>Резултатите срещу утвърдени набори от уязвимости включват:</p>
+<ul>
+<li><strong>8 330 тестови случая от пакета Juliet на <a href="/pages/nist.html">NIST</a></strong>: нула пропуснати грешки в паметта в обхванатите категории [1].</li>
+<li><strong>21 от 21 реални <a href="/pages/cve.html">CVE</a> уязвимости</strong>: блокирани още при статичната или компилационната проверка [1].</li>
+<li><strong>23 пренесени библиотеки</strong>: реални софтуерни проекти на C и C++, адаптирани към безопасното подмножество с минимален обем нови анотации [1].</li>
+</ul>
+<p>Ранните отзиви от разработчици потвърждават практическата стойност на статичния режим — потребители съобщават за откриване на три реални дефекта в собствeн код още в първите часове на анотиране със <code>safecc</code> [1].</p>
+<h2>Системни, архитектурни и икономически последици за софтуерната индустрия</h2>
+<p>Появата на инструменти като Safe C и Safe C++ адресира най-острата дилема в системното програмиране през последните години: натискът от регулатори и стандарти за киберсигурност за премахване на грешките в паметта (които исторически формират мнозинството от критичните CVE уязвимости) се сблъсква с икономическата реалност на милиарди редове <a href="/pages/legacy-code.html">наследен код</a> на C и C++ [1]. Пълното пренаписване на операционни ядра, вграден софтуер в авиониката, браузърни двигатели или високопроизводителни услуги в Rust изисква години преквалификация, сложни FFI интерфейси на границата между езиците и висок риск от функционални регресии.</p>
+<p>В този контекст решението да се ограничи езикът до проверяемо подмножество вътре в самия Clang представлява прагматичен архитектурен компромис. За разлика от подходи, които налагат нов синтаксис извън ISO стандартите (като Circle) или разчитат предимно на динамична изолация с по-висока цена на паметта (като Fil-C), подходът на Чад Смит запазва пълната бинарна и езикова съвместимост със съществуващите компилатори в режим <code>-fsyntax-only</code> [1]. Това позволява на организациите да превърнат миграцията към безопасност на паметта в постепенен, измерим процес — подобен на въвеждането на строги типове в големи проекти на Python или JavaScript.</p>
+<p>Същевременно остават ясни инженерни компромиси. Горната граница от около 50% допълнително време за изпълнение при код с интензивно индексиране показва, че статичното доказателство на границите в произволен C/C++ код все още има предели, особено без по-богатите типови гаранции на Rust [1]. Там, където цикличната производителност е критична, разработчиците ще трябва да преструктурират алгоритмите си към итератори или изрично доказани диапазони (като <code>std::span</code>), за да елиминират динамичните проверки, или да изолират внимателно одитирани секции в <code>__unsafe</code> блокове [1].</p>
+<p>Наличието на диагностични съобщения, проектирани специално за едностъпково коригиране от хора или агенти за програмиране [1], подсказва и по-широка трансформация в поддръжката на критичен софтуер. Комбинацията от формално доказани правила в Lean, машинно-четими насоки за рефакториране в компилатора и автоматизирани ИИ инструменти за код създава реален път за модернизиране на десетилетия индустриален C и C++ код, без да се разрушава съществуващата инфраструктура за изграждане и дистрибуция.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">SAFE C И SAFE C++: ЕМПИРИЧНА ВЕРИФИКАЦИЯ И РЕЖИМИ                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         21/21         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         8 330         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         46/46          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Блокирани реални CVE </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   NIST Juliet без   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Правила доказани в  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">       пропуск       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">         Lean         </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 23 реални библиотеки, пренесени към безопасно подмножество на ISO   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    C/C++                                                               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Нулева промяна на компилатора при статичен режим (-fsyntax-only)    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> От 0% до ~50% допълнително време при компилация с проверки на       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    границите                                                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Постепенно внедряване файл по файл или изолиране с __unsafe         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    блокове                                                             <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на резултатите от формалната верификация, тестовете за уязвимости и режимите за внедряване на Safe C и Safe C++.</small></p>
+<h2>Източници</h2>
+<p>[1] <a href="https://safe-c-project.github.io/">Safe C Project — Memory safety checked at compile time</a></p>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/safe-c.html">Safe C / Safe C++</a><p>Проект на LLVM разработчика Чад Смит, представляващ статичен анализатор и компилаторен режим в Clang, който проверява кода на C и C++ за безопасност н...</p></li><li><a href="/pages/c-language.html">Езикът C (C Programming Language)</a><p>Езикът C (C Programming Language) е фундаментален структурен език за системно програмиране, създаден от Денис Ричи, осигуряващ директен контрол върху ...</p></li><li><a href="/pages/c-plus-plus.html">C++</a><p>C++ остава индустриалният стандарт за разработка на системни ядра, графични двигатели и AI инференс платформи.</p></li><li><a href="/pages/clang.html">Clang</a><p>Clang е модулен компилатор за езиците C, C++, Objective-C и Objective-C++, изграден като фронтенд върху инфраструктурата LLVM.</p></li><li><a href="/pages/llvm.html">LLVM</a><p>LLVM е модулна инфраструктура за изграждане на компилатори и инструментариум за оптимизация и генериране на машинен код за различни хардуерни архитект...</p></li><li><a href="/pages/memory-safety.html">Безопасност на паметта (Memory Safety)</a><p>Безопасността на паметта (Memory Safety) е софтуерно свойство, предотвратяващо дефекти като препълване на буфера (buffer overflow), използване след ос...</p></li><li><a href="/pages/compiler.html">Компилатор (Compiler)</a><p>Компилаторът е специализирана компютърна програма, която транслира софтуерен код, написан на език от високо ниво, в машинен код, байткод или междинно ...</p></li><li><a href="/pages/iso.html">Международна организация по стандартизация (ISO)</a><p>Независима международна неправителствена организация, обединяваща националните органи по стандартизация за създаване на глобални технически стандарти.</p></li><li><a href="/pages/lean.html">Lean</a><p>Lean е функционален език за програмиране и интерактивен доказател на теореми (proof assistant), разработен първоначално от Леонардо де Моура в Microso...</p></li><li><a href="/pages/nist.html">NIST</a><p>Национален институт по стандарти и технологии на САЩ (NIST) — федерална агенция, разработваща глобалните стандарти за постквантова криптография.</p></li><li><a href="/pages/cve.html">CVE (Common Vulnerabilities and Exposures)</a><p>CVE (Common Vulnerabilities and Exposures) е международна система за индексиране и споделяне на информация за публично известни уязвимости в киберсигу...</p></li><li><a href="/pages/fuzzing.html">Фъзинг (Fuzzing)</a><p>Фъзинг (Fuzzing) е автоматизирана техника за тестване на софтуер, която включва подаване на невалидни, неочаквани или случайни данни като вход към ком...</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/meta.html">Meta AI</a><p>Meta AI е изследователското звено за изкуствен интелект на Meta (компанията майка на Facebook, Instagram и WhatsApp).</p></li><li><a href="/pages/legacy-code.html">Наследен код (Legacy Code)</a><p>Наследеният код обхваща остарели софтуерни компоненти, библиотеки и архитектури, които продължават да изпълняват критични бизнес функции въпреки липса...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

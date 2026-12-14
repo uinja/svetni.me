@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Daniel Aleksandersen / Wikimedia Commons (CC BY-SA 2.0)
+На 12 декември 2026 г. независимият изследовател по сигурността Мохамед ал-Рамадани публикува в пощенския списък oss-security на Op..."><title>Критични уязвимости в драйвера MediaTek mt_wifi позволяват заобикаляне на WPA2/WPA3 и разбиване на SAE ключове - Светни.ме</title><meta property="og:title" content="Критични уязвимости в драйвера MediaTek mt_wifi позволяват заобикаляне на WPA2/WPA3 и разбиване на SAE ключове - Светни.ме"><meta property="og:description" content="Източник: Daniel Aleksandersen / Wikimedia Commons (CC BY-SA 2.0)
+На 12 декември 2026 г. независимият изследовател по сигурността Мохамед ал-Рамадани публикува в пощенския списък oss-security на Op..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/13/mediatek-ap-driver-wpa2-wpa3-auth-bypass-sae-key-recovery-pr/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/13/mediatek-ap-driver-wpa2-wpa3-auth-bypass-sae-key-recovery-pr/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Критични уязвимости в драйвера MediaTek mt_wifi позволяват заобикаляне на WPA2/WPA3 и разбиване на SAE ключове</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->13 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/13/mediatek-ap-driver-wpa2-wpa3-auth-bypass-sae-key-recovery-pr/hero.png" alt=""><br><small>Източник: <a href="https://commons.wikimedia.org/wiki/File:ASUS_Wi-Fi_Router_(48767215803).jpg">Daniel Aleksandersen / Wikimedia Commons</a> (CC BY-SA 2.0)</small></p>
+<p>На 12 декември 2026 г. независимият изследовател по сигурността Мохамед ал-Рамадани публикува в пощенския списък <code>oss-security</code> на Openwall детайлно разкритие на множество критични уязвимости в собственическия <a href="/pages/wi-fi.html">Wi-Fi</a> драйвер <code>mt_wifi</code> на <a href="/pages/mediatek.html">MediaTek</a> за безжични точки за достъп [1]. Недостатъците, обявени без предварителна координация с производителя, засягат стандартния фърмуер на широк кръг популярни потребителски маршрутизатори и позволяват пълно заобикаляне на защитите на WPA2 и <a href="/pages/wpa3.html">WPA3</a>, пасивно възстановяване на сесийни ключове, принудително изключване на клиенти и отказ от обслужване с рестартиране на устройството.</p>
+<p>Според разкритието драйверът <code>mt_wifi</code> се използва в заводския фърмуер на марки като <a href="/pages/gl-inet.html">GL.iNet</a>, <a href="/pages/asus.html">ASUS</a>, <a href="/pages/xiaomi.html">Xiaomi</a>, <a href="/pages/tp-link.html">TP-Link</a>, Cudy и други производители, чиито устройства разчитат на безжични чипсети на тайванската компания [1]. Ал-Рамадани демонстрира всички осем основни атаки „над ефир“ (over the air) от устройство, което не разполага с паролата за безжичната мрежа, срещу собствен маршрутизатор GL.iNet GL-MT6000 с фърмуер версия 4.11.4 и драйвер <code>mt_wifi</code> 7.6.7.1.</p>
+<h2>Архитектурният проблем: логиката за сигурност в ядрото</h2>
+<p>Ключовата разлика между собственическия <code>mt_wifi</code> и алтернативния драйвер с отворен код <code>mt76</code> се крие в мястото, където се обработват протоколите за сигурност [1]. Докато при <code>mt76</code> управлението на сесиите е делегирано на стандартния потребителски демон <code>hostapd</code>, <code>mt_wifi</code> реализира целия критичен стек — <a href="/pages/authentication.html">автентикацията</a>, четиристранното ръкостискане (4-way handshake), протокола SAE (Simultaneous Authentication of Equals) и WPS — директно в пространството на <a href="/pages/kernel.html">ядрото</a> на <a href="/pages/linux-kernel.html">Linux</a>.</p>
+<pre><code class="hljs language-text">+----------------------------------------------------------------------+
+|  СРАВНЕНИЕ НА АРХИТЕКТУРИТЕ ЗА СИГУРНОСТ ПРИ ТОЧКИ ЗА ДОСТЪП         |
++-----------------------------------+----------------------------------+
+|   mt_wifi (Собственически стек)   |     mt76 + hostapd (OpenWrt)     |
++-----------------------------------+----------------------------------+
+|  Безжични пакети от ефира         |  Безжични пакети от ефира        |
+|           |                       |           |                      |
+|           v                       |           v                      |
+|  [ Linux ядро: mt_wifi ]          |  [ Linux ядро: mt76 ]            |
+|   - Автентикация и SAE            |   - Хардуерно препредаване       |
+|   - 4-странно ръкостискане        |           |                      |
+|   - WPS и обработка на грешки     |           v                      |
+|           |                       |  [ Потребителско пространство ]  |
+|           v                       |   - hostapd (SAE, 4-way, PMF)    |
+|  Грешка/слаб RNG -&gt; Компрометиране|   - Изолиран одитиран код        |
++-----------------------------------+----------------------------------+</code></pre><p>Тази монолитна архитектура означава, че всяка логическа грешка в анализа на пакетите или пропуск при управлението на паметта води директно до компрометиране на защитата на мрежата или до срив на цялото ядро и рестартиране на рутера.</p>
+<h2>Технически анализ на осемте класа уязвимости</h2>
+<p>Публикуваните от изследователя техники обхващат целия жизнен цикъл на безжичната връзка — от първоначалното асоцииране до поддържането на криптираните сесии [1].</p>
+<h3>1. Двуетапно заобикаляне на WPA2 и WPA3 автентикацията</h3>
+<p>Първият вектор позволява на нападател без парола да получи валиден достъп до мрежата и да получи IP адрес чрез DHCP в две последователни стъпки [1]:</p>
+<ul>
+<li><strong>Пропуск при проверка на RSN елемента:</strong> Заявка за асоцииране (association request), която съдържа WPS vendor елемент (<code>dd 04 00 50 f2 04</code>), се приема от точката за достъп без валидиране на RSN (Robust Security Network) елемента. Това важи за всяка мрежа с видим SSID, която не е ограничена само до WEP или TKIP, като не е необходимо WPS изобщо да е активиран.</li>
+<li><strong>Четиристранно ръкостискане с нулев ключ (PMK):</strong> Отхвърлена заявка за асоцииране оставя своя AKM (Authentication and Key Management) идентификатор записан в структурата на станцията. Последващо асоцииране през горния механизъм стартира 4-странно ръкостискане, при което временният основен ключ (PMK) е съставен от 32 нулеви байта, а и двата MAC адреса са <code>00:00:00:00:00:00</code>. Първото съобщение никога не се изпраща реално, но стойността ANonce се генерира от функцията <code>GenRandom()</code>, използваща PRF-SHA1 с ключ от 32 нулеви байта върху MAC адрес и системния брояч <code>jiffies</code>. Системният тик (<code>jiffies</code>) може да бъде извлечен от всяко обичайно Съобщение 1, изпратено от точката за достъп. При тестовете ръкостискането завършва успешно след едва 32 до 40 опита, след което атакуващият получава DHCP адрес. Уязвимостта работи както срещу WPA3-only мрежи със задължителна защита на управляващите рамки (PMF), така и срещу WPA2-PSK, където дори не се изисква присъствието на легитимен клиент.</li>
+</ul>
+<h3>2. Заобикаляне чрез повторно използване на стара SAE сесия</h3>
+<p>Вторият механизъм засяга директно <a href="/pages/wpa3.html">WPA3</a> мрежите. Ако нападател изпрати заявка за асоцииране, използвайки MAC адреса на WPA3 клиент, който се е вписал по-рано и вече е напуснал мрежата, драйверът приема връзката без повторен SAE обмен и без валидиране на PMKID [1]. Последващото ръкостискане отново протича с нулев PMK, но с реалните адреси, което напълно премахва нуждата от отгатване на стойности.</p>
+<h3>3. Неавтентикирано инжектиране на рамки (CVE-2025-20674)</h3>
+<p>Драйверът приема некриптирани рамки с данни (plaintext data frames) в прозореца между асоциирането и завършването на 4-странното ръкостискане при WPA2, както и от станция, асоциирана чрез първия механизъм за заобикаляне [1]. Вариантът при WPA2 съответства на вече регистрирания запис в базата <a href="/pages/cve.html">CVE</a> под номер <code>CVE-2025-20674</code>, докладван от DEVCORE. Макар MediaTek да е включила корекция в изходния код на версия 7.6.7.3, Ал-Рамадани отбелязва, че тази поправка отсъства в нито един от проверените от него фърмуерни образи от серията 7.6.x.</p>
+<h3>4. Пасивно възстановяване на WPA3 SAE ключове за 10 секунди</h3>
+<p>Едно от най-сериозните нови разкрития засяга генератора на псевдослучайни числа <code>RandomByte()</code> [1]. Той представлява 32-битов линеен регистър с обратна връзка (LFSR), инициализиран еднократно от брояча <code>jiffies</code>. При SAE обмена точката за достъп генерира стойностите <code>rand</code> и <code>mask</code> като 64 последователни изходни байта от този генератор, а техният сбор се предава в открит текст като commit scalar. Тъй като пространството на състоянията е едва $2^{32}$, изчерпателното му обхождане отнема около 10 секунди и позволява пълното възстановяване на PMK ключа на всяка прихваната WPA3 сесия без знание на паролата. Самият генератор е бил известен от предишната уязвимост <code>CVE-2023-32831</code> при WPS (използвана от инструмента pixiewps), но прилагането му при SAE досега не е било документирано.</p>
+<h3>5. Предсказуем групов ключ</h3>
+<p>При раздаването на груповите ключове за криптиране на броудкаст трафика, груповият главен ключ (GMK) се оказва идентичен с груповия nonce, тъй като и двете стойности се генерират от <code>GenRandom()</code> в рамките на един и същи системен тик — слабост, съответстваща на академичния анализ на Ванхуф и Писенс от USENIX Security 2016 [1].</p>
+<h3>6. Изключване на клиенти въпреки активна PMF защита</h3>
+<p>Защитата на управляващите рамки (Protected Management Frames) би трябвало да предотвратява неоторизирано разкачане на клиенти, но <code>mt_wifi</code> допуска две форми на заобикаляне [1]:</p>
+<ul>
+<li>Една единствена подправена Authentication рамка изтрива записа на свързан клиент (с алгоритъм 1 към собствения BSS или с алгоритъм 0 към друг BSS на същата точка за достъп — поведение, свързано с <code>CVE-2024-20137</code>).</li>
+<li>Една 4-адресна рамка с данни, посочваща друг клиент като Address 4, изтрива неговия запис. При фърмуера GL.iNet 4.11.x се изисква подателят да има завършено ръкостискане, което лесно се постига чрез уязвимост 1б.</li>
+</ul>
+<h3>7. Отказ от обслужване (DoS) и рестарт на рутера преди автентикация</h3>
+<p>Атакуващ в радиообхвата може дистанционно да предизвика срив и рестартиране на маршрутизатора чрез две отделни дереферирания на нулев указател [1]:</p>
+<ul>
+<li>Във функцията <code>build_owe_dh_ie()</code> при изпращане на заявка за асоцииране с OWE AKM без Diffie-Hellman елемент. Два пакета са достатъчни при WPA2 мрежа и три при WPA3-only, без OWE изобщо да е активиран.</li>
+<li>Във функцията <code>WPABuildPairMsg4()</code> при изпращане на три некриптирани EAPOL-Key рамки с формат на Съобщение 3 след WPA2 асоцииране.</li>
+</ul>
+<h3>8. Заобикаляне на PMF за Action рамки</h3>
+<p>Осмата уязвимост произтича от несъответствие между проверката и обработката на Action рамките [1]. Функцията за проверка на устойчивостта (robustness check) оценява байта за категория във вида, в който е получен, докато диспечерът занулява старшия му бит. В резултат рамка с категория <code>0x85</code> се третира като неустойчива (неизискваща криптографска защита), но впоследствие се обработва като категория <code>5</code>.</p>
+<h2>Още 47 дефекта от фъзинг и състояние на актуализациите</h2>
+<p>Отвъд осемте директно демонстрирани атаки над ефир, техническият доклад на Ал-Рамадани описва още 47 допълнителни проблема, открити чрез <a href="/pages/fuzzing.html">фъзинг</a> на драйвера в емулирана среда и статичен анализ на двоичния код [1][2]. Цели 17 от тези дефекти представляват нарушения на <a href="/pages/memory-safety.html">безопасността на паметта</a>.</p>
+<p>Макар част от тези пропуски да съответстват на стари бюлетини на MediaTek с издадени CVE номера, изследователят подчертава тревожна реалност: в проверените от него реални фърмуерни образи на производителите липсват корекции както за повечето известни дефекти, така и за пет от новите основни класове уязвимости (1, 2, 4, 7 и 8) [1].</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">УЯЗВИМОСТИ В ДРАЙВЕРА MEDIATEK MT_WIFI                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">           8           </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        ~10 сек        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        47 / 17         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">    основни класа    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">разбиване на WPA3 SAE</span> <span class="ai-frame">│</span> <span class="ai-subtitle">нови грешки при фъзинг</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> уязвимости над ефир </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  сесиен ключ (2^32  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">/ нарушения на паметта</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        LFSR)        </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Заобикаляне на WPA2/WPA3 автентикация с нулев PMK без знание на     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    паролата                                                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Рестарт на рутера (DoS) чрез 2-3 пакета преди автентикация          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Заобикаляне на PMF защитата и изключване на клиенти с               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    фалшифицирани рамки                                                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Препоръчително смекчаване: преход към OpenWrt и отворения драйвер   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    mt76 с hostapd                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на мащаба и критичните ефекти от разкритите уязвимости в MediaTek mt_wifi</small></p>
+<h2>Дългосрочни архитектурни и индустриални последици</h2>
+<p>Случаят с <code>mt_wifi</code> осветява фундаментален структурен дефект в екосистемата на потребителския и корпоративния мрежов хардуер, чиито последствия далеч надхвърлят конкретната версия на драйвера. На първо място, кризата показва колко илюзорна може да бъде сигурността на стандарти като <a href="/pages/wpa3.html">WPA3</a> и PMF, когато самата платформа ги реализира върху остаряла кодова база. В случая протоколът SAE е проектиран именно за да предотврати офлайн речникови атаки, но интегрирането му върху 32-битов LFSR, захранван от <code>jiffies</code> и заимстван от старата WPS подсистема, на практика обезсмисля математическата защита на стандарта в рамките на десет секунди.</p>
+<p>Вторият системен извод засяга фрагментацията по веригата за доставки при маршрутизаторите. Дори когато производителят на чипсети отстрани критичен пропуск в по-нова ревизия на своя референтен SDK — какъвто е примерът с корекцията за <code>CVE-2025-20674</code> в <code>mt_wifi</code> 7.6.7.3 — това не гарантира, че поправката ще достигне до крайните устройства [1]. Производителите на рутери често поддържат силно модифицирани и замразени разклонения на стария драйвер (например клонове 7.6.x), за да избегнат скъпоструваща регресионна валидация на хардуерното ускорение и патентованите си функции. По този начин милиони домашни и офис мрежи остават изложени на риск месеци или години след официалното отстраняване на грешката на ниво чипсет.</p>
+<p>На трето място, разкритието подчертава предимствата на <a href="/pages/open-source-software.html">софтуера с отворен код</a> и разделянето на отговорностите в <a href="/pages/software-security.html">софтуерната сигурност</a>. Прехвърлянето на сложните протоколни машини извън пространството на <a href="/pages/kernel.html">ядрото</a> в изолиран потребителски процес като <code>hostapd</code>, съчетано с прозрачен код в драйвера <code>mt76</code>, позволява бърза реакция на общността, независим одит и преизползване на криптографски сигурни източници на ентропия от операционната система. Както посочва и самият автор на разкритието, за много потребители и администратори най-практичният и незабавен път за защита при липса на своевременни заводски актуализации е миграцията към <a href="/pages/openwrt.html">OpenWrt</a> [1]. В по-широк план инцидентът засилва натиска върху производителите на мрежово оборудване и регулаторите (включително в контекста на европейските изисквания за киберустойчивост) да преминат към поддържани upstream драйвери вместо затворени монолитни модули в ядрото.</p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.openwall.com/lists/oss-security/2026/12/12/5">MediaTek mt_wifi AP driver: WPA2/WPA3 authentication bypass, SAE key recovery, pre-auth DoS, and more — oss-security (Openwall)</a></li>
+<li><a href="https://subjective.work/blog/saenguine/en.html">SAENguine: Technical write-up on MediaTek mt_wifi vulnerabilities — subjective.work</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/mediatek.html">MediaTek</a><p>Тайвански производител на полупроводници и безжични чипсети за Wi-Fi рутери, мобилни устройства и вградени системи.</p></li><li><a href="/pages/wi-fi.html">Wi-Fi</a><p>Технология и семейство стандарти IEEE 802.</p></li><li><a href="/pages/wpa3.html">WPA3 (Wi-Fi Protected Access 3)</a><p>Съвременен стандарт за сигурност на Wi-Fi мрежи с протокол SAE за защита срещу офлайн атаки и задължително PMF криптиране на управляващи рамки.</p></li><li><a href="/pages/openwrt.html">OpenWrt</a><p>Операционна система с отворен код на базата на Linux, предназначена за маршрутизатори и безжични точки за достъп.</p></li><li><a href="/pages/gl-inet.html">GL.iNet</a><p>Производител на мрежово оборудване, специализиран в компактни рутери, OpenWrt решения, IoT шлюзове и хардуерни KVM устройства за отдалечено управление...</p></li><li><a href="/pages/asus.html">ASUS</a><p>ASUSTeK Computer Inc.</p></li><li><a href="/pages/xiaomi.html">Xiaomi</a><p>Xiaomi Corporation е китайска мултинационална технологична компания, основана през 2010 г.</p></li><li><a href="/pages/tp-link.html">TP-Link</a><p>Международен производител на мрежово оборудване, безжични рутери и точки за достъп.</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/linux-kernel.html">Linux ядро</a><p>Linux ядрото (Linux kernel) е основният компонент на операционната система Linux.</p></li><li><a href="/pages/kernel.html">Ядро (Kernel)</a><p>Ядрото (kernel) е централният компонент на повечето операционни системи.</p></li><li><a href="/pages/cve.html">CVE (Common Vulnerabilities and Exposures)</a><p>CVE (Common Vulnerabilities and Exposures) е международна система за индексиране и споделяне на информация за публично известни уязвимости в киберсигу...</p></li><li><a href="/pages/fuzzing.html">Фъзинг (Fuzzing)</a><p>Фъзинг (Fuzzing) е автоматизирана техника за тестване на софтуер, която включва подаване на невалидни, неочаквани или случайни данни като вход към ком...</p></li><li><a href="/pages/memory-safety.html">Безопасност на паметта (Memory Safety)</a><p>Безопасността на паметта (Memory Safety) е софтуерно свойство, предотвратяващо дефекти като препълване на буфера (buffer overflow), използване след ос...</p></li><li><a href="/pages/open-source-software.html">Софтуер с отворен код (Open Source Software)</a><p>Софтуерът с отворен код (OSS) е софтуер, чийто изходен код е публично достъпен за преглед, модификация и разпространение под определени лицензи.</p></li><li><a href="/pages/software-security.html">Софтуерна сигурност (Software Security)</a><p>Софтуерната сигурност обхваща инженерните практики за проектиране, кодиране и валидиране на софтуерни приложения така, че те да останат защитени от не...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
