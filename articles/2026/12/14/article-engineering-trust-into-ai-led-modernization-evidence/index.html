@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: InfoQ
+По-бързото генериране на програмна логика не означава автоматично, че можем да се доверим на резултата — надеждната модернизация на остарели софтуерни системи с изкуствен интелект и..."><title>Доверие чрез инженерен дизайн: доказателствен анализ, явни стандарти и ограничени агентни цикли при ИИ модернизация - Светни.ме</title><meta property="og:title" content="Доверие чрез инженерен дизайн: доказателствен анализ, явни стандарти и ограничени агентни цикли при ИИ модернизация - Светни.ме"><meta property="og:description" content="Източник: InfoQ
+По-бързото генериране на програмна логика не означава автоматично, че можем да се доверим на резултата — надеждната модернизация на остарели софтуерни системи с изкуствен интелект и..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/14/article-engineering-trust-into-ai-led-modernization-evidence/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/14/article-engineering-trust-into-ai-led-modernization-evidence/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Доверие чрез инженерен дизайн: доказателствен анализ, явни стандарти и ограничени агентни цикли при ИИ модернизация</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->14 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/14/article-engineering-trust-into-ai-led-modernization-evidence/hero.png" alt=""><br><small>Източник: <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">InfoQ</a></small></p>
+<p>По-бързото генериране на програмна логика не означава автоматично, че можем да се доверим на резултата — надеждната модернизация на <a href="/pages/legacy-systems.html">остарели софтуерни системи</a> с изкуствен интелект изисква доказателствен архитектурен анализ, явни стандарти и строго ограничени агентни цикли, посочва подробна публикация на Доминик Пери и Мохан Радж Муругесан в <a href="/pages/infoq.html">InfoQ</a> <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>. Материалът представлява финална обобщаваща работа на участници в програмата за сертифицирани архитекти <a href="/pages/qcon.html">QCon</a> и систематизира практическия им опит от прилагането на <a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране</a> в мащабни корпоративни среди <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>, <a href="https://certification.qconferences.com/architecture">[5]</a>.</p>
+<p>Основният извод на авторите е категоричен: без целенасочени инженерни контроли ИИ може да ускори неразбирането, непоследователността и архитектурния дрейф точно толкова лесно, колкото и самата доставка на код. Преходът от разработка, водена от хора, към делегиране на съществени задачи на автономни агенти не намалява ролята на софтуерните инженери и архитекти — напротив, фокусът им се измества към дефиниране на целевата <a href="/pages/software-architecture.html">софтуерна архитектура</a>, изграждане на детерминистични граници и обективна верификация на безопасността преди пускане в експлоатация <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>.</p>
+<h2>От неявно знание към доказателствен анализ на кода</h2>
+<p>Едно от най-големите препятствия пред модернизацията в големите организации е, че значителна част от знанието за системите остава неявно — в главите на отделните екипи, без актуална или консистентна документация. Ако на един агент бъде възложено да модернизира приложение, без да разполага с точна картина на наследеното състояние, моделът често произвежда убедителен на вид код, базиран на непълно разбиране или на погрешно предположение за бизнес логиката <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>.</p>
+<p>За да преодолеят този проблем в рамките на голям софтуерен портфейл, авторите разработват специализирано локално ИИ умение (skill), което анализира всяко хранилище поотделно и генерира стандартизиран документ с архитектурни шаблони, технологии и версии, програмни интерфейси, интеграции, обмен на съобщения и механизми за сигурност. По време на итерациите те откриват два ключови принципа:</p>
+<ul>
+<li><strong>Баланс между структура и гъвкавост</strong>: Твърде строгите шаблони карат модела да пропуска важни особености извън дефинираните графи. Решението е комбинация от фиксирани отчетни категории и задължителна секция „други наблюдения“ (<em>other observations</em>) като уловител на нестандартни детайли.</li>
+<li><strong>Нулева толерантност към догадките</strong>: Всяко твърдение в анализа трябва да цитира конкретно наблюдаемо доказателство от кода (файл, конфигурация или реализация). Когато нещо не може да бъде установено от хранилището, умението е изрично инструктирано да го отбележи като <code>unknown</code> (неизвестно), вместо да запълва празнините с уверено звучащи халюцинации <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>.</li>
+</ul>
+<p>Този подход превръща машинния анализ в проследим и оспорим артефакт. Изкуственият интелект не се превръща в безспорен авторитет, а в ускорител, чиито изводи се валидират чрез разговори с инженерите — хората, които знаят защо дадено решение е взето и кои бизнес ограничения не са видни директно в сорс кода.</p>
+<h2>Превръщане на наблюдаваните шаблони в управлявани стандарти</h2>
+<p>Наличието на точни документи за отделните хранилища е само първата стъпка. Втората фаза обединява тези доклади на ниво продуктов домейн, за да разкрие повтарящи се архитектурни решения, технологични стекове и отклонения в цялата <a href="/pages/enterprise-architecture.html">корпоративна архитектура</a> <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>. В оригиналната публикация процесите за репозиторен и продуктов анализ са илюстрирани чрез схеми, подготвени първоначално на ръка и прегенерирани визуално с <a href="/pages/chatgpt.html">ChatGPT</a>.</p>
+<p>Без изрично документирани стандарти и одобрени изключения един ИИ агент лесно попада в две капани: или механично копира остарял, нежелан шаблон само защото се среща често в базата с код, или „поправя“ и премахва напълно оправдано архитектурно изключение, защото му изглежда като непоследователност. Поради това архитектите и екипите преглеждат консолидирания доклад, решават кои практики стават задължителни стандарти и описват формално допустимите изключения, превръщайки този контекст в директна оперативна рамка за агентите <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>.</p>
+<h2>Вероятностни агенти в детерминистични харнес контроли</h2>
+<p>Втората половина на концептуалния модел разглежда ИИ агентите не като автономни творци във вакуум, а като вероятностен слой, стъпил върху десетилетия доказани софтуерни практики. Позовавайки се на изследванията на <a href="/pages/birgitta-bockeler.html">Биргита Бьокелер</a> в сайта на <a href="/pages/martin-fowler.html">Мартин Фаулър</a> за <a href="/pages/harness-engineering.html">инженерство на агентни харнеси</a> <a href="https://martinfowler.com/articles/harness-engineering.html">[2]</a>, авторите структурират доверието около два стълба: <strong>изпреварващи насоки</strong> (<em>feedforward guides</em>) и <strong>сензори за обратна връзка</strong> (<em>feedback sensors</em>).</p>
+<h3>Заземяване чрез динамичен контекст и MCP</h3>
+<p>Генеричните агенти са склонни да екстраполират модели от публични проекти с отворен код, които често противоречат на вътрешните стандарти на компанията. За да стеснят пространството за търсене, екипите използват архитектурни решения (ADR), RFC документи, стилови правила и конфигурации на линтери като изпреварващи граници.</p>
+<p>Същевременно, както посочват и от <a href="/pages/openai.html">OpenAI</a> в своята практика по харнес инженерство <a href="https://openai.com/index/harness-engineering/">[3]</a>, не е необходимо целият контекст да се зарежда в началния промпт. Чрез <a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a> и специализирани инструменти агентът извлича при поискване структуриран контекст извън Markdown файловете — включително дискусии от минали Pull Request заявки, тикети в <a href="/pages/jira.html">Jira</a>, логове за грешки от <a href="/pages/sentry.html">Sentry</a> и метрики за производителност от <a href="/pages/datadog.html">Datadog</a> <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>, <a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro">[4]</a>.</p>
+<h3>Самокоригиращи се цикли и архитектура на изпълнението</h3>
+<p>Насоките задават посоката, но реалната сигурност идва от локалните сензори — линтери, инструменти за <a href="/pages/static-analysis.html">статичен анализ на кода</a> и автоматизирани тестове. Кодът на агента не стига директно до човек за ревю; вместо това преминава през затворен цикъл <strong>Изпълнение -&gt; Наблюдение -&gt; Самокорекция</strong>, докато всички проверки не върнат код за изход <code>0</code>.</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+------------------------------------------------------------------+</span>
+|         1. КАРТИРАНЕ И КОНТЕКСТ (Feedforward Guides)             |
+<span class="hljs-section">| AST парсер -&gt; точен списък файлове | Умение + Стандарти + MCP    |
++------------------------------------------------------------------+</span>
+<span class="hljs-code">                                 |</span>
+<span class="hljs-section">                                 v
++------------------------------------------------------------------+</span>
+|       2. ФАЙЛ-ПО-ФАЙЛ ИИ ТРАНСФОРМАЦИЯ (Агентен цикъл)           |
+<span class="hljs-section">|  LLM преобразува текущия файл (напр. Propel -&gt; Eloquent модел)   |
++------------------------------------------------------------------+</span>
+<span class="hljs-code">                                 |</span>
+<span class="hljs-section">                                 v
++------------------------------------------------------------------+</span>
+|       3. ДЕТЕРМИНИСТИЧНИ СЕНЗОРИ (Feedback Sensors)              |
+<span class="hljs-section">|   Линтер + Статичен анализ + Тестови пакети (с твърд таймаут)    |
++------------------------------------------------------------------+</span>
+<span class="hljs-code">          |                                      |</span>
+<span class="hljs-code">    [Exit Code 0]                       [Грешка / Неуспех]</span>
+<span class="hljs-code">          |                                      |</span>
+<span class="hljs-code">          v                                      v</span>
+<span class="hljs-code">+--------------------+</span>           <span class="hljs-code">+---------------------------------+</span>
+| Зелен Git commit   |           | Краен автомат (FSM):            |
+| -&gt; Следващ файл    |           | - Макс. 3 опита на файл         |
+<span class="hljs-code">+--------------------+</span>           | - Идентична грешка 2x поред?    |
+<span class="hljs-code">                                 +---------------------------------+</span>
+<span class="hljs-code">                                    |                          |</span>
+<span class="hljs-code">                              [Нов опит]             [Прекъсвач / Лимит]</span>
+<span class="hljs-code">                                    |                          |</span>
+<span class="hljs-code">                                    v                          v</span>
+<span class="hljs-code">                            (Към стъпка 2)    +------------------------+</span>
+<span class="hljs-code">                                              | Rollback до последен   |</span>
+<span class="hljs-code">                                              | зелен commit + статус  |</span>
+<span class="hljs-code">                                              | FAILED_NEEDS_REVIEW    |</span>
+<span class="hljs-code">                                              +------------------------+</span></code></pre><h2>Практически казус: миграция от Propel към Eloquent ORM</h2>
+<p>За да докажат ефективността на този харнес модел, авторите описват реална многогодишна миграция на основно продукционно приложение на над десет години. Системата стартира първоначално върху <a href="/pages/symfony.html">Symfony</a> с Propel ORM и по-късно преминава към <a href="/pages/laravel.html">Laravel</a>, но десетките тясно обвързани Propel модели остават в кода, тъй като цялостното пренаписване би било твърде рисково <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>.</p>
+<p>Стандартните опити за миграция чрез свободни чат промптове се провалят: агентите се отклоняват от архитектурата, пропускат гранични случаи, а разработчиците губят доверие и довършват работата ръчно. Екипът преустройва процеса в шест дисциплинирани стъпки:</p>
+<ol>
+<li><strong>Инкапсулиране на знанието в умение</strong>: Правилата за конвертиране и писане на тестове са пакетирани в споделено умение (напр. за средата <a href="/pages/cursor.html">Cursor</a>), което всеки инженер зарежда зад кулисите.</li>
+<li><strong>Делегиране на изчерпателното търсене към детерминистични инструменти</strong>: Вместо да разчита на езиковия модел да обхожда проекта, <a href="/pages/ast.html">абстрактно синтактично дърво (AST)</a> сканира цялото хранилище и генерира точен списък на всеки файл, клас и метод, който реферира мигрирания модел.</li>
+<li><strong>Изместване на разходите наляво (Shift-Left)</strong>: Инструментите, натоварващи процесора (AST парсери, линтери и компилатори), изпълняват проверките за милисекунди на нищожна цена. Така <a href="/pages/llm.html">големият езиков модел (LLM)</a> получава само филтриран контекст и се фокусира единствено върху трансформациите, изискващи разсъждение, което свива пространството за търсене, премахва циклите на халюцинация и драстично намалява разхода на токени.</li>
+<li><strong>Транзакционно изпълнение с машина на състоянията</strong>: Сложните графове на зависимости се обработват <strong>файл по файл</strong>, вместо с един мащабен удар, който претоварва контекстния прозорец.</li>
+<li><strong>Твърди <a href="/pages/guardrails.html">предпазни бариери</a> чрез <a href="/pages/finite-state-machine.html">краен автомат</a></strong>: Самокоригиращите се цикли крият риск от безкрайно въртене и източване на токени. Затова валидиращите порти налагат <strong>максимум 3 опита за поправка на файл</strong>, строги стенни таймаути (wall-clock timeouts) за тестовете и <strong>прекъсвач (circuit breaker)</strong>, който спира незабавно при две поредни идентични грешки.</li>
+<li><strong>Елегантен откат и предаване на човек</strong>: При превишаване на бюджета или таймаута системата връща промените в <a href="/pages/git.html">Git</a> до последния успешен („зелен“) комит, маркира файла със статус <code>FAILED_NEEDS_REVIEW</code> в манифеста на миграцията и преминава безопасно към следващия файл в опашката <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">[1]</a>.</li>
+</ol>
+<h2>Системни, архитектурни и макроикономически последици за софтуерната индустрия</h2>
+<p>Представената методология маркира фундаментален поврат в начина, по който предприятията осмислят икономиката на техническия дълг. Десетилетия наред модернизацията на ключови наследени ядра — от финансови платформи до корпоративни SaaS системи на десет и повече години — оставаше блокирана в зоната на икономическата нецелесъобразност: рискът от прекъсване на бизнеса и цената на ръчното разплитане надвишаваха очакваната възвръщаемост. Когато вероятностните трансформации на езиковите модели бъдат затворени в детерминистични харнес обвивки, пределната цена на миграцията спада рязко, без това да води до пропорционално покачване на оперативния риск.</p>
+<p>В архитектурен план най-дълбоката промяна е <strong>индустриализирането на организационната памет</strong>. Десетилетия наред софтуерната индустрия толерираше разминаването между „документираната архитектура“ в остарели уики страници и „действителната архитектура“ в продукционните хранилища. При разработка с хора това се компенсираше чрез неформално наставничество и племенно знание. ИИ агентите обаче правят това небрежно отношение скъпо и опасно: непоследователната кодова база без явни правила се превръща в усилвател на грешки за модела. Организациите, които първи систематизират стандартите си в машинночетим, доказателствен вид и ги свържат чрез протоколи за динамичен контекст като MCP, ще отключат съвсем различно ниво на инженерна скорост.</p>
+<p>На ниво инженерни разходи принципът <em>shift-left</em> при агентната оркестрация очертава нова икономика на изчисленията. Използването на мощни LLM модели за задачи, които един AST парсер или статичен анализатор решава детерминистично за милисекунди, е структурно разточителство на време, енергия и финансови средства. Хибридните конвейери, в които евтините процесорни инструменти подготвят точния граф на въздействие и филтрират грешките, а невронните модели се ангажират единствено за семантичната трансформация, ще се превърнат в стандартна референтна архитектура за големите развойни отдели.</p>
+<p>Накрая, моделът с крайни автомати, прекъсвачи на цикли и транзакционен rollback предефинира управленската отговорност. Доверието в автоматизираната модернизация не се постига чрез „по-добър промпт инженеринг“, а чрез класическо системно инженерство — изолиране на грешките, ограничаване на радиуса на поражение до един файл и гарантиране, че при провал системата остава в чисто, проверено състояние. За техническите директори и софтуерните архитекти това означава преосмисляне на инвестициите: предимството през следващите години няма да идва само от достъпа до най-новия базов модел, а от качеството на тестовите пакети, строгостта на статичния анализ и дисциплината на вътрешния харнес, в който тези модели работят.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ИНЖЕНЕРНО ДОВЕРИЕ ПРИ ИИ МОДЕРНИЗАЦИЯ НА НАСЛЕДЕН СОФТУЕР           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">ИИ БЕЗ ГРАНИЦИ (AD-HOC ПРОМПТОВЕ)</span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2"> ДЕТЕРМИНИСТИЧЕН ХАРНЕС И ГРАНИЦИ </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Предположения вместо проверими  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Анализ с цитирани доказателства  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   факти                           <span class="ai-frame">│</span>   и unknown                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Копиране на лоши наследени      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Явни стандарти и одобрени        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   шаблони                         <span class="ai-frame">│</span>   изключения                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Скъпи и безкрайни разследващи   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> AST парсери, линтери и тестови   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   цикли                           <span class="ai-frame">│</span>   бариери                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Частично счупен код при отказ   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Крайни автомати, макс. 3 опита и <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   rollback                         <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Доверието се изгражда чрез системен дизайн, не с по-дълги      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">промптове.                                                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между неконтролираното генериране на код с ИИ и инженерния подход с детерминистичен харнес, доказателствен анализ и ограничени цикли.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Dominic Perry, Mohan Raj Murugesan — <a href="https://www.infoq.com/articles/engineering-trust-ai-modernization/">Engineering Trust into AI-Led Modernization: Evidence-Based Analysis, Explicit Standards and Bounded Agent Loops</a>, InfoQ</li>
+<li>Birgitta Böckeler — <a href="https://martinfowler.com/articles/harness-engineering.html">Harness Engineering</a>, martinfowler.com</li>
+<li>OpenAI — <a href="https://openai.com/index/harness-engineering/">Harness Engineering</a></li>
+<li>Model Context Protocol — <a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro">Getting Started Documentation</a></li>
+<li>QCon — <a href="https://certification.qconferences.com/architecture">Online QCon Certified Architect Program</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/qcon.html">QCon</a><p>Международна конференция за софтуерна архитектура и инженерство за старши разработчици и технически лидери.</p></li><li><a href="/pages/legacy-systems.html">Остарели софтуерни системи (Legacy Systems)</a><p>Legacy системи са софтуерни и хардуерни решения от предходни поколения, които продължават да изпълняват критични бизнес и държавни функции въпреки ост...</p></li><li><a href="/pages/software-architecture.html">Софтуерна архитектура</a><p>Софтуерната архитектура представлява съвкупността от най-значимите решения за дизайна на една софтуерна система.</p></li><li><a href="/pages/enterprise-architecture.html">Корпоративна архитектура (Enterprise Architecture)</a><p>Корпоративната архитектура е стратегическа дисциплина, която дефинира структурата, процесите, информационните потоци и технологичната инфраструктура н...</p></li><li><a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране (AI Coding Agents)</a><p>ИИ агентите за програмиране (AI Coding Agents) са автономни системи на основата на големи езикови модели, които не просто генерират фрагменти от код, ...</p></li><li><a href="/pages/chatgpt.html">ChatGPT</a><p>ChatGPT е популярен интерфейс за чат с изкуствен интелект, разработен от компанията OpenAI.</p></li><li><a href="/pages/birgitta-bockeler.html">Birgitta Böckeler</a><p>Биргита Бьокелер (Birgitta Böckeler) е водещ софтуерен инженер и технически директор в Thoughtworks.</p></li><li><a href="/pages/martin-fowler.html">Мартин Фаулър (Martin Fowler)</a><p>Мартин Фаулър е британски софтуерен инженер, автор и международен лектор по софтуерна архитектура и дизайн.</p></li><li><a href="/pages/harness-engineering.html">Инженерство на агентни харнеси (Harness Engineering)</a><p>Инженерството на агентни харнеси (Harness Engineering) е софтуерна дисциплина, която дефинира границата между стохастичното когнитивно ядро на езикови...</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a><p>Model Context Protocol (MCP) е отворен стандарт, който позволява на разработчиците да изграждат сигурни и тип-безопасни (type-safe) връзки между ИИ мо...</p></li><li><a href="/pages/jira.html">Jira</a><p>Платформа на Atlassian за проследяване на задачи, грешки и управление на софтуерни проекти, използвана като източник на контекст от агентите за програ...</p></li><li><a href="/pages/sentry.html">Sentry</a><p>Платформа за проследяване на грешки и мониторинг на производителността на приложения в реално време.</p></li><li><a href="/pages/datadog.html">Datadog</a><p>Datadog е водеща платформа за наблюдаемост (observability) и сигурност за облачни приложения.</p></li><li><a href="/pages/static-analysis.html">Статичен анализ на кода (Static Analysis)</a><p>Статичният анализ е метод за проверка на софтуерен код без той да се изпълнява.</p></li><li><a href="/pages/symfony.html">Symfony</a><p>Популярен PHP уеб фреймуърк и набор от многократно използваеми софтуерни компоненти за корпоративни приложения.</p></li><li><a href="/pages/laravel.html">Laravel</a><p>Laravel е водеща уеб рамка с отворен код за езика PHP, известна със своя елегантен синтаксис, богата екосистема от пакети и изключителна продуктивност...</p></li><li><a href="/pages/cursor.html">Cursor</a><p>Cursor е ИИ базирана среда за разработка (IDE), изградена върху VS Code.</p></li><li><a href="/pages/ast.html">Абстрактно синтактично дърво (AST)</a><p>Абстрактното синтактично дърво (Abstract Syntax Tree - AST) е йерархично дървовидно представяне на граматичната структура на софтуерния код, генериран...</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/guardrails.html">Предпазни бариери за ИИ (AI Guardrails)</a><p>Предпазните бариери за ИИ (AI Guardrails) представляват програмируеми филтри, валидатори и правила за сигурност, които контролират входовете (prompts)...</p></li><li><a href="/pages/finite-state-machine.html">Краен автомат (Finite State Machine)</a><p>Математически модел на изчисление с краен брой състояния и детерминистични преходи между тях.</p></li><li><a href="/pages/git.html">Git</a><p>Git
+Git е стандартната в софтуерната индустрия разпределена система за контрол на версиите (DVCS), създадена първоначално от Линус Торвалдс за разрабо...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

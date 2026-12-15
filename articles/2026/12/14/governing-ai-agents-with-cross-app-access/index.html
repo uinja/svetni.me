@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Zendesk Engineering / Medium (Илюстрация на ИИ агенти, заявяващи достъп до акаунт в Zendesk)
+Разрастването на корпоративните AI агенти поставя традиционните механизми за делегиране на дос..."><title>Управление на ИИ агенти чрез Cross-App Access: Как Zendesk централизира достъпа с ID-JAG - Светни.ме</title><meta property="og:title" content="Управление на ИИ агенти чрез Cross-App Access: Как Zendesk централизира достъпа с ID-JAG - Светни.ме"><meta property="og:description" content="Източник: Zendesk Engineering / Medium (Илюстрация на ИИ агенти, заявяващи достъп до акаунт в Zendesk)
+Разрастването на корпоративните AI агенти поставя традиционните механизми за делегиране на дос..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/14/governing-ai-agents-with-cross-app-access/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/14/governing-ai-agents-with-cross-app-access/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Управление на ИИ агенти чрез Cross-App Access: Как Zendesk централизира достъпа с ID-JAG</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->14 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/14/governing-ai-agents-with-cross-app-access/hero.png" alt=""><br><small>Източник: Zendesk Engineering / Medium (Илюстрация на ИИ агенти, заявяващи достъп до акаунт в Zendesk)</small></p>
+<p>Разрастването на корпоративните <a href="/pages/ai-agents.html">AI агенти</a> поставя традиционните механизми за делегиране на достъп пред сериозно изпитание. Докато класическият <a href="/pages/oauth.html">OAuth</a> модел работи надеждно за отделни потребители, които ръчно влизат в дадено приложение и потвърждават исканите разрешения на екран за съгласие, този подход става трудно управляема пречка в големи организации с хиляди служители и стотици външни интеграции. В нова техническа публикация инженерният екип на <a href="/pages/zendesk.html">Zendesk</a> описва как компанията внедрява стандарта Cross-App Access, за да прехвърли контрола върху достъпа на ИИ агентите към централните корпоративни доставчици на идентичност [1].</p>
+<p>В основата на подхода стои премахването на фрагментираните потребителски одобрения в полза на предварително дефинирани политики на ниво организация. Когато дадена интеграция е одобрена от администраторите в централния доставчик на идентичност (IdP), потребителите и действащите от тяхно име агенти могат да се свързват директно към Zendesk без повторни диалози за съгласие [1]. Същият модел вече се използва и като градивен елемент в разширението Enterprise-Managed Authorization за протокола <a href="/pages/mcp.html">MCP (Model Context Protocol)</a>, чиято цел е централизирано <a href="/pages/governance.html">управление и контрол</a> на достъпа до корпоративни MCP сървъри [1][3].</p>
+<h2>Cross-App Access и ролята на ID-JAG токените</h2>
+<p>Под капака архитектурата на Cross-App Access разчита на спецификацията Identity Assertion JWT Authorization Grant (ID-JAG) — профил към OAuth, разработван в рамките на работните групи на <a href="/pages/ietf.html">IETF</a> [1][2]. Механизмът комбинира два утвърдени стандарта: обмен на <a href="/pages/tokens.html">токени</a> (OAuth Token Exchange по RFC 8693) и оторизация чрез <a href="/pages/jwt.html">JSON Web Token (JWT)</a> носител (JWT Bearer Authorization Grant по RFC 7523).</p>
+<p>Централният криптографски артефакт в този процес е подписан JWT токен от тип <code>oauth-id-jag+jwt</code>, който удостоверява едновременно потребителя, заявяващото клиентско приложение и одобрението от доверения доставчик на идентичност [1]. Типичният набор от полета (claims) в такъв токен включва:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;jti&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ID.BnnZ-SzdH&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;iss&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://acme.okta.com&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;aud&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://acme.zendesk.com&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;iat&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1791494975</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;exp&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1791495275</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;sub&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;00u1850&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;email&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;acme-user@example.com&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;client_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;client1&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;scope&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;read&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre><p>Всяко от тези полета изпълнява строго определена роля в модела на доверие [1]:</p>
+<ul>
+<li><strong><code>iss</code> (Issuer):</strong> Идентифицира издателя и подписалия на JWT токена. Това винаги е доставчик на идентичност (например <a href="/pages/okta.html">Okta</a>), на когото ресурсният сървър има предварително конфигурирано доверие чрез системата за единично влизане (SSO).</li>
+<li><strong><code>aud</code> (Audience):</strong> Задава точния целеви сървър за <a href="/pages/authorization.html">оторизация</a>, за който е предназначен токенът — в примера на Zendesk това е конкретен клиентски акаунт (<code>https://acme.zendesk.com</code>).</li>
+<li><strong><code>sub</code> (Subject):</strong> Идентификаторът на крайния потребител в системата на IdP, чиято заявка е инициирала действията на ИИ агента.</li>
+<li><strong><code>email</code>:</strong> Незадължително поле, което Zendesk използва за съпоставяне с локалния потребителски запис (като алтернатива може да се използва и външен идентификатор, аналогично на конфигурацията при <a href="/pages/openid-connect.html">OpenID Connect</a>).</li>
+<li><strong><code>client_id</code>:</strong> Идентификаторът на конкретния ИИ агент или приложение, регистрирано в Zendesk, което действа от името на потребителя.</li>
+<li><strong><code>scope</code>:</strong> Обхватът на правата, одобрен от IdP. Доставчикът на идентичност може да ограничи правата под първоначално поисканите, а самата целева платформа може да наложи допълнителни рестрикции според собствените си политики за <a href="/pages/access-control.html">контрол на достъпа</a>.</li>
+</ul>
+<h2>Федерация на идентичността и цикъл на удостоверяване</h2>
+<p>ID-JAG решава задачата за междудомейн достъп между две приложения, работещи в независими зони на доверие, като ги свързва чрез IdP в ролята на доверен посредник [1]. Заявяващото приложение (или агентска платформа) получава ID-JAG токена чрез заявка за обмен към своя IdP, след което го представя пред ресурсния сървър на Zendesk.</p>
+<pre><code class="hljs language-plaintext">+-----------------+  1. Token Exchange заявка   +---------------+
+|<span class="hljs-string"> ИИ Агент /      </span>|<span class="hljs-string"> --------------------------&gt; </span>|<span class="hljs-string"> Доставчик на  </span>|
+|<span class="hljs-string"> Клиент (Confid.)</span>|<span class="hljs-string"> &lt;-------------------------- </span>|<span class="hljs-string"> идентичност   </span>|
++-----------------+  2. Подписан ID-JAG JWT     |<span class="hljs-string"> (IdP / Okta)  </span>|
+         |<span class="hljs-string">                                      +---------------+
+         </span>|<span class="hljs-string"> 3. ID-JAG + клиентски секрет                 ^
+         v                                              </span>|<span class="hljs-string"> 4. Ключове
++-----------------+                                     </span>|<span class="hljs-string"> от jwks_uri
+</span>|<span class="hljs-string"> Ресурсен сървър </span>|<span class="hljs-string"> ------------------------------------+
+</span>|<span class="hljs-string"> (напр. Zendesk) </span>|
++-----------------+
+         |<span class="hljs-string">
+         v 5. Access Token (без Refresh Token)</span></code></pre><p>Важна особеност на внедряването в Zendesk е изискването за строга двустранна <a href="/pages/authentication.html">автентикация</a> на клиента [1]. Агентите и клиентските приложения трябва да бъдат регистрирани като поверителни клиенти (confidential clients), като удостоверяват своята идентичност както пред IdP преди издаването на ID-JAG, така и пред крайната точка на Zendesk при искането на токен за достъп. По-новите чернови на спецификацията добавят и възможност за криптографско доказателство за притежание на ключ (Proof-of-Possession / DPoP по RFC 9449), обвързан директно с ID-JAG токена [1].</p>
+<p>Администраторите трябва предварително да настроят SSO интеграцията и да регистрират OAuth клиента, като потребителите от токена трябва вече да съществуват в целевия акаунт на Zendesk — самото създаване на потребителски профили (provisioning) остава отделен процес [1]. След като клиентът разполага с подписания ID-JAG токен, фактическата заявка за достъп чрез <a href="/pages/curl.html">cURL</a> изглежда по следния начин [1][5]:</p>
+<pre><code class="hljs language-bash">curl https://acme.zendesk.com/oauth/tokens \
+  --data-urlencode <span class="hljs-string">&#x27;grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&#x27;</span> \
+  --data-urlencode <span class="hljs-string">&quot;assertion=<span class="hljs-variable">$ID_JAG_JWT</span>&quot;</span> \
+  --data-urlencode <span class="hljs-string">&#x27;client_id=client1&#x27;</span> \
+  --data-urlencode <span class="hljs-string">&quot;client_secret=<span class="hljs-variable">$CLIENT_SECRET</span>&quot;</span> \
+  --data-urlencode <span class="hljs-string">&#x27;scope=read&#x27;</span></code></pre><p>Преди да издаде финален токен за достъп, Zendesk извършва поредица от проверки: валидира типа на JWT (<code>oauth-id-jag+jwt</code>), доверения издател (<code>iss</code>), целевата аудитория (<code>aud</code>), срока на валидност (<code>exp</code>) и криптографския подпис с помощта на публичните ключове, публикувани на адреса <code>jwks_uri</code> чрез стандартното OIDC откриване [1].</p>
+<p>Съществен елемент от архитектурата за сигурност е управлението на жизнения цикъл на токените. Профилът ID-JAG препоръчва ресурсният сървър <strong>да не издава токени за обновяване (refresh tokens)</strong> [1]. По този начин при изтичане на краткотрайния токен за достъп агентът е принуден отново да премине през IdP за ново удостоверяване. Ако администраторът промени правата на даден потребител или спре достъпа на конкретен ИИ агент в Okta или друг IdP [6], ограничението влиза в сила автоматично при следващата заявка, без да се налага разчитане на дългоживеещи сесии. Единствено вече издадените активни токени за достъп изискват ръчно анулиране при необходимост от незабавно прекъсване [1].</p>
+<h2>Дългосрочни архитектурни и системни последици за корпоративната сигурност</h2>
+<p>Публикуването на подобна архитектура от компания от мащаба на Zendesk бележи повратен момент в начина, по който корпоративните ИТ екипи подхождат към сигурността на автономните софтуерни системи. В продължение на повече от десетилетие OAuth 2.0 беше оптимизиран около модела на интерактивното потребителско съгласие — презумпцията, че човек седи пред браузъра и съзнателно преценява дали да даде права на мобилно или уеб приложение. С навлизането на ИИ агенти, които автономно оркестрират заявки между десетки SaaS платформи, системи за тикети, бази знания и кодови хранилища, този модел се превръща в сериозен източник на системен риск.</p>
+<p>На първо място, премахването на индивидуалните екрани за съгласие решава проблема с т.нар. „умора от съгласие“ (consent fatigue) и ограничава разпространението на неконтролирани интеграции (Shadow AI). Когато десетки служители дават индивидуални OAuth разрешения на експериментални агентски инструменти, отделите по информационна сигурност губят видимост върху това кои външни агенти притежават достъп до чувствителни клиентски данни. Преместването на точката на решение обратно в централния доставчик на идентичност възстановява принципа на минималните привилегии (least privilege): сигурността вече не зависи от преценката на отделния служител, а от декларативни политики, одитирани от администраторите.</p>
+<p>На второ място, обвързването на ID-JAG с разширението Enterprise-Managed Authorization за MCP сигнализира конвергенция между класическите стандарти за корпоративна идентичност и новата екосистема за агентни протоколи [1][3]. Без единен стандарт за федерация на идентичността всяка интеграция между ИИ клиент и MCP сървър би изисквала собствена схема за API ключове, статични секрети или нестандартни прокси слоеве. Използването на профил върху RFC 8693 и RFC 7523 позволява на големите доставчици на облачни услуги и корпоративните IAM платформи да третират ИИ агентите и MCP сървърите като стандартни федеративни ресурси, използвайки съществуващата инфраструктура за SSO, ключове за подписване (<code>jwks_uri</code>) и логове за одит.</p>
+<p>На трето място, отказът от refresh токени в профила ID-JAG променя фундаментално радиуса на поражение при компрометиране на клиентски сесии. В традиционните корпоративни интеграции откраднат или изтекъл refresh токен може да осигури постоянен достъп на трета страна в продължение на месеци, докато не бъде открит и изрично анулиран в целевото приложение. Принудителното връщане към IdP при всяко подновяване превръща доставчика на идентичност в постоянна контролна равнина (control plane) в реално време — всяка промяна в статуса на служителя, преместване в друг отдел или глобално изключване на компрометиран агент спира бъдещото издаване на токени в целия федеративен периметър.</p>
+<p>Същевременно моделът оставя редица практически предизвикателства, които организациите ще трябва да решават паралелно. Тъй като управлението на потребителските записи (provisioning) остава отделено от потока за оторизация, предприятията все още трябва да поддържат синхронизация на профилите (например чрез SCIM) между IdP и целевите SaaS платформи [1]. Освен това изискването агентите да функционират като поверителни клиенти със собствен <code>client_secret</code> поставя акцент върху сигурното съхранение и ротацията на тези секрети в разпределените среди за изпълнение на агенти — задача, която в следващите версии на стандарта вероятно ще стимулира по-широкото възприемане на асиметричното обвързване на ключове чрез DPoP (RFC 9449) [1]. В крайна сметка успехът на Cross-App Access ще се определя от скоростта, с която не само водещите SaaS доставчици като Zendesk, но и стотиците по-малки корпоративни инструменти възприемат ID-JAG като задължителен стандарт за взаимодействие с автономни ИИ агенти.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОТОРИЗАЦИЯ НА ИИ АГЕНТИ: OAUTH VS. CROSS-APP ACCESS                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    КЛАСИЧЕСКИ OAUTH (РЪЧНО)     </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    CROSS-APP ACCESS (ID-JAG)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Ръчен вход и потвърждение от    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Централно управление през IdP    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   всеки служител                  <span class="ai-frame">│</span>   (напр. Okta)                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Сложно мащабиране при стотици   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Без повторни екрани за           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   приложения                      <span class="ai-frame">│</span>   потребителско съгласие           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Децентрализиран контрол по      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Подписан JWT (oauth-id-jag+jwt)  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   отделни услуги                  <span class="ai-frame">│</span>   с обхват                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Повтарящи се диалози за достъп  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Без refresh токени — постоянен   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   IdP контрол                      <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> ID-JAG и Enterprise-Managed Authorization обединяват OAuth и   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">MCP под единен корпоративен контрол.                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционния OAuth модел и централизирания Cross-App Access (ID-JAG) за управление на ИИ агенти. Източник: Анализ на Svetni.me по данни на Zendesk Engineering [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Zendesk Engineering — <a href="https://zendesk.engineering/governing-ai-agents-with-cross-app-access-2eca0a161631?source=rss----a88376ea904a---4">Governing AI Agents with Cross-App Access</a></li>
+<li>IETF Datatracker — <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06">Identity Assertion JWT Authorization Grant (draft-ietf-oauth-identity-assertion-authz-grant-06)</a></li>
+<li>Model Context Protocol — <a href="https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization">Enterprise-Managed Authorization Extension</a></li>
+<li>Cross-App Access — <a href="https://xaa.dev/?have=resource&want=test&via=oidc">Specification Overview (xaa.dev)</a></li>
+<li>Zendesk Developer Documentation — <a href="https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/#identity-assertion-jwt-authorization-grant">OAuth Tokens API: Identity Assertion JWT Authorization Grant</a></li>
+<li>Okta — <a href="https://www.okta.com/integrations/zendesk/">Zendesk Integration</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/zendesk.html">Zendesk</a><p>Американска софтуерна компания, разработваща облачна платформа за обслужване на клиенти, управление на заявки и корпоративна комуникация.</p></li><li><a href="/pages/okta.html">Okta</a><p>Водеща платформа за управление на идентичността и достъпа (IAM), предлагаща услуги за единично влизане (SSO) и многофакторна автентикация.</p></li><li><a href="/pages/jwt.html">JSON Web Token (JWT)</a><p>Отворен стандарт (RFC 7519) за компактен и криптографски подписан обмен на твърдения (claims) между две страни под формата на JSON обект.</p></li><li><a href="/pages/oauth.html">OAuth</a><p>OAuth (Open Authorization) е отворен стандарт за делегирана оторизация, който позволява на потребителите да предоставят на уебсайтове или приложения д...</p></li><li><a href="/pages/openid-connect.html">OpenID Connect</a><p>Отворен стандарт за автентикация (OIDC), изграден върху протокола OAuth 2.</p></li><li><a href="/pages/ietf.html">IETF (Internet Engineering Task Force)</a><p>Международна организация по стандартизация, която разработва и поддържа отворените интернет стандарти и протоколни спецификации чрез RFC документи.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/access-control.html">Контрол на достъпа</a><p>Контролът на достъпа е фундаментален принцип на киберсигурността, който гарантира, че само оторизирани лица и субекти имат достъп до конкретна информа...</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/authorization.html">Оторизация (Authorization)</a><p>Оторизацията е процесът на определяне на правата за достъп на идентифициран потребител или система до конкретни ресурси.</p></li><li><a href="/pages/governance.html">Управление и контрол (Governance)</a><p>Управление и контрол (Governance) в контекста на информационните технологии и изкуствения интелект се отнася до набора от политики, процеси и стандарт...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/curl.html">cURL</a><p>cURL (Client URL) е софтуерен инструмент с команден ред и библиотека за прехвърляне на данни с URL синтаксис.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
