@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Производителността на съвременните системи, базирани на големи езикови модели (LLM), не зависи единствено от техните вътрешни тегла, а и от така наречения „харнес“ (harness) – с..."><title>HarnessKG: Еволюираща хиперграфна памет за контекстно инженерство при големите езикови модели - Светни.ме</title><meta property="og:title" content="HarnessKG: Еволюираща хиперграфна памет за контекстно инженерство при големите езикови модели - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Производителността на съвременните системи, базирани на големи езикови модели (LLM), не зависи единствено от техните вътрешни тегла, а и от така наречения „харнес“ (harness) – с..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/harnesskg-evolving-hypergraph-memory-for-llm-context-enginee/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/harnesskg-evolving-hypergraph-memory-for-llm-context-enginee/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>HarnessKG: Еволюираща хиперграфна памет за контекстно инженерство при големите езикови модели</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/harnesskg-evolving-hypergraph-memory-for-llm-context-enginee/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Производителността на съвременните системи, базирани на <a href="/pages/large-language-models.html">големи езикови модели (LLM)</a>, не зависи единствено от техните вътрешни <a href="/pages/weights.html">тегла</a>, а и от така наречения „харнес“ (harness) – съвкупността от механизми, които определят каква информация се съхранява, извлича и подава към модела по време на <a href="/pages/inference.html">инференция</a>. Нова научна публикация в <a href="/pages/arxiv.html">arXiv</a>, чиято разширена версия е приета за конференцията <a href="/pages/aaai.html">AAAI-27</a>, представя <strong>HarnessKG</strong> – метод за автоматично подобряване на езиковите модели чрез еволюираща външна памет, структурирана като хиперграф на знанията [1].</p>
+<p>Въпреки впечатляващите си възможности, езиковите модели продължават да страдат от структурни ограничения: те не учат непрекъснато, не поддържат постоянна памет между отделните сесии и техните <a href="/pages/reasoning.html">логически разсъждения</a> често са трудни за одитиране [1]. Докато <a href="/pages/context-engineering.html">контекстното инженерство</a> се стреми да оптимизира входните данни по време на изпълнение, проектирането на самия харнес все още разчита силно на ръчни инженерни решения [1].</p>
+<h2>Как работи еволюционният цикъл на HarnessKG</h2>
+<p>HarnessKG променя подхода към външната памет, като превръща както нейното съдържание, така и самата ѝ структура в обект на автоматизирано търсене и оптимизация [1]. Вместо да разчита на статични правила за извличане или фиксирани векторни бази данни, системата използва затворен еволюционен цикъл.</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+|                  ЕВОЛЮЦИОНЕН ЦИКЪЛ НА HARNESSKG                   |
++-------------------------------------------------------------------+
+|                                                                   |
+|   +------------------------+       +--------------------------+   |
+|   |  Кандидат за памет     | ----&gt; |  Модификация (мутация)   |   |
+|   |  (Хиперграф на знания) |       |  на структура и факти    |   |
+|   +------------------------+       +--------------------------+   |
+|               ^                                 |                 |
+|               |                                 v                 |
+|   +------------------------+       +--------------------------+   |
+|   |  Селекция при          | &lt;---- |  Оценка от самия LLM     |   |
+|   |  емпирично подобрение  |       |  върху валидационни данни|   |
+|   +------------------------+       +--------------------------+   |
+|                                                                   |
++-------------------------------------------------------------------+</code></pre><p>В този процес кандидатите за памет – структурирани като хиперграфи – се модифицират и след това се оценяват директно от самия езиков модел върху валидационни набори от данни [1]. Промяната в паметта се приема и запазва единствено когато има емпирични доказателства, че тя повишава точността на модела [1]. По този начин системата изгражда и прецизира собствената си база от знания чрез натрупан опит, без да се налага преобучение на теглата на базовия модел.</p>
+<h2>Резултати при медицински, химически и правни бенчмаркове</h2>
+<p>Ефективността на HarnessKG е тествана върху <a href="/pages/benchmarks.html">бенчмаркове</a> в три силно специализирани области: медицина, химия и право [1]. Резултатите показват ясни предимства спрямо стандартното подаване на заявки (prompting) към замразен модел без външна памет:</p>
+<ul>
+<li><strong>Най-висока точност при извличане:</strong> HarnessKG постига най-високата наблюдавана точност на всеки от тестваните бенчмаркове сред оценяваните методи за извличане на информация (включително класически <a href="/pages/rag.html">RAG</a> подходи) [1].</li>
+<li><strong>Водеща средна точност:</strong> Методът регистрира най-високата средна точност сред всички оценявани техники за оптимизация на харнеса при единен протокол за тестване [1].</li>
+<li><strong>Преносимост между модели:</strong> Едно от най-значимите открития е, че селектираните хиперграфи на знанията подобряват средната точност и на втори, напълно различен замразен модел, когато му бъдат прехвърлени без никакви промени [1].</li>
+</ul>
+<p>Това доказва, че знанието за конкретна задача, придобито чрез емпиричен опит, може да бъде инспектирано от хора и повторно използвано между различни езикови модели [1].</p>
+<h2>Системни и архитектурни последици за ИИ индустрията</h2>
+<p>Появата на подходи като HarnessKG бележи важна промяна в начина, по който се изграждат приложните системи с изкуствен интелект. Дълго време фокусът на индустрията беше насочен почти изцяло към мащабирането на параметрите и обучението на по-големи базови модели. Когато обаче моделите достигнат определено ниво на зрялост, разходите за преобучение при всяка промяна в домейна стават икономически неоправдани.</p>
+<p>Отделянето на придобитото знание от теглата на модела под формата на еволюиращ хиперграф предлага решение на три фундаментални проблема:</p>
+<ol>
+<li><strong>Одитируемост и контрол:</strong> В регулирани сектори като медицината и правото „черната кутия“ на невронните мрежи е основна пречка пред внедряването. Хиперграфът позволява на експертите да преглеждат, проверяват и коригират конкретните връзки и факти, които моделът използва при вземането на решения.</li>
+<li><strong>Икономическа ефективност при миграция:</strong> Възможността еволюиралата памет да се прехвърля директно към втори замразен модел означава, че организациите не губят инвестицията си в натрупан опит, когато преминават към по-нов или по-евтин базов модел. Паметта се превръща в преносим актив, независим от конкретния доставчик на изчислителна инфраструктура.</li>
+<li><strong>Автоматизация на контекстното инженерство:</strong> Вместо инженерни екипи да прекарват седмици в ръчно настройване на промптове и правила за търсене, еволюционният цикъл позволява системата сама да открива оптималната структура на контекста спрямо измерими валидационни критерии.</li>
+</ol>
+<p>В дългосрочен план това може да доведе до появата на пазар за специализирани, проверени хиперграфи на знанията, които да се включват към стандартни езикови модели подобно на софтуерни модули, намалявайки зависимостта от скъпоструващо фино настройване (fine-tuning).</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕВОЛЮЦИЯ НА КОНТЕКСТНОТО ИНЖЕНЕРСТВО                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">     СТАТИЧЕН ХАРНЕС (РЪЧЕН)     </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     HARNESSKG (ЕВОЛЮЦИОНЕН)      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Ръчно дефинирани правила за     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Външна памет като хиперграф на   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   извличане                       <span class="ai-frame">│</span>   знанията                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Липса на постоянна памет между  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Автоматична оценка върху         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   сесиите                         <span class="ai-frame">│</span>   валидационни данни               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Трудно проследими и одитируеми  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Селекция само при емпирично      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   разсъждения                     <span class="ai-frame">│</span>   подобрение                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Ограничена преносимост към нови <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Преносимост на паметта към втори <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   модели                          <span class="ai-frame">│</span>   замразен модел                   <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Паметта и нейната структура се превръщат в обект на            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">оптимизация                                                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционния статичен харнес и еволюционната хиперграфна памет на HarnessKG.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://arxiv.org/abs/2612.19018">HarnessKG: Evolving Hypergraph Memory for LLM Context Engineering (arXiv:2612.19018)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/aaai.html">AAAI (Association for the Advancement of Artificial Intelligence)</a><p>Асоциацията за развитие на изкуствения интелект (AAAI) е една от най-старите и авторитетни международни научни организации в областта на компютърните ...</p></li><li><a href="/pages/large-language-models.html">Големи езикови модели (Large Language Models)</a><p>Големите езикови модели (Large Language Models - LLM) представляват архитектури за изкуствен интелект, обучени върху огромни обеми текстови и мултимод...</p></li><li><a href="/pages/context-engineering.html">Контекстно инженерство (Context Engineering)</a><p>Контекстното инженерство (Context Engineering) е научно-приложна дисциплина за оптимизиране, компресиране и йерархично структуриране на информацията, ...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/reasoning.html">Логически разсъждения в ИИ (AI Reasoning)</a><p>Логическите разсъждения при системите с изкуствен интелект представляват способността на моделите да извличат заключения от дадени факти, да извършват...</p></li><li><a href="/pages/rag.html">Retrieval-Augmented Generation (RAG)</a><p>RAG е архитектурна рамка, която комбинира способностите на големите езикови модели (LLM) с външни системи за извличане на информация.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

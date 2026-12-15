@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: BleepingComputer / Huntress
+Автоматизиран фишинг комплект, наречен Hostile Harbor, е използван за превземането на повече от 2800 акаунта в Microsoft 365 в 265 организации, като установява..."><title>Фишинг комплектът Hostile Harbor превзема над 2800 акаунта в Microsoft 365 за секунди - Светни.ме</title><meta property="og:title" content="Фишинг комплектът Hostile Harbor превзема над 2800 акаунта в Microsoft 365 за секунди - Светни.ме"><meta property="og:description" content="Източник: BleepingComputer / Huntress
+Автоматизиран фишинг комплект, наречен Hostile Harbor, е използван за превземането на повече от 2800 акаунта в Microsoft 365 в 265 организации, като установява..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/phishing-kit-hijacks-2-800-microsoft-365-accounts-in-automat/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/phishing-kit-hijacks-2-800-microsoft-365-accounts-in-automat/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Фишинг комплектът Hostile Harbor превзема над 2800 акаунта в Microsoft 365 за секунди</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/15/phishing-kit-hijacks-2-800-microsoft-365-accounts-in-automat/hero.png" alt=""><br><small>Източник: BleepingComputer / Huntress</small></p>
+<p>Автоматизиран <a href="/pages/phishing.html">фишинг</a> комплект, наречен <strong>Hostile Harbor</strong>, е използван за превземането на повече от 2800 акаунта в <a href="/pages/microsoft-365.html">Microsoft 365</a> в 265 организации, като установява постоянен достъп едва за 18 секунди, съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a> [1]. Според анализа на компанията за управлявано откриване и реагиране на заплахи <a href="/pages/huntress.html">Huntress</a>, кампанията е активна поне от септември, макар да има данни за подобна дейност още от февруари [2].</p>
+<p>Hostile Harbor представлява инструмент от типа <em>adversary-in-the-middle</em> (AitM), който разчита на скриптове за напълно автоматизирано прихващане на сесии и заобикаляне на стандартната <a href="/pages/mfa.html">многофакторна автентикация (MFA)</a>. Изследователите отбелязват, че инфраструктурата на комплекта се припокрива с по-ранната операция RedLogin, но веригата на атака демонстрира значително развитие в тактиките и техниките за укриване.</p>
+<h2>Механизъм на атаката и злоупотреба с легитимни услуги</h2>
+<p>Атаките започват с имейли, изпращани от вече компрометирани бизнес контакти. Съобщенията съдържат примамки под формата на фактури, искания за електронен подпис или известия за споделени документи. За да избегнат засичането от филтрите за сигурност, връзките в писмата пренасочват жертвите през легитимни платформи като SendGrid, <a href="/pages/google.html">Google</a>, Smartsheet, OneDrive и самата платформа за автентикация на <a href="/pages/microsoft.html">Microsoft</a>.</p>
+<pre><code class="hljs language-plaintext">+-------------------+     +-----------------------+     +------------------+
+|<span class="hljs-string"> Компрометиран     </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Легитимен пренасочващ </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> PHP фишинг       </span>|
+|<span class="hljs-string"> бизнес имейл      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> линк (SendGrid/OAuth) </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (Cloudflare)     </span>|
++-------------------+     +-----------------------+     +------------------+
+                                                                  |<span class="hljs-string">
+                                                                  v
++-------------------+     +-----------------------+     +------------------+
+</span>|<span class="hljs-string"> Постоянен достъп  </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> Кражба на MFA токен   </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> Резидентен       </span>|
+|<span class="hljs-string"> (TOTP NO_DEVICE)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> и сесия               </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> прокси сървър    </span>|
++-------------------+     +-----------------------+     +------------------+</code></pre><p>Ключов елемент в подготовката на атаката е предварителната регистрация на приложения в собствени <a href="/pages/microsoft.html">Microsoft</a> тенанти на нападателите. По този начин те генерират напълно легитимни URL адреси за автентикация. Huntress са свързали 11 такива приложения с Hostile Harbor, като всяко от тях е използвано активно в продължение на почти две седмици.</p>
+<p>Самите фишинг страници са базирани на PHP и имитират стандартния екран за вход в Microsoft. За да блокират анализатори, ботове и автоматизирани скенери за сигурност, страниците прилагат защита чрез <a href="/pages/cloudflare.html">Cloudflare</a> Turnstile, филтриране по IP адреси и специализирани механизми против анализ.</p>
+<h2>Автоматизирано превземане и устойчивост на достъпа</h2>
+<p>Когато потребителят въведе своите идентификационни данни, комплектът ги препраща през резидентни прокси сървъри, разположени в географския регион на жертвата. Това позволява заобикаляне на политиките за условен достъп (Conditional Access), базирани на местоположение.</p>
+<p>Веднага след като жертвата одобри MFA заявката, полученият токен се прехваща от инфраструктурата на нападателя. В приблизително 80% от наблюдаваните случаи следващата стъпка е напълно автоматизирана: комплектът регистрира нов, контролиран от нападателя TOTP автентикатор с име <strong>NO_DEVICE</strong>. Това гарантира постоянен достъп до акаунта, дори ако потребителят смени паролата си или прекрати активните сесии.</p>
+<blockquote>
+<p>„Най-бързото последващо влизане, което наблюдавахме от различен адрес в център за данни, достигна office.com 18 секунди след първото влизане на комплекта, като медианата беше 3,5 минути“, посочват от Huntress [2].</p>
+</blockquote>
+<p>Във фазата след компрометирането нападателите получават достъп до пощенските кутии, създават правила за скриване на определени имейли и проникват в <a href="/pages/sharepoint.html">Microsoft SharePoint</a> и административните услуги на Microsoft 365.</p>
+<h2>Мерки за защита и препоръки</h2>
+<p>За противодействие на Hostile Harbor и сходни AitM инструменти специалистите препоръчват преминаване към устойчива на фишинг автентикация, като <a href="/pages/fido2.html">FIDO2</a> хардуерни ключове и passkeys. Също така е критично ограничаването на <a href="/pages/oauth.html">OAuth</a> приложенията и прилагането на строги политики за условен достъп.</p>
+<p>Екипите по сигурността трябва да следят за неочаквани регистрации на нови автентикатори, множествени влизания от един и същ IP адрес на център за данни, необичайни грешки при OAuth автентикация, бързо прехвърляне на сесии и подозрителни правила във входящата поща. При потвърден пробив е необходимо незабавно прекратяване на всички активни сесии, обновяване на токените и смяна на паролите.</p>
+<h2>Системни последици и еволюция на заплахите за корпоративната идентичност</h2>
+<p>Случаят с Hostile Harbor илюстрира фундаментална промяна в икономиката и архитектурата на съвременните кибератаки. Доскоро <em>adversary-in-the-middle</em> фишингът изискваше значителна ръчна намеса от страна на операторите след прихващането на сесийните бисквитки. Намаляването на времето за установяване на постоянен достъп до едва 18 секунди практически елиминира прозореца за реакция на традиционните центрове за операции по сигурността (SOC). Когато една компрометация се случва по-бързо от времето, необходимо за генериране и преглед на сигнал в системата за мониторинг, реактивната защита губи своята ефективност.</p>
+<p>Архитектурно, злоупотребата с легитимни OAuth приложения и облачни услуги за пренасочване (като SendGrid и Smartsheet) показва, че доверието в екосистемата на SaaS доставчиците се превръща в основен вектор за проникване. Вместо да изграждат собствена инфраструктура, която лесно попада в черни списъци, нападателите „живеят на гърба“ на легитимни корпоративни платформи. Това поставя организациите пред сложна дилема: прекалено строгото блокиране на външни услуги нарушава бизнес процесите, докато липсата на контрол върху OAuth разрешенията отваря врата за масови пробиви.</p>
+<p>В дългосрочен план тази тенденция ще ускори прехода към криптографски обвързана автентикация (като FIDO2 и WebAuthn), при която токените са физически и домейн-специфично обвързани с устройството и легитимния домейн, правейки AitM прокситата безполезни. За корпоративните бюджети по киберсигурност това означава пренасочване на инвестициите от периметърна защита и стандартни SMS/TOTP методи към хардуерни ключове, автоматизирано управление на идентичността и непрекъсната оценка на риска в реално време.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АТАКАТА HOSTILE HARBOR СРЕЩУ MICROSOFT 365                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        2 800+         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          265          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        18 сек.         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">  Превзети акаунта   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Засегнати организации</span> <span class="ai-frame">│</span> <span class="ai-subtitle"> До постоянен достъп  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 80% от атаките са напълно автоматизирани чрез AitM                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Регистрира се собствен TOTP автентикатор NO_DEVICE                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Защита чрез FIDO2 ключове, passkeys и строг OAuth контрол           <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на мащаба, скоростта и основните защитни мерки при кампанията Hostile Harbor.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/hostile-harbor-phishing-kit-hijacks-microsoft-365-accounts-in-seconds/">BleepingComputer — Phishing kit hijacks 2,800 Microsoft 365 accounts in automated attacks</a></li>
+<li><a href="https://www.huntress.com/blog/hostile-harbor-phishing-kit">Huntress — Hostile Harbor Phishing Kit Analysis</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/microsoft-365.html">Microsoft 365</a><p>Microsoft 365 е абонаментната облачна и продуктивна платформа на Microsoft, която обединява офис приложенията (Word, Excel, PowerPoint), облачното хра...</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/huntress.html">Huntress</a><p>Компания за управлявано откриване и реагиране на заплахи (MDR), специализирана в анализа на кибератаки и защитата на корпоративни среди.</p></li><li><a href="/pages/mfa.html">Многофакторна автентикация (MFA)</a><p>Многофакторната автентикация (MFA) е метод за сигурност при управление на достъпа, който изисква от потребителя да предостави поне два независими факт...</p></li><li><a href="/pages/fido2.html">FIDO2</a><p>Отворен стандарт за безпаролна и устойчива на фишинг автентикация, обединяващ протоколите WebAuthn и CTAP2 на FIDO Alliance.</p></li><li><a href="/pages/oauth.html">OAuth</a><p>OAuth (Open Authorization) е отворен стандарт за делегирана оторизация, който позволява на потребителите да предоставят на уебсайтове или приложения д...</p></li><li><a href="/pages/phishing.html">Фишинг (Phishing)</a><p>Фишингът е форма на социално инженерство, при която нападателите се представят за легитимни лица, услуги или организации с цел подмамване на жертвата ...</p></li><li><a href="/pages/cloudflare.html">Cloudflare</a><p>Cloudflare е водеща глобална платформа за облачни услуги, сигурност и производителност на уебсайтове.</p></li><li><a href="/pages/sharepoint.html">Microsoft SharePoint</a><p>Корпоративна платформа на Microsoft за управление на документи, вътрешни портали и съвместна работа, често хоствана върху IIS.</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

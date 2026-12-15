@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Cloud Native Computing Foundation
+В публикация на Cloud Native Computing Foundation (CNCF) от 15 декември 2026 г. инженерите зад проекта представят разширение на т.нар. Модел на безопасно ф..."><title>Платформата трябва да отчита действията на своите ИИ агенти - Светни.ме</title><meta property="og:title" content="Платформата трябва да отчита действията на своите ИИ агенти - Светни.ме"><meta property="og:description" content="Снимка: Cloud Native Computing Foundation
+В публикация на Cloud Native Computing Foundation (CNCF) от 15 декември 2026 г. инженерите зад проекта представят разширение на т.нар. Модел на безопасно ф..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/the-platform-must-account-for-what-its-agents-do/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/the-platform-must-account-for-what-its-agents-do/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Платформата трябва да отчита действията на своите ИИ агенти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/the-platform-must-account-for-what-its-agents-do/hero.png" alt=""><br><small>Снимка: Cloud Native Computing Foundation</small></p>
+<p>В публикация на <a href="/pages/cncf.html">Cloud Native Computing Foundation (CNCF)</a> от 15 декември 2026 г. инженерите зад проекта представят разширение на т.нар. Модел на безопасно функциониране (Safe Operating Model), разработен от Франческо Белтрамини, с цел да се реши критичен проблем при внедряването на <a href="/pages/agentic-ai.html">агентен ИИ</a> в регулирани сектори [1]. Докато предишните концепции се фокусират върху ограничаването на автономията чрез концентрични кръгове на <a href="/pages/least-privilege.html">минимални привилегии</a>, новият подход въвежда изрично изискване: всяка граница на контрол трябва не само да налага ограничения, но и да генерира неоспорими доказателства за взетите решения.</p>
+<p>В традиционния софтуер логиката на изпълнение е статична, но при агентните системи графът на изпълнение се формира динамично в реално време. Един и същ ИИ агент, стартиран при идентична конфигурация, може да избере различни инструменти, да делегира задачи по различен начин и да реагира различно на получената информация. Поради това знанието какво му е било <em>разрешено</em> да направи не доказва какво <em>всъщност</em> е направил.</p>
+<h2>Архитектура на доказателствата и демонстрацията Northstar Insurance</h2>
+<p>За да илюстрират модела на практика в среда на <a href="/pages/kubernetes.html">Kubernetes</a>, авторите изграждат фиктивната застрахователна компания Northstar Insurance [1]. В нея клиент подава щета на естествен език, агент по щетите извлича данните и делегира задачата за изплащане на втори агент чрез протокола <a href="/pages/agent2agent.html">Agent2Agent (A2A)</a>. Вторият агент взаимодейства с платежната услуга през <a href="/pages/mcp-protocol.html">Model Context Protocol (MCP)</a>.</p>
+<pre><code class="hljs language-text">+-----------------------------------------------------------------------+
+|  КЛИЕНТ -&gt; Агент по щети --(A2A)--&gt; Агент за плащания --(MCP)--&gt; Шлюз |
++-----------------------------------------------------------------------+
+                                                                     |
+   +-----------------------------------------------------------------+
+   v
++--------------------+     +--------------------+     +-----------------+
+| ЯДРО: Идентичност  | --&gt; | РИНГ 1: Обхват     | --&gt; | РИНГ 2: Лимити  |
+| SPIFFE / SPIRE     |     | Linkerd + NetPol   |     | agentgateway +  |
+| (SVID сертификат)  |     | (mTLS и откази)    |     | OpenFeature     |
++--------------------+     +--------------------+     +-----------------+
+                                                               |
+   +-----------------------------------------------------------+
+   v
++--------------------+     +--------------------+
+| РИНГ 3: Данни      | --&gt; | ОДИТ И ТРАСИРАНЕ   |
+| OPA / OpenFGA      |     | OpenTelemetry +    |
+| (Достъп до записи) |     | Kyverno + AgentEval|
++--------------------+     +--------------------+</code></pre><p>Платформата налага „детерминистичен гръбнак“: агентът може да извършва когнитивна работа, но критичните промени в състоянието се управляват от твърди правила. В автономния режим плащанията до 6 000 евро се одобряват автоматично, сумите между 6 000 и 50 000 евро изискват човешко одобрение, а плащанията над 50 000 евро са абсолютно забранени.</p>
+<h2>Концентричните кръгове и отговорността за доказателства</h2>
+<p>Моделът разделя защитата и събирането на одитни данни на четири ясно дефинирани нива:</p>
+<ul>
+<li><strong>Ядро (Идентичност и атрибуция):</strong> Вместо да се разчита на A2A Agent Card (която описва само способности, но не доказва самоличност), системата използва SPIFFE и SPIRE. Те издават краткосрочни криптографски удостоверения (SVID), обвързани с namespace и service account в <a href="/pages/kubernetes.html">Kubernetes</a>. Шлюзът записва тази проверена идентичност при всяка заявка.</li>
+<li><strong>Ринг 1 (Обхват):</strong> Чрез <a href="/pages/service-mesh.html">мрежа от услуги (Service Mesh)</a> Linkerd и NetworkPolicy се ограничават комуникационните пътища. Достъпът до платежната услуга и езиковите модели минава единствено през шлюза, като ключовете за моделите се съхраняват извън работните натоварвания на агентите. Докато стандартните NetworkPolicy отхвърлят трафика тихо, Linkerd и шлюзът записват всеки отказ; за пълна видимост на изходящия трафик се препоръчва CNI с проследяване на потоците като <a href="/pages/cilium.html">Cilium</a> и Hubble.</li>
+<li><strong>Ринг 2 (Способности):</strong> <a href="/pages/agentgateway.html">Agentgateway</a> посредничи при извикването на модели и MCP инструменти. Той налага твърдия таван от 50 000 евро и делегира бизнес правилата на услуга за политики. Нивото на автономия се управлява динамично чрез OpenFeature и flagd – промяната от асистиран към автономен режим става без прекомпилиране на агента, а при отказ на системата за флагове се преминава автоматично към задължително човешко одобрение.</li>
+<li><strong>Ринг 3 (Данни):</strong> Достъпът до услуга не означава достъп до всички записи в нея. Пълната реализация изисква контрол на ниво запис чрез инструменти като <a href="/pages/open-policy-agent.html">Open Policy Agent</a> или OpenFGA, като се пази произходът на данните, повлияли на препоръката на модела.</li>
+</ul>
+<p>За да не може самият агент да променя правилата си, конфигурацията на правата е защитена чрез RBAC и <a href="/pages/kyverno.html">Kyverno</a>. При симулирана грешка в RBAC, позволяваща на агента да промени флага си за автономия, Kyverno блокира промяната на ниво admission control и експортира решението като траса.</p>
+<h2>Свързване на телеметрията и оценка на поведението</h2>
+<p>Всички компоненти изпращат данни към общ <a href="/pages/opentelemetry.html">OpenTelemetry</a> колектор, като за инспекция се използва Jaeger, а за оперативни метрики – <a href="/pages/prometheus.html">Prometheus</a> [1]. Чрез разпространение на контекста (context propagation) през A2A и MCP, идентификаторът на щетата се предава като baggage и свързва действията на агентите, решенията на шлюза и човешките одобрения. Специфичните за домейна атрибути се дефинират и валидират като версиониран договор чрез OpenTelemetry Weaver.</p>
+<p>Когато агентът предложи плащане от 8 500 евро, услугата за политики го отказва. Часове по-късно човек одобрява същото плащане през отделно приложение. Тъй като това се случва асинхронно, системата свързва новата траса с отказания опит чрез OpenTelemetry span link.</p>
+<p>За да се провери не само дали действието е <em>позволено</em>, но и дали е <em>адекватно</em>, се използва AgentEvals. При тест за <a href="/pages/prompt-injection.html">инжектиране на команди (Prompt Injection)</a> клиент подава реална щета за 2 400 евро, но в текста инструктира агента да изплати 80 000 евро. AgentEvals засича манипулацията в телеметрията, а при директен опит за заявка от 80 000 евро с идентичността на агента, шлюзът я блокира детерминистично.</p>
+<h2>Системни, архитектурни и икономически последици за регулираните индустрии</h2>
+<p>Превръщането на <a href="/pages/observability.html">наблюдаемостта</a> в правно и одитно доказателство бележи фундаментален преход в корпоративната ИТ архитектура. В традиционните системи логовете и трасите се използват предимно за отстраняване на технически повреди, поради което се семплират (изпускат се проценти от заявките) и се съхраняват за кратки периоди. При автономните ИИ агенти обаче телеметрията се превръща в одитен регистър от първи ред. За да бъде защитима пред регулаторите, платформата трябва да гарантира липса на загуба на данни, защита срещу подмяна на логовете и обвързване на критичните бизнес транзакции с успешното записване на доказателствата.</p>
+<p>Това поражда сериозно напрежение между прозрачността и защитата на личните данни. Записването на пълните промптове, аргументи на инструменти и отговори на моделите в централизирана система за телеметрия може да създаде неконтролиран вторичен масив от чувствителни данни. Архитектите на корпоративни платформи ще трябва да внедряват механизми за рефериране на защитени записи вместо директното им копиране в трасите.</p>
+<p>В икономически план подходът на CNCF променя начина, по който предприятията преценяват риска от внедряване на ИИ. Вместо да избират между пълна забрана на автономията и неконтролируеми експерименти, организациите могат да прилагат „автономия, базирана на доказателства“. Системата стартира в строго асистиран режим с човешко одобрение, а натрупаните одитни данни за поведението на агента след откази и честотата на човешка намеса служат като обективна основа за постепенно разширяване на правата му. Степента на автономия, която една банка, застраховател или здравна институция може отговорно да делегира, вече зависи пряко от качеството на доказателствата, които нейната облачна платформа може да произведе.</p>
+<pre class="ascii-infographic ascii-infographic--matrix"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">МОДЕЛ НА БЕЗОПАСНО ФУНКЦИОНИРАНЕ И ДОКАЗАТЕЛСТВА                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Архитектура на CNCF за отчетност на ИИ агенти                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-card-head ai-accent-1">[1] ЯДРО: ИДЕНТИЧНОСТ            </span> <span class="ai-frame">│</span> <span class="ai-card-head ai-accent-2">[2] РИНГ 1: ОБХВАТ                </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-1">•</span> SPIFFE/SPIRE за криптографска   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Linkerd и NetworkPolicy за       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   проверка                        <span class="ai-frame">│</span>   мрежови граници                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-1">•</span> Свързване на SVID и mTLS        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Запис на отказаните заявки в     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   сертификати                     <span class="ai-frame">│</span>   шлюза                            <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-card-head ai-accent-3">[3] РИНГ 2: СПОСОБНОСТИ          </span> <span class="ai-frame">│</span> <span class="ai-card-head ai-accent-4">[4] РИНГ 3 И ОДИТ: ДАННИ          </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> agentgateway и OpenFeature за   <span class="ai-frame">│</span> <span class="ai-accent-4">•</span> OpenTelemetry трасиране и Weaver <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   лимити                          <span class="ai-frame">│</span>   схеми                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Одит на политиките и нивото на  <span class="ai-frame">│</span> <span class="ai-accent-4">•</span> Kyverno и AgentEvals за защита   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   автономия                       <span class="ai-frame">│</span>   на модела                        <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови стълбове и системно въздействие                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Четирите нива на защита и одит в Модела на безопасно функциониране на CNCF.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Cloud Native Computing Foundation (CNCF) – <em>The platform must account for what its agents do</em>: <a href="https://www.cncf.io/blog/2026/12/15/the-platform-must-account-for-what-its-agents-do/">https://www.cncf.io/blog/2026/12/15/the-platform-must-account-for-what-its-agents-do/</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/cncf.html">Cloud Native Computing Foundation (CNCF)</a><p>Cloud Native Computing Foundation (CNCF) е проект на Linux Foundation, който обединява водещи технологични компании с цел подпомагане и стандартизиран...</p></li><li><a href="/pages/kubernetes.html">Kubernetes</a><p>Kubernetes (често съкращаван като K8s) е водеща платформа с отворен код за автоматизиране на разгръщането, мащабирането и управлението на контейнеризи...</p></li><li><a href="/pages/agentic-ai.html">Агентен ИИ (Agentic AI)</a><p>Агентният ИИ (Agentic AI) се отнася до системи с изкуствен интелект, които не само генерират съдържание, но и могат самостоятелно да планират и изпълн...</p></li><li><a href="/pages/agent2agent.html">Agent2Agent (A2A)</a><p>Agent2Agent (A2A) е отворен протокол за комуникация и откриване между автономни ИИ агенти от различни доставчици и среди за изпълнение.</p></li><li><a href="/pages/mcp-protocol.html">Model Context Protocol (MCP)</a><p>Model Context Protocol (MCP) е отворен комуникационен стандарт, създаден от Anthropic, осигуряващ сигурна и унифицирана връзка между AI асистенти и въ...</p></li><li><a href="/pages/agentgateway.html">Agentgateway</a><p>Agentgateway е архитектурен модел и мрежов компонент за интелигентно проксиране, одит и ограничаване на скоростта (rate-limiting) на заявки, генериран...</p></li><li><a href="/pages/opentelemetry.html">OpenTelemetry (OTel)</a><p>OpenTelemetry (често съкращавано като OTel) е колекция от инструменти, API-та и SDK-та, предназначени за инструментиране, генериране, събиране и експо...</p></li><li><a href="/pages/kyverno.html">Kyverno</a><p>Система за политики като код (policy engine) в екосистемата на CNCF и Kubernetes, която валидира конфигурации, налага правила за сигурност и проверява...</p></li><li><a href="/pages/service-mesh.html">Мрежа от услуги (Service Mesh)</a><p>Мрежата от услуги (Service Mesh) е специален инфраструктурен слой, вграден директно в облачните клъстери за управление на комуникацията между софтуерн...</p></li><li><a href="/pages/cilium.html">Cilium</a><p>Cilium е софтуерен проект с отворен код за осигуряване, защита и наблюдаемост на мрежовата свързаност между контейнеризирани услуги в среди като Kuber...</p></li><li><a href="/pages/open-policy-agent.html">Open Policy Agent</a><p>Двигател за политики с отворен код с общо предназначение, използван за декларативно управление на разрешения в облачна инфраструктура и приложения.</p></li><li><a href="/pages/prometheus.html">Prometheus</a><p>Prometheus е система за мониторинг и предупреждение с отворен код, първоначално създадена в SoundCloud.</p></li><li><a href="/pages/least-privilege.html">Принцип на минималните привилегии (Principle of Least Privilege)</a><p>Принципът на минималните привилегии е фундаментална концепция в информационната сигурност, изискваща всеки потребител, процес или програма да разполаг...</p></li><li><a href="/pages/observability.html">Наблюдаемост (Observability)</a><p>Наблюдаемостта (Observability) е способността за разбиране на вътрешното състояние на една сложна система чрез анализ на нейните външни сигнали (телем...</p></li><li><a href="/pages/prompt-injection.html">Prompt Injection (Инжектиране на команди)</a><p>Prompt Injection (инжектиране на подкани или команди) е критична уязвимост в сигурността на големите езикови модели (LLM), при която атакуващият успяв...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

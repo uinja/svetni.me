@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Изследователският екип на IBM Research представи в публикация в Hugging Face рамката RAD-TFM (Robust and Domain-Adapted Tabular Foundation Models), представена на конфер..."><title>RAD-TFM: Как IBM Research открива и коригира слепите петна на табличните базови модели - Светни.ме</title><meta property="og:title" content="RAD-TFM: Как IBM Research открива и коригира слепите петна на табличните базови модели - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Изследователският екип на IBM Research представи в публикация в Hugging Face рамката RAD-TFM (Robust and Domain-Adapted Tabular Foundation Models), представена на конфер..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/building-robust-and-domain-adapted-tabular-foundation-models/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/building-robust-and-domain-adapted-tabular-foundation-models/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>RAD-TFM: Как IBM Research открива и коригира слепите петна на табличните базови модели</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/building-robust-and-domain-adapted-tabular-foundation-models/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Изследователският екип на <a href="/pages/ibm.html">IBM</a> Research представи в публикация в <a href="/pages/hugging-face.html">Hugging Face</a> рамката <strong>RAD-TFM</strong> (Robust and Domain-Adapted Tabular Foundation Models), представена на конференцията <a href="/pages/neurips.html">NeurIPS</a> 2026 [1]. Методът решава един от основните проблеми при съвременните таблични <a href="/pages/foundation-models.html">базови модели</a> (TFM): наличието на системни слепи петна, които се проявяват при специфични структури на данните в реални индустриални среди. Чрез адаптивно генериране на <a href="/pages/synthetic-data.html">синтетични данни</a> изследователите постигат до 10.8 процентни пункта по-висок нормализиран ROC-AUC, използвайки по-малко от 0.1% от първоначалния обем данни за <a href="/pages/pretraining.html">предварително обучение</a>.</p>
+<h2>Възходът на табличните базови модели и ролята на синтетичните данни</h2>
+<p>За разлика от големите езикови модели, които разчитат на огромни корпуси от текст от интернет, табличните базови модели като TabPFN и TabICL се обучават предимно върху милиони синтетични набори от данни. В класическото <a href="/pages/machine-learning.html">машинно обучение</a> всяка нова задача изисква обучение на отделен модел (например линейна регресия или градиентно буустване) и настройка на хиперпараметри. Табличните базови модели променят този подход чрез обучение в контекст (in-context learning): един-единствен предварително обучен модел получава етикетираните примери и немаркираните тестови редове едновременно и прави прогнози директно, без да променя теглата си.</p>
+<p>За да генерират тези задачи, изследователите използват структурни каузални модели (SCM) — най-често случайно инициализирани многослойни персептрони, в които отделните неврони представляват променливи. Чрез промяна на конфигурацията на генератора се контролират сложността на връзките, нивото на шум, типовете характеристики и наличието на липсващи стойности. Досега обаче разпределението на тези генератори се фиксираше преди началото на обучението, което не гарантира добро покритие на специфични области като здравеопазването или финансовия сектор.</p>
+<h2>Механизмът на RAD-TFM: Противниково търсене и оптимизация</h2>
+<p>RAD-TFM превръща избора на разпределение за синтетично обучение в оптимизационна задача. Вместо просто да търси набори от данни, при които моделът има висока грешка (което може да доведе до обучение върху напълно случайни и неинформативни данни), рамката измерва <strong>разликата в оптималността</strong> (optimality gap) — превишената загуба на базовия модел спрямо силни алтернативни алгоритми като <a href="/pages/xgboost.html">XGBoost</a> или други базови модели.</p>
+<p>За да се избегне прекомерна специализация и загуба на общи способности, RAD-TFM използва разпределително устойчива оптимизация (DRO). Противниковият алгоритъм измества разпределението към конфигурации с голям потенциал за подобрение, но е ограничен да остане близо до референтно разпределение, извлечено чрез мета-характеристики и оптимален транспорт от реални набори от данни в целевата област.</p>
+<pre><code class="hljs language-plaintext">+-----------------------------+       +----------------------------------+
+|<span class="hljs-string"> Реални данни в домейна      </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> Базов табличен модел (TFM)       </span>|
++--------------+--------------+       +----------------+-----------------+
+               |<span class="hljs-string">                                       </span>|
+               v                                       v
++-----------------------------+       +----------------------------------+
+|<span class="hljs-string"> Мета-характеристики и       </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> Оценка на разликата в            </span>|
+|<span class="hljs-string"> референтно разпределение    </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> оптималността (спрямо XGBoost)   </span>|
++--------------+--------------+       +----------------+-----------------+
+               |<span class="hljs-string">                                       </span>|
+               +-------------------+-------------------+
+                                   |<span class="hljs-string">
+                                   v
+               +---------------------------------------+
+               </span>|<span class="hljs-string"> Адаптивен SCM генератор (DRO баланс)  </span>|
+               +-------------------+-------------------+
+                                   |<span class="hljs-string">
+                                   v
+               +---------------------------------------+
+               </span>|<span class="hljs-string"> Продължително обучение без промяна    </span>|
+               |<span class="hljs-string"> в архитектурата на модела             </span>|
+               +---------------------------------------+</code></pre><h2>Резултати при TabPFN V2, TabICL V2 и граничния модел Kumo</h2>
+<p>При тестване върху шест общи и специализирани бенчмарка RAD-TFM подобрява TabPFN V2 с до 10.8 процентни пункта в нормализирания ROC-AUC, използвайки под 100 000 допълнителни синтетични набора от данни. В бенчмарка TabPertNet (70 набора от данни) адаптираният модел успява да изпревари поне един по-силен конвенционален алгоритъм при 18 набора от данни, в сравнение с едва един при стандартно фино настройване. При TabICL V2 средният нормализиран AUC се повишава от 0.837 на 0.868 върху 177 набора от данни.</p>
+<p>В последващи експерименти екипът прилага RAD-TFM върху граничния модел на <a href="/pages/nvidia.html">NVIDIA</a> — <strong>Kumo Tabular (Kumo-large)</strong>, използвайки TabPFN-3.5 като референтен модел. Противниковото търсене разкрива неочаквана слабост: Kumo изпитва затруднения, когато вероятността дадена стойност да липсва зависи пряко от самата стойност (например лабораторен тест, който се отчита само над определен праг).</p>
+<p>Чрез целенасочено обучение върху едва 15 000 синтетични набора от данни на цикъл, делът на конфигурациите, в които Kumo побеждава TabPFN-3.5 по log-loss в този режим, скача от <strong>12% на 92%</strong>. Средната разлика в log-loss се обръща от +0.022 на −0.016, без да се наблюдава деградация върху стандартния бенчмарк от 206 реални набора от данни. Подобрението се пренася и към реални клинични данни: при ранното прогнозиране на сепсис (PhysioNet 2019, където около 35% от клетките липсват) адаптираният Kumo надминава TabPFN-3.5 във всички тестови разделения, а при KDDCup09 churn AUC нараства от 0.703 на 0.720.</p>
+<h2>Системни, архитектурни и икономически последици</h2>
+<p>Отвъд конкретните метрики, RAD-TFM демонстрира фундаментална промяна в начина, по който се изграждат и поддържат корпоративни системи за прогнозиране. Досегашният цикъл на разработка в индустрии като здравеопазването, <a href="/pages/genomics.html">геномиката</a> и <a href="/pages/financial-services.html">финансовите услуги</a> изискваше поддържането на стотици отделни модели, всеки със собствен конвейер за инженеринг на характеристиките, валидация и преобучение. Табличните базови модели обещаваха да заменят тази фрагментация с един универсален модел, но на практика корпоративните екипи се сблъскваха с непредвидими провали при специфични за домейна артефакти — като информативно липсващи стойности или специфични разпределения на шума.</p>
+<p>Подходът на IBM Research показва, че синтетичното предварително обучение не е просто евтин заместител на реалните данни, а контролирана лаборатория за диагностика на индуктивните пристрастия на моделите. Вместо да се събират и анонимизират огромни масиви от чувствителни пациентски или банкови данни за фино настройване — процес, който често е блокиран от регулации като GDPR или HIPAA — организациите могат да използват мета-характеристики, за да синтезират точно онези гранични случаи, в които техният базов модел е слаб.</p>
+<p>В същото време изследването очертава ясни архитектурни граници: успехът на адаптацията е пряко ограничен от изразителността на самото семейство синтетични генератори. Както показват експериментите с валутни курсове в статията, претеглянето на невремеви генератори не може да компенсира липсата на времева структура в данните. Това означава, че следващата стъпка в развитието на табличните базови модели няма да бъде просто увеличаване на броя параметри, а изграждането на по-богати, модулни генератори на синтетични каузални процеси, способни да улавят времеви зависимости, йерархични структури и сложни механизми на цензуриране на данните.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">RAD-TFM: ЕФЕКТИВНОСТ НА АДАПТИВНОТО ОБУЧЕНИЕ                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">      +10.8 пр.п.      </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        &lt; 0.1%         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">       12% -&gt; 92%       </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Ръст в нормализирания</span> <span class="ai-frame">│</span> <span class="ai-subtitle">Дял от базовите данни</span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Победи на Kumo при  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">       ROC-AUC       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     за обучение     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    липсващи данни    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Адаптивното синтетично обучение открива и коригира системни слепи   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    петна без промяна в архитектурата.                                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Методът прехвърля подобренията успешно към реални клинични и        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    финансови набори от данни.                                          <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на основните резултати от внедряването на RAD-TFM върху таблични базови модели.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/ibm-research/rad-tfm">Building Robust and Domain-Adapted Tabular Foundation Models — IBM Research / Hugging Face Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ibm.html">IBM</a><p>IBM (International Business Machines Corporation) е глобален технологичен лидер, предоставящ облачни услуги, когнитивни изчисления (като Watson) и кор...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/neurips.html">NeurIPS (Conference on Neural Information Processing Systems)</a><p>NeurIPS е най-авторитетната глобална академична конференция за невронни мрежи, машинно обучение и изчислителна невронаука, провеждана ежегодно от 1987...</p></li><li><a href="/pages/foundation-models.html">Базови модели (Foundation Models)</a><p>Базовите модели са мащабни невронни архитектури, обучени върху колосални обеми от разнообразни данни чрез самообучение (self-supervised learning), спо...</p></li><li><a href="/pages/synthetic-data.html">Синтетични данни (Synthetic Data)</a><p>Синтетичните данни са компютърно генерирана информация, създадена чрез симулации, генеративни невронни мрежи или математически модели, която точно отр...</p></li><li><a href="/pages/machine-learning.html">Машинно обучение (Machine Learning)</a><p>Машинното обучение (ML) е подполе на изкуствения интелект, фокусирано върху изграждането на системи, които се учат от данни, за да подобрят работата с...</p></li><li><a href="/pages/xgboost.html">XGBoost</a><p>Високопроизводителна библиотека с отворен код за градиентно бууствани дървета на решенията (Gradient Boosted Trees), широко използвана за класическо м...</p></li><li><a href="/pages/pretraining.html">Предварително обучение (Pretraining)</a><p>Предварителното обучение е фундаменталният етап при създаването на големи езикови модели, при който невронната мрежа се обучава да компресира и предск...</p></li><li><a href="/pages/genomics.html">Геномика и генно редактиране (Genomics)</a><p>Геномиката е раздел от молекулярната биология, посветен на структурата, функцията, еволюцията и картографирането на геномите в живите организми.</p></li><li><a href="/pages/financial-services.html">Финансови услуги</a><p>Финансови услуги (Financial Services)
+Финансовите услуги обхващат индустриалния сектор за управление на парични потоци, включително търговско банково ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Nordic APIs
+Автономните AI агенти се превръщат в един от най-бързо растящите потребители на програмни интерфейси, което принуждава доставчиците на API да преосмислят основите на своята сигу..."><title>Защита на API за новия тип потребители: AI агентите - Светни.ме</title><meta property="og:title" content="Защита на API за новия тип потребители: AI агентите - Светни.ме"><meta property="og:description" content="Снимка: Nordic APIs
+Автономните AI агенти се превръщат в един от най-бързо растящите потребители на програмни интерфейси, което принуждава доставчиците на API да преосмислят основите на своята сигу..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/securing-apis-for-a-new-type-of-consumer-ai-agents/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/securing-apis-for-a-new-type-of-consumer-ai-agents/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Защита на API за новия тип потребители: AI агентите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/securing-apis-for-a-new-type-of-consumer-ai-agents/hero.png" alt=""><br><small>Снимка: Nordic APIs</small></p>
+<p>Автономните <a href="/pages/ai-agents.html">AI агенти</a> се превръщат в един от най-бързо растящите потребители на програмни интерфейси, което принуждава доставчиците на <a href="/pages/api.html">API</a> да преосмислят основите на своята <a href="/pages/api-security.html">сигурност на приложно-програмните интерфейси</a> [1]. Според прогноза на <a href="/pages/gartner.html">Gartner</a>, до края на 2026 г. до 40% от корпоративните приложения ще разполагат със специализирани за конкретни задачи AI агенти — рязък скок спрямо под 5% през 2025 г. [2]. Тъй като тези системи достигат до данни и функционалности именно чрез API, традиционните модели за защита вече не са достатъчни, отбелязват експерти по време на конференцията на <a href="/pages/nordic-apis.html">Nordic APIs</a> Summit 2026 [1].</p>
+<h2>Масивната атакуваща повърхност на конвенционалните API</h2>
+<p>Въпреки че фокусът често пада върху новите AI модели, реалната уязвимост се крие в класическата инфраструктура под тях. Проучване на APIsec Labs върху 50 от най-популярните проекти за изкуствен интелект с отворен код в <a href="/pages/github.html">GitHub</a> разкрива, че по-голямата част от атакуващата повърхност не идва от специализираните AI слоеве, а от стандартните HTTP крайни точки [3]. От общо 7615 каталогизирани повърхности, 5481 са конвенционални HTTP интерфейси, докато едва 2134 са специфични AI компоненти като агенти, <a href="/pages/mcp.html">MCP</a>, извиквания на модели, системи за извличане на данни и шлюзове [3].</p>
+<p>Нападателите често могат да компрометират AI компонентите индиректно, използвайки слабости в стандартните API, които захранват приложението. Тук на преден план излизат класическите рискове от списъка <a href="/pages/owasp.html">OWASP</a> API Security Top 10, включително нарушена оторизация на ниво обект (BOLA), слаба автентикация и неправилна конфигурация на сигурността [4].</p>
+<h2>Как агентният трафик променя правилата</h2>
+<p>AI агентите взаимодействат с интерфейсите по коренно различен начин в сравнение с хората. Докато човешките потребители генерират сравнително предвидим, равномерен или разреден трафик през графичен интерфейс, агентите са склонни да изпращат огромни обеми от заявки на резки и непредсказуеми вълни [1]. В резултат те редовно задействат защитните лимити (rate limits), които хората рядко достигат.</p>
+<p>За да отговорят на тези предизвикателства преди пускането на системите в продукция, инженерните екипи разчитат на два основни метода за тестване:</p>
+<ul>
+<li><strong>Тестване за натоварване (Load Testing):</strong> Необходимо е за предотвратяване на уязвимостта <em>API4:2023 — Неограничено потребление на ресурси</em> [4]. Инструменти като Apache JMeter, k6 на Grafana Labs и Postman позволяват симулиране на внезапни пикове в трафика, за да се установят реалните граници на паметта, мрежата и изчислителните ресурси [1].</li>
+<li><strong>Фъзинг (<a href="/pages/fuzzing.html">Fuzzing</a>):</strong> Автоматизирано изпращане на случайни, повредени или неочаквани входни данни към API с цел откриване на бъгове [1]. Този подход ефективно разкрива критични проблеми като Server-Side Request Forgery (SSRF / API7:2023) и пропуски в конфигурацията (API8:2023), като сред водещите инструменти са EvoMaster (създаден от проф. Андреа Аркури), OWASP OFFAT и Schemathesis [1].</li>
+</ul>
+<h2>Контрол на достъпа и нулеви постоянни привилегии</h2>
+<p>Тъй като автономните агенти често действат от името на хора, но притежават и собствена идентичност, прецизният <a href="/pages/access-control.html">контрол на достъпа</a> е от решаващо значение [1].</p>
+<pre><code class="hljs language-plaintext">+-------------+     OAuth 2.0 / OIDC      +-------------------+
+|<span class="hljs-string">  AI Агент   </span>|<span class="hljs-string"> ------------------------&gt; </span>|<span class="hljs-string"> Идентичност и     </span>|
+|<span class="hljs-string"> (Заявка)    </span>|<span class="hljs-string">                           </span>|<span class="hljs-string"> Автентикация      </span>|
++-------------+                           +-------------------+
+                                                    |<span class="hljs-string">
+                                                    v
++-------------+   Временен токен (ZSP)    +-------------------+
+</span>|<span class="hljs-string"> Конвенц.    </span>|<span class="hljs-string"> &lt;------------------------ </span>|<span class="hljs-string"> Оценка в реално   </span>|
+|<span class="hljs-string"> API ресурс  </span>|<span class="hljs-string">   Минимални привилегии    </span>|<span class="hljs-string"> време (Оторизация)</span>|
++-------------+                           +-------------------+</code></pre><p>Основата остава комбинацията от <a href="/pages/authentication.html">автентикация</a> и <a href="/pages/authorization.html">оторизация</a> чрез утвърдени стандарти като <a href="/pages/oauth.html">OAuth</a> 2.0 (за делегиран достъп) и <a href="/pages/openid-connect.html">OpenID Connect</a> (за слой на идентичност) [1]. Над тях обаче трябва да се надградят два строги принципа за управление на правата:</p>
+<ol>
+<li><strong><a href="/pages/least-privilege.html">Принцип на минималните привилегии</a> (Least Privilege):</strong> Агентът получава изрично разрешение само за ресурсите, необходими за изпълнението на конкретната текуща задача [1].</li>
+<li><strong><a href="/pages/zero-standing-privilege.html">Нулеви постоянни привилегии</a> (Zero Standing Privilege - ZSP):</strong> Всяка заявка за достъп се оценява динамично в момента на изпълнение, предоставят се временни права и веднага след приключване на действието привилегиите се отнемат [5].</li>
+</ol>
+<p>Както подчертава <a href="/pages/jacob-ideskog.html">Якоб Идеског</a>, технологичен директор в <a href="/pages/curity.html">Curity</a>, съвременната дигитална архитектура трябва да еволюира така, че да разпознава и обслужва безопасно различни типове AI агенти, без да отваря врати за неконтролиран достъп [1].</p>
+<h2>Системни и икономически последици за софтуерната индустрия</h2>
+<p>Преходът от човешки към машинен (агентен) трафик бележи фундаментална промяна в икономиката и архитектурата на софтуерните платформи. В дългосрочен план API шлюзовете и системите за управление на трафика ще трябва да изоставят статичните правила за ограничаване на заявките (rate limiting) и да преминат към динамично управление, базирано на намерението, контекста и стойността на задачата. Компаниите, които не адаптират своите конвенционални HTTP интерфейси, рискуват не само пробиви в сигурността, но и сериозни финансови загуби от неконтролирано потребление на облачни ресурси при безкрайни цикли или грешки в логиката на автономните агенти.</p>
+<p>От архитектурна гледна точка, разделението между „човешки“ и „машинен“ достъп ще доведе до появата на специализирани слоеве за агентна оторизация, където краткотрайните криптографски токени и непрекъснатата верификация в реално време (Zero Trust) стават задължителен стандарт. В макроикономически план организациите, които успеят да изградят сигурни и предвидими API екосистеми за AI агенти, ще си осигурят значително конкурентно предимство чрез по-бърза автоматизация на бизнес процесите, докато тези с остаряла инфраструктура ще бъдат принудени да ограничават интеграциите си от съображения за сигурност.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЧОВЕШКИ ПОТРЕБИТЕЛИ СРЕЩУ AI АГЕНТИ ПРИ API ТРАФИКА                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">       ЧОВЕШКИ ПОТРЕБИТЕЛИ       </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">       АВТОНОМНИ AI АГЕНТИ        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Предвидим и равномерен трафик   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Резки и непредсказуеми пикове    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Заявки през графичен интерфейс  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Висок обем автоматизирани заявки <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Рядко достигат лимити (rate     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Често задействат защитни лимити  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   limits)                         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Динамични и временни привилегии  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Ясна и постоянна идентичност    <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> API защитата изисква тестване за натоварване, фъзинг и нулеви  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">постоянни привилегии.                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на профила на трафика и изискванията за сигурност между човешки потребители и автономни AI агенти.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Nordic APIs — <a href="https://nordicapis.com/securing-apis-for-a-new-type-of-consumer-ai-agents/">Securing APIs for a New Type of Consumer: AI Agents</a></li>
+<li>Gartner — <a href="https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025">Gartner Predicts 40% of Enterprise Apps Will Feature Task-Specific AI Agents by 2026</a></li>
+<li>APIsec Labs — <a href="https://labs.apisec.ai/pulse/">Pulse Research on Open Source AI Projects</a></li>
+<li>OWASP — <a href="https://api-security.owasp.org/editions/2023/en/0x11-t10/">OWASP API Security Top 10 (2023 Edition)</a></li>
+<li>Curity — <a href="https://curity.io/blog/what-is-zero-standing-privilege/">What is Zero Standing Privilege?</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/nordic-apis.html">Nordic APIs</a><p>Международна общност и специализирано издание за архитектура, управление, стандартизация и сигурност на приложно-програмни интерфейси (API).</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/api-security.html">Сигурност на приложно-програмни интерфейси</a><p>Сигурността на приложно-програмни интерфейси (API Security) е ключов отрасъл на киберсигурността, защитаващ каналите за комуникация между софтуерни си...</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/gartner.html">Gartner</a><p>Gartner е водеща изследователска и консултантска компания, специализирана в областта на информационните технологии.</p></li><li><a href="/pages/owasp.html">OWASP</a><p>Open Web Application Security Project (OWASP) е международна организация с нестопанска цел, фокусирана върху подобряването на сигурността на софтуера.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/fuzzing.html">Фъзинг (Fuzzing)</a><p>Фъзинг (Fuzzing) е автоматизирана техника за тестване на софтуер, която включва подаване на невалидни, неочаквани или случайни данни като вход към ком...</p></li><li><a href="/pages/access-control.html">Контрол на достъпа</a><p>Контролът на достъпа е фундаментален принцип на киберсигурността, който гарантира, че само оторизирани лица и субекти имат достъп до конкретна информа...</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/authorization.html">Оторизация (Authorization)</a><p>Оторизацията е процесът на определяне на правата за достъп на идентифициран потребител или система до конкретни ресурси.</p></li><li><a href="/pages/oauth.html">OAuth</a><p>OAuth (Open Authorization) е отворен стандарт за делегирана оторизация, който позволява на потребителите да предоставят на уебсайтове или приложения д...</p></li><li><a href="/pages/openid-connect.html">OpenID Connect</a><p>Отворен стандарт за автентикация (OIDC), изграден върху протокола OAuth 2.</p></li><li><a href="/pages/least-privilege.html">Принцип на минималните привилегии (Principle of Least Privilege)</a><p>Принципът на минималните привилегии е фундаментална концепция в информационната сигурност, изискваща всеки потребител, процес или програма да разполаг...</p></li><li><a href="/pages/zero-standing-privilege.html">Нулеви постоянни привилегии (Zero Standing Privilege)</a><p>Принцип в киберсигурността, при който правата за достъп се оценяват в реално време и се предоставят само временно за конкретно действие, след което не...</p></li><li><a href="/pages/curity.html">Curity</a><p>Curity е водещ доставчик на решения за управление на идентичността и достъпа (IAM).</p></li><li><a href="/pages/jacob-ideskog.html">Якоб Идеског (Jacob Ideskog)</a><p>Якоб Идеског е съосновател и технически директор (CTO) на Curity.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

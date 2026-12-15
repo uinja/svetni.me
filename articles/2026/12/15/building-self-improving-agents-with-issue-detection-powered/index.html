@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Databricks
+Технологичната компания Databricks обяви въвеждането на нова функционалност в платформата MLflow, наречена Issue Detection (Откриване на проблеми), чиято цел е да затвори цикъла ..."><title>Databricks представи Issue Detection в MLflow за изграждане на самообучаващи се ИИ агенти - Светни.ме</title><meta property="og:title" content="Databricks представи Issue Detection в MLflow за изграждане на самообучаващи се ИИ агенти - Светни.ме"><meta property="og:description" content="Снимка: Databricks
+Технологичната компания Databricks обяви въвеждането на нова функционалност в платформата MLflow, наречена Issue Detection (Откриване на проблеми), чиято цел е да затвори цикъла ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/building-self-improving-agents-with-issue-detection-powered/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/building-self-improving-agents-with-issue-detection-powered/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Databricks представи Issue Detection в MLflow за изграждане на самообучаващи се ИИ агенти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/building-self-improving-agents-with-issue-detection-powered/hero.png" alt=""><br><small>Снимка: Databricks</small></p>
+<p>Технологичната компания <a href="/pages/databricks.html">Databricks</a> обяви въвеждането на нова функционалност в платформата <a href="/pages/mlflow.html">MLflow</a>, наречена <strong>Issue Detection</strong> (Откриване на проблеми), чиято цел е да затвори цикъла на непрекъснато самоусъвършенстване при автономните <a href="/pages/ai-agent.html">ИИ агенти</a> в продукционна среда [1]. Новият инструмент автоматично анализира хиляди ежедневни следи (traces) от работата на агентите, групира скрити дефекти, предлага корекции директно в кода и следи за регресии след внедряване.</p>
+<p>Докато предварителните тестове преди пускане на пазара (golden evalsets) улавят очакваните сценарии, реалната употреба от потребителите неизбежно поражда непредвидени взаимодействия. При мащабиране до стотици или хиляди изпълнения дневно ръчният преглед на логовете се превръща в тясно място. Issue Detection е проектиран да улавя именно онези повтарящи се проблеми, които често остават скрити зад привидно успешни HTTP 200 отговори:</p>
+<ul>
+<li><strong>Многократно триене в диалога (Multi-turn friction):</strong> Потребителите са принудени да поправят агента по няколко пъти, преди да получат верен отговор.</li>
+<li><strong>Тихи резервни механизми (Silent tool fallbacks):</strong> Когато извикването на даден инструмент се провали, агентът преминава към алтернативен инструмент – задачата се изпълнява, но латентността нараства значително.</li>
+<li><strong>Раздуване на контекста (Context bloat):</strong> Агентът многократно зарежда едни и същи документи в своя <a href="/pages/context-window.html">контекстен прозорец</a>, което изразходва излишни <a href="/pages/tokens.html">токени</a> и оскъпява операцията.</li>
+</ul>
+<h2>Четириетапният цикъл на самообучение</h2>
+<p>Според публикацията на Databricks [1], Issue Detection превръща управлението на качеството в непрекъснат инженерен цикъл, съставен от четири взаимосвързани фази:</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+|               ЦИКЪЛ НА САМООБУЧЕНИЕ В MLFLOW                      |
++-------------------------------------------------------------------+
+
+  [1. ПРОСЛЕДЯВАНЕ (Trace)]
+     Запис на LLM, инструменти и токени в Unity Catalog (Zerobus)
+           |
+           v
+  [2. ОТКРИВАНЕ (Detect)]
+     Групиране на грешки в 8 категории и анализ на първопричините
+           |
+           v
+  [3. КОРЕКЦИЯ (Verify &amp; Fix)]
+     Генериране на GitHub Pull Request + проверка с evalsets
+           |
+           v
+  [4. МОНИТОРИНГ (Monitor)]
+     Асинхронни оценители (scorers) в реално време и CI портали
+           |
+           +---------------------------------------------&gt; (Обратно към 1)</code></pre><h3>1. Проследяване в мащаба на Lakehouse</h3>
+<p>Проследяването в MLflow записва всяка стъпка от изпълнението на агента – входове, изходи, извиквания към <a href="/pages/llm.html">големи езикови модели (LLM)</a>, използвани инструменти, латентност и обратна връзка. Платформата поддържа автоматично над 20 рамки за разработка, включително OpenAI Agent SDK, <a href="/pages/langchain.html">LangChain</a>, <a href="/pages/langgraph.html">LangGraph</a>, Anthropic Claude Agent SDK, както и отворения стандарт <a href="/pages/opentelemetry.html">OpenTelemetry</a>.</p>
+<p>В екосистемата на Databricks данните постъпват директно в Delta таблици в <a href="/pages/unity-catalog.html">Unity Catalog</a> чрез безсървърната услуга за поглъщане на данни Zerobus Ingest. Това позволява следите да бъдат достъпни за заявки чрез <a href="/pages/sql.html">SQL</a> и Spark в рамките на секунди, като същевременно се съхраняват дългосрочно в облачното пространство на клиента в архитектура тип <a href="/pages/lakehouse.html">Лейкхаус</a>.</p>
+<h3>2. Автоматично откриване и категоризация</h3>
+<p>Issue Detection може да бъде планиран да сканира новите продукционни следи периодично. Системата обединява сходните инциденти, премахва дубликатите и ги подрежда по тежест. Всеки открит проблем съдържа описание, първопричина и директни препратки към засегнатите следи.</p>
+<p>Анализът обхваща осем вградени категории: коректност, латентност, изпълнение, придържане към инструкции, релевантност, безопасност, разходи и потребителско изживяване. Екипите могат да задават приоритети на естествен език (например: <em>„Третирай грешките при автентикация като високорискови“</em>), а при маркиране на даден сигнал като фалшива тревога системата се адаптира за бъдещите проверки.</p>
+<h3>3. Верификация и предложения за корекции в кода</h3>
+<p>Следите показват <em>къде</em> е възникнал проблемът, но за да се разбере <em>защо</em>, често е необходим преглед на самия програмен код или системните инструкции (prompts). Чрез интеграция с <a href="/pages/github.html">GitHub</a> Issue Detection съпоставя продукционните следи с изходния код и предлага конкретна корекция под формата на <a href="/pages/pull-request.html">Pull Request</a>, придружен от доказателствата за грешката. Преди внедряване разработчиците могат да добавят проблемните следи към набор за <a href="/pages/evaluation.html">оценка на модели</a> и да сравнят представянето на новата версия спрямо старата.</p>
+<h3>4. Непрекъснат мониторинг без забавяне</h3>
+<p>Всеки отстранен проблем може да бъде превърнат в постоянен автоматичен оценител (scorer). Тези оценители работят асинхронно върху извадка от живия трафик, без да добавят латентност към отговорите за крайния потребител. Същите правила могат да бъдат интегрирани и в процесите за непрекъсната интеграция (CI), за да гарантират, че нови версии на агента няма да върнат вече решени грешки.</p>
+<h2>Системни и индустриални последици: от статични тестове към автономна наблюдаемост</h2>
+<p>Въвеждането на Issue Detection в MLflow бележи съществен преход в зрелостта на корпоративния изкуствен интелект. Досега разработката на ИИ агенти страдаше от фундаментална асиметрия: докато традиционният софтуер има детерминистични тестове и ясни логове за сривове, вероятностната природа на LLM системите позволява на агентите да „успяват“ технически, докато на практика провалят потребителската задача или генерират скрити разходи.</p>
+<p>В архитектурен план обединяването на телеметрията (OpenTelemetry), съхранението на данни (Unity Catalog) и автоматизираното генериране на код (GitHub PR) превръща наблюдаемостта (observability) от пасивно табло с графики в активен двигател за разработка. Вместо инженерите да губят часове в четене на JSON логове, системата сама синтезира хипотези за първопричините и подготвя тестови набори. Това пряко адресира един от най-големите икономически бариери пред масовото навлизане на ИИ агенти в бизнеса – високата цена на поддръжката и контрола на качеството след пускане в експлоатация.</p>
+<p>Същевременно от Databricks подчертават, че автоматизацията не елиминира нуждата от човешка преценка. Бизнес логика, която зависи от външен контекст – например дали дадено финансово обезщетение е оправдано спрямо политиката на компанията – остава извън обхвата на чисто техническите следи и изисква експертен преглед. Въпреки това, чрез автоматичното пресяване на шума и превръщането на всеки инцидент в постоянен регресионен тест, организациите получават структуриран механизъм, при който техните ИИ системи действително стават по-надеждни и рентабилни с натрупването на реален трафик.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">НЕПРЕКЪСНАТ ЦИКЪЛ НА САМООБУЧЕНИЕ С MLFLOW ISSUE DETECTION          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Етап 1        </span> <span class="ai-accent-3">●</span> <span class="ai-title">Проследяване (Trace)                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Запис на всяко действие, токен и инструмент в Unity  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Catalog чрез OpenTelemetry                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Етап 2        </span> <span class="ai-accent-3">●</span> <span class="ai-title">Откриване (Detect)                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Групиране на скрити грешки в 8 категории и анализ    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> на първопричините                                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Етап 3        </span> <span class="ai-accent-3">●</span> <span class="ai-title">Корекция (Verify &amp; Fix)                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Автоматични Pull Request предложения в GitHub с      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> приложени доказателства                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Етап 4        </span> <span class="ai-accent-3">●</span> <span class="ai-title">Мониторинг (Monitor)                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Асинхронни оценители (scorers) в реално време за     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   предотвратяване на регресии                          <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Четирите етапа на непрекъснатото усъвършенстване на ИИ агенти чрез MLflow Issue Detection.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Databricks Blog — <em>Building self-improving agents with Issue Detection powered by MLflow</em> (Yuki Watanabe, 15 декември 2026 г.): <a href="https://www.databricks.com/blog/building-self-improving-agents-issue-detection-powered-mlflow">https://www.databricks.com/blog/building-self-improving-agents-issue-detection-powered-mlflow</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li><li><a href="/pages/mlflow.html">MLflow</a><p>MLflow е платформа с отворен код за управление на целия жизнен цикъл на моделите за машинно обучение (ML lifecycle).</p></li><li><a href="/pages/ai-agent.html">ИИ Агент (AI Agent)</a><p>ИИ Агентът е система, която използва голям езиков модел като свой „мозък“, за да изпълнява автономно задачи в няколко стъпки.</p></li><li><a href="/pages/opentelemetry.html">OpenTelemetry (OTel)</a><p>OpenTelemetry (често съкращавано като OTel) е колекция от инструменти, API-та и SDK-та, предназначени за инструментиране, генериране, събиране и експо...</p></li><li><a href="/pages/unity-catalog.html">Unity Catalog</a><p>Unity Catalog е решение на Databricks за управление на данните и изкуствения интелект в Lakehouse платформата.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/evaluation.html">Оценка на модели (Model Evaluation)</a><p>Оценката на модели (Model Evaluation) е методология за количествено и качествено измерване на точността, безопасността, устойчивостта на атаки и функц...</p></li><li><a href="/pages/lakehouse.html">Лейкхаус (Data Lakehouse)</a><p>Хибридна архитектура за управление на данни, която обединява гъвкавостта и ниската цена на езерата от данни (data lakes) с транзакционната надеждност,...</p></li><li><a href="/pages/context-window.html">Контекстен прозорец (Context Window)</a><p>Контекстният прозорец е максималният брой токени (думи, субдуми), които един трансформърен езиков модел може да обработи едновременно в рамките на едн...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/langchain.html">LangChain</a><p>LangChain е софтуерна рамка (framework), създадена да улесни разработването на приложения, използващи големи езикови модели (LLM).</p></li><li><a href="/pages/langgraph.html">LangGraph</a><p>LangGraph е библиотека с отворен код, разработена като част от екосистемата на LangChain, предназначена за изграждане на сложни агентни системи с изку...</p></li><li><a href="/pages/sql.html">SQL (Structured Query Language)</a><p>Стандартен декларативен език за заявки към релационни бази данни, прилаган от ИИ агентите за детерминистично извличане на събития.</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

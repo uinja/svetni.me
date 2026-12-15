@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The latest from GitHub&amp;#39;s engineering team - The GitHub Blog
+Нов съвместен анализ на GitHub и лабораторията AI for Good Lab на Microsoft показва, че системата за оркестрация GitHub Copil..."><title>GitHub Copilot Fusion намалява енергийния разход на програмиращите агенти с 41% - Светни.ме</title><meta property="og:title" content="GitHub Copilot Fusion намалява енергийния разход на програмиращите агенти с 41% - Светни.ме"><meta property="og:description" content="Снимка: The latest from GitHub&amp;#39;s engineering team - The GitHub Blog
+Нов съвместен анализ на GitHub и лабораторията AI for Good Lab на Microsoft показва, че системата за оркестрация GitHub Copil..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/how-github-copilot-fusion-can-save-energy-on-coding-agent-ta/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/how-github-copilot-fusion-can-save-energy-on-coding-agent-ta/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>GitHub Copilot Fusion намалява енергийния разход на програмиращите агенти с 41%</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/how-github-copilot-fusion-can-save-energy-on-coding-agent-ta/hero.png" alt=""><br><small>Снимка: The latest from GitHub&#39;s engineering team - The GitHub Blog</small></p>
+<p>Нов съвместен анализ на <a href="/pages/github.html">GitHub</a> и лабораторията AI for Good Lab на <a href="/pages/microsoft.html">Microsoft</a> показва, че системата за оркестрация <a href="/pages/github-copilot.html">GitHub Copilot</a> Fusion не само постига водещи резултати при автоматизираното писане на код, но и намалява прогнозното потребление на електроенергия с 41% на опит спрямо основния си конкурент [1]. Изследването, базирано на тестовете в <a href="/pages/terminal-bench.html">Terminal-Bench</a> 4.1, демонстрира, че интелигентното маршрутизиране между различни езикови модели може да съчетае по-висока точност с 58% по-ниска финансова цена и значително по-малък енергиен отпечатък [1].</p>
+<h2>Как работи каскадната оркестрация в Copilot Fusion</h2>
+<p>Вместо да използва един и същ тежък модел за всяка стъпка от дълга сесия по програмиране, Copilot Fusion действа като динамичен оркестратор, който решава кой модел да бъде извикан и в какъв момент. При по-леки задачи един по-ефективен модел може да завърши работата самостоятелно. При по-сложни проблеми системата прилага т.нар. каскаден модел (cascade): по-бърз и икономичен модел изготвя първоначално решение, а втори модел го проверява и преценява дали да го приеме, или да препрати задачата към по-мощен модел за повторен опит [1, 4].</p>
+<pre><code class="hljs language-plaintext">+-------------------+     +--------------------+     +-------------------+
+|<span class="hljs-string">  Входяща задача   </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Икономичен модел  </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Модел за оценка  </span>|
+|<span class="hljs-string">  (Coding Agent)   </span>|<span class="hljs-string">     </span>|<span class="hljs-string">  (генерира проект) </span>|<span class="hljs-string">     </span>|<span class="hljs-string">  (проверява кода) </span>|
++-------------------+     +--------------------+     +---------+---------+
+                                                               |<span class="hljs-string">
+                                     +-------------------------+-------------------------+
+                                     </span>|<span class="hljs-string"> Приемане                                          </span>|<span class="hljs-string"> Отказ / Сложен случай
+                                     v                                                   v
+                           +-------------------+                               +-------------------+
+                           </span>|<span class="hljs-string">   Готов отговор   </span>|<span class="hljs-string">                               </span>|<span class="hljs-string">  Фронтиерен модел </span>|
+                           |<span class="hljs-string"> (минимална цена)  </span>|<span class="hljs-string">                               </span>|<span class="hljs-string"> (дълбок анализ)   </span>|
+                           +-------------------+                               +-------------------+</code></pre><p>Макар самата проверка от втория модел също да изразходва енергия, общият баланс в рамките на цялата сесия остава силно положителен. За да измери реалния ефект, екипът е отчел сумарната работа на всички модели, използвани от Copilot Fusion Max по време на тестовете.</p>
+<h2>Резултати в Terminal-Bench 4.1: точност, цена и енергия</h2>
+<p>Terminal-Bench 4.1 оценява <a href="/pages/coding-agents.html">програмиращите агенти</a> чрез автоматизирани, специфични за всяка задача тестове. Всяка конфигурация е била стартирана по пет пъти върху 66 задачи, което прави общо 330 опита, а отчетените разходи и енергия са осреднени върху всички опити, включително неуспешните [1].</p>
+<p>Copilot Fusion Max е постигнал успех при <strong>235 от 330 опита (71,2%)</strong> със средна цена от <strong>$6,02</strong> и прогнозно потребление от <strong>471 ватчаса (Wh)</strong> на опит. На второ място към момента на анализа се нарежда <a href="/pages/claude-code.html">Claude Code</a> с <a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a> Max, който има <strong>217 успешни опита (65,8%)</strong> при цена <strong>$14,30</strong> и оценка от <strong>800 Wh</strong> на опит [1].</p>
+<p>За сравнение, най-високо класираният модел с отворени тегла — Claude Code с <a href="/pages/kimi-k3-1-pro.html">Kimi K3.1 Pro</a> — е решил <strong>197 опита (59,7%)</strong> при цена <strong>$3,29</strong> и <strong>258 Wh</strong> на опит. Така Copilot Fusion Max постига с 11,5 процентни пункта по-висока успеваемост от най-добрия отворен модел, като остава значително по-икономичен от монолитния фронтиерен конкурент [1]. Подобна тенденция е отчетена и в индекса на <a href="/pages/artificial-analysis.html">Artificial Analysis</a>, където Fusion Max използва около два пъти по-малко <a href="/pages/tokens.html">токени</a> и приключва задачите с около 40% по-бързо [5].</p>
+<h2>Откъде идват енергийните спестявания</h2>
+<p>По-ниската сметка или общият брой токени не дават пълна представа за разхода на електроенергия. В рамките на изследването Copilot Fusion Max е използвал <strong>56% по-малко токени</strong> на опит спрямо Opus 5.5 Max с Claude Code, но е генерирал почти същия обем изходен код — само с <strong>3% по-малко изходни токени</strong> [1].</p>
+<table>
+<thead>
+<tr>
+<th align="left">Показател (средно на опит)</th>
+<th align="left">Copilot Fusion Max</th>
+<th align="left">Opus 5.5 Max + Claude Code</th>
+<th align="left">Kimi K3.1 Pro + Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Нови входни токени</td>
+<td align="left">557 075</td>
+<td align="left">744 202</td>
+<td align="left">323 587</td>
+</tr>
+<tr>
+<td align="left">Кеширани входни токени</td>
+<td align="left">9 852 386</td>
+<td align="left">23 332 368</td>
+<td align="left">9 180 807</td>
+</tr>
+<tr>
+<td align="left">Изходни токени</td>
+<td align="left">261 396</td>
+<td align="left">269 135</td>
+<td align="left">80 956</td>
+</tr>
+<tr>
+<td align="left">Общо токени</td>
+<td align="left">10 670 857</td>
+<td align="left">24 345 704</td>
+<td align="left">9 585 350</td>
+</tr>
+</tbody></table>
+<p>Основната разлика при токените е в прочетения и кеширания контекст, но още по-важен фактор се оказва <strong>разпределението на работата между моделите</strong>. В рамките на 37 447 заявки по-икономичните модели са написали близо две трети от целия изходен код на Copilot Fusion Max. Според симулациите на екипа около две трети от общите енергийни спестявания се дължат именно на този микс от модели, а останалата една трета — на по-малкия брой прочетени и кеширани токени [1].</p>
+<h2>Методология: от токен логове до ватчасове</h2>
+<p>За да превърнат броя на токените в оценка за електроенергията при <a href="/pages/inference.html">инференция</a>, изследователите са адаптирали метода от своя предходен труд в списание <em>Joule</em> [3]. Енергията за един опит се изчислява като сума от претеглените изходни токени, новите входни токени (с тегло $r$) и кешираните входни токени (с тегло $r \times s$), умножена по енергийната ставка на съответния модел и коефициента на ефективност на <a href="/pages/data-center.html">центъра за данни</a> (PUE) [1].</p>
+<p>Калибрацията е извършена спрямо реални измервания от <a href="/pages/semianalysis.html">SemiAnalysis</a> InferenceX върху графични процесори <a href="/pages/nvidia-blackwell.html">NVIDIA Blackwell</a> B300 при скорост около 60 декодирани токена в секунда на потребител (P90) [6]. Тъй като за затворените модели няма публични хардуерни измервания, те са съпоставени със сходни по производителност и размер отворени модели. Чрез 10 000 <a href="/pages/monte-carlo-simulation.html">симулации Монте Карло</a> екипът установява интерквартилен диапазон за Copilot Fusion Max между 428 и 516 Wh на опит, което съответства на 36% до 46% енергийно спестяване спрямо базовите 800 Wh на конкурента [1].</p>
+<h2>Системни и икономически последици за индустрията</h2>
+<p>Преходът от монолитни модели към динамична оркестрация на агенти бележи фундаментална промяна в икономиката на изкуствения интелект. Докато през последните години фокусът беше изцяло върху мащабирането на параметрите и тестовото време за разсъждение (test-time compute), резултатите на GitHub и Microsoft показват, че архитектурната ефективност на ниво система вече носи по-голяма възвръщаемост от суровото увеличаване на изчислителната мощ.</p>
+<p>За корпоративните организации, които внедряват програмиращи агенти в голям мащаб, тази промяна има двойно измерение. От една страна, намаляването на разходите с близо 60% прави автономните агенти икономически жизнеспособни за рутинна поддръжка, рефакториране и автоматизирано тестване. От друга страна, спадът на енергийното потребление с над 40% директно облекчава натиска върху електропреносните мрежи и капацитета за охлаждане в центровете за данни, което се превръща в критичен фактор за устойчивото разширяване на ИИ инфраструктурата [1, 10].</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕНЕРГИЙНА ЕФЕКТИВНОСТ НА TERMINAL-BENCH 4.1                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Copilot Fusion Max (71.… <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">471 Wh            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Opus 5.5 Max + Claude C… <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████████</span><span class="ai-bar-empty"></span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">800 Wh            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Kimi K3.1 Pro + Claude … <span class="ai-frame">[</span><span class="ai-bar-low">███████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">258 Wh            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Оценка на разхода на енергия (Wh) за един опит при 330     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">опита (66 задачи x 5).                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на прогнозния енергиен разход (Wh) на опит в Terminal-Bench 4.1 за трите водещи конфигурации.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/">How GitHub Copilot Fusion can save energy on coding agent tasks — The GitHub Blog</a></li>
+<li><a href="https://docs.github.com/en/copilot/concepts/models/copilot-fusion">About GitHub Copilot Fusion — GitHub Docs</a></li>
+<li><a href="https://doi.org/10.1016/j.joule.2026.102430">Oviedo et al., Energy use of AI inference, efficiency pathways, and test-time scaling — Joule (2026)</a></li>
+<li><a href="https://artificialanalysis.ai/articles/github-copilot-fusion-orchestrates-anthropic-and-openai-models-to-balance-performance-and-cost">Copilot Fusion in the Coding Agent Index v2.0 — Artificial Analysis</a></li>
+<li><a href="https://inferencex.semianalysis.com/about">InferenceX methodology — SemiAnalysis</a></li>
+<li><a href="https://cdn.sanity.io/files/3ogo9b9g/production/2623a182a6099bf3ddb05cd17f4d23b653111a31.pdf">Estimating GHG Emissions from AI Use — Watershed</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/github-copilot.html">GitHub Copilot</a><p>GitHub Copilot е инструмент за подпомагане на програмирането, базиран на изкуствен интелект, разработен от GitHub в сътрудничество с OpenAI.</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/terminal-bench.html">Terminal-Bench</a><p>Terminal-Bench е специализиран бенчмарк за оценка на автономни софтуерни агенти и големи езикови модели при изпълнение на реални инженерни и системни ...</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a><p>Claude Opus 5.</p></li><li><a href="/pages/kimi-k3-1-pro.html">Kimi K3.1 Pro</a><p>ИИ модел с отворени тегла на Moonshot AI от серията Kimi.</p></li><li><a href="/pages/artificial-analysis.html">Artificial Analysis</a><p>Artificial Analysis е независима аналитична платформа за сравнителен анализ (бенчмаркинг) на производителността, качеството, латентността и разходите ...</p></li><li><a href="/pages/nvidia-blackwell.html">NVIDIA Blackwell (GB200)</a><p>NVIDIA Blackwell (GB200) е най-мощната изчислителна архитектура на NVIDIA към 2026 г.</p></li><li><a href="/pages/semianalysis.html">SemiAnalysis</a><p>SemiAnalysis е независима изследователска и консултантска фирма, специализирана във веригата за доставки в полупроводниковата индустрия.</p></li><li><a href="/pages/coding-agents.html">Програмиращи агенти (Coding Agents)</a><p>Програмиращите агенти (Coding Agents) са автономни или полуавтономни софтуерни системи, задвижвани от големи езикови модели, които са способни да анал...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/data-center.html">Център за данни</a><p>Център за данни (Data Center) е специализирана сграда или съоръжение, в което се помещават компютърни системи и свързани с тях компоненти, като телеко...</p></li><li><a href="/pages/monte-carlo-simulation.html">Симулация Монте Карло (Monte Carlo)</a><p>Вероятностен изчислителен метод, използван в софтуерното инженерство и управлението на проекти за прогнозиране на срокове и оценка на риска чрез много...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

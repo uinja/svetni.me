@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Компанията Multiverse Computing демонстрира в публикация в Hugging Face, че нейният компактен модел за физически ИИ Ash-Droid може да управлява реална роботизирана ръка ..."><title>Ash управлява реална роботизирана ръка от 8 GB Jetson с умения, научени в симулация - Светни.ме</title><meta property="og:title" content="Ash управлява реална роботизирана ръка от 8 GB Jetson с умения, научени в симулация - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Компанията Multiverse Computing демонстрира в публикация в Hugging Face, че нейният компактен модел за физически ИИ Ash-Droid може да управлява реална роботизирана ръка ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/ash-drives-a-real-robot-arm-from-an-8-gb-jetson-with-skills/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/ash-drives-a-real-robot-arm-from-an-8-gb-jetson-with-skills/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Ash управлява реална роботизирана ръка от 8 GB Jetson с умения, научени в симулация</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/ash-drives-a-real-robot-arm-from-an-8-gb-jetson-with-skills/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Компанията <a href="/pages/multiverse-computing.html">Multiverse Computing</a> демонстрира в публикация в <a href="/pages/hugging-face.html">Hugging Face</a>, че нейният компактен модел за <a href="/pages/physical-ai.html">физически ИИ</a> <strong>Ash-Droid</strong> може да управлява реална роботизирана ръка <strong>SO-101</strong> директно от периферна платка <a href="/pages/jetson.html">NVIDIA Jetson</a> Orin Nano Super с едва 8 GB памет [1]. Особено значимо е, че двете демонстрирани задачи — вдигане на химикалка и поставянето ѝ в чаша, както и подаване на десертно блокче в движеща се човешка длан — са усвоени изцяло чрез симулация, без нито една реална демонстрация чрез <a href="/pages/teleoperation.html">телеоперация</a> [1].</p>
+<h2>Автономно управление без облак и сървъри</h2>
+<p>В представените тестове роботизираната ръка SO-101 получава единствено две видеопотока — от предна уебкамера Logitech C920, насочена към бюрото, и от камера на китката — заедно с кратка текстова инструкция [1]. Цялата обработка се извършва локално на борда на Jetson Orin Nano Super, който едновременно управлява и камерите, и моторите. Липсва каквато и да е връзка с облачни сървъри или външни графични процесори.</p>
+<p>При втората задача — „Подай блокчето на потребителя“ — системата трябва да проследи отворена човешка ръка в движение, да спре прецизно, да отвори захващача в точния момент и да се оттегли в изходна позиция [1]. Оригиналният модел <strong>π0.5</strong> на <a href="/pages/physical-intelligence.html">Physical Intelligence</a> разполага с 3,62 млрд. параметъра и изобщо не може да се побере в 8 GB памет на Jetson, независимо дали се използва стандартен <a href="/pages/pytorch.html">PyTorch</a> или <a href="/pages/tensorrt.html">NVIDIA TensorRT</a> [1]. За сравнение, компресираният <strong>Ash-Droid</strong> има 1,51 млрд. параметъра (с 58% по-малко), като на същата платка с TensorRT взема решение за 230 ms при консумация от около 21 W — приблизително 5 джаула на решение [1].</p>
+<h2>Четириетапен процес от симулация към реалност</h2>
+<p>Тъй като Ash-Droid първоначално е обучен на по-голямата роботизирана ръка Franka, а SO-101 е по-малка и има захващач с една подвижна челюст, екипът изгражда специализиран процес за пренос на уменията без събиране на данни от човек [1]:</p>
+<pre><code class="hljs language-plaintext">+------------------------+     +------------------------+
+|<span class="hljs-string"> 1. Цифров двойник      </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> 2. Скриптиран експерт  </span>|
+|<span class="hljs-string">    (MuJoCo симулатор)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string">    (грешки и корекции) </span>|
++------------------------+     +------------------------+
+                                          |<span class="hljs-string">
+                                          v
++------------------------+     +------------------------+
+</span>|<span class="hljs-string"> 4. Фина настройка      </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> 3. Фотореалистично     </span>|
+|<span class="hljs-string">    (Ash-Droid + SO-101)</span>|<span class="hljs-string">     </span>|<span class="hljs-string">    рендериране (Cosmos)</span>|
++------------------------+     +------------------------+</code></pre><p>Първо, в отворения физически енджин <strong>MuJoCo</strong> е създаден цифров двойник на ръката, подложката и предметите, като виртуалната камера е калибрирана спрямо реалните кадри [1]. Второ, скриптиран експерт с пълно знание за координатите изпълнява задачите в симулатора, включително неуспешни опити и корекции (например повторно хващане на изпусната химикалка), за да научи модела как да се възстановява от грешки. Трето, чрез <a href="/pages/nvidia-cosmos.html">Nvidia Cosmos</a> суровите симулационни кадри са превърнати във фотореалистично видео — 60% стилизирани като реалното бюро и 40% с произволно осветление и фонове [1]. Накрая моделът е дообучен върху 160 симулирани и 240 рендерирани епизода на задача, с допълнителна наказателна функция за резки движения [1].</p>
+<h2>Скорост и памет в директно сравнение</h2>
+<p>В контролен тест на настолна видеокарта NVIDIA RTX 5080 (16 GB) в PyTorch bf16, двата модела са сравнени при идентични входни данни в три редуващи се серии от по 340 решения [1]:</p>
+<ul>
+<li><strong>Медианна латентност:</strong> 78 ms за Ash-Droid срещу 131 ms за оригиналния π0.5 (1,7 пъти по-бързо) [1].</li>
+<li><strong>99-и персентил:</strong> 80 ms срещу 135 ms [1].</li>
+<li><strong>Видеопамет (VRAM):</strong> 3,3 GB срещу 7,6 GB (2,3 пъти по-малко) [1].</li>
+</ul>
+<p>По-ниската латентност позволява на робота да реагира на по-актуални кадри, което е критично при взаимодействие с движещи се обекти и хора.</p>
+<h2>Системни и икономически последици за периферната роботика</h2>
+<p>Демонстрацията на Multiverse Computing осветлява две от най-големите бариери пред масовото навлизане на <a href="/pages/robotics.html">роботиката</a> извън индустриалните халета: цената на данните за обучение и цената на изчислителния хардуер. Досегашният стандарт в сектора разчиташе на хиляди часове ръчна телеоперация от хора — скъп и бавен процес, който трябва да се повтаря при всяка промяна на робота или работната среда. Замяната му със синтетични данни от физически симулатор и генеративен видео модел драстично снижава прага за експериментиране.</p>
+<p>Едновременно с това, свиването на Vision-Language-Action (VLA) моделите до размери, позволяващи работа в рамките на 8 GB памет и 21 W мощност, променя архитектурата на автономните машини. Вместо зависимост от скъпи локални сървъри или нестабилни облачни връзки с висока латентност, интелигентността се премества директно в самия механизъм. Ако бъдещите тестове потвърдят висока успеваемост при стотици последователни опити, комбинацията от евтин отворен хардуер като SO-101, периферни модули от класа на Jetson и синтетично обучение може да превърне персонализираните роботизирани асистенти от изследователски проект в достъпен инструмент за малки лаборатории, сервизи и производства.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">Π0.5 СРЕЩУ ASH-DROID: РОБОТИКА НА ПЕРИФЕРНИ УСТРОЙСТВА              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">         ОРИГИНАЛЕН Π0.5         </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">      ASH-DROID (MULTIVERSE)      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 3,62 млрд. параметъра           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 1,51 млрд. параметъра (-58%)     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 7,6 GB видеопамет (RTX 5080)    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 3,3 GB видеопамет (2,3x          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 131 ms медианна латентност      <span class="ai-frame">│</span>   по-малко)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Не се побира в 8 GB Jetson      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 78 ms медианна латентност (1,7x  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   по-бърз)                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Работи на 8 GB Jetson (230 ms,   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   21 W)                            <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Свиването на модела позволява автономно управление директно    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">върху евтин хардуер без облак.                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между оригиналния модел π0.5 и компресирания Ash-Droid по памет, скорост и периферна съвместимост.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Multiverse Computing, <em>Ash drives a real robot arm from an 8 GB Jetson, with skills learned in simulation</em>, Hugging Face Blog, 2026-12-05 — <a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm">https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/multiverse-computing.html">Multiverse Computing</a><p>Испанска компания за квантово вдъхновени алгоритми и компресия на модели с изкуствен интелект чрез технологията CompactifAI.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/jetson.html">NVIDIA Jetson</a><p>NVIDIA Jetson е линия от компактни изчислителни модули и платформи (system-on-module) на компанията NVIDIA, проектирани за периферни изчисления (edge ...</p></li><li><a href="/pages/nvidia-cosmos.html">Nvidia Cosmos</a><p>Nvidia Cosmos е семейство от генеративни базови модели на физическия свят (World Foundation Models), разработени от Nvidia за ускоряване на разработка...</p></li><li><a href="/pages/tensorrt.html">NVIDIA TensorRT</a><p>Софтуерен пакет на NVIDIA за високопроизводителен инференс и оптимизация на модели за дълбоко обучение върху GPU и периферни платформи.</p></li><li><a href="/pages/pytorch.html">PyTorch</a><p>PyTorch е водеща софтуерна библиотека с отворен код за машинно обучение и дълбоки невронни мрежи, първоначално създадена от Meta AI и понастоящем упра...</p></li><li><a href="/pages/physical-intelligence.html">Physical Intelligence (Pi)</a><p>Physical Intelligence (Pi) е изследователска компания за въплътен изкуствен интелект (Embodied AI), основана от пионери в роботиката и машинното обуче...</p></li><li><a href="/pages/teleoperation.html">Телеоперация в роботиката (Robot Teleoperation)</a><p>Телеоперацията в роботиката (Robot Teleoperation) е метод за дистанционно управление на роботизирани манипулатори и хуманоидни платформи от човек чрез...</p></li><li><a href="/pages/robotics.html">Роботика</a><p>Роботиката е интердисциплинарна област от науката и инженерството, фокусирана върху проектирането, изграждането и използването на роботи.</p></li><li><a href="/pages/physical-ai.html">Физически ИИ (Physical AI)</a><p>Физическият ИИ се отнася до прилагането на изкуствен интелект в реалния свят, специално в области като роботика, индустриална автоматизация и автономн...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Suppengemüse (CC BY-SA 4.0) – Ansicht einer Perplexity Page.png
+Компанията Perplexity представи нов браузър инструмент в своя Agent API, който позволява на автономните а..."><title>Perplexity добави браузър инструмент към Agent API с достъп до дървото на достъпност - Светни.ме</title><meta property="og:title" content="Perplexity добави браузър инструмент към Agent API с достъп до дървото на достъпност - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Suppengemüse (CC BY-SA 4.0) – Ansicht einer Perplexity Page.png
+Компанията Perplexity представи нов браузър инструмент в своя Agent API, който позволява на автономните а..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/15/perplexity-the-browser-in-the-agent-api/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/15/perplexity-the-browser-in-the-agent-api/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Perplexity добави браузър инструмент към Agent API с достъп до дървото на достъпност</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->15 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/15/perplexity-the-browser-in-the-agent-api/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Suppengemüse (CC BY-SA 4.0) – Ansicht einer Perplexity Page.png</small></p>
+<p>Компанията <a href="/pages/perplexity.html">Perplexity</a> представи нов браузър инструмент в своя Agent API, който позволява на автономните агенти да отварят уеб страници, да взаимодействат с интерактивни елементи и да извличат динамично съдържание в изолирана среда [1]. Новата функционалност комбинира работещ в пясъчник <a href="/pages/chromium.html">Chromium</a> с режима Code Mode, при който езиковият модел генерира кратки скриптове за навигация и обработка на резултатите вместо да разчита единствено на последователни екранни снимки.</p>
+<p>Традиционното търсене често се оказва недостатъчно, когато необходимата информация се появява едва след потребителско действие — например избор на продуктова конфигурация, попълване на формуляр или разгъване на скрита секция. С добавянето на браузъра агентите получават достъп до 23 специализирани функции, включени директно в ценообразуването на пясъчника без отделна такса за браузър сесиите.</p>
+<h2>Текст на първо място и програмен контрол чрез Code Mode</h2>
+<p>За разлика от масовите инструменти за <a href="/pages/computer-use.html">Computer Use</a>, при които моделът анализира екранна снимка на всяка стъпка, за да определи координати за кликване, браузърът в Agent API предоставя структуриран текстов изглед на страницата чрез дървото на достъпност (accessibility tree) [1]. При повторно прочитане инструментът връща единствено настъпилите промени, а при неуспешен клик докладва точната причина, което позволява на скрипта да реагира локално без ново обръщение към модела. Екранните снимки остават налични при поискване, когато визуалното оформление е от значение.</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">| 1. Моделът генерира JavaScript код (Code Mode)                    |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">| 2. Chromium в пясъчник: навигация + четене на accessibility tree  |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">| 3. Локален цикъл (напр. 20 страници за 35 сек.) без LLM заявки   |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">| 4. Връщане на структуриран резултат (или снимка при нужда)        |
++-------------------------------------------------------------------+</span></code></pre><p>В демонстрационен тест за извличане на 20-те най-популярни хранилища в GitHub за деня (включително лиценз, последна версия и първо изображение в README), агентът изпълнява задачата за 16 стъпки и 106 браузър действия за 341 секунди при цена $0.14. При второто преминаване през списъка скриптът обхожда всички 20 страници в цикъл с 40 действия за 35 секунди без нито едно междинно извикване на модела.</p>
+<h2>Набор от 23 функции и проследяване на живо</h2>
+<p>Инструментариумът обхваща шест категории команди: четене (<code>browser_read_tree</code>, <code>browser_eval_js</code>, <code>browser_page_info</code>), визуален контрол (<code>browser_screenshot</code>, <code>browser_click_xy</code>), навигация и раздели (<code>browser_navigate</code>, <code>browser_scroll</code>, <code>browser_wait_for_element</code>, управление на табове и <code>iframe</code>), интеракция (<code>browser_click_ref</code>, <code>browser_fill_input</code>, <code>browser_select_option</code>), файлови операции (<code>browser_downloads</code>, <code>browser_upload_file</code>) и ниско ниво чрез <code>browser_cdp</code> за директни команди по <a href="/pages/chrome-devtools-protocol.html">Chrome DevTools Protocol (CDP)</a> [1].</p>
+<p>Разработчиците могат да наблюдават работата на агента в реално време чрез краткотрайна връзка, генерирана от <code>POST /v1/responses/{id}/browser/live_view</code>, която се вгражда в стандартен <code>&lt;iframe&gt;</code> без нужда от API ключ в клиентския интерфейс. Браузърът е активиран по подразбиране при нивата на усилие <code>high</code>, <code>xhigh</code> и <code>ultra</code>, а при персонализирани заявки се добавя чрез <code>allowed_callers: [&quot;programmatic&quot;]</code>.</p>
+<h2>Сравнителни тестове: BU Bench V2.1 и DeepSearchQA</h2>
+<p>Perplexity оценява своя механизъм спрямо вградените браузър и computer-use инструменти на <a href="/pages/openai.html">OpenAI</a>, <a href="/pages/anthropic.html">Anthropic</a> и <a href="/pages/google.html">Google</a> върху 200 задачи на живо от бенчмарка BU Bench V2.1, като всеки модел е тестван върху еднаква конфигурация на Chromium и оценяван от един и същ съдия [1]. Резултатите показват по-висока точност с инструмента на Perplexity при всички три модела, макар и при по-висока цена на задача:</p>
+<ul>
+<li><strong><a href="/pages/gpt-6-2-sol.html">GPT-6.2 Sol</a>:</strong> 75.1% при $0.60 за задача с Perplexity срещу 66.5% при $0.49 с инструмента на OpenAI (+8.6 ± 1.7 процентни пункта).</li>
+<li><strong><a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a>:</strong> 67.1% при $1.23 с Perplexity срещу 54.3% при $0.86 с браузър инструмента на Anthropic (+12.8 ± 1.9 пункта).</li>
+<li><strong><a href="/pages/gemini-4-neon.html">Gemini 4 Neon</a>:</strong> 73.5% при $3.05 с Perplexity срещу 49.5% при $2.60 с Gemini Computer Use (+24.0 ± 2.6 пункта).</li>
+</ul>
+<p>При 500 въпроса от изследователския бенчмарк DeepSearchQA добавянето на браузъра повишава резултата при високо ниво на усилие от 84.2% ($0.084 на въпрос) до 86.0% ($0.097 на въпрос), като агентът прибягва до отваряне на браузър в 53 от случаите — например за разгъване на скрити секции с исторически данни в Червения списък на IUCN.</p>
+<h2>Системни, архитектурни и икономически последици</h2>
+<p>Въвеждането на програмен браузър с приоритет върху дървото на достъпност сигнализира съществена промяна в архитектурата на уеб агентите. Досегашният подход, базиран на непрекъснато заснемане и анализ на пикселни изображения, натоварва контекстния прозорец, увеличава латентността и води до високи разходи за мултимодални токени при рутинни операции като обхождане на таблици или пагинация. Прехвърлянето на повтаряемите цикли в локален JavaScript код вътре в пясъчника отделя детерминистичното изпълнение от вероятностните разсъждения на модела.</p>
+<p>От системна гледна точка фактът, че един и същ модел постига между 8.6 и 24.0 процентни пункта по-висок резултат само чрез смяна на браузърната обвивка (harness), подчертава, че производителността на автономните агенти все по-малко зависи единствено от теглата на базовия модел. Качеството на средата за изпълнение — достъпът до DOM, диференциалното четене на промените и интеграцията с CDP — се превръща в критичен диференциатор между платформите.</p>
+<p>В макроикономически план това създава ясен компромис между цена и надеждност при автоматизацията на сложни работни потоци. По-високата цена на задача с инструмента на Perplexity (с 13% до 43% над базовите инструменти на доставчиците) се компенсира от значително по-ниския дял провалени сесии, което при корпоративни процеси като събиране на пазарни данни, верификация на съответствие и автоматизирано тестване намалява нуждата от човешка намеса.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">BU BENCH V2.1: PERPLEXITY BROWSER СРЕЩУ ИНСТРУМЕНТИТЕ НА            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ДОСТАВЧИЦИТЕ                                                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  GPT-6.2 Sol (Perplexity) <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">75.1% ($0.60)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  GPT-6.2 Sol (OpenAI)     <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">66.5% ($0.49)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Claude Opus 5.5 (Perple… <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">67.1% ($1.23)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Claude Opus 5.5 (Anthro… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████</span><span class="ai-bar-empty">░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">54.3% ($0.86)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Gemini 4 Neon (Perplexi… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">73.5% ($3.05)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Gemini 4 Neon (Google)   <span class="ai-frame">[</span><span class="ai-bar-mid">███████████</span><span class="ai-bar-empty">░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">49.5% ($2.60)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Източник: Perplexity (200 задачи на живо в BU Bench V2.1)  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на точността и цената на задача в BU Bench V2.1 между браузър инструмента на Perplexity и собствените инструменти на OpenAI, Anthropic и Google.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.perplexity.ai/hub/blog/introducing-the-browser-in-the-agent-api">Perplexity: The Browser in the Agent API</a> — Официален блог на Perplexity</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/perplexity.html">Perplexity</a><p>Perplexity (известна още като Perplexity AI) е технологична компания, специализирана в разработката на разговорна търсачка с изкуствен интелект (conve...</p></li><li><a href="/pages/chromium.html">Chromium</a><p>Проект с отворен код за уеб браузър, поддържан от Google, с една от най-големите публични кодови бази в света.</p></li><li><a href="/pages/chrome-devtools-protocol.html">Chrome DevTools Protocol (CDP)</a><p>Протокол за инструментиране, инспекция и програмно управление на браузъри, базирани на Chromium, който позволява автоматизация, манипулация на DOM, ра...</p></li><li><a href="/pages/computer-use.html">Компютърна употреба (Computer use)</a><p>Компютърна употреба (Computer use) е концепция в изкуствения интелект, при която ИИ моделът взаимодейства директно с операционната система или приложе...</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/gpt-6-2-sol.html">GPT-6.2 Sol</a><p>GPT-6.</p></li><li><a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a><p>Claude Opus 5.</p></li><li><a href="/pages/gemini-4-neon.html">Gemini 4 Neon</a><p>Gemini 4 Neon е мултимодален авангарден модел с изкуствен интелект, разработен от Google DeepMind и представен през ноември 2026 г.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
