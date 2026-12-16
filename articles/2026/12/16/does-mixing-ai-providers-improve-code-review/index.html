@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The JetBrains Blog
+Изследователският екип на JetBrains публикува ново експериментално проучване [1], което проверява дали комбинирането на ИИ агенти за програмиране от различни доставчици в..."><title>Подобрява ли смесването на AI доставчици качеството на ревюто на код? - Светни.ме</title><meta property="og:title" content="Подобрява ли смесването на AI доставчици качеството на ревюто на код? - Светни.ме"><meta property="og:description" content="Снимка: The JetBrains Blog
+Изследователският екип на JetBrains публикува ново експериментално проучване [1], което проверява дали комбинирането на ИИ агенти за програмиране от различни доставчици в..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/16/does-mixing-ai-providers-improve-code-review/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/16/does-mixing-ai-providers-improve-code-review/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Подобрява ли смесването на AI доставчици качеството на ревюто на код?</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->16 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/16/does-mixing-ai-providers-improve-code-review/hero.png" alt=""><br><small>Снимка: The JetBrains Blog</small></p>
+<p>Изследователският екип на <a href="/pages/jetbrains.html">JetBrains</a> публикува ново експериментално проучване [1], което проверява дали комбинирането на <a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране</a> от различни доставчици води до по-добро <a href="/pages/code-review.html">ревю на код</a> в сравнение с използването на модели от един и същ доставчик. Резултатите показват, че при сложни задачи в големи кодови бази кръстосаното ревю между модели на <a href="/pages/anthropic.html">Anthropic</a> и <a href="/pages/openai.html">OpenAI</a> може да спаси до 11% допълнителни задачи, но само при наличие на механизъм за филтриране на погрешните предложения.</p>
+<p>Съвременните <a href="/pages/frontier-models.html">гранични модели</a> се обучават с различни набори от данни, задачи и методи, което ги прави силни в различни области. Хипотезата на JetBrains е, че тези различия могат да се използват взаимно в многоагентен процес на преглед на кода, подобно на начина, по който човешките разработчици с различен опит се допълват при проверка на промени.</p>
+<h2>Методология и тестови среди</h2>
+<p>За да проверят хипотезата си, изследователите сравняват еднодоставчикови и кръстосани конфигурации на модели от Anthropic и OpenAI (сред които Sonnet, Sol, Astra и Fable) в триетапен процес: генериране на първоначално решение, ревю от втори модел и прилагане на корекциите.</p>
+<pre><code class="hljs language-plaintext">+------------------+     +--------------------+     +-------------------+
+|<span class="hljs-string">  Модел Автор     </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Модел Рецензент   </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Оракул / Филтър  </span>|
+|<span class="hljs-string"> (напр. OpenAI)   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (напр. Anthropic)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (човешка оценка)  </span>|
++------------------+     +--------------------+     +-------------------+
+         |<span class="hljs-string">                         </span>|<span class="hljs-string">                          </span>|
+         v                         v                          v
+  Първоначален код         Коментари и промени       Прилагане само на
+  (чернова)                (блокиращи / идеи)        валидните корекции</code></pre><p>Експериментите са проведени върху два вътрешни бенчмарка, базирани на методологията на <a href="/pages/swe-bench.html">SWE-bench</a>:</p>
+<ol>
+<li><strong>JBR-private (~200 задачи):</strong> Събран от средно големи вътрешни хранилища (под 60 000 файла) като <a href="/pages/teamcity.html">JetBrains TeamCity</a> и YouTrack.</li>
+<li><strong>JBR-ultimate (~100 задачи):</strong> Значително по-сложен набор от задачи, извлечен от монорепозиториума на IntelliJ Ultimate, съдържащ около 1,5 милиона файла.</li>
+</ol>
+<h2>Повече коментари, но нулев нетен ефект без филтър</h2>
+<p>Още при тестовете върху JBR-private изследователите наблюдават ясна разлика: когато моделите преглеждат чернови на конкурентен доставчик, те оставят значително повече коментари — както блокиращи забележки, така и предложения за подобрение. Въпреки това при по-простите задачи в JBR-private не се отчита разлика в крайния процент на успешно решени задачи, тъй като моделите вече притежават сходни способности за справяне с тях.</p>
+<p>При преминаването към по-сложния JBR-ultimate разликите в способностите на моделите излизат на преден план. Преди етапа на ревю един модел успява да реши задача, с която другият се проваля, в 18% от случаите (срещу 11% при JBR-private).</p>
+<p>Въпреки това автоматичното прилагане на всички коментари от кръстосаното ревю отново води до нулев нетен ефект. Причината е двупосочна: кръстосаните рецензенти успяват да поправят много повече счупени чернови в сравнение с еднодоставчиковите настройки, но едновременно с това внасят и повече регресии, разваляйки вече работещи решения.</p>
+<h2>Ролята на човешкия оракул</h2>
+<p>За да изолират реалния потенциал на кръстосаното ревю от проблема с шума в коментарите, изследователите въвеждат симулиран „човешки оракул“ (human-in-the-loop). В този сценарий се приема, че опитен разработчик отсява погрешните предложения и не позволява работещ код да бъде повреден.</p>
+<p>При това условие предимството на смесените доставчици става отчетливо, особено при най-силните модели (Astra и Fable):</p>
+<ul>
+<li><strong>При 4 модела (Sonnet, Sol, Astra, Fable):</strong> Еднодоставчиковото ревю повишава успеваемостта от 66.0% на 74.8% (+8.8 процентни пункта), докато кръстосаното достига 77.3% (+11.3 пункта).</li>
+<li><strong>При 2 най-силни модела (Astra и Fable):</strong> Еднодоставчиковото ревю вдига резултата от 70.0% на 76.3% (+6.3 пункта), а кръстосаното — до 81.1% (+11.1 пункта).</li>
+</ul>
+<h2>Системни и индустриални последици</h2>
+<p>Резултатите от експеримента на JetBrains очертават важна граница пред напълно автономните софтуерни агенти. Настоящото поколение модели вече демонстрира достатъчно висока диверсификация на знанията, за да си помага взаимно при сложни архитектурни проблеми в мащабни кодови бази. В същото време обаче липсата на надежден автоматичен механизъм за отсяване на вредните предложения превръща напълно автономното многоагентно ревю в игра с нулева сума.</p>
+<p>От архитектурна гледна точка това означава, че корпоративните платформи за разработка не бива да залагат на монокултура от един AI доставчик. Вместо това инструментите за разработка и CI/CD системите ще трябва да поддържат мултимоделна оркестрация, при която един модел генерира решението, а модел от друг доставчик извършва критичен преглед. Истинската стойност на този подход обаче ще се отключи едва когато се появят по-надеждни автоматизирани верификатори или когато интерфейсът за разработчици улесни бързото човешко одобрение на най-рисковите промени.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕФЕКТ ОТ КРЪСТОСАНОТО AI РЕВЮ (JBR-ULTIMATE)                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Преди ревю (Astra, Fabl… <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">70.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Един доставчик (Astra/F… <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">76.3% (+6.3)      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Кръстосано (Astra + Fab… <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">81.1% (+11.1)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Един доставчик (4 модел… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">74.8% (+8.8)      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Кръстосано (4 модела)    <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">77.3% (+11.3)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: При наличие на човешки оракул за филтриране на грешни      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">коментари                                                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на успеваемостта при еднодоставчиково и кръстосано AI ревю върху бенчмарка JBR-ultimate.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.jetbrains.com/research/2026/12/multi-code-review/">Does Mixing AI Providers Improve Code Review? — The JetBrains Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/jetbrains.html">JetBrains</a><p>JetBrains е водеща софтуерна компания, специализирана в разработването на инструменти за програмиране и среди за разработка (IDEs) като IntelliJ IDEA,...</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/code-review.html">Ревю на код (Code Review)</a><p>Ревюто на код е фундаментална инженерна практика за систематична партньорска проверка на промени в изходния код преди тяхното интегриране в основния к...</p></li><li><a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране (AI Coding Agents)</a><p>ИИ агентите за програмиране (AI Coding Agents) са автономни системи на основата на големи езикови модели, които не просто генерират фрагменти от код, ...</p></li><li><a href="/pages/swe-bench.html">SWE-bench</a><p>SWE-bench е софтуерен бенчмарк за тестване на способностите на езиковите модели и автономните агенти да разрешават реални софтуерни проблеми (GitHub i...</p></li><li><a href="/pages/teamcity.html">JetBrains TeamCity</a><p>TeamCity е водеща корпоративна платформа за непрекъсната интеграция и непрекъсната доставка (CI/CD), разработена от JetBrains.</p></li><li><a href="/pages/frontier-models.html">Гранични модели (Frontier Models)</a><p>Граничните модели (Frontier Models) са най-усъвършенстваните и мащабни системи за изкуствен интелект, които разширяват границите на изчислителните въз...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

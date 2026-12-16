@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+GitHub представи Agent Host Protocol (AHP) — нов отворен протокол, който позволява сесиите на AI агентите да продължават безпроблемно между различни среди: настолни редактори на код, ..."><title>GitHub представи отворения протокол Agent Host Protocol за непрекъснати AI сесии между устройства - Светни.ме</title><meta property="og:title" content="GitHub представи отворения протокол Agent Host Protocol за непрекъснати AI сесии между устройства - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+GitHub представи Agent Host Protocol (AHP) — нов отворен протокол, който позволява сесиите на AI агентите да продължават безпроблемно между различни среди: настолни редактори на код, ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/16/github-introduces-agent-host-protocol-for-cross-device-ai-ag/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/16/github-introduces-agent-host-protocol-for-cross-device-ai-ag/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>GitHub представи отворения протокол Agent Host Protocol за непрекъснати AI сесии между устройства</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->16 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/16/github-introduces-agent-host-protocol-for-cross-device-ai-ag/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p><a href="/pages/github.html">GitHub</a> представи <a href="/pages/agent-host-protocol.html">Agent Host Protocol (AHP)</a> — нов отворен протокол, който позволява сесиите на <a href="/pages/ai-agent.html">AI агентите</a> да продължават безпроблемно между различни среди: настолни редактори на код, уеб приложения, мобилни устройства и облачна инфраструктура [1]. Първоначално разработен в рамките на <a href="/pages/visual-studio-code.html">Visual Studio Code</a>, протоколът отделя жизнения цикъл на агентната сесия от конкретния клиентски интерфейс и решава един от основните структурни проблеми на досегашните инструменти — прекъсването на работата на агента при затваряне или рестартиране на прозореца на редактора [1][2].</p>
+<h2>Проблемът с монолитните разширения в редактора</h2>
+<p>В предишната реализация на <a href="/pages/copilot.html">Microsoft Copilot</a> агентният механизъм беше вграден директно в разширението за VS Code. Това обвързваше съществуването на сесията с жизнения цикъл на самия редактор [1]. С течение на времето кодовата база на разширението Copilot Chat нарасна до над 400 000 реда <a href="/pages/typescript.html">TypeScript</a> (без да се броят тестовете), силно зависими от вътрешното API на VS Code [1].</p>
+<p>Успоредно с това уеб приложението Copilot и мобилните приложения на GitHub изискваха отделни, специфични интеграции за комуникация с облачните агенти. Липсата на общ транспортен и сесиен слой водеше до фрагментация: всяка комбинация от клиент и среда за изпълнение налагаше поддръжката на собствена логика за синхронизация. За да премине към AHP в VS Code, екипът на GitHub изгради изцяло нова агентна архитектура, стъпваща върху <a href="/pages/copilot-sdk.html">GitHub Copilot SDK</a> [1].</p>
+<h2>Архитектура: URI канали и reducer-базирано състояние</h2>
+<p>В основата на Agent Host Protocol стои разделението между <strong>клиент</strong> (интерфейсът, с който взаимодейства разработчикът) и <strong>хост</strong> (средата, която поддържа състоянието и изпълнява агентния цикъл). Комуникацията между тях е организирана чрез канали, идентифицирани с URI адреси [1][2]:</p>
+<ul>
+<li><strong>Задължителни канали:</strong> <code>root</code>, <code>session</code> и <code>chat</code>, които осигуряват базовото управление на сесията и диалога.</li>
+<li><strong>Опционални канали:</strong> поддръжка на терминали, разширения за <a href="/pages/mcp.html">Model Context Protocol (MCP)</a> и телеметрия чрез <a href="/pages/opentelemetry.html">OpenTelemetry</a> [1].</li>
+</ul>
+<p>Всеки канал поддържа състояние, базирано на <strong>reducer</strong> модел. Клиентите не модифицират състоянието директно, а изпращат подредени действия (actions) към хоста. Хостът действа като единствен авторитетен източник за промените в състоянието и разпространява актуализациите към всички свързани клиенти [1]. При загуба на мрежова свързаност клиентът буферира действията локално, преиграва ги след възстановяване на връзката и изчаква хостът да ги съгласува и потвърди.</p>
+<pre><code class="hljs language-text">+-------------------+        URI канали (root, session, chat)       +----------------------+
+|  Клиенти (UI)     |  ------------------------------------------&gt;  |  Agent Host          |
+|  - VS Code        |   Подредени действия (Actions)                |  - TypeScript (IDE)  |
+|  - Мобилно прил.  |                                               |  - Rust (Облак)      |
+|  - Copilot App    |  &lt;------------------------------------------  |  [Reducer Състояние] |
++-------------------+   Синхронизирани обновления &amp; потвърждения    +----------------------+</code></pre><p>GitHub е разработил две независими хост реализации, за да тества преносимостта на стандарта: TypeScript хост за VS Code и облачен хост на <a href="/pages/rust.html">Rust</a> [1]. Сравнението между двете имплементации е разкрило редица скрити допускания в протокола — например как да се представя изход от shell команди без псевдотерминал (PTY) и как да се структурират URI адресите на сесиите в различни среди [1].</p>
+<p>На практика новият модел позволява сценарий, при който разработчикът стартира задачата <em>„Поправи нестабилния тест за вход“</em> в приложението Copilot, одобрява извикване на инструмент (tool call) от телефона си, преглежда промените (diff) във VS Code и оставя облачния агент да отвори <a href="/pages/pull-request.html">Pull Request</a> [1]. Библиотеки за работа с AHP вече са достъпни на Rust, TypeScript, Kotlin, Swift, .NET и Go, а спецификацията е публикувана като отворен стандарт [1][3].</p>
+<h2>Системни последици: Отчетност и „дрейф на намерението“</h2>
+<p>Отделянето на агентния хост от редактора бележи преход от синхронни AI асистенти към асинхронни, дългоживеещи софтуерни работници. Вместо да бъде инструмент, който „живее“ единствено докато разработчикът гледа в IDE-то, AI агентът се превръща в постоянен процес, способен да пресича границите на устройства и мрежи. Това обаче поражда два фундаментални инженерни и организационни въпроса, които вече предизвикват дебати в общността [1].</p>
+<p>Първият проблем е <strong>непрекъснатостта на отчетността (accountability)</strong>. Когато една сесия преминава през мобилно одобрение, локален редактор и облачно изпълнение, традиционният одит на действията се размива. Без криптографски или строго структурирани „разписки“ (receipts) за всяко одобрено действие и контекст, непрекъснатостта на работата рискува да се превърне в прекъсване на отговорността — особено при инциденти в продукционна среда или неоторизирани промени в кода [1].</p>
+<p>Вторият проблем е т.нар. <strong>дрейф на намерението (intent drift)</strong> при продължителни сесии [1]. Когато един агент работи асинхронно в продължение на 24 или 36 часа, първоначалните критерии за приемане (acceptance criteria), зададени от инженера в началото на седмицата, често остават скрити зад десетки междинни стъпки и корекции. Протокол като AHP решава транспортния и сесийния слой, но не решава автоматично семантичната проверка дали крайният резултат все още отговаря на първоначалната бизнес и архитектурна цел.</p>
+<p>В по-широк макроикономически план стандартизирането на комуникацията между клиенти и агентни хостове намалява цената за изграждане на мултиплатформени AI инструменти. Подобно на ролята, която Language Server Protocol (LSP) изигра за езиковата поддръжка в редакторите, AHP има потенциал да превърне клиентския интерфейс в сменяема обвивка, измествайки конкуренцията към качеството на самите агентни хостове, сигурността на изпълнението и интеграцията с корпоративни системи за наблюдение.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕВОЛЮЦИЯ НА АГЕНТНИТЕ СЕСИИ В GITHUB                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   ПРЕДИ: МОНОЛИТ В РЕДАКТОРА    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2"> СЕГА: AGENT HOST PROTOCOL (AHP)  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Обвързан с VS Code разширението <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Отделен хост от клиентския       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Спира при затваряне на          <span class="ai-frame">│</span>   интерфейс                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   прозореца                       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> URI канали и reducer-базирано    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Отделни интеграции за мобилни и <span class="ai-frame">│</span>   състояние                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   уеб клиенти                     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Продължаване през IDE, телефон и <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Над 400 000 реда TypeScript код <span class="ai-frame">│</span>   облак                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Възстановяване след прекъсване   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   на мрежата                       <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Единна отворена архитектура за непрекъсната работа на AI       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">агенти                                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между досегашната монолитна архитектура на Copilot и новия отворен стандарт Agent Host Protocol (AHP).</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/github-agent-host-protocol/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">InfoQ — Github Introduces Agent Host Protocol for Cross-Device AI Agent Sessions</a></li>
+<li><a href="https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/">GitHub Engineering Blog — Building the Agent Host Protocol for sessions that continue across devices</a></li>
+<li><a href="https://github.com/microsoft/agent-host-protocol">Microsoft / Agent Host Protocol — GitHub Repository</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/agent-host-protocol.html">Agent Host Protocol (AHP)</a><p>Отворен протокол на GitHub за отделяне на AI агентните сесии от конкретния клиент и продължаването им между различни устройства.</p></li><li><a href="/pages/ai-agent.html">ИИ Агент (AI Agent)</a><p>ИИ Агентът е система, която използва голям езиков модел като свой „мозък“, за да изпълнява автономно задачи в няколко стъпки.</p></li><li><a href="/pages/visual-studio-code.html">Visual Studio Code</a><p>Популярен разширяем редактор на код от Microsoft с поддръжка за езикови сървъри и протоколи за AI агенти като ACP.</p></li><li><a href="/pages/copilot.html">Microsoft Copilot</a><p>Microsoft Copilot е екосистемата от генеративни AI асистенти и агентни инструменти на корпорацията Microsoft, дълбоко интегрирана в операционната сист...</p></li><li><a href="/pages/copilot-sdk.html">GitHub Copilot SDK</a><p>GitHub Copilot SDK е програмен комплект за разработка, предоставен от Microsoft и GitHub, който позволява на софтуерните инженери да интегрират когнит...</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/opentelemetry.html">OpenTelemetry (OTel)</a><p>OpenTelemetry (често съкращавано като OTel) е колекция от инструменти, API-та и SDK-та, предназначени за инструментиране, генериране, събиране и експо...</p></li><li><a href="/pages/typescript.html">TypeScript</a><p>TypeScript е строго типизиран език за програмиране, създаден от Microsoft, който надгражда JavaScript чрез добавяне на статични типове и интерфейси.</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

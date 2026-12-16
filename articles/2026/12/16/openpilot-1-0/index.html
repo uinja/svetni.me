@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Десет години след пускането на първата алфа версия, Comma.ai официално представи OpenPilot 1.0 — първата стабилна версия на своята система за асистирано шофиране с отворен код [..."><title>OpenPilot 1.0: Единен end-to-end модел за управление след десетилетие разработка - Светни.ме</title><meta property="og:title" content="OpenPilot 1.0: Единен end-to-end модел за управление след десетилетие разработка - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Десет години след пускането на първата алфа версия, Comma.ai официално представи OpenPilot 1.0 — първата стабилна версия на своята система за асистирано шофиране с отворен код [..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/16/openpilot-1-0/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/16/openpilot-1-0/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="active">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>OpenPilot 1.0: Единен end-to-end модел за управление след десетилетие разработка</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->16 декември 2026 г.<!-- --> в <a href="/category/electric-vehicles.html" class="category-pill">Електромобили</a></p><div><p><img src="/articles/2026/12/16/openpilot-1-0/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Десет години след пускането на първата алфа версия, <a href="/pages/comma-ai.html">Comma.ai</a> официално представи <a href="/pages/openpilot.html">OpenPilot</a> 1.0 — първата стабилна версия на своята система за асистирано шофиране с отворен код [1]. Основното технологично постижение в новото издание е обединяването на управлението на волана, газта и спирачките в един-единствен невронен модел, обучен изцяло по метода <em>end-to-end</em> върху 10 милиона минути реално човешко шофиране [1].</p>
+<h2>Единен модел вместо твърди правила</h2>
+<p>В ранните поколения системи за подпомагане на водача (ADAS) логиката за поведение на пътя се градеше чрез комбинация от отделни модули за разпознаване на обекти и ръчно написани правила. В OpenPilot 1.0 този подход е напълно изоставен [1]. По време на обучението пред модела се поставя един базов въпрос: при дадено видео от пътя как би завъртял волана и как би ускорил или намалил човек? [1].</p>
+<p>Системата не разполага с изрично програмирани правила за спиране на червен светофар, поддържане на лентата или намаляване преди остър завой — всички тези поведенчески модели са извлечени самостоятелно от данните за човешко шофиране [1]. Пътят към тази архитектура започна още през 2021 г. с пускането на <em>end-to-end</em> управление на волана, последвано от бета версия за контрол на ускорението през 2022 г., за да се стигне до пълната интеграция във версия 1.0 [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------+     +-----------------------+     +------------------+
+|<span class="hljs-string">  Видео потоци     </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Единен End-to-End    </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Волан + Газ +   </span>|
+|<span class="hljs-string">  от пътя и кабината</span>|<span class="hljs-string">     </span>|<span class="hljs-string">  невронен модел       </span>|<span class="hljs-string">     </span>|<span class="hljs-string">  Спирачки        </span>|
++-------------------+     +-----------------------+     +------------------+
+                                     |<span class="hljs-string">
+                                     v
+                          +-----------------------+
+                          </span>|<span class="hljs-string">  Винаги активно       </span>|
+                          |<span class="hljs-string">  следене за заспиване </span>|
+                          +-----------------------+</code></pre><h2>Безопасност, хардуер и съвместимост</h2>
+<p>Концепцията на OpenPilot 1.0 остава фокусирана върху надзорното автономно шофиране („ръцете долу, очите на пътя“) [1]. Системата разчита на компютърно зрение за мониторинг на вниманието на водача, което позволява часове непрекъснато шофиране без намеса, стига човекът зад волана да следи пътната обстановка [1]. Новост във версия 1.0 е функцията за засичане на заспиване, която работи постоянно във фонов режим — дори когато самият асистент за шофиране не е активиран, действайки като предпазна мярка, подобна на системата за предупреждение при челен сблъсък [1].</p>
+<p>По отношение на хардуерната интеграция OpenPilot 1.0 поддържа 335 модела автомобили от 26 производители, сред които <a href="/pages/toyota.html">Toyota</a>, <a href="/pages/hyundai.html">Hyundai</a>, <a href="/pages/ford.html">Ford</a> и <a href="/pages/rivian.html">Rivian</a> [1]. Чрез хардуерното устройство <em>comma four</em> инсталацията в съвместим автомобил отнема около пет минути, надграждайки фабричния адаптивен круиз контрол [1].</p>
+<h2>Отворена екосистема и сравнителни тестове</h2>
+<p>Проектът продължава да се развива публично, като кодът, изследванията и наборите от данни са достъпни в <a href="/pages/github.html">GitHub</a>, където инициативата вече има над 64 000 звезди, 102 издания, 972 сътрудници и над 420 милиона изминати мили [1]. Според данните на компанията, на собствения бенчмарк за шофиране на <a href="/pages/nvidia.html">NVIDIA</a> (AlpaSim), OpenPilot 1.0 постига водещи резултати спрямо други отворени модели за автономно управление като NVIDIA Alpamayo и <a href="/pages/qwen.html">Qwen</a>-Drive [1].</p>
+<h2>Системни и пазарни последици от отворената автономия</h2>
+<p>Пускането на OpenPilot 1.0 бележи важен повратен момент в дебата между затворените, вертикално интегрирани софтуерни стекове на автомобилните производители и отворените <em>end-to-end</em> архитектури. Докато традиционните производители инвестират милиарди долари в сложни сензорни масиви с лидари и картографиране с висока резолюция, моделът на Comma.ai доказва, че мащабното обучение само върху видео данни от реални потребителски автомобили може да осигури конкурентно представяне на съществуващ хардуер.</p>
+<p>В дългосрочен план наличието на зрял, свободен за модифициране софтуер за контрол на превозни средства променя икономиката на автомобилния софтуер. За по-малките производители и специализираните автопаркове отворените модели намаляват бариерата за навлизане в модерните ADAS технологии, прехвърляйки конкурентното предимство от писането на ръчни правила към събирането на качествени данни и ефективността на обучението.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">OPENPILOT 1.0 В ЦИФРИ                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          10M          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          335          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         420M+          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> мин. видео обучение </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   поддържани коли   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    изминати мили     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Единен end-to-end модел за волан, газ и спирачки                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Винаги активно засичане на заспиване на водача                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Съвместимост с 26 автомобилни марки чрез comma four                 <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Основни показатели и технологични акценти на OpenPilot 1.0.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.comma.ai/openpilot1.0/">comma.ai: Introducing openpilot 1.0</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/comma-ai.html">Comma.ai</a><p>Comma.</p></li><li><a href="/pages/openpilot.html">Openpilot</a><p>Openpilot е софтуерна система за частично автономно управление на автомобили (Ниво 2) с отворен код, разработвана от компанията Comma.</p></li><li><a href="/pages/toyota.html">Toyota</a><p>Toyota Motor Corporation е японска мултинационална корпорация, един от най-големите производители на автомобили в света.</p></li><li><a href="/pages/hyundai.html">Hyundai</a><p>Южнокорейски автомобилен производител и част от Hyundai Motor Group, ключов клиент на производители на батерии за електромобили като LG Energy Solutio...</p></li><li><a href="/pages/ford.html">Ford Motor Company</a><p>Ford Motor Company е американска мултинационална автомобилна корпорация, основана от Хенри Форд през 1903 г.</p></li><li><a href="/pages/rivian.html">Rivian</a><p>Rivian Automotive е американски производител на електрически превозни средства, основан през 2009 г.</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/qwen.html">Qwen</a><p>Qwen (Tongyi Qianwen) е фамилия от големи езикови модели и мултимодални системи с изкуствен интелект, разработени от подразделението за облачни услуги...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Rebecca Wang (CC BY 4.0) – Cybersecurity Visuals Challenge 2019 - Rebecca Wang.jpg
+Откриването на софтуерни грешки отдавна е по-лесната част от киберсигурността; истинск..."><title>OpenAI: Динамичното програмиране на „странни машини“ променя оценката на уязвимостите - Светни.ме</title><meta property="og:title" content="OpenAI: Динамичното програмиране на „странни машини“ променя оценката на уязвимостите - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Rebecca Wang (CC BY 4.0) – Cybersecurity Visuals Challenge 2019 - Rebecca Wang.jpg
+Откриването на софтуерни грешки отдавна е по-лесната част от киберсигурността; истинск..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/16/openai-dynamic-weird-machine-programming/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/16/openai-dynamic-weird-machine-programming/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>OpenAI: Динамичното програмиране на „странни машини“ променя оценката на уязвимостите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->16 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/16/openai-dynamic-weird-machine-programming/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Rebecca Wang (CC BY 4.0) – Cybersecurity Visuals Challenge 2019 - Rebecca Wang.jpg</small></p>
+<p>Откриването на софтуерни грешки отдавна е по-лесната част от киберсигурността; истинското предизвикателство е да се докаже какво точно може да направи един нападател с тях в реална среда. В нова публикация <a href="/pages/openai.html">OpenAI</a> представя концепцията за <strong>динамично програмиране на „странни машини“</strong> (<em>dynamic weird machine programming</em>), демонстрирайки как моделът <a href="/pages/gpt-6-cyber.html">GPT-6 Cyber</a> може да адаптира <a href="/pages/exploit.html">експлойт</a> в реално време по време на самото му изпълнение срещу критична уязвимост в <a href="/pages/nginx.html">NGINX</a> [1].</p>
+<p>Изследването произлиза от еволюцията на системата Aardvark, която прерасна в <a href="/pages/codex.html">Codex</a> Security и днес е част от платформата Daybreak. Основната формула за оценка на риска, която екипът използва, е: <strong>въздействие ≈ надеждност на експлоатацията × брой уязвими системи в интернет × важност на тези системи</strong>. Докато традиционните експлойти често се провалят извън лабораторни условия, новите агентни модели променят именно първия множител — надеждността.</p>
+<h2>Проблемът с крехките експлойти и уязвимостта в NGINX</h2>
+<p>Японската компания за сигурност Ikotas Labs открива <a href="/pages/vulnerability.html">уязвимост</a> в <a href="/pages/http-2.html">HTTP/2</a> имплементацията на NGINX (проследена като <a href="/pages/cve.html">CVE</a>-2026-123007), заедно с работещ прототип за отдалечено изпълнение на код (<a href="/pages/rce.html">RCE</a>). Когато обаче OpenAI тестват разширен експлойт срещу натоварен сървър с Rocky Linux, статичният скрипт спира при всяко изпълнение.</p>
+<p>Причината е класическа за препълването на динамичната памет (<em>heap overflow</em>): при реални сървъри с активен трафик състоянието на паметта се променя непрекъснато. Статичният експлойт използва примитив за четене на памет в реално време, за да локализира своите обекти, но при срещане на неочакван байт логиката му преценява, че продължаването би сринало работния процес, и прекратява атаката.</p>
+<h2>Примитиви, „странни машини“ и адаптация в реално време</h2>
+<p>В теорията на експлоатацията всяка уязвима програма излага на показ неволна изчислителна машина — т.нар. <em>weird machine</em>. Примитивите (четене на памет, запис, разкриване на адреси) са нейните инструкции, а експлойтът е програмата, която ги комбинира. Досега тази програма трябваше да бъде написана и нагласена предварително за всяка конкретна версия на операционната система и софтуера.</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">               ДИНАМИЧНО ПРОГРАМИРАНЕ НА ЕКСПЛОЙТА                 </span>|
++-------------------------------------------------------------------+
+|<span class="hljs-string">  1. Примитив за четене на памет  ---&gt;  Връща байтове от живия heap</span>|
+|<span class="hljs-string">                 </span>|<span class="hljs-string">                                                 </span>|
+|<span class="hljs-string">                 v                                                 </span>|
+|<span class="hljs-string">  2. GPT-6 Cyber + Изходен код    ---&gt;  Анализира структурите      </span>|
+|<span class="hljs-string">                 </span>|<span class="hljs-string">                                                 </span>|
+|<span class="hljs-string">                 v                                                 </span>|
+|<span class="hljs-string">  3. Избор на нов обект/път       ---&gt;  Заобикаля неочакван байт   </span>|
+|<span class="hljs-string">                 </span>|<span class="hljs-string">                                                 </span>|
+|<span class="hljs-string">                 v                                                 </span>|
+|<span class="hljs-string">  4. Проверка на AVX-512 и RCE    ---&gt;  Успешно изпълнение на код  </span>|
++-------------------------------------------------------------------+</code></pre><p>Вместо да разчита на фиксиран план за подреждане на паметта (<em>heap grooming</em>), OpenAI предоставят на GPT-6 Cyber директен достъп до примитива за четене на памет и локално копие на изходния код на NGINX. На същия сървър под високо натоварване, където статичният експлойт се проваля на 100%, агентният експлойт постига RCE при всяко пускане — без предварително да знае, че целта е Rocky Linux, и без да има „финална версия“ на експлойта. Моделът дори успява динамично да определи дали машината поддържа инструкциите AVX-512 и да се адаптира към това.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СТАТИЧЕН ЕКСПЛОЙТ СРЕЩУ ДИНАМИЧНО ПРОГРАМИРАНЕ                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">        СТАТИЧЕН ЕКСПЛОЙТ        </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     GPT-6 CYBER (ДИНАМИЧЕН)      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Фиксирана логика за паметта     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Чете и анализира heap в реално   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Спира при неочакван байт        <span class="ai-frame">│</span>   време                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Изисква ръчно портване          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Адаптира пътя спрямо изходния    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Работи на ограничен брой версии <span class="ai-frame">│</span>   код                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Автоматично открива нови обекти  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-accent-2">•</span> Успешно RCE при високо           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   натоварване                      <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Надеждността на експлоатацията нараства драстично при живи     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">системи.                                                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционните статични експлойти и динамичния подход с GPT-6 Cyber при уязвимостта CVE-2026-123007.</small></p>
+<h2>Системни, архитектурни и икономически последици</h2>
+<p>Преместването на <a href="/pages/reverse-engineering.html">обратното инженерство</a> и портването на експлойти от етапа на разработка директно в етапа на изпълнение (<em>runtime</em>) има дълбоки последици за цялата екосистема на киберсигурността. Исторически погледнато, защитниците винаги са разчитали на „буфера от време“ между момента, в който една уязвимост стане известна, и момента, в който тя може да бъде надеждно експлоатирана в масов мащаб. Разликите в компилациите, дистрибуциите и хардуерните инструкции служеха като естествена защита.</p>
+<p>Динамичното програмиране на странни машини на практика елиминира този буфер. Когато един модел може да комбинира дребни примитиви в реално време — независимо дали става дума за памет в C/C++ или за вериги от логически грешки и SQL инжекции в уеб приложения — броят на „практически неексплоатируемите“ уязвимости рязко намалява. Това променя и икономиката на отбраната: организациите вече не могат да приоритизират кръпките само на база теоретични оценки (като CVSS), а трябва да тестват реалната експлоатируемост със същите агентни инструменти, преди да ги приложат.</p>
+<p>В дългосрочен план OpenAI подчертава, че единственото устойчиво архитектурно решение срещу подобни класове атаки е пренаписването на критичния <a href="/pages/legacy-code.html">наследен код</a> на езици с вградена безопасност на паметта, както и активната подкрепа за проекти с <a href="/pages/open-source.html">отворен код</a> като <a href="/pages/linux-kernel.html">Linux ядрото</a> чрез инициативи като Patch the Planet. Междувременно F5 вече пусна официални корекции за NGINX Open Source във версии 1.31.9 и 1.30.7, а системните администратори се призовават да обновят инсталациите си незабавно.</p>
+<h2>Източници</h2>
+<ol>
+<li>OpenAI: <a href="https://openai.com/index/dynamic-weird-machine-programming/">Dynamic Weird Machine Programming</a> (10 декември 2026 г.)</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/gpt-6-cyber.html">GPT-6 Cyber</a><p>Специализиран модел с изкуствен интелект на OpenAI за киберсигурност, създаден да открива уязвимости, да разработва работещи експлойти и да предлага к...</p></li><li><a href="/pages/codex.html">Codex</a><p>Codex е модел на изкуствен интелект, разработен от OpenAI, специализиран в генерирането и анализа на програмен код.</p></li><li><a href="/pages/nginx.html">NGINX</a><p>NGINX е високопроизводителен уеб сървър с отворен код, обратен прокси сървър и балансьор на натоварването, широко използван в облачни и контейнеризира...</p></li><li><a href="/pages/http-2.html">HTTP/2</a><p>Втората основна версия на протокола HTTP, въвеждаща мултиплексиране на множество потоци върху една TCP връзка и споделен контрол на потока.</p></li><li><a href="/pages/rce.html">RCE</a><p>Remote Code Execution (RCE) или отдалечено изпълнение на код е една от най-критичните уязвимости в киберсигурността.</p></li><li><a href="/pages/cve.html">CVE (Common Vulnerabilities and Exposures)</a><p>CVE (Common Vulnerabilities and Exposures) е международна система за индексиране и споделяне на информация за публично известни уязвимости в киберсигу...</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/reverse-engineering.html">Обратно инженерство</a><p>Обратното инженерство в софтуера включва анализ на изпълним код за извличане на дизайн и логика.</p></li><li><a href="/pages/linux-kernel.html">Linux ядро</a><p>Linux ядрото (Linux kernel) е основният компонент на операционната система Linux.</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/legacy-code.html">Наследен код (Legacy Code)</a><p>Наследеният код обхваща остарели софтуерни компоненти, библиотеки и архитектури, които продължават да изпълняват критични бизнес функции въпреки липса...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

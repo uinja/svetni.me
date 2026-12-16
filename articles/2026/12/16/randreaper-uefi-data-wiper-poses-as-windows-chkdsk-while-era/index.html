@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Нов деструктивен зловреден софтуер, написан на езика за програмиране Rust и наречен RandReaper, е бил използван при целенасочена атака срещу компания в Израел, съобщава Ble..."><title>RandReaper: UEFI уайпър на Rust се маскира като Windows CHKDSK, докато изтрива дискове - Светни.ме</title><meta property="og:title" content="RandReaper: UEFI уайпър на Rust се маскира като Windows CHKDSK, докато изтрива дискове - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Нов деструктивен зловреден софтуер, написан на езика за програмиране Rust и наречен RandReaper, е бил използван при целенасочена атака срещу компания в Израел, съобщава Ble..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/16/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-era/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/16/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-era/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>RandReaper: UEFI уайпър на Rust се маскира като Windows CHKDSK, докато изтрива дискове</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->16 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/16/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-era/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p>Нов деструктивен <a href="/pages/malware.html">зловреден софтуер</a>, написан на езика за програмиране <a href="/pages/rust.html">Rust</a> и наречен <strong>RandReaper</strong>, е бил използван при целенасочена атака срещу компания в <a href="/pages/israel.html">Израел</a>, съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a> [1]. Според подробния технически анализ на <a href="/pages/eset.html">ESET</a>, който разширява първоначалното разкритие на инцидента от март 2026 г., уайпърът е проектиран да унищожава данни върху фиксирани и сменяеми носители, като прикрива процеса зад фалшив екран на легитимния инструмент <a href="/pages/windows.html">Windows</a> CHKDSK [1][2].</p>
+<h2>Архитектура и адаптивно поведение спрямо фърмуера</h2>
+<p>Една от ключовите особености на RandReaper е способността му да адаптира метода си за унищожаване на данни в зависимост от това дали компрометираната система използва модерен <a href="/pages/uefi.html">UEFI</a> или по-стар (legacy) BIOS фърмуер. Комплектът от инструменти се състои от инсталатор за Windows, маскиран под името <code>Outlook_Installer.exe</code>, и злонамерено UEFI приложение, наречено <code>uefi_eraser.efi</code> [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">                   Outlook_Installer.exe (Windows)                 </span>|
++---------------------------------+---------------------------------+
+                                  |<span class="hljs-string">
+             +--------------------+--------------------+
+             v                                         v
++-------------------------+               +-------------------------+
+</span>|<span class="hljs-string">    Legacy BIOS път      </span>|<span class="hljs-string">               </span>|<span class="hljs-string">        UEFI път         </span>|
++-------------------------+               +-------------------------+
+|<span class="hljs-string"> - Изтрива основния диск </span>|<span class="hljs-string">               </span>|<span class="hljs-string"> - Търси EFI System      </span>|
+|<span class="hljs-string"> - Заменя MBR с код за   </span>|<span class="hljs-string">               </span>|<span class="hljs-string">   Partition (ESP)       </span>|
+|<span class="hljs-string">   съобщение при рестарт </span>|<span class="hljs-string">               </span>|<span class="hljs-string"> - Подменя буутлоудъра   </span>|
++-------------------------+               |<span class="hljs-string">   с uefi_eraser.efi     </span>|
+                                          +------------+------------+
+                                                       |<span class="hljs-string">
+                                                       v
+                                          +-------------------------+
+                                          </span>|<span class="hljs-string">  Преди старта на OS:    </span>|
+                                          |<span class="hljs-string">  1. Проверка за RDRAND  </span>|
+                                          |<span class="hljs-string">  2. Фалшив CHKDSK екран </span>|
+                                          |<span class="hljs-string">  3. Презапис на дискове </span>|
+                                          +-------------------------+</code></pre><p>При системи с по-стар BIOS инсталаторът се опитва директно да изтрие основния диск и да презапише главния запис за зареждане (Master Boot Record — MBR) със собствен код. След рестартиране на машината този код извежда съобщение за деструктивната атака. При UEFI системи целта е по-сложна: зловредният софтуер се стреми да подмени легитимните буутлоудъри в системния дял (EFI System Partition), така че <code>uefi_eraser.efi</code> да се изпълни още преди зареждането на операционната система [1].</p>
+<p>Независимо от успеха на самата инсталация, RandReaper променя тапета на работния плот в Windows, за да покаже послание на иврит, което в превод гласи: <em>„Не възнамеряваме да ви убиваме. Влизането на мястото е забранено до второ нареждане“</em> [1].</p>
+<h2>Криптографско презаписване с RDRAND и социално инженерство</h2>
+<p>За да гарантира невъзможността за възстановяване на данните, UEFI компонентът <code>uefi_eraser.efi</code> разчита на хардуерната инструкция <code>RDRAND</code> на процесора за генериране на случайни байтове, с които презаписва фиксираните и сменяемите дискове. Любопитен технически детайл е, че ако процесорът не поддържа <code>RDRAND</code>, уайпърът изобщо не пристъпва към изтриване на устройствата [1].</p>
+<p>Докато презаписва секторите, RandReaper визуализира фалшив интерфейс на Windows CHKDSK (Check Disk). Този похват цели да заблуди системните администратори или потребителите пред екрана, че компютърът просто извършва рутинна проверка и поправка на файловата система, което печели ценно време на злонамерения код да завърши необратимото унищожаване на информацията [1].</p>
+<h2>Оперативни пропуски и защитната роля на Secure Boot</h2>
+<p>Въпреки амбициозния си дизайн на ниво фърмуер, реализацията на RandReaper показва съществени технически слабости. Изследователите на ESET установяват, че програмни грешки в начина, по който инсталаторът управлява файловите дескриптори (file handles) в Windows, му пречат да открие системния EFI дял. В резултат на това автоматичното инсталиране на UEFI уайпъра се проваля [1].</p>
+<p>Вместо това анализаторите откриват самостоятелни копия на <code>uefi_eraser.efi</code> в различни директории на компрометираните машини — включително в основната директория на диск <code>C:</code>, както и в папките Desktop и Documents на потребителите. Това навежда ESET на извода, че атакуващите са осъзнали дефекта в инсталатора и са се опитали да разположат уайпъра ръчно [1].</p>
+<p>Втората критична бариера пред атаката е липсата на цифров подпис. Тъй като <code>uefi_eraser.efi</code> не е подписан, активният <strong>UEFI Secure Boot</strong> блокира неговото изпълнение. ESET не е открила доказателства нападателите да са използвали уязвимости за заобикаляне на Secure Boot, а точният механизъм за първоначалното проникване и опитите за стартиране остават неизяснени [1].</p>
+<h2>Системни и архитектурни последици за киберсигурността</h2>
+<p>Появата на RandReaper подчертава няколко дългосрочни тенденции в съвременната <a href="/pages/cybersecurity.html">киберсигурност</a> и отбраната на критична инфраструктура. На първо място, преходът към езика Rust при разработката на нисконивов зловреден софтуер (включително UEFI приложения) става все по-отчетлив. Rust предлага безопасност на паметта и лесна крос-компилация за специализирани среди като UEFI, но същевременно — както показват грешките с файловите дескриптори в <code>Outlook_Installer.exe</code> — не елиминира логическите и системните пропуски при взаимодействие с API на операционната система.</p>
+<p>В архитектурен план инцидентът демонстрира защо сигурността на веригата за зареждане (boot chain) остава решаваща граница между обратимия инцидент и пълната загуба на данни. Когато зловреден код успее да се позиционира на ниво пре-буут, традиционните решения за защита на крайни точки (EDR/AV), работещи в ядрото или потребителското пространство на Windows, остават слепи. В този контекст UEFI Secure Boot доказва своята практическа стойност като базова, но ефективна преграда: дори при компрометирана операционна система, неподписаният фърмуерен код не може да бъде зареден без експлойт на самия фърмуер.</p>
+<p>От макроикономическа и оперативна гледна точка подобни атаки показват, че деструктивните уайпъри често се използват в геополитически мотивирани кампании, където целта не е финансов откуп, а парализиране на дейността. За организациите това означава, че защитата не може да се ограничава до софтуерни актуализации: извеждането от експлоатация на остарял хардуер без поддръжка на Secure Boot, редовното обновяване на фърмуера и непрекъснатият мониторинг на промените в EFI системния дял се превръщат в задължителен минимум за оперативна устойчивост.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">МЕХАНИЗМИ НА RANDREAPER СПОРЕД ФЪРМУЕРА                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">       LEGACY BIOS СИСТЕМИ       </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">           UEFI СИСТЕМИ           </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Изтрива основния диск           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Подменя легитимния буутлоудър    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Заменя Master Boot Record (MBR) <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Стартира uefi_eraser.efi преди   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Показва съобщение след рестарт  <span class="ai-frame">│</span>   Windows                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изисква RDRAND и липса на Secure <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   Boot                             <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Адаптивен уайпър на Rust с маскировка като CHKDSK              <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на деструктивните механизми на RandReaper при Legacy BIOS и UEFI системи.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-erasing-drives/">BleepingComputer — RandReaper UEFI data wiper poses as Windows CHKDSK while erasing drives</a></li>
+<li><a href="https://www.eset.com/blog/en/research/randreaper-uefi-wiper-targets-israeli-company/">ESET Research — RandReaper UEFI wiper targets Israeli company</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/eset.html">ESET</a><p>Словашка компания за киберсигурност, специализирана в антивирусни решения, анализ на заплахи и изследване на зловреден софтуер.</p></li><li><a href="/pages/uefi.html">UEFI (Unified Extensible Firmware Interface)</a><p>Модерен интерфейс за фърмуер, който заменя традиционния BIOS и управлява процеса на стартиране на операционната система.</p></li><li><a href="/pages/windows.html">Windows</a><p>Windows е водещата операционна система за персонални компютри и сървъри, разработена от Microsoft.</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/israel.html">Израел</a><p>Израел е високотехнологична държава в Близкия изток, известна в глобален мащаб с концепцията за „стартъп нация“ (Startup Nation) и изключителната си к...</p></li><li><a href="/pages/malware.html">Зловреден софтуер (Malware)</a><p>Зловредният софтуер (malware) обхваща всякакви програми и скриптове, създадени с цел неоторизиран достъп, повреждане на системи, кражба на данни или с...</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

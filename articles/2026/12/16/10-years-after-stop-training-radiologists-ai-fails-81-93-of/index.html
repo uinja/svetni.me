@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Десет години след като Джефри Хинтън публично призова светът да спре да обучава рентгенолози, независим клиничен бенчмарк показва колко далеч остава автономната образна диагност..."><title>Десет години след прогнозата на Хинтън: ИИ се проваля в 81–93% от пълните КТ доклади - Светни.ме</title><meta property="og:title" content="Десет години след прогнозата на Хинтън: ИИ се проваля в 81–93% от пълните КТ доклади - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Десет години след като Джефри Хинтън публично призова светът да спре да обучава рентгенолози, независим клиничен бенчмарк показва колко далеч остава автономната образна диагност..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/16/10-years-after-stop-training-radiologists-ai-fails-81-93-of/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/16/10-years-after-stop-training-radiologists-ai-fails-81-93-of/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Десет години след прогнозата на Хинтън: ИИ се проваля в 81–93% от пълните КТ доклади</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->16 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/16/10-years-after-stop-training-radiologists-ai-fails-81-93-of/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Десет години след като <a href="/pages/geoffrey-hinton.html">Джефри Хинтън</a> публично призова светът да спре да обучава рентгенолози, независим клиничен бенчмарк показва колко далеч остава автономната образна диагностика от реалната болнична практика [1]. В новото изследване <strong>RadAIBench</strong>, проведено от д-р Марк Бехит върху 356 образни изследвания и реални диктовки, дори най-силният тестван граничен модел допуска сериозна клинична грешка в <strong>81,4%</strong> от пълните доклади за компютърна томография (КТ) на гръден кош и корем [1].</p>
+<h2>Високи резултати на тесни тестове, срив при пълни КТ доклади</h2>
+<p>Когато моделите за <a href="/pages/medical-ai.html">медицински изкуствен интелект</a> се оценяват върху изолирани задачи с отговор „да/не“, показателите им изглеждат впечатляващо. При рентгенографии на крайници водещите системи откриват около <strong>90% от фрактурите</strong>, а при тесни контролни списъци за КТ постигат висока точност за очевидни находки като плеврален излив или кардиомегалия [1].</p>
+<p>Реалната рентгенология обаче не се свежда до шест предварително зададени въпроса. За да провери как тези резултати се пренасят в пълноценната клинична работа, RadAIBench тества 70 двойки КТ изследвания (30 безконтрастни КТ на гръден кош и 40 спешни КТ на корем) [1]. Всеки общ модел получава по 48 аксиални среза, подредени в 12 контактни листа при високо ниво на разсъждение (<em>High reasoning effort</em>), докато специализираният триизмерен модел на <a href="/pages/nvidia.html">NVIDIA</a> <strong>NV-Reason-CT</strong> обработва директно пълния 3D обем [1].</p>
+<pre><code class="hljs language-plaintext">+----------------------+     +------------------------+     +--------------------+
+|<span class="hljs-string"> 70 КТ сканирания     </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> ИИ модел генерира      </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Клиничен съдия     </span>|
+|<span class="hljs-string"> (30 гръден кош,      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> пълен КТ доклад        </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (Claude Opus 5.5)  </span>|
+|<span class="hljs-string">  40 коремни спешни)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (без предварителен     </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> сравнява с доклада </span>|
++----------------------+     |<span class="hljs-string">  клиничен контекст)    </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> на рентгенолога    </span>|
+                             +------------------------+     +--------------------+
+                                                                       |<span class="hljs-string">
+                                                                       v
+                                                            +--------------------+
+                                                            </span>|<span class="hljs-string"> Пропуснати находки,</span>|
+                                                            |<span class="hljs-string"> халюцинации и      </span>|
+                                                            |<span class="hljs-string"> грешни локации     </span>|
+                                                            +--------------------+</code></pre><p>Автоматизираният клиничен оценител <a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a> сравнява генерираните текстове с оригиналните лекарски доклади, отчитайки пропуснати находки, измислени патологии и грешна анатомична локализация [1]. Резултатите разкриват рязък спад:</p>
+<table>
+<thead>
+<tr>
+<th>Модел</th>
+<th>AUC (корем / гръден кош)</th>
+<th>Дял на сериозни грешки</th>
+<th>Пропуснати находки (ср.)</th>
+<th>Неверни находки (ср.)</th>
+<th>Съгласуваност</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a> (High)</td>
+<td>0,900 / 0,819</td>
+<td><strong>81,4%</strong> (13/70 чисти)</td>
+<td>1,4</td>
+<td>0,9</td>
+<td>2,8 / 5</td>
+</tr>
+<tr>
+<td><a href="/pages/claude-fable-5-2.html">Claude Fable 5.2</a> (High)</td>
+<td>0,889 / 0,770</td>
+<td><strong>88,6%</strong> (8/70 чисти)</td>
+<td>1,6</td>
+<td>2,1</td>
+<td>2,5 / 5</td>
+</tr>
+<tr>
+<td><a href="/pages/gpt-6-2-astra.html">GPT-6.2 Astra</a> (High)</td>
+<td>0,830 / 0,824</td>
+<td><strong>90,0%</strong> (7/70 чисти)</td>
+<td>1,4</td>
+<td>0,9</td>
+<td>2,7 / 5</td>
+</tr>
+<tr>
+<td><a href="/pages/gemini-4-neon.html">Gemini 4 Neon</a> (High)</td>
+<td>0,792 / 0,796</td>
+<td><strong>92,9%</strong> (5/70 чисти)</td>
+<td>1,8</td>
+<td>1,6</td>
+<td>2,3 / 5</td>
+</tr>
+<tr>
+<td>NV-Reason-CT (5B 3D)</td>
+<td>— / —</td>
+<td><strong>95,7%</strong> (3/70 чисти)</td>
+<td>1,9</td>
+<td>1,1</td>
+<td>2,1 / 5</td>
+</tr>
+</tbody></table>
+<p>Увеличаването на изчислителния ресурс за разсъждение (<em>Low</em> към <em>High</em>) почти не променя картината: GPT-6.3 Astra се подобрява от 11 на 13 чисти доклада от общо 70, докато останалите три гранични модела не бележат никакъв напредък [1]. Проблемът не се дължи единствено на подаването на 2D контактни листа — независим одит от ноември 2026 г. в <em>American Journal of Roentgenology</em> върху триизмерния модел <strong>Merlin</strong> на Станфорд също установява сериозни клинични грешки в <strong>62% от докладите</strong> (31 от 50), включително пропуснати метастази и чревна перфорация [1], [2].</p>
+<h2>Неравномерно представяне дори при базови диагнози</h2>
+<p>Дори в рамките на тесните контролни списъци моделите показват изненадващи слабости. При разпознаване на <strong>емфизем</strong> върху 30 КТ изследвания на гръден кош — находка, която специализант по рентгенология в първа година би трябвало да установи веднага — резултатите на водещите модели гравитират около или малко над случайното отгатване (AUC 0,50) [1]. Най-висок резултат постига <strong>GPT-6.2 Sol</strong> (0,665), следван от Claude Opus 5.5 (0,655) и <strong>Claude Sonnet 5.5</strong> (0,646), докато специализираният отворен модел на <a href="/pages/google.html">Google</a> <strong>MedGemma 2 26B MoE</strong> достига едва 0,543, а Gemini 4 Neon — 0,515 [1].</p>
+<h2>Реалната гласова диктовка разкрива същата пропаст</h2>
+<p>Втората част на RadAIBench оценява 7 системи за разпознаване на реч при рентгенологична диктовка, измервайки не просто стандартния <a href="/pages/word-error-rate.html">коефициент на грешки при думите (WER)</a>, а критични за безопасността грешки: размяна на ляво/дясно, обръщане на отрицания, грешни гръбначни нива и сбъркани мерни единици [1].</p>
+<p>Докато върху 120 чисти синтетични записа моделите изглеждат почти безпогрешни, при 42 реални анонимизирани диктовки на мускулно-скелетни рентгенолози — съдържащи естествени паузи и самокорекции — клиничните грешки скачат <strong>между 10 и 20 пъти</strong> [1]:</p>
+<ul>
+<li><strong>Gemini 4 Neon (Audio)</strong>: 0,61 грешки на 100 клинични токена при синтетични данни срещу <strong>13,54</strong> при реален глас (22,2× скок; 8,8% WER) [1].</li>
+<li><strong>AssemblyAI Universal-3 Pro Medical</strong>: 2,36 срещу <strong>13,70</strong> при реален глас (9,9% WER) [1].</li>
+<li><strong>OpenAI GPT Transcribe</strong>: 1,38 срещу <strong>17,32</strong> при реален глас (11,5% WER) [1].</li>
+<li><strong>Google MedASR (105M)</strong>: 6,58 срещу <strong>18,58</strong> при реален глас (15,1% WER) [1].</li>
+<li><strong><a href="/pages/groq.html">Groq</a> <a href="/pages/whisper.html">Whisper</a> Large v3 Turbo</strong>: 7,62 срещу <strong>22,05</strong> при реален глас (22,2% WER) [1].</li>
+<li><strong><a href="/pages/deepgram.html">Deepgram</a> Nova-3 Medical</strong>: 6,82 срещу <strong>22,52</strong> при реален глас (13,9% WER) [1].</li>
+</ul>
+<h2>Системни, архитектурни и икономически последици</h2>
+<p>Данните от RadAIBench преобръщат десетгодишния консенсус за това кои медицински специалности са най-уязвими от автоматизация. В текстово ориентираната медицина — като общата практика, синтеза на анамнези, изготвянето на епикризи и диференциалните диагнози по вече описани симптоми — моделите на <a href="/pages/openai.html">OpenAI</a>, Anthropic и Google вече демонстрират висока практическа стойност. Обратната страна е визуалната интерпретация на обемни медицински данни, където пространствен контекст, предходни изследвания и клинична история се преплитат в реално време.</p>
+<p>Архитектурно, провалът както на 2D контактните листа, така и на нативните 3D модели (NV-Reason-CT с 95,7% грешки и Merlin с 62% грешки) показва, че проблемът не се решава само с по-голям контекстен прозорец или повече стъпки на разсъждение. Моделите успяват да класифицират висококонтрастни, изолирани аномалии, но губят прецизност при едновременното проследяване на множество анатомични структури и разграничаването на нормални вариации от патология. Отделно от това, склонността към халюциниране на несъществуващи находки (средно между 0,9 и 2,1 на КТ доклад) прави автономното докладване правно и клинично неприемливо, тъй като изисква от лекаря не просто да провери, а на практика да пренапише и верифицира всяко изречение.</p>
+<p>В икономически и организационен план това означава, че капиталовите инвестиции в болничния софтуер ще се насочат не към заместване на рентгенолозите, а към тясно специализирани инструменти за триаж — например приоритизиране на спешни случаи в списъка за разчитане или автоматично измерване на конкретни структури. Докато ИИ не преодолее пропастта между лабораторните бенчмаркове и непредвидимата клинична среда (включително шума в реалната диктовка и фините патологични изменения), ролята на човека-специалист остава незаменима като краен гарант за безопасността на пациента.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ДЯЛ НА КТ ДОКЛАДИТЕ СЪС СЕРИОЗНА КЛИНИЧНА ГРЕШКА (70 СКАНИРАНИЯ)    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  GPT-6.3 Astra (High)     <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">81.4%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Claude Fable 5.2 (High)  <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">88.6%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  GPT-6.2 Astra (High)     <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">90.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Gemini 4 Neon (High)     <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">92.9%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  NV-Reason-CT (5B 3D)     <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">95.7%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Източник: RadAIBench (по-нисък процент означава по-малко   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">грешки)                                                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на дела КТ доклади със сериозна клинична грешка сред пет тествани модела в RadAIBench.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Dr Mark Bekhit, RadAIBench: <a href="https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/">Are Radiologists Out of a Job? I Tested 8 AI Models to Find Out</a></li>
+<li>PubMed (PMID 43084268): <a href="https://pubmed.ncbi.nlm.nih.gov/43084268/">Independent audit of Stanford&#39;s native 3D abdominal CT foundation model (Merlin) in American Journal of Roentgenology</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/geoffrey-hinton.html">Джефри Хинтън (Geoffrey Hinton)</a><p>Джефри Хинтън е британско-канадски компютърен учен, лауреат на наградата „Тюринг“ и Нобелова награда, наричан „кръстникът на дълбокото обучение“.</p></li><li><a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a><p>Флагмански мултимодален ИИ модел на OpenAI с директно възприятие на звук и движение, постоянен режим за продължителни автономни задачи и подобрени инж...</p></li><li><a href="/pages/claude-fable-5-2.html">Claude Fable 5.2</a><p>Модел на Anthropic от семейството Claude Fable, оценен в тестовете за безопасност на Gray Swan.</p></li><li><a href="/pages/gpt-6-2-astra.html">GPT-6.2 Astra</a><p>GPT-6.</p></li><li><a href="/pages/gemini-4-neon.html">Gemini 4 Neon</a><p>Gemini 4 Neon е мултимодален авангарден модел с изкуствен интелект, разработен от Google DeepMind и представен през ноември 2026 г.</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a><p>Claude Opus 5.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/medical-ai.html">Медицински изкуствен интелект (Medical AI)</a><p>Медицинският изкуствен интелект (Medical AI) представлява специализирани алгоритми за дълбоко обучение, обучени за анализ на рентгенографии, ЯМР, гено...</p></li><li><a href="/pages/deepgram.html">Deepgram</a><p>Deepgram е специализирана платформа за разпознаване на реч (ASR), базирана на дълбоко обучение (Deep Learning).</p></li><li><a href="/pages/groq.html">Groq</a><p>Groq е хардуерна компания, специализирана в разработката на чипове за инференция на модели с изкуствен интелект.</p></li><li><a href="/pages/whisper.html">Whisper</a><p>Модел за автоматично разпознаване на реч на OpenAI с отворени тегла, адаптиран от Георги Герганов за локално изпълнение чрез whisper.</p></li><li><a href="/pages/word-error-rate.html">Коефициент на грешки при думите (WER)</a><p>Основна метрика за точност на автоматичното разпознаване на реч, измерваща грешките от замени, пропуски и вмъквания на думи.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
