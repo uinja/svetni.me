@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Френската компания Mistral AI добави два нови езикови модела — mistral-5-0-flash и mistral-5-0-nano — към своя програмен интерфейс (API) и ги разпространи паралелно чрез торент ..."><title>Mistral AI пусна моделите Mistral 5 Flash и Nano с 1M контекстен прозорец и MXFP4 квантуване - Светни.ме</title><meta property="og:title" content="Mistral AI пусна моделите Mistral 5 Flash и Nano с 1M контекстен прозорец и MXFP4 квантуване - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Френската компания Mistral AI добави два нови езикови модела — mistral-5-0-flash и mistral-5-0-nano — към своя програмен интерфейс (API) и ги разпространи паралелно чрез торент ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/17/mistral-5-flash-and-nano/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/17/mistral-5-flash-and-nano/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Mistral AI пусна моделите Mistral 5 Flash и Nano с 1M контекстен прозорец и MXFP4 квантуване</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->17 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/17/mistral-5-flash-and-nano/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Френската компания <a href="/pages/mistral-ai.html">Mistral AI</a> добави два нови езикови модела — <code>mistral-5-0-flash</code> и <code>mistral-5-0-nano</code> — към своя програмен интерфейс (<a href="/pages/api.html">API</a>) и ги разпространи паралелно чрез торент връзки без официално прессъобщение или публикувани <a href="/pages/benchmarks.html">бенчмаркове за ИИ</a> [1]. Според наличните технически данни <code>mistral-5-0-flash</code> предлага <a href="/pages/context-window.html">контекстен прозорец</a> от 1 милион токена, поддръжка за извикване на инструменти (tool use) и обработка на изображения [1].</p>
+<h2>Архитектура и параметри на Mistral 5 Flash и Nano</h2>
+<p>И двата модела използват архитектура тип Mixture-of-Experts (MoE), при която само малка част от общите параметри се активират за всеки обработен токен [1]. Това позволява висок капацитет на знания при значително по-ниски изчислителни разходи по време на инференс.</p>
+<ul>
+<li><strong><code>mistral-5-0-flash</code></strong>: разполага с общо 422 милиарда параметъра, от които 24 милиарда са активни за токен, съчетани с 1M контекстен прозорец и мултимодална поддръжка за изображения и инструменти [1].</li>
+<li><strong><code>mistral-5-0-nano</code></strong>: по-компактен модел с 95 милиарда общи параметъра и 7 милиарда активни параметъра, насочен към сценарии с ниска латентност и по-ограничен хардуерен бюджет [1].</li>
+</ul>
+<p>Ключова особеност и при двата модела е използването на <strong>MXFP4</strong> <a href="/pages/quantization.html">квантуване</a> [1]. Форматът Microscaling FP4 (MXFP4) групира теглата в малки блокове с общ мащабиращ фактор, което намалява отпечатъка в паметта и ускорява матричните умножения върху съвременни ускорители, без да води до рязка загуба на точност, характерна за по-старите 4-битови схеми.</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+|                Вход: Текст / Изображения / Инструменти            |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+|         Контекстен прозорец (до 1M токена при Flash)              |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+|  MoE маршрутизатор: избира активни експерти                       |
+|  - Flash: 24B активни от 422B общо                                |
+|  - Nano:   7B активни от 95B общо                                 |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+|         MXFP4 квантувани тегла -&gt; Бърз инференс / API             |
++-------------------------------------------------------------------+</code></pre><h2>Системни, архитектурни и пазарни последици</h2>
+<p>Тихото пускане на <code>mistral-5-0-flash</code> и <code>mistral-5-0-nano</code> едновременно през комерсиалния API и чрез торент разпространение подчертава две устойчиви тенденции в съвременната ИИ индустрия. Първата е преходът към силно разредени MoE модели с агресивно хардуерно-съобразено квантуване (като MXFP4) като стандартен начин за постигане на конкурентна скорост при големи модели. Втората е разширяването на контекстния прозорец до 1 милион токена не само при флагманските, но и при специализираните за скорост („Flash“) модели.</p>
+<p>Липсата на официални бенчмаркове при самото пускане измества фокуса от маркетинговите таблици към директното тестване от разработчиците в реални условия [1]. В съчетание с P2P разпространението на теглата, този подход дава възможност на организациите да оценят моделите локално или в собствена инфраструктура, преди да ги интегрират в производствени системи.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MISTRAL 5: FLASH СРЕЩУ NANO                                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">        MISTRAL-5-0-FLASH        </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">         MISTRAL-5-0-NANO         </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 422B общо / 24B активни         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 95B общо / 7B активни            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 1M токена контекст              <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> MXFP4 квантуване                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Поддръжка на инструменти        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Ниска латентност                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Обработка на изображения        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> API + торент разпространение     <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Два MoE модела с MXFP4 квантуване без официални бенчмаркове    <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на основните параметри и възможности на Mistral 5 Flash и Mistral 5 Nano.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingnews.com/ai/mistral-ai-releases-mistral-5-flash-and-nano-models-with-1m-context-wind-ad8fdff7">Mistral AI Releases Mistral 5 Flash and Nano Models With 1M Context Window — HuggingNews</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/mistral-ai.html">Mistral AI</a><p>Mistral AI е френска компания за изкуствен интелект, основана през 2023 г.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/context-window.html">Контекстен прозорец (Context Window)</a><p>Контекстният прозорец е максималният брой токени (думи, субдуми), които един трансформърен езиков модел може да обработи едновременно в рамките на едн...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

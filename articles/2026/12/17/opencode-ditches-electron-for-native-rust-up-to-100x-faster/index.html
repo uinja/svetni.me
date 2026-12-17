@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+С пускането на версия 2.6.0, OpenCode предприема една от най-радикалните архитектурни промени в екосистемата на AI инструментите за разработка: пълното премахване на Electron и ..."><title>OpenCode изоставя Electron в полза на нативен Rust: до 100 пъти по-бърза работа и 40 MB RAM - Светни.ме</title><meta property="og:title" content="OpenCode изоставя Electron в полза на нативен Rust: до 100 пъти по-бърза работа и 40 MB RAM - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+С пускането на версия 2.6.0, OpenCode предприема една от най-радикалните архитектурни промени в екосистемата на AI инструментите за разработка: пълното премахване на Electron и ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/17/opencode-ditches-electron-for-native-rust-up-to-100x-faster/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/17/opencode-ditches-electron-for-native-rust-up-to-100x-faster/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>OpenCode изоставя Electron в полза на нативен Rust: до 100 пъти по-бърза работа и 40 MB RAM</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->17 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/17/opencode-ditches-electron-for-native-rust-up-to-100x-faster/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>С пускането на версия 2.6.0, <a href="/pages/opencode.html">OpenCode</a> предприема една от най-радикалните архитектурни промени в екосистемата на AI инструментите за разработка: пълното премахване на <a href="/pages/electron.html">Electron</a> и SolidJS в полза на нативен интерфейс, написан на <a href="/pages/rust.html">Rust</a> върху платформата Rune [1]. Според официалните данни от списъка с промени, новият десктоп клиент стартира и реагира до 100 пъти по-бързо, консумира едва 40 MB CPU памет (и 90 MB GPU памет) в Windows Task Manager и намалява размера на инсталаторите с до 40%, елиминирайки напълно нуждата от <a href="/pages/chromium.html">Chromium</a> при стартиране [1].</p>
+<p>Този преход не е просто козметична оптимизация, а фундаментално пренаписване на начина, по който десктоп и уеб версиите на приложението споделят обща кодова база. Вместо да пакетира цял уеб браузър за всяко стартиране, OpenCode v2.6.0 използва единен Rust двигател, който захранва както нативното десктоп приложение, така и вградения уеб интерфейс чрез <a href="/pages/webassembly.html">WebAssembly</a> [1].</p>
+<h2>Архитектурният преход: от Electron към Rune и WebAssembly JSPI</h2>
+<p>Досегашната архитектура на OpenCode разчиташе на класическия Electron модел, при който потребителският интерфейс се рендира в изолиран Chromium процес. Новата архитектура на Rune променя този модел из основи:</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">|                     OpenCode v2.6.0 (Rust / Rune)                 |
++----------------------------------+--------------------------------+</span>
+|        Нативен Десктоп           |       Вграден Уеб Интерфейс    |
+|  - 40 MB CPU / 90 MB GPU RAM     |  - WebAssembly JSPI            |
+|  - Нулев Chromium при старт      |  - Сдвояване без бисквитки    |
+<span class="hljs-section">|  - Нативен Ghostty-VT терминал   |  - Chrome 137+ / Firefox 153+  |
++----------------------------------+--------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++-------------------------------------------------------------------+</span>
+|               Psychoscript GUI плъгини (чист .js)                 |
+|         - Без билд процес (zero-build) + plugin.toml              |
+<span class="hljs-section">|         - Директно презареждане с --plugin-hot                    |
++-------------------------------------------------------------------+</span></code></pre><p>За вградения уеб интерфейс (<code>opencode serve</code>) преходът изисква модерни браузъри с поддръжка на WebAssembly JSPI (JavaScript Promise Integration) — конкретно Chrome или Edge 137+, Firefox 153+, Safari 27+ или iOS/iPadOS 27+ [1]. Системата за автентикация също е опростена: старите <code>opencode_session</code> бисквитки са премахнати, а браузърните сесии се сдвояват директно чрез <code>/#pair=&lt;code&gt;</code> пренасочване, докато API клиентите използват <code>Authorization: Basic</code> [1].</p>
+<p>За потребителите, които все пак се нуждаят от вграден браузър вътре в десктоп приложението (например за визуализация на уеб страници, отворени от агенти), OpenCode изтегля изолиран браузърен двигател (~134–186 MB) на заден фон след стартиране [1]. Той поддържа хардуерно ускорено видео възпроизвеждане (H.264, AAC, HEVC) и заглушава по подразбиране разделите, отворени от AI агенти.</p>
+<h2>Psychoscript плъгини, делта актуализации и Ghostty-VT</h2>
+<p>С изоставянето на Electron и SolidJS, екипът въвежда експериментална система за GUI плъгини, базирана на <strong>Psychoscript</strong> [1]. Разработчиците вече могат да разширяват интерфейса с обикновени <a href="/pages/javascript.html">JavaScript</a> (<code>.js</code>) файлове и <code>plugin.toml</code> манифест, без да е необходим сложен билд процес. Плъгините се инсталират чрез <code>opencode plugin add</code> и поддържат директно презареждане в реално време с флага <code>--plugin-hot</code>.</p>
+<p>Освен това, вграденият терминален емулатор в десктоп версията е заменен с нативния <strong>Ghostty-VT</strong>, а рендирането на документи (Word, Excel, PowerPoint) вече се извършва от нативен GPU рендерър. Актуализациите на приложението преминават към верифицирани бинарни делта пачове, което спестява повторното изтегляне на целия пакет при всяка нова версия — включително с поддръжка за директно обновяване на Linux AppImage файлове и нов нативен пакет за Nix [1].</p>
+<h2>Оркестрация на агенти, контекстни лимити и модели</h2>
+<p>Версия 2.6.0 носи и съществени промени в ядрото за управление на AI агенти:</p>
+<ul>
+<li><strong>Две нива на подагенти по подразбиране:</strong> Подагентите вече могат да делегират задачи на свои собствени подагенти без допълнителна конфигурация (нивото на влагане е увеличено от 1 на 2), а локалните сесии могат да създават и комуникират директно с други сесии [1].</li>
+<li><strong>Автоматично компактиране на контекста:</strong> За да се предотврати забавянето и оскъпяването на дългите сесии, моделите <a href="/pages/claude.html">Claude</a> с 1M контекстен прозорец се ограничават до 432 000 токена и се компактират автоматично около 367 200 токена (съобразено с официалните настройки на <a href="/pages/anthropic.html">Anthropic</a>). При директни <a href="/pages/openai.html">OpenAI</a> API ключове, моделите GPT-6.1+ Sol и Terra се ограничават до 500 000 входни токена [1].</li>
+<li><strong>Поддръжка за <a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a> и нови шлюзове:</strong> Добавен е специализиран системен промпт и <code>persistent</code> режим за GPT-6.3 Astra с напомняния за крайни срокове. Свързаните <a href="/pages/mcp.html">MCP</a> сървъри вече автоматично предоставят своите умения (<code>&lt;server&gt;:&lt;skill&gt;</code>), а интеграциите с <a href="/pages/litellm.html">LiteLLM</a>, <a href="/pages/kong.html">Kong</a> AI Gateway и корпоративното влизане (<code>identities</code>) са активирани по подразбиране [1].</li>
+<li><strong>Автоматизации и мултимодалност:</strong> Работната среда за автоматизации вече премахва старото ограничение от 30 секунди за изпълнение на код (заменяйки го с опционален <code>timeout</code>), а инструментът <code>generate_image</code> вече приема до 16 референтни изображения и поддържа резолюции до 4K [1].</li>
+</ul>
+<h2>Системен анализ: краят на Electron монопола в AI инструментите?</h2>
+<p>Решението на OpenCode да изостави Electron в полза на Rust и Rune е ясен сигнал за структурна промяна в индустрията на софтуерните инструменти за разработчици. През последните години Electron се наложи като стандарт за бързо кросплатформено разработване, но цената му — стотици мегабайти RAM за всеки отворен прозорец, бавно стартиране и дублиране на Chromium инстанции — стана все по-трудна за оправдаване в ерата на локалните AI агенти.</p>
+<p>Когато един разработчик стартира множество паралелни сесии, подагенти, локални терминали и фонови автоматизации, самият инструмент за разработка не може да си позволи да изяжда гигабайти оперативна памет, конкурирайки се с локални <a href="/pages/sqlite.html">SQLite</a> бази данни, компилатори и Docker контейнери. Преходът към Rust позволява на OpenCode да сведе базовия си отпечатък до 40 MB RAM, освобождавайки системни ресурси за реалната изчислителна работа.</p>
+<p>От макроикономическа и екосистемна гледна точка, архитектурата на Rune показва зрелостта на Rust като език не само за системно програмиране, но и за сложни графични интерфейси, които се компилират едновременно до нативен код и до WebAssembly за браузъра. Въвеждането на Psychoscript за плъгини пък решава традиционния проблем на нативните приложения — трудната разширяемост — като запазва удобството на чистия JavaScript за външните разработчици, без да жертва производителността на ядрото. Този хибриден модел вероятно ще се превърне в новия еталон за следващото поколение AI среди за разработка.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">OPENCODE V2.6.0: ПРЕХОДЪТ ОТ ELECTRON КЪМ RUST НА RUNE              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         100x          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         40 MB         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          -40%          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">По-бързо стартиране и</span> <span class="ai-frame">│</span> <span class="ai-subtitle">CPU памет (90 MB GPU)</span> <span class="ai-frame">│</span> <span class="ai-subtitle">  По-малък размер на  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">       работа        </span> <span class="ai-frame">│</span> <span class="ai-subtitle">      в Windows      </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     инсталатора      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Нулев Chromium при стартиране и единен интерфейс за десктоп и       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    браузър                                                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Psychoscript GUI плъгини на чист JavaScript без билд процес         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> WebAssembly JSPI за вградения уеб интерфейс без бисквитки           <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Ключови показатели и архитектурни промени в OpenCode v2.6.0.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://opencode.ai/changelog/v2.6.0">Goodbye Electron: Native Desktop and Web on Rune — OpenCode v2.6.0 Changelog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/opencode.html">OpenCode</a><p>OpenCode е софтуерна рамка с отворен код за изграждане на автономни кодиращи ИИ агенти.</p></li><li><a href="/pages/electron.html">Electron</a><p>Electron е софтуерна рамка (framework) с отворен код, разработена от GitHub.</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/chromium.html">Chromium</a><p>Проект с отворен код за уеб браузър, поддържан от Google, с една от най-големите публични кодови бази в света.</p></li><li><a href="/pages/webassembly.html">WebAssembly (Wasm)</a><p>WebAssembly позволява код, написан на Rust, C++ или Go, да се изпълнява безопасно в пясъчник във всеки модерен браузър.</p></li><li><a href="/pages/javascript.html">JavaScript</a><p>JavaScript е основният език за програмиране в уеб браузърите, позволяващ създаването на интерактивно съдържание.</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a><p>Флагмански мултимодален ИИ модел на OpenAI с директно възприятие на звук и движение, постоянен режим за продължителни автономни задачи и подобрени инж...</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/litellm.html">LiteLLM</a><p>LiteLLM е библиотека с отворен код, която позволява на разработчиците да използват унифициран интерфейс (OpenAI-style) за извикване на стотици различн...</p></li><li><a href="/pages/kong.html">Kong</a><p>Kong е водеща компания в областта на инфраструктурата за API и управлението на облачни услуги.</p></li><li><a href="/pages/sqlite.html">SQLite</a><p>SQLite е популярна, лека релационна система за управление на бази данни (СУБД) с отворен код.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

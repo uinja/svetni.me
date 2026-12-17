@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Engineering at Meta
+Инженерният екип на Meta AI публикува подробна техническа спецификация на своята вътрешна рамка за анонимизация на неструктурирани данни, разработвана през последните по..."><title>Meta представи рамка за анонимизация на неструктурирани данни при обучение на ИИ - Светни.ме</title><meta property="og:title" content="Meta представи рамка за анонимизация на неструктурирани данни при обучение на ИИ - Светни.ме"><meta property="og:description" content="Снимка: Engineering at Meta
+Инженерният екип на Meta AI публикува подробна техническа спецификация на своята вътрешна рамка за анонимизация на неструктурирани данни, разработвана през последните по..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/17/a-framework-for-anonymizing-unstructured-data/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/17/a-framework-for-anonymizing-unstructured-data/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Meta представи рамка за анонимизация на неструктурирани данни при обучение на ИИ</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->17 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/17/a-framework-for-anonymizing-unstructured-data/hero.png" alt=""><br><small>Снимка: Engineering at Meta</small></p>
+<p>Инженерният екип на <a href="/pages/meta.html">Meta AI</a> публикува подробна техническа спецификация на своята вътрешна рамка за анонимизация на неструктурирани данни, разработвана през последните повече от две години [1]. Системата е проектирана да премахва <a href="/pages/pii.html">лични данни (PII)</a> от свободен текст, публикации в <a href="/pages/facebook.html">Facebook</a> групи и съдържание от <a href="/pages/instagram.html">Instagram</a>, преди тези масиви да бъдат използвани за обучение на генеративни модели и агенти като <a href="/pages/muse.html">Meta Muse</a>.</p>
+<p>За разлика от класическите методи за <a href="/pages/data-privacy.html">защита на данните (Data Privacy)</a> в здравеопазването и финансите, които работят със структурирани таблици и фиксирани схеми, неструктурираният текст съдържа силно вариативни и контекстуално обвързани идентификатори. Поради тази причина Meta подчертава, че 100% точност при автоматичното откриване е невъзможна, а истинската анонимност трябва да се доказва чрез количествено измерване на остатъчния риск от повторна идентификация.</p>
+<h2>Шестстъпковата архитектура на процеса</h2>
+<p>Рамката на Meta преобразува суровия неструктуриран текст в защитен корпус за обучение чрез последователен процес от шест етапа:</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------+</span>
+<span class="hljs-section">| 1. Премахване на метаданни    |  &lt;- Изолиране от акаунти и ID в Meta
++-------------------------------+</span>
+<span class="hljs-code">                |</span>
+<span class="hljs-section">                v
++-------------------------------+</span>
+<span class="hljs-section">| 2. Откриване на идентификатори|  &lt;- PriNER (GLiNER + mmBERT), 31 типа PII
++-------------------------------+</span>
+<span class="hljs-code">                |</span>
+<span class="hljs-section">                v
++-------------------------------+</span>
+<span class="hljs-section">| 3. Оценка на риска (k &lt;= 100) |  &lt;- LLM оценка на груповия размер
++-------------------------------+</span>
+<span class="hljs-code">                |</span>
+<span class="hljs-section">                v
++-------------------------------+</span>
+<span class="hljs-section">| 4. Синтетична замяна          |  &lt;- Запазване на контекст и граматика
++-------------------------------+</span>
+<span class="hljs-code">                |</span>
+<span class="hljs-section">                v
++-------------------------------+</span>
+<span class="hljs-section">| 5. Измерване на RIDR (&lt;= 1%)  |  &lt;- Модел на мотивиран атакуващ + LLM съдия
++-------------------------------+</span>
+<span class="hljs-code">                |</span>
+<span class="hljs-section">                v
++-------------------------------+</span>
+<span class="hljs-section">| 6. Изолиране (Ring-fencing)   |  &lt;- Контрол на достъпа и lineage проверки
++-------------------------------+</span></code></pre><p>На първия етап системата изчиства всички структурирани метаданни – имена на профили, вътрешни идентификатори и връзки към конкретни групи или публикации. Така текстът остава напълно откъснат от екосистемата на Meta.</p>
+<h2>PriNER и откриването на 31 типа идентификатори</h2>
+<p>За самото сканиране на текста Meta разчита основно на вътрешно разработения модел <strong>Privacy Named Entity Recognition (PriNER)</strong>. Той представлява специализиран вариант на <a href="/pages/gliner.html">GLiNER</a> с гръбнак от енкодерния модел <strong>mmBERT</strong>, обучен върху над 1800 езика. За разлика от тежките <a href="/pages/llm.html">големи езикови модели (LLM)</a>, PriNER изисква значително по-малко изчислителни ресурси при инференция, но успява да анализира околния контекст, вместо да разчита само на регулярни изрази.</p>
+<p>Моделът разпознава <strong>31 категории лични идентификатори в 63 езика</strong>, разделени в осем основни групи:</p>
+<ul>
+<li><strong>Имена и контакти:</strong> пълни имена, имейл адреси, телефонни номера.</li>
+<li><strong>Акаунти и автентикация:</strong> продуктови ID на Meta, потребителски имена в други платформи, пароли, API ключове и токени за достъп.</li>
+<li><strong>Държавни документи:</strong> шофьорски книжки, лични карти, данъчни номера, паспорти и социалноосигурителни номера.</li>
+<li><strong>Финансови данни:</strong> банкови сметки, номера на карти, IBAN кодове и крипто идентификатори.</li>
+<li><strong>Устройства и мрежи:</strong> IP и MAC адреси, IMEI, MIN и UDID номера.</li>
+<li><strong>Адреси и превозни средства:</strong> улични адреси, GPS координати, регистрационни номера и VIN кодове.</li>
+<li><strong>Лични детайли:</strong> частични имена, възраст, дати на раждане.</li>
+<li><strong>Общи локации:</strong> градове или общи характеристики на автомобили (марка и модел).</li>
+</ul>
+<p>За да поддържа максимална точност при специфични типове данни, Meta комбинира PriNER с адаптирана версия на Privacy Filter на <a href="/pages/openai.html">OpenAI</a>, както и със собствени библиотеки от регулярни изрази и LLM детектори.</p>
+<h2>Оценка на риска и синтетична замяна</h2>
+<p>Не всеки открит идентификатор води до реално разкриване на самоличност. В третата стъпка системата оценява риска чрез правило, заимствано от <strong>k-анонимността</strong> при структурирани данни: ако комбинацията от идентификатори в текста може да стесни кръга от потенциални лица до <strong>100 или по-малко души</strong>, информацията се маркира като високорискова и подлежи на обработка. Публично известни данни за публични личности, бизнеси или факти от масовите медии не се считат за загуба на поверителност.</p>
+<p>При четвъртата стъпка Meta предпочита да заменя високорисковите фрагменти със <a href="/pages/synthetic-data.html">синтетични данни (Synthetic Data)</a>, вместо просто да ги изтрива. След замяната таблицата за съответствие към оригиналния текст се унищожава безвъзвратно. Качеството на замяната се следи по четири критерия:</p>
+<ol>
+<li><strong>Запазване на контекста:</strong> адрес в Лагос се заменя с друг реалистичен адрес в Лагос, за да не се изгуби регионалното и културното разнообразие.</li>
+<li><strong>Семантична последователност:</strong> името, прякорът, потребителското име и местоименията за едно и също лице се променят синхронно.</li>
+<li><strong>Фактологичност:</strong> датите, възрастите и публичните факти остават логически съгласувани.</li>
+<li><strong>Кохерентност:</strong> граматиката, тонът и форматът на телефонните номера остават естествени.</li>
+</ol>
+<h2>Математическият модел RIDR и мотивираният атакуващ</h2>
+<p>Петата стъпка е сърцевината на рамката – измерването на <strong>Residual Identifiability Risk (RIDR)</strong>. Meta моделира хипотетичен „мотивиран атакуващ“, който разполага с целия анонимизиран масив и използва най-мощните налични LLM инструменти, за да открие реални хора. Атакуващият обаче има ограничен бюджет от време и ресурси (търпение <code>P</code> на ниво масив и <code>k</code> неуспешни опита на ниво документ) и не знае кои данни са истински и кои – синтетично генерирани.</p>
+<p>За да оцени дела на пропуснатите реални идентификатори (<code>n_real</code>) и успешно заменените (<code>n_synth</code>), Meta използва мощен <strong>LLM съдия</strong>, калибриран спрямо „златен“ набор от данни, анотиран от хора. Информацията се счита за анонимна само ако <strong>RIDR ≤ 1%</strong>. При масиви с висока първоначална концентрация на лични данни (например 50%), постигането на този праг изисква над <strong>98,36% recall</strong> (пълнота на откриване) в предходните стъпки.</p>
+<p>На финалния шести етап сертифицираният масив се изолира технически и организационно (<strong>ring-fencing</strong>): проверки за произход на таблиците (table-lineage) предотвратяват неволното свързване с оригиналните записи, а строги политики за достъп забраняват на служителите да търсят първоизточниците.</p>
+<h2>Системни и икономически последици за индустрията</h2>
+<p>Публикуването на тази рамка бележи важен преход в начина, по който големите технологични компании легитимират използването на потребителско съдържание за обучение на изкуствен интелект. Вместо да разчитат на неясни юридически формулировки или на пълно изтриване на текста – което осакатява езиковите модели и ги прави неспособни да разбират регионални диалекти – компаниите преминават към <strong>вероятностно и икономически моделирано управление на риска</strong>.</p>
+<p>От архитектурна гледна точка подходът на Meta показва, че чистите LLM модели не са икономически ефективни за масово сканиране на трилиони токени. Използването на леки енкодерни модели като PriNER за първично филтриране, комбинирано с тежки LLM съдии само върху статистически извадки за калибриране на RIDR, създава хибриден модел, който може да се скалира индустриално. Този баланс между изчислителна цена, качество на данните и регулаторно съответствие вероятно ще се превърне в де факто стандарт при подготовката на мултимодални корпуси, особено след като Meta планира да разшири същата методология към изображения, аудио и видео.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">РАМКАТА НА META ЗА АНОНИМИЗАЦИЯ НА НЕСТРУКТУРИРАНИ ДАННИ            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        31 типа        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         ≤ 100         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          ≤ 1%          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   PII в 63 езика    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">праг за k-анонимност </span> <span class="ai-frame">│</span> <span class="ai-subtitle">праг за остатъчен риск</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">      (PriNER)       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        (RIDR)        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 6-стъпков процес: от премахване на метаданни до изолиране на        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    данните                                                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Синтетична замяна запазва контекста и културните диалекти при       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    обучение                                                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> LLM съдия калибрира остатъчния риск спрямо модел на мотивиран       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    атакуващ                                                            <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Основни параметри и механизми в рамката на Meta за анонимизация на неструктурирани текстови данни.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Engineering at Meta: <a href="https://engineering.fb.com/2026/12/16/security/a-framework-for-anonymizing-unstructured-data/">A Framework for Anonymizing Unstructured Data</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/meta.html">Meta AI</a><p>Meta AI е изследователското звено за изкуствен интелект на Meta (компанията майка на Facebook, Instagram и WhatsApp).</p></li><li><a href="/pages/pii.html">Лични данни (PII)</a><p>Лично идентифицируема информация (Personally Identifiable Information / PII) — всяка информация, като имена, идентификационни номера, телефони, адреси...</p></li><li><a href="/pages/gliner.html">GLiNER</a><p>Ефективен модел с отворени тегла за разпознаване на именувани обекти (NER) с възможност за обобщаване към произволни категории (zero-shot), широко изп...</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/synthetic-data.html">Синтетични данни (Synthetic Data)</a><p>Синтетичните данни са компютърно генерирана информация, създадена чрез симулации, генеративни невронни мрежи или математически модели, която точно отр...</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/facebook.html">Facebook</a><p>Facebook е най-голямата глобална социална мрежа, управлявана от Meta Platforms, която предоставя инфраструктура за общности, споделяне на мултимедийно...</p></li><li><a href="/pages/instagram.html">Instagram</a><p>Instagram е визуална социална мрежа, част от екосистемата на Meta, фокусирана върху споделянето на фотографии, кратки видеоклипове (Reels) и директна ...</p></li><li><a href="/pages/muse.html">Meta Muse</a><p>Meta Muse е експериментален автономен AI асистент и агентурна платформа, разработвана от технологичния гигант Meta за интеграция в умни очила и мобилн...</p></li><li><a href="/pages/data-privacy.html">Защита на данните (Data Privacy)</a><p>Защитата на данните (Data Privacy) гарантира правото на потребителите и организациите да контролират как се събират, обработват, съхраняват и споделят...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

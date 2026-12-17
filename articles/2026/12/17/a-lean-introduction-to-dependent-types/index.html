@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Richard Webb (CC BY-SA 2.0) – Glen Lean - geograph.org.uk - 5601388.jpg
+В съвременното софтуерно инженерство типовите системи служат като първа линия на защита срещу лог..."><title>Въведение в зависимите типове чрез Lean 4: Как математическите доказателства стават част от кода - Светни.ме</title><meta property="og:title" content="Въведение в зависимите типове чрез Lean 4: Как математическите доказателства стават част от кода - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Richard Webb (CC BY-SA 2.0) – Glen Lean - geograph.org.uk - 5601388.jpg
+В съвременното софтуерно инженерство типовите системи служат като първа линия на защита срещу лог..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/17/a-lean-introduction-to-dependent-types/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/17/a-lean-introduction-to-dependent-types/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Въведение в зависимите типове чрез Lean 4: Как математическите доказателства стават част от кода</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->17 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/17/a-lean-introduction-to-dependent-types/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Richard Webb (CC BY-SA 2.0) – Glen Lean - geograph.org.uk - 5601388.jpg</small></p>
+<p>В съвременното софтуерно инженерство типовите системи служат като първа линия на защита срещу логически грешки. Но докато традиционните статични езици проверяват предимно формата на данните, <strong>зависимите типове</strong> (dependent types) отиват много по-далеч — те позволяват типовете да зависят директно от конкретни стойности. В нова техническа публикация [1] софтуерният инженер Ели Бендерски представя практическо въведение в тази концепция чрез езика <a href="/pages/lean-4.html">Lean 4</a>, демонстрирайки как математическите инварианти могат да бъдат гарантирани още при компилация.</p>
+<h2>Мотивиращият проблем: Обединяване на две редици (zip)</h2>
+<p>Класически пример за ограниченията на стандартните типови системи е операцията <code>zip</code>, която комбинира елементите на две редици по двойки. При динамични езици като <a href="/pages/python.html">Python</a> несъответствието в дължините се открива едва по време на изпълнение — по подразбиране по-дългата редица се отрязва, а при подаване на <code>strict=True</code> се хвърля изключение <code>ValueError</code>.</p>
+<p>Дори в строго типизирани системни езици като <a href="/pages/rust.html">Rust</a> стандартният метод <code>.zip()</code> тихо съкращава резултата до по-късия итератор, а по-строгият <code>.zip_eq()</code> от библиотеката <code>itertools</code> предизвиква паника (runtime panic) при изпълнение, ако дължините се различават.</p>
+<p>Зависимите типове решават този проблем коренно: дължината на структурата се кодира директно в нейния тип, което превръща всяко несъответствие в грешка при компилация.</p>
+<h2>Вектори с дължина в типа: <code>Vect</code> и динамичното <code>n</code></h2>
+<p>В Lean 4 може да се дефинира индуктивен тип <code>Vect α n</code>, параметризиран както от типа на елементите <code>α</code>, така и от естественото число <code>n : Nat</code>, указващо дължината:</p>
+<pre><code class="hljs language-lean">inductive Vect (α : <span class="hljs-type">Type</span>) : <span class="hljs-type">Nat</span> → <span class="hljs-keyword">Type</span> <span class="hljs-type">where
+  </span>| nil : <span class="hljs-type">Vect</span> α <span class="hljs-number">0</span>
+  | cons : α → <span class="hljs-type">Vect</span> α n → Vect α (n + <span class="hljs-number">1</span>)</code></pre><p>Въз основа на това функцията <code>zipWith</code> изисква и двата входни вектора да имат еднаква дължина <code>n</code>, и гарантира, че резултатът също ще има дължина <code>n</code>. Ако се опитаме да комбинираме <code>Vect Nat 3</code> и <code>Vect String 4</code>, компилаторът на Lean 4 незабавно отхвърля кода.</p>
+<p>На пръв поглед това напомня на <code>const generics</code> в Rust (<code>Vect&lt;T, const N: usize&gt;</code>). Ключовата разлика обаче е, че в Rust <code>N</code> трябва да бъде константа, известна при компилация. В Lean 4 стойността <code>n</code> може да дойде <strong>динамично по време на изпълнение</strong> — например като аргумент от командния ред (<code>main (args : List String)</code>). Нещо повече, в самите типове може да се извършва аритметика: функцията <code>duplicate</code>, която удвоява всеки елемент на <code>Vect α n</code>, има тип <code>Vect α (2 * n)</code>, и компилаторът автоматично разбира, че за <code>n = 3</code> резултатът е съвместим с вектор с дължина <code>6</code>.</p>
+<h2>Доказателства за граници и изтриване при компилация</h2>
+<p>Едно от най-мощните приложения на зависимите типове е елиминирането на излизането извън границите на масив (out-of-bounds access). Вместо функцията за достъп <code>getAt</code> да връща <code>Option</code> или да хвърля грешка, тя може да изисква <strong>доказателство</strong> <code>h : i &lt; n</code> като аргумент:</p>
+<pre><code class="hljs language-lean">def getAt {α : <span class="hljs-type">Type</span>} {n : <span class="hljs-type">Nat</span>} (xs : <span class="hljs-type">Vect</span> α n) (i : <span class="hljs-type">Nat</span>) (h : <span class="hljs-type">i</span> &lt; n) : α</code></pre><p>Това позволява елегантна двуслойна архитектура: външният слой прави една-единствена проверка при изпълнение (<code>if h : i &lt; n then ...</code>), а вътрешният слой получава доказателството <code>h</code> и работи без никакви допълнителни проверки. Още по-важно: в Lean 4 пропозициите и техните доказателства се <strong>изтриват</strong> (proof erasure) по време на компилация, така че те не заемат памет и не забавят изпълнението на програмата.</p>
+<p>Вграденият в Lean 4 тип <code>Vector α n</code> използва именно този принцип — той съчетава стандартен масив <code>Array α</code> с доказателство <code>size_toArray : toArray.size = n</code>. При работа с двоични протоколи (напр. <code>readU16BE</code> за буфер от 2 байта <code>Vector UInt8 2</code>), Lean автоматично доказва, че индексите <code>0</code> и <code>1</code> са валидни.</p>
+<h2>Матрични размерности и ядро на матрица (Nullspace)</h2>
+<p>При по-сложни структури, като матрици <code>Matrix α rows cols</code>, зависимите типове гарантират инвариантите на линейната алгебра (напр. умножение на матрици <code>rows × inner</code> и <code>inner × cols</code> дава <code>rows × cols</code>). Но истинската сила на Lean 4 се вижда при операции като намиране на базис на ядрото (nullspace) на матрица <code>M</code> в библиотеката <code>hex-row-reduce</code>:</p>
+<pre><code class="hljs language-lean">def nullspace {<span class="hljs-built_in">rows</span> <span class="hljs-built_in">cols</span> : Nat}
+    (M : <span class="hljs-keyword">Matrix</span> Rat <span class="hljs-built_in">rows</span> <span class="hljs-built_in">cols</span>) :
+    <span class="hljs-built_in">Vector</span> (<span class="hljs-built_in">Vector</span> Rat <span class="hljs-built_in">cols</span>) (<span class="hljs-built_in">cols</span> - Matrix.rowReduce_rank M)</code></pre><p>Тук размерността на изходния вектор зависи не просто от типовия параметър <code>cols</code>, а от резултата от изчислението на ранга на конкретната входна матрица <code>M</code>.</p>
+<h2>Съответствието на Къри-Хауърд</h2>
+<p>В основата на Lean 4 стои <strong>съответствието на Къри-Хауърд</strong> („пропозициите като типове“). Според него логическата импликация $P \to Q$ е еквивалентна на функция от тип <code>P → Q</code>, конюнкцията $P \land Q$ е продуктов тип (кортеж/структура), а дизюнкцията $P \lor Q$ е сумарен тип (enum).</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">                  СЪОТВЕТСТВИЕ НА КЪРИ-ХАУЪРД                      </span>|
++-------------------------------------------------------------------+
+|<span class="hljs-string">  Математическа логика          </span>|<span class="hljs-string">  Програмиране (Lean 4)           </span>|
+|<span class="hljs-string">  ---------------------         </span>|<span class="hljs-string">  ----------------------          </span>|
+|<span class="hljs-string">  Пропозиция (Твърдение)  &lt;---&gt; </span>|<span class="hljs-string">  Тип (Type / Prop)               </span>|
+|<span class="hljs-string">  Доказателство           &lt;---&gt; </span>|<span class="hljs-string">  Програма / Функция              </span>|
+|<span class="hljs-string">  Импликация (P -&gt; Q)     &lt;---&gt; </span>|<span class="hljs-string">  Функция (fun : P -&gt; Q)          </span>|
+|<span class="hljs-string">  Квантор (∀ n, ...)      &lt;---&gt; </span>|<span class="hljs-string">  Зависим тип ((n : Nat) -&gt; ...)  </span>|
++-------------------------------------------------------------------+
+                                 |<span class="hljs-string">
+                                 v
+        [ Компилаторът проверява типа = Проверява доказателството ]
+                                 </span>|
+                                 v
+        [ Изтриване на доказателствата (Proof Erasure) -&gt; Бърз код ]</code></pre><p>Когато компилаторът на Lean 4 приеме дадена функция, той фактически верифицира математическото доказателство. Благодарение на зависимите типове, Lean разширява това съответствие от пропозиционална логика до логика от първи ред с квантори като $\forall$ („за всяко“) и $\exists$ („съществува“).</p>
+<h2>Системни и индустриални импликации: От академична ниша към критична инфраструктура</h2>
+<p>Дълго време езиците със зависими типове (като Coq, Agda и Idris) оставаха предимно в академичните среди заради стръмната крива на обучение и бавната компилация. Появата на Lean 4 обаче променя тази динамика по три ключови направления:</p>
+<ol>
+<li><strong>Верификация на код, генериран от ИИ:</strong> С навлизането на големите езикови модели (LLM) в софтуерното инженерство основното тясно място вече не е писането на код, а <strong>гарантирането на неговата коректност</strong>. Зависимите типове предоставят формална рамка, в която ИИ може да генерира не само код, но и машинно проверими доказателства, елиминирайки цели класове халюцинации и скрити бъгове.</li>
+<li><strong>Висока производителност без компромиси:</strong> Чрез механизма за изтриване на доказателствата (proof erasure) и компилацията до C, Lean 4 доказва, че формалната верификация не изисква жертване на скоростта при изпълнение. Това го прави приложим за криптографски библиотеки, ядра на операционни системи и финансови протоколи.</li>
+<li><strong>Постепенно внедряване в индустрията:</strong> Дори мейнстрийм езици като Rust вече черпят идеи от зависимите типове (чрез <code>const generics</code>), а компаниите все по-често използват Lean 4 за моделиране и доказване на коректността на критични бизнес правила и разпределени системи.</li>
+</ol>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СТАТИЧНИ ТИПОВЕ (RUST) СРЕЩУ ЗАВИСИМИ ТИПОВЕ (LEAN 4)               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">ТРАДИЦИОННИ ТИПОВЕ / CONST GENER…</span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     ЗАВИСИМИ ТИПОВЕ (LEAN 4)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Дължината N е константа при     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Типовете зависят от динамични    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   компилация                      <span class="ai-frame">│</span>   стойности (n)                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Проверките за граници често са  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Инвариантите се гарантират при   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   по време на изпълнение          <span class="ai-frame">│</span>   компилация                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Ограничена логика в сигнатурите <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Аритметика и доказателства в     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   на функции                      <span class="ai-frame">│</span>   самите типове                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Доказателствата са отделни от   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изтриване на доказателствата     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   кода                            <span class="ai-frame">│</span>   (нулев овърхед)                  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Зависимите типове превръщат математическите доказателства в    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">част от компилатора без загуба на производителност.                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционните статични типови системи и зависимите типове в Lean 4.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Eli Bendersky — <a href="https://eli.thegreenplace.net/2026/a-lean-introduction-to-dependent-types/">A Lean introduction to dependent types</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/lean-4.html">Lean 4</a><p>Lean 4 е съвременен интерактивен инструмент за доказване на теореми и функционален програмен език, разработен под ръководството на Леонардо де Моура в...</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

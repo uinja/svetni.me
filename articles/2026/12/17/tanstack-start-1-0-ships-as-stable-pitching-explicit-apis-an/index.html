@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Пълностековият фреймуърк с отворен код за React и Solid — TanStack Start — официално достигна стабилна версия 1.0, с което проектът поема дългосрочен ангажимент за стабилност на своит..."><title>TanStack Start 1.0 излезе като стабилна версия с явни API интерфейси и 5.5 пъти по-висока SSR производителност - Светни.ме</title><meta property="og:title" content="TanStack Start 1.0 излезе като стабилна версия с явни API интерфейси и 5.5 пъти по-висока SSR производителност - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Пълностековият фреймуърк с отворен код за React и Solid — TanStack Start — официално достигна стабилна версия 1.0, с което проектът поема дългосрочен ангажимент за стабилност на своит..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/17/tanstack-start-1-0-ships-as-stable-pitching-explicit-apis-an/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/17/tanstack-start-1-0-ships-as-stable-pitching-explicit-apis-an/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>TanStack Start 1.0 излезе като стабилна версия с явни API интерфейси и 5.5 пъти по-висока SSR производителност</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->17 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/17/tanstack-start-1-0-ships-as-stable-pitching-explicit-apis-an/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Пълностековият фреймуърк с отворен код за <a href="/pages/react.html">React</a> и Solid — <a href="/pages/tanstack-start.html">TanStack Start</a> — официално достигна стабилна версия 1.0, с което проектът поема дългосрочен ангажимент за стабилност на своите програмни интерфейси [1]. Изданието беше обявено от създателя на проекта <a href="/pages/tanner-linsley.html">Tanner Linsley</a> на 13 октомври 2026 г. и бележи важен етап за екосистемата, която се позиционира като алтернатива с явни <a href="/pages/api.html">API</a> интерфейси и строга типова безопасност спрямо доминиращите решения на пазара [1].</p>
+<p>Първата стабилна линия се разпространява като пакета <code>@tanstack/react-start</code> 1.169 и изисква <a href="/pages/vite.html">Vite</a> 8 при използване на Vite за компилация, като паралелно се поддържа и Rsbuild [1]. Екипите, които мигрират от Release Candidate (RC) версиите, трябва да приложат няколко съществени промени: премахването на пакета <code>@tanstack/nitro-v2-vite-plugin</code> в полза на <code>nitro()</code> от <code>nitro/vite</code>, пенсионирането на вградения <code>useSession</code> в полза на специализирани библиотеки като <code>iron-session</code>, както и преименуването на <code>.inputValidator()</code> на <code>.validator()</code> при сървърните функции и <a href="/pages/middleware.html">middleware</a> слоевете [1].</p>
+<h2>Явни граници между сървър и клиент вместо компилаторна магия</h2>
+<p>Един от най-значимите архитектурни акценти в TanStack Start 1.0 е съзнателното дистанциране от React Server Components (RSC) като основен механизъм [1]. Поддръжката на RSC остава експериментална и изисква изрично включване, а самият Танър Линсли отбеляза, че официалният сайт <code>tanstack.com</code> вече е спрял да използва RSC, тъй като този модел е направил кодовата база „по-сложна за осмисляне от желаното — както за нас, така и за нашите AI модели“ [1].</p>
+<p>Вместо да разчита на конвенции за именуване на файлове или скрити компилаторни трансформации, за да определя къде се изпълнява даден код, TanStack Start залага на изрично деклариране чрез помощни функции като <code>createIsomorphicFn</code> [1]. При компилация инструментът разделя сървърната и клиентската реализация в отделни пакети, като премахва несъответстващия клон от всеки от тях [1]:</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+|             createIsomorphicFn({ server, client })                |
++-------------------------------------------------------------------+
+                 |                                 |
+                 v                                 v
+   [Сървърен пакет (Nitro/SSR)]       [Клиентски пакет (Browser)]
+   - Запазва само server() клона      - Запазва само client() клона
+   - Премахва клиентския код          - Премахва сървърния код</code></pre><p>Този подход улеснява статичния анализ, дебъгването и проследяването на зависимостите, особено при екипи, които разчитат на типизирана навигация, параметри за търсене и сървърни функции с директно изведени типове [1]. В сравнение с Next.js 16.3, който остава силен избор заради модела със сървърни компоненти и вградените инструменти за изображения, шрифтове и метаданни, TanStack Start се насочва към разработчици, търсещи селективно сървърно рендиране (SSR) на ниво маршрут и пълен контрол върху клиентско-сървърната граница [1].</p>
+<h2>Производителност при сървърно рендиране (SSR)</h2>
+<p>Техническите оптимизации в платформата намират пряко отражение в публикуваните бенчмаркове за производителност [1]. В собствения стрес тест <code>links-100</code> на екипа пропускателната способност нараства от 427 на 2 357 заявки в секунда — увеличение от 5.5 пъти, придружено от спад на средното време за отговор от 424 ms на 43 ms [1].</p>
+<p>Независими тестове на Platformatic потвърждават конкурентното предимство: TanStack Start изпреварва React Router с 25% по отношение на пропускателната способност и отчита 35% по-ниска латентност, докато Next.js достига таван около 1 000 заявки в секунда при същите условия [1]. От Platformatic отбелязват също, че споделените flamegraph профили от теста са помогнали както на екипа на TanStack, така и на екипа на Next.js да идентифицират и отстранят тесни места в своите реализации [1].</p>
+<h2>Дългосрочни системни и архитектурни последици за разработката в ерата на AI</h2>
+<p>Стабилизирането на TanStack Start 1.0 разкрива по-дълбок структурен дебат в съвременната софтуерна индустрия, който намери отзвук и в дискусиите в <a href="/pages/hacker-news.html">Hacker News</a> [1]. Част от разработчиците поставят под въпрос доколко детайлите на уеб фреймуърките изобщо имат значение в свят, в който значителна част от фронтенд кода се генерира от големи езикови модели [1]. Срещу тази теза обаче стои аргументът за инженерната отговорност: без разбиране и контрол върху архитектурата на фреймуърка екипите не могат ефективно да преглеждат, одитират и поддържат генерирания от AI код, рискувайки да „замразят“ технологичния си стек в остарели модели само защото те са пътят на най-малкото съпротивление за агентите [1].</p>
+<p>Именно тук изборът на TanStack Start да ограничи скритата магия и да предпочете явни, типизирани API интерфейси придобива стратегическо значение. Както показва и опитът на самия екип с отказа от RSC, архитектури с предвидими граници между сървър и клиент са по-лесни за разсъждение не само от хора, но и от AI инструменти за програмиране [1]. В дългосрочен план това може да измести конкуренцията между фреймуърките от брой вградени абстракции към яснота на типовата система, ниска латентност при SSR и лесна интеграция с универсални инструменти за компилация като Vite и Rsbuild [1].</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРОИЗВОДИТЕЛНОСТ ПРИ SSR (ЗАЯВКИ В СЕКУНДА)                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  TanStack Start 1.0 (lin… <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">2 357 req/s       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Next.js (бенчмарк на Pl… <span class="ai-frame">[</span><span class="ai-bar-mid">█████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">1 000 req/s       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Предишна база (преди 5.… <span class="ai-frame">[</span><span class="ai-bar-low">████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">427 req/s         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Средното време за отговор пада от 424 ms на 43 ms; преднина</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">от 25% пред React Router.                                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на пропускателната способност при сървърно рендиране (SSR) според данните на TanStack и Platformatic.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/tanstack-start-v1-stable/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">InfoQ — TanStack Start 1.0 Ships as Stable, Pitching Explicit APIs and 5.5x SSR Throughput Gains</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/tanstack-start.html">TanStack Start</a><p>Пълностеков (full-stack) уеб фреймуърк с отворен код за React и Solid, изграден върху TanStack Router и поддържащ сървърни функции с явни API интерфей...</p></li><li><a href="/pages/tanner-linsley.html">Tanner Linsley</a><p>Tanner Linsley е влиятелен софтуерен разработчик с отворен код, създател на популярни библиотеки като React Query (сега TanStack Query), TanStack Tabl...</p></li><li><a href="/pages/react.html">React</a><p>React е JavaScript библиотека с отворен код за изграждане на потребителски интерфейси, поддържана от Meta и широка общност от разработчици.</p></li><li><a href="/pages/vite.html">Vite</a><p>Модерен инструмент за компилация и разработка на уеб приложения, предлагащ бързо стартиране и оптимизирано пакетиране на код.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/middleware.html">Middleware</a><p>Middleware е технологична компания, която разработва платформа за наблюдаемост (observability), базирана на изкуствен интелект.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/hacker-news.html">Hacker News</a><p>Hacker News е социален уебсайт за новини, фокусиран върху компютърните науки, софтуерното инженерство и предприемачеството.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
