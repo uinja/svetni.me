@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hackaday
+Горските пожари представляват сериозно предизвикателство за собствениците на имоти в по-горещите и сухи райони на Австралия. Защитата на дома в такива условия често е рискована и и..."><title>Автоматизирана система за защита от горски пожари - Светни.ме</title><meta property="og:title" content="Автоматизирана система за защита от горски пожари - Светни.ме"><meta property="og:description" content="Снимка: Hackaday
+Горските пожари представляват сериозно предизвикателство за собствениците на имоти в по-горещите и сухи райони на Австралия. Защитата на дома в такива условия често е рискована и и..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/an-automated-wildfire-defense-system/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/an-automated-wildfire-defense-system/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="active">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Автоматизирана система за защита от горски пожари</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/energy.html" class="category-pill">Енергетика</a></p><div><p><img src="/articles/2026/12/18/an-automated-wildfire-defense-system/hero.png" alt=""><br><small>Снимка: Hackaday</small></p>
+<p>Горските пожари представляват сериозно предизвикателство за собствениците на имоти в по-горещите и сухи райони на <a href="/pages/australia.html">Австралия</a>. Защитата на дома в такива условия често е рискована и изисква значително оборудване и предварително планиране. Както съобщава <a href="/pages/hackaday.html">Hackaday</a> [1], инженерът Джим Фолк е разработил автоматизирана система за защита на собствения си дом в селските райони на щата Виктория, наречена <strong>ARMAC</strong> (Adjustable, Remotely Monitored and Controlled fire defense system) [2].</p>
+<p>Системата е проектирана за сценарий, при който собствениците са евакуирани навреме, за да избегнат риск за живота и здравето си. Нейната архитектура се основава на песимистичен модел на заплахата, при който се приема, че централното водоснабдяване, електрозахранването и телекомуникациите ще откажат напълно по време на тежък горски пожар [1].</p>
+<h2>Хидравлична и енергийна автономност</h2>
+<p>В основата на ARMAC стои голям резервоар от гофрирана стомана с общ капацитет <strong>30 300 литра</strong>, от които <strong>27 500 литра</strong> са реално използваеми. Водата се подава към мрежа от спринклери около имота чрез дизелова противопожарна помпа, разполагаща с горивен запас за <strong>17 часа</strong> непрекъсната работа [1].</p>
+<p>За да се гарантира оцеляването на инфраструктурата при преминаване на огнения фронт, водопроводните тръби са положени под земята под формата на затворен пръстен от полиетилен (polypipe). Този подход минимизира риска от стопяване или прекъсване на захранването към отделните разпръсквачи в най-критичния момент.</p>
+<h2>Сензорна мрежа и контролна архитектура</h2>
+<p>Управлението и мониторингът на системата са разпределени между два основни възела, свързани чрез заровена под земята комуникационна линия по стандарта <strong>RS-485</strong> (с предвидено резервиране):</p>
+<pre><code class="hljs language-text">+-----------------------+         RS-485         +-----------------------+
+|   ПОМПЕНО ПОМЕЩЕНИЕ   | &lt;====================&gt; |      КЪЩА (ВЪЗЕЛ)     |
+|                       |   (Заровен кабел +     |                       |
+|  - Arduino контролер  |      резервна линия)   |  - Arduino + RPi      |
+|  - Дизелова помпа     |                        |  - Темп. сензори      |
+|  - Ниво вода/гориво   |                        |  - Детектор за жар    |
++-----------------------+                        +-----------------------+
+           |                                                 |
+           v                                                 v
++-----------------------+                        +-----------------------+
+| Заровен полиетиленов  |                        |  Home Assistant       |
+| пръстен -&gt; Спринклери |                        |  (Локален/отдалечен)  |
++-----------------------+                        +-----------------------+</code></pre><p>В помпеното помещение е инсталиран микроконтролер <a href="/pages/arduino.html">Arduino</a>, който следи състоянието на помпата, нивото на водата в резервоара и количеството дизелово гориво. В самата къща втори <a href="/pages/arduino.html">Arduino</a> и едноплатков компютър <a href="/pages/raspberry-pi.html">Raspberry Pi</a> събират данни от мрежа от <a href="/pages/sensors.html">сензори</a> [1].</p>
+<p>Системата измерва:</p>
+<ul>
+<li><strong>Температурни профили</strong> в различни точки около имота;</li>
+<li><strong>Ниво на водата</strong> и <strong>запас от гориво</strong>;</li>
+<li><strong>Напрежение на резервната батерия</strong>, захранваща електрониката;</li>
+<li><strong>Наличие на жар (ember detector)</strong> – ключов компонент, тъй като летящите въглени са основната причина за запалване на сгради при горски пожари.</li>
+</ul>
+<p>Цялата телеметрия и управлението са интегрирани с платформата за домашна автоматизация <a href="/pages/home-assistant.html">Home Assistant</a>, а изходният код и документацията на проекта са публикувани свободно в <a href="/pages/github.html">GitHub</a> и на специализирания сайт на ARMAC [1, 3].</p>
+<h2>Системни, архитектурни и макроикономически последици</h2>
+<p>Появата на проекти с отворен код като ARMAC илюстрира фундаментална промяна в начина, по който се подхожда към климатичната устойчивост на критичната частна инфраструктура. Традиционните противопожарни системи за сгради разчитат на общински водопроводи и електрически мрежи – точно тези ресурси, които първи стават неизползваеми при мащабни природни бедствия. Преминаването към локална, напълно автономна хидравлична и енергийна архитектура превръща отделния имот в самодостатъчен защитен възел.</p>
+<p>От инженерна гледна точка, комбинирането на достъпен хардуер като <a href="/pages/arduino.html">Arduino</a> и <a href="/pages/raspberry-pi.html">Raspberry Pi</a> с индустриални стандарти за комуникация като RS-485 и физическа защита (заровени тръби и кабели) показва, че надеждността не изисква непременно скъпи проприетарни решения. Това отваря вратата за масово възприемане на подобни системи в селските и крайградските райони по света, особено в региони с нарастващ риск от пожари като <a href="/pages/australia.html">Австралия</a>, Калифорния и Средиземноморието.</p>
+<p>В макроикономически план автоматизираната защита на имотите има потенциал да промени застрахователния пазар. С нарастването на щетите от горски пожари застрахователните компании все по-често отказват покритие или налагат непосилни премии в рисковите зони. Стандартизирането и сертифицирането на автономни системи за защита, които позволяват на собствениците да се евакуират безопасно, без да жертват домовете си, може да се превърне в ключов фактор за запазване на застрахователната достъпност и намаляване на натиска върху обществените пожарни служби.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СИСТЕМА ARMAC: АВТОНОМНА ЗАЩИТА ОТ ПОЖАРИ                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">       30 300 L        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">       27 500 L        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        17 часа         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Обем на резервоара  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Използваема вода   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   Автономна помпа    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Заровен полиетиленов пръстен и RS-485 връзка                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Независимост от ток, водопровод и телекомуникации                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Сензори за жар, температура и интеграция с Home Assistant           <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Основни технически параметри и архитектурни предимства на системата ARMAC.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://hackaday.com/2026/12/17/an-automated-wildfire-defense-system/">An Automated Wildfire Defense System</a> — Hackaday</li>
+<li><a href="https://armac.au/">ARMAC Fire Defence System</a> — Официален сайт на проекта ARMAC</li>
+<li><a href="https://github.com/Jozwolf/ARMAC-fire-defence">ARMAC-fire-defence Repository</a> — GitHub</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/australia.html">Австралия (Australia)</a><p>Австралия е държава и континент в Южното полукълбо с развита пазарна икономика и стратегическо геополитическо значение.</p></li><li><a href="/pages/arduino.html">Arduino</a><p>Arduino е световноизвестна платформа с отворен код за разработка на електроника, включваща лесен за използване софтуер и хардуер (микроконтролерни пла...</p></li><li><a href="/pages/raspberry-pi.html">Raspberry Pi</a><p>Raspberry Pi е британска компания, известна със своята серия от едноплаткови компютри с ниска цена и малки размери, първоначално създадени за насърчав...</p></li><li><a href="/pages/home-assistant.html">Home Assistant</a><p>Home Assistant е водеща платформа с отворен код за домашна автоматизация, която поставя фокус върху локалното управление, поверителността на данните и...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/hackaday.html">Hackaday</a><p>Hackaday е водещо международно онлайн издание и инженерна общност, посветени на хардуерния дизайн с отворен код, вградените системи, електрониката и о...</p></li><li><a href="/pages/sensors.html">Сензори и сензорно сливане</a><p>Сензорите са очите и ушите на съвременните роботизирани комплекси и автономни превозни средства.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

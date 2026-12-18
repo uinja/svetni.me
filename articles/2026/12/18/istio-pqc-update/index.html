@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Cloud Native Computing Foundation
+Работната група по продуктова сигурност (PSWG), Управителният комитет и Комитетът за технически надзор на Istio публикуваха официална позиция и техническо ..."><title>Istio ускорява прехода към постквантова криптография след предупреждение на NSA - Светни.ме</title><meta property="og:title" content="Istio ускорява прехода към постквантова криптография след предупреждение на NSA - Светни.ме"><meta property="og:description" content="Снимка: Cloud Native Computing Foundation
+Работната група по продуктова сигурност (PSWG), Управителният комитет и Комитетът за технически надзор на Istio публикуваха официална позиция и техническо ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/istio-pqc-update/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/istio-pqc-update/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Istio ускорява прехода към постквантова криптография след предупреждение на NSA</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/18/istio-pqc-update/hero.png" alt=""><br><small>Снимка: Cloud Native Computing Foundation</small></p>
+<p>Работната група по продуктова сигурност (PSWG), Управителният комитет и Комитетът за технически надзор на <a href="/pages/istio.html">Istio</a> публикуваха официална позиция и техническо ръководство в отговор на неотдавнашната препоръка на Агенцията за национална сигурност на САЩ (<a href="/pages/nsa.html">NSA</a>) за незабавно внедряване на постквантова криптография [1]. Според публикацията в блога на <a href="/pages/cncf.html">Cloud Native Computing Foundation (CNCF)</a>, актуалните версии на Istio 1.32+ вече поддържат по подразбиране препоръчаната от NSA хибридна крива <code>X25519MLKEM768</code> за всички <a href="/pages/tls.html">TLS</a> връзки, докато по-старите версии (1.26+) изискват изрична конфигурация на входните и изходните шлюзове.</p>
+<p>Предупреждението на NSA не означава, че настоящата <a href="/pages/cryptography.html">криптография</a> на Istio е компрометирана в реално време, а адресира стратегическия риск от т.нар. атаки „събирай сега, дешифрирай по-късно“ (Harvest Now, Decrypt Later). При тях злонамерени актьори записват криптиран мрежови трафик днес с цел да го разчетат в бъдеще, когато квантовите компютри достигнат достатъчна изчислителна мощ.</p>
+<h2>Какви криптографски процеси в Istio са засегнати</h2>
+<p>Съгласно насоките на NSA, 256-битовите алгоритми с елиптични криви като <code>P-256</code>, <code>X25519</code> и <code>Ed25519</code> вече трябва да се третират като отслабени. Като междинна стъпка се приемат <a href="/pages/rsa.html">RSA</a> 3072 и <code>P-384</code>, а крайната цел са постквантовите стандарти <code>ML-KEM</code> (за обмен на ключове) и <code>ML-DSA</code> (за цифрови подписи). В екосистемата на Istio това засяга четири критични направления:</p>
+<ul>
+<li><strong>TLS връзки между услуги, шлюзове и контролната равнина:</strong> Записването на трафик, защитен с уязвим на квантови атаки обмен на ключове, може да доведе до бъдещо разкриване на чувствителни заявки, отговори и идентификационни данни.</li>
+<li><strong>Автентикация чрез сертификати:</strong> Компрометирането на ключовете за подписване на сертификати позволява фалшифициране на идентичността на работни натоварвания (workloads), шлюзове или компоненти от <a href="/pages/control-plane.html">контролната равнина</a>.</li>
+<li><strong>Издаване на сертификати за работни натоварвания:</strong> Подправени <a href="/pages/kubernetes.html">Kubernetes</a> токени за сервизни акаунти (service account tokens) могат да подведат сертифициращия орган (CA) на <code>istiod</code> и да доведат до неоторизирано издаване на сертификати.</li>
+<li><strong>Автентикация на заявки чрез JWT:</strong> Фалшифицирани <a href="/pages/jwt.html">JSON Web Token (JWT)</a> токени могат да имитират потребители или услуги в среди, където политиките за оторизация се доверяват на техните твърдения (claims).</li>
+</ul>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">|              Триетапна PQC миграция в Istio                       |
++-------------------------------------------------------------------+</span>
+| 1. Незабавно: Добавяне на хибриден обмен (X25519MLKEM768)         |
+<span class="hljs-section">|    -&gt; Istio 1.32+ по подразбиране; 1.26+ чрез ecdhCurves          |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                |</span>
+<span class="hljs-section">                                v
++-------------------------------------------------------------------+</span>
+| 2. До януари 2027: Премахване на слабите криви (P-256, X25519)    |
+|    -&gt; Шлюзове: [X25519MLKEM768, P-384]                            |
+<span class="hljs-section">|    -&gt; Mesh mTLS: COMPLIANCE_POLICY=pqc (без fallback)             |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                |</span>
+<span class="hljs-section">                                v
++-------------------------------------------------------------------+</span>
+| 3. До март 2027: Миграция на подписи и сертификати                |
+<span class="hljs-section">|    -&gt; Root CA към P-384 / RSA 3072+; Envoy ECC_CURVE=P384         |
++-------------------------------------------------------------------+</span></code></pre><h2>Пътна карта за защита на service mesh инфраструктурата</h2>
+<p>Екипът на Istio очертава структуриран триетапен процес за привеждане на клъстерите в съответствие с новите изисквания за сигурност:</p>
+<h3>1. Незабавно внедряване на хибриден TLS обмен</h3>
+<p>Най-бързият път към поддръжка на хибридния обмен <code>X25519MLKEM768</code> е надграждането до Istio 1.32 или по-нова версия. За организации, които поддържат по-стари версии (от 1.26 нагоре), защитата може да бъде активирана на входните и изходните шлюзове чрез добавяне на кривата в списъка <code>meshConfig.tlsDefaults.ecdhCurves</code>.</p>
+<h3>2. Премахване на отслабените криви (до януари 2027 г.)</h3>
+<p>За да се преустанови използването на <code>P-256</code> и <code>X25519</code> при обмена на ключове, администраторите трябва да ограничат <code>tlsDefaults.ecdhCurves</code> до <code>[X25519MLKEM768, P-384]</code>. Важно е да се отбележи, че това може да прекъсне връзките с по-стари външни системи. При вътрешния mesh mTLS трафик (sidecars, waypoints и <code>ztunnel</code>) липсва директна настройка на кривите — единственият механизъм за премахване на класическите криви там е експерименталната политика <code>COMPLIANCE_POLICY=pqc</code>, приложена върху <code>istiod</code>, прокси сървърите и <code>ztunnel</code>. Тя налага TLS 1.3 единствено с <code>X25519MLKEM768</code> без резервен вариант (fallback), което изисква внимателно тестване преди пускане в продукция.</p>
+<h3>3. Миграция на сертификати и подписи (до март 2027 г.)</h3>
+<p>Продукционните инсталации на Istio не трябва да разчитат на вградения самоподписан CA (предназначен само за демонстрации), а да използват външен или плъгин CA с основен сертификат <code>P-384</code> или <code>RSA 3072+</code>. За генерирането на сертификати от страна на <a href="/pages/envoy.html">Envoy</a> администраторите трябва да зададат <code>ECC_SIGNATURE_ALGORITHM: &quot;ECDSA&quot;</code> и <code>ECC_CURVE: &quot;P384&quot;</code> в метаданните на проксито (<code>proxyMetadata</code>), докато поддръжката на P-384 за <code>ztunnel</code> в ambient режим се очаква в предстоящите издания 1.31.6 и 1.32.2.</p>
+<h2>Архитектурни зависимости и бъдещо развитие</h2>
+<p>Техническият анализ на Istio разкрива сложната зависимост между service mesh слоя и базовите езикови и системни библиотеки. Контролната равнина (<code>istiod</code>), написана на <a href="/pages/golang.html">Go (Golang)</a>, наследява поддръжката на <code>X25519MLKEM768</code> директно от стандартната библиотека <code>crypto/tls</code> на Go 1.24+. Въпреки това, профилите за съвместимост <code>fips-140-2</code> и <code>fips-140-3</code> все още ограничават <code>istiod</code> до класически криви.</p>
+<p>Към момента постквантовите подписи (<code>ML-DSA</code>) все още не се поддържат за сертификатите в Istio. Проектът следи отблизо работата по профила CNSA 2.0 в Go и планира да направи хибридния постквантов обмен предпочитана опция по подразбиране за mesh mTLS, запазвайки класическия fallback за съвместимост, както и да опрости конфигурационните флагове.</p>
+<h2>Системни и индустриални последици от постквантовия преход</h2>
+<p>Публикуването на пътната карта на Istio бележи повратен момент за cloud-native екосистемата: постквантовата криптография преминава от теоретична дискусия в академичните среди към задължителен оперативен стандарт за критичната инфраструктура. Докато доскоро фокусът беше върху защитата на данните в покой, днешните cloud-native архитектури разчитат на хиляди краткотрайни микроуслуги, които непрекъснато обменят токени и сертификати в реално време.</p>
+<p>Въвеждането на строги срокове — януари 2027 г. за отпадане на слабите криви при обмен на ключове и март 2027 г. за сертификатите — поставя сериозно оперативно предизвикателство пред големите предприятия и държавните институции. Преходът към <code>COMPLIANCE_POLICY=pqc</code> без резервен механизъм означава, че всяка несъвместима клиентска библиотека или остарял хардуерен балансьор ще доведе до директно прекъсване на услугите. Това ще принуди организациите да извършат пълен одит не само на своите Kubernetes клъстери, но и на външните доставчици на идентичност (IdP), които издават JWT токени, както и на управляваните Kubernetes платформи, отговорни за подписването на сервизните токени. В средносрочен план преходът към постквантова сигурност ще се превърне в основен двигател за модернизация на мрежовите проксита и стандартизация на криптографските политики в индустрията.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПЪТНА КАРТА ЗА ПОСТКВАНТОВА КРИПТОГРАФИЯ В ISTIO                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Незабавно     </span> <span class="ai-accent-3">●</span> <span class="ai-title">Хибриден TLS обмен (Istio 1.32+)                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> X25519MLKEM768 по подразбиране за TLS и шлюзове      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> чрез ecdhCurves.                                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Януари 2027   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Премахване на слаби криви                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Спиране на P-256/X25519 на шлюзове и                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> COMPLIANCE_POLICY=pqc за mTLS.                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Март 2027     </span> <span class="ai-accent-3">●</span> <span class="ai-title">Миграция на сертификати                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Преход към P-384 / RSA 3072+ за Root CA и workload   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> сертификати.                                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Следващ етап  </span> <span class="ai-accent-3">●</span> <span class="ai-title">Пълна PQC поддръжка (ML-DSA)                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Очаквана интеграция на постквантови подписи и CNSA   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   2.0 в Go.                                            <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови етапи и срокове в пътната карта на Istio за постквантова криптография.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.cncf.io/blog/2026/12/18/istio-pqc-update/">Cloud Native Computing Foundation — Istio PQC Update</a></li>
+<li><a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF">NSA Cybersecurity Advisory — Immediate Actions Push Toward PQC (PDF)</a></li>
+<li><a href="https://istio.io/latest/blog/2026/pqc-update/">Istio Official Blog — PQC Update</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/istio.html">Istio</a><p>Istio е водеща софтуерна мрежова платформа с отворен код (Service Mesh), управляваща маршрутизирането, сигурността и телеметрията между микроуслуги в ...</p></li><li><a href="/pages/nsa.html">NSA</a><p>Агенцията за национална сигурност на САЩ (NSA) е разузнавателна агенция към Министерството на отбраната на САЩ, която отговаря за глобалния мониторинг...</p></li><li><a href="/pages/cncf.html">Cloud Native Computing Foundation (CNCF)</a><p>Cloud Native Computing Foundation (CNCF) е проект на Linux Foundation, който обединява водещи технологични компании с цел подпомагане и стандартизиран...</p></li><li><a href="/pages/kubernetes.html">Kubernetes</a><p>Kubernetes (често съкращаван като K8s) е водеща платформа с отворен код за автоматизиране на разгръщането, мащабирането и управлението на контейнеризи...</p></li><li><a href="/pages/envoy.html">Envoy</a><p>Високопроизводителен мрежов и сервизен прокси сървър с отворен код, проектиран за облачно-нативни приложения и микросървиси.</p></li><li><a href="/pages/tls.html">TLS (Transport Layer Security)</a><p>Криптографски протокол за защита на комуникацията и данните при пренос в компютърни мрежи чрез криптиране, удостоверяване и целостност на връзката.</p></li><li><a href="/pages/golang.html">Go (Golang)</a><p>Go (често наричан Golang) е компилиран, статично типизиран програмен език с отворен код, разработен от Google, отличаващ се с висока производителност,...</p></li><li><a href="/pages/ecdsa.html">ECDSA (Elliptic Curve Digital Signature Algorithm)</a><p>ECDSA е криптографски алгоритъм за цифров подпис, базиран на алгебричната структура на елиптичните криви над крайни полета.</p></li><li><a href="/pages/rsa.html">RSA</a><p>RSA е един от първите и най-широко използвани алгоритми за асиметрична криптография с публичен ключ, чиято сигурност се базира на изчислителната трудн...</p></li><li><a href="/pages/jwt.html">JSON Web Token (JWT)</a><p>Отворен стандарт (RFC 7519) за компактен и криптографски подписан обмен на твърдения (claims) между две страни под формата на JSON обект.</p></li><li><a href="/pages/cryptography.html">Криптография (Cryptography)</a><p>Криптографията е наука за сигурната комуникация и защитата на информация чрез математически протоколи, шифри и дигитални подписи.</p></li><li><a href="/pages/control-plane.html">Контролна равнина (Control Plane)</a><p>Контролната равнина (Control Plane) е архитектурният мозък на разпределена компютърна система или мрежа, отговорен за управлението, координацията и вз...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The JetBrains Blog
+Инженерният екип на JetBrains обяви, че е успял да сведе изискванията на големия езиков модел Qwen4-35B-A3B (35 милиарда общи параметри, 3 милиарда активни) до потребител..."><title>JetBrains пуска Qwen4-35B-A3B на 12 GB видеокарти с пълно качество за програмиране - Светни.ме</title><meta property="og:title" content="JetBrains пуска Qwen4-35B-A3B на 12 GB видеокарти с пълно качество за програмиране - Светни.ме"><meta property="og:description" content="Снимка: The JetBrains Blog
+Инженерният екип на JetBrains обяви, че е успял да сведе изискванията на големия езиков модел Qwen4-35B-A3B (35 милиарда общи параметри, 3 милиарда активни) до потребител..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/running-qwen4-35b-a3b-on-a-12-gb-gpu-with-full-coding-qualit/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/running-qwen4-35b-a3b-on-a-12-gb-gpu-with-full-coding-qualit/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>JetBrains пуска Qwen4-35B-A3B на 12 GB видеокарти с пълно качество за програмиране</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/running-qwen4-35b-a3b-on-a-12-gb-gpu-with-full-coding-qualit/hero.png" alt=""><br><small>Снимка: The JetBrains Blog</small></p>
+<p>Инженерният екип на <a href="/pages/jetbrains.html">JetBrains</a> обяви, че е успял да сведе изискванията на големия езиков модел <a href="/pages/qwen4-35b-a3b.html">Qwen4-35B-A3B</a> (35 милиарда общи параметри, 3 милиарда активни) до потребителски графични процесори на <a href="/pages/nvidia.html">NVIDIA</a> с едва 12 GB видеопамет, като същевременно запазва контекстен прозорец до 500 000 токена и пълното FP8 качество при писане на код [1]. Постижението е достъпно като ранен преглед в инструмента <a href="/pages/junie.html">Junie</a> Local чрез оптимизирано разклонение на двигателя <a href="/pages/strata.html">Strata Inference Engine</a> за NVIDIA и Splash за macOS.</p>
+<p>На потребителска карта RTX 4070 SUPER (12 GB) моделът достига до 4 410 токена в секунда при предварително попълване (prefill) и 167 токена в секунда при декодиране, като системната RAM памет остава под 20 GiB дори при дълъг контекст [1]. На RTX 5070 Ti (16 GB) скоростите достигат 6 869 / 324 tok/s, а на RTX 3090 (24 GB) – 321 tok/s при декодиране.</p>
+<h2>Защо Qwen4-35B-A3B поставя различно инженерно предизвикателство</h2>
+<p>При по-ранния проект Inkling-2-Mini теглата на модела се побираха в 16 GB <a href="/pages/vram.html">видеопамет (VRAM)</a>, а основното предизвикателство беше да не се препълни паметта от 500K-токеновия <a href="/pages/kv-cache.html">KV Cache</a>. При Qwen4-35B-A3B проблемът е обърнат. Моделът използва архитектура Mixture-of-Experts (256 експерта на слой, 8 активни на токен) с линейни рекурентни слоеве и вградено блоково-разредено внимание (block-sparse attention), което избира само най-релевантните минали KV блокове.</p>
+<p>Тъй като моделът е значително по-голям (35B параметри плюс 10.7 GiB таблица за вграждания), дори при 3-битово <a href="/pages/quantization.html">квантуване</a> той надхвърля 16 GB. Част от експертите неизбежно остават в системната RAM и се зареждат през <a href="/pages/pcie.html">PCI Express (PCIe)</a>. Измерванията на JetBrains обаче показват силна локалност: едва 10% от експертите покриват над половината от всички заявки по време на реални сесии за програмиране. При 12 GB VRAM (<del>45% от експертите) адаптивното кеширане на Strata постига 93% успеваемост (hit rate), а при 16 GB (</del>70%) – 98.4%.</p>
+<h2>Избор на квантуване: 67 конфигурации върху реални задачи</h2>
+<p>За да избегне слепите петна на стандартните тестове за перплексия, екипът тества 67 квантувани версии върху 50 реални сесии от <a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a> с контекст до 384K токена. Три извода се открояват:</p>
+<ol>
+<li><strong>Защита на чувствителните слоеве:</strong> Запазването на слоевете за внимание, рекурентните слоеве, рутерите и споделените експерти в по-висока точност е критично – равномерното 4-битово квантуване дава 8.5 пъти по-висока грешка.</li>
+<li><strong>Активации в 16-bit:</strong> Квантуването на активациите до 4-bit увеличава грешката с 37% спрямо 16-битовите активации при същите 4-битови тегла.</li>
+<li><strong>Устойчивост при дълъг контекст:</strong> Класирането остава стабилно до 384K токена, а 8-битовият KV кеш добавя практически нулева грешка.</li>
+</ol>
+<p>В резултат JetBrains избира <strong>Unsloth UD-Q3_K_XL</strong> (18.6 GB) на <a href="/pages/unsloth.html">Unsloth</a> като оптимален баланс за карти с 12–16 GB VRAM.</p>
+<h2>Четирите ключови оптимизации върху Strata</h2>
+<p>За да премахне паузите при прехвърляне на данни през PCIe и да извлече максимална скорост, JetBrains внедрява четири архитектурни подобрения в своето <a href="/pages/cuda.html">CUDA</a> разклонение на Strata:</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">|               Оптимизиран поток в Strata (JetBrains)              |
++-------------------------------------------------------------------+</span>
+| 1. Фоново архивиране на студени експерти (1 GiB RAM буфер)        |
+|    VRAM [Експерт] --(PCIe idle)--&gt; RAM Буфер (смяна на указатели) |
+|                                                                   |
+| 2. Предварително извличане на KV блокове (1 слой по-рано)         |
+|    Слой N-1: Оценка на блокове --&gt; Фоново зареждане от RAM        |
+|    Слой N  : Точно изчисление на вниманието без чакане            |
+|                                                                   |
+| 3. Компактен DFlash2 драфтър (0 MiB копие на изходния слой)       |
+<span class="hljs-section">|    Директно индексиране + 1024 динамични токена от промпта        |
++-------------------------------------------------------------------+</span></code></pre><ul>
+<li><strong>Фоново архивиране на студени експерти:</strong> Вместо да дублира целия модел в RAM (което консумира над 30 GB), Strata поддържа 1 GiB резервен буфер. Когато PCIe шината е свободна между стъпките на генериране, фонов поток копира най-рядко използваните експерти в буфера. При нужда от замяна RAM просто разменя два указателя без спиране на генерацията.</li>
+<li><strong>Предварително извличане на KV блокове:</strong> Един слой преди реалното изчисление нископриоритетен GPU поток оценява вероятните нужни KV блокове и ги извлича от RAM, докато основният поток довършва текущия слой. Математиката остава 100% точна, а чакането по RAM намалява с 50–80%, ускорявайки декодирането с до 15%.</li>
+<li><strong>Свиване на спекулативния драфтър:</strong> Използването на <a href="/pages/dflash.html">DFlash</a>2 за <a href="/pages/speculative-decoding.html">спекулативно декодиране</a> увеличава приетите токени на стъпка от 2.5 на 3.9. Чрез директно индексиране на основния изходен слой (0 MiB допълнителна памет) и динамично добавяне на 1 024 токена от активния промпт се освобождават ~670 MiB VRAM за още 445 експерта.</li>
+<li><strong>Преизползване на паметта от prefill за Inkling-2-Mini:</strong> Буферите за предварително попълване се свиват след края му и същата VRAM се използва за компресирания KV кеш, позволявайки 100% от експертите на Inkling-2-Mini да останат в 16 GB VRAM до 384K контекст и да работят на 12 GB карти до 500K.</li>
+</ul>
+<h2>Сравнителни резултати и качество на кода</h2>
+<p>При тестове на 5 реални многостъпкови сесии на Junie (16K–350K контекст) разклонението на Strata е <strong>7.3–8.2 пъти по-бързо</strong> от <a href="/pages/llama-cpp.html">llama.cpp</a> при 384K натоварване, използвайки <strong>42–53% по-малко RAM</strong>. При пълно 500K-токеново натоварване на RTX 4090 (ограничена до 12 GB) моделът завършва чисто при 5 210 / 114 tok/s в 10.3 GiB VRAM.</p>
+<p>Още по-важно е, че скоростта не е за сметка на интелекта:</p>
+<ul>
+<li>Във вътрешния бенчмарк на JetBrains (100 задачи) Qwen4 на Strata решава <strong>57 / 100 (57.0%)</strong> – точно равенство със сървърния FP8 вариант под <a href="/pages/vllm.html">vLLM</a>.</li>
+<li>В Terminal-Bench 2.1 (88 задачи, 384K контекст) Qwen4 решава <strong>66 / 88 (75.0%)</strong> спрямо 55 / 88 за пълния FP8, а Inkling-2-Mini достига <strong>51 / 88 (58.0%)</strong> спрямо 49 / 88 на vLLM [1].</li>
+</ul>
+<h2>Системни и икономически последици за локалния ИИ</h2>
+<p>Постижението на JetBrains бележи повратна точка в икономиката на агентното програмиране. Досега работата с модели от класа 30B+ и контекст от половин милион токена – достатъчен за обхващане на цели средноголеми софтуерни репозиториуми – изискваше или скъпи облачни API абонаменти, или работни станции с множество сървърни ускорители. Свалянето на този праг до масови 12 GB видеокарти (като RTX 4070 SUPER) премества изчисленията директно на машината на разработчика.</p>
+<p>От архитектурна гледна точка успехът показва, че комбинацията от Mixture-of-Experts, блоково-разредено внимание и интелигентно управление на йерархията на паметта (VRAM–PCIe–RAM–SSD) е много по-ефективен път към масовия хардуер от простото намаляване на броя параметри. В дългосрочен план подобни оптимизации ще принудят облачните доставчици да се конкурират не само с качество, но и с цена и латентност, тъй като локалните IDE среди вече могат да поддържат автономни агенти без постоянна зависимост от външни сървъри и без риск за поверителността на изходния код.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРОИЗВОДИТЕЛНОСТ НА QWEN4-35B-A3B (STRATA FORK)                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  RTX 4070 SUPER (12 GB) … <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">167 tok/s         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  RTX 5070 Ti (16 GB) - д… <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">324 tok/s         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  RTX 3090 (24 GB) - деко… <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">321 tok/s         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  RTX 4090 (12 GB, 500K к… <span class="ai-frame">[</span><span class="ai-bar-low">███████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">114 tok/s         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  RTX 4090 (16 GB, 500K к… <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">155 tok/s         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Данни на JetBrains при 3-битово квантуване (Unsloth        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">UD-Q3_K_XL) и системен RAM под 20 GiB.                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Скорост на декодиране на Qwen4-35B-A3B в оптимизирания Strata двигател на JetBrains.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.jetbrains.com/junie/2026/12/qwen4-35b-junie-local/">The JetBrains Blog — Running Qwen4-35B-A3B on a 12 GB GPU with full coding quality</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/jetbrains.html">JetBrains</a><p>JetBrains е водеща софтуерна компания, специализирана в разработването на инструменти за програмиране и среди за разработка (IDEs) като IntelliJ IDEA,...</p></li><li><a href="/pages/junie.html">Junie</a><p>Junie е интелигентен агент за разработка на софтуер, създаден от JetBrains, който помага на разработчиците в кодирането, анализа на проекти и отстраня...</p></li><li><a href="/pages/qwen4-35b-a3b.html">Qwen4-35B-A3B</a><p>Първият модел с отворени тегла от серията Qwen4 на Alibaba, използващ мултимодална Mixture-of-Experts архитектура с 35 милиарда общи и 3 милиарда акти...</p></li><li><a href="/pages/strata.html">Strata Inference Engine</a><p>Strata Inference Engine е високопроизводителен софтуерен двигател за локално обслужване на свръхголеми езикови модели върху стандартен потребителски х...</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/vram.html">Видеопамет (VRAM)</a><p>Високоскоростна специализирана памет върху графичните процесори (GPU), чийто капацитет и пропускателна способност определят максималния размер на тегл...</p></li><li><a href="/pages/kv-cache.html">KV Cache</a><p>KV Cache (Key-Value Cache) е техника за оптимизация при големите езикови модели (LLM), която съхранява изчислените състояния на предходни токени по вр...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/speculative-decoding.html">Спекулативно декодиране</a><p>Спекулативното декодиране (Speculative Decoding) е техника за оптимизация на производителността при големи езикови модели (LLM), която цели да ускори ...</p></li><li><a href="/pages/dflash.html">DFlash</a><p>Безплатна рамка с отворен код, разработена в лабораторията на Джиджиен Лиу в Калифорнийския университет в Сан Диего (UC San Diego), предназначена да у...</p></li><li><a href="/pages/unsloth.html">Unsloth</a><p>Софтуерна платформа и екосистема с отворен код за високоскоростно фино настройване, динамична квантизация (GGUF/MLX) и локално изпълнение на големи ез...</p></li><li><a href="/pages/llama-cpp.html">llama.cpp</a><p>llama.</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a><p>Бенчмарк за оценка на автономни софтуерни и терминални AI агенти при реални задачи в команден ред и работни среди.</p></li><li><a href="/pages/pcie.html">PCI Express (PCIe)</a><p>PCI Express (Peripheral Component Interconnect Express, PCIe) е високоскоростен сериен стандарт за компютърни шини за разширение, който свързва центра...</p></li><li><a href="/pages/cuda.html">CUDA</a><p>CUDA (Compute Unified Device Architecture) е паралелна изчислителна платформа и приложно-програмен интерфейс (API), разработени от NVIDIA.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

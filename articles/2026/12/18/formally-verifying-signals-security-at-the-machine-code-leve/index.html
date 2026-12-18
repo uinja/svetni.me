@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Zelenymuzik (CC BY 4.0) – Armáda na Náplavce 2025 11.jpg
+Изследователи представиха AlphaProof Code — нова рамка за формална верификация, която съчетава човешки експертен..."><title>Формална верификация на сигурността на Signal на ниво машинен код чрез AlphaProof Code - Светни.ме</title><meta property="og:title" content="Формална верификация на сигурността на Signal на ниво машинен код чрез AlphaProof Code - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Zelenymuzik (CC BY 4.0) – Armáda na Náplavce 2025 11.jpg
+Изследователи представиха AlphaProof Code — нова рамка за формална верификация, която съчетава човешки експертен..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/formally-verifying-signals-security-at-the-machine-code-leve/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/formally-verifying-signals-security-at-the-machine-code-leve/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Формална верификация на сигурността на Signal на ниво машинен код чрез AlphaProof Code</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/18/formally-verifying-signals-security-at-the-machine-code-leve/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Zelenymuzik (CC BY 4.0) – Armáda na Náplavce 2025 11.jpg</small></p>
+<p>Изследователи представиха <strong>AlphaProof Code</strong> — нова рамка за <a href="/pages/formal-verification.html">формална верификация</a>, която съчетава човешки експертен опит и автономни <a href="/pages/ai-agents.html">AI агенти</a> за математическо доказване на свойства за сигурност директно върху компилирания машинен код на реални софтуерни системи [1]. В публикация в <a href="/pages/arxiv.html">arXiv</a> от 16 декември 2026 г. екипът демонстрира приложението на системата върху <a href="/pages/libsignal.html">libsignal</a> — референтната имплементация на криптографския протокол за сигурна комуникация <a href="/pages/signal.html">Signal</a> [1].</p>
+<p>Според авторите това са първите математически доказателства за сигурност, получени за немодифицирания компилиран код на широко използвана криптографска библиотека [1]. Постижението показва, че съвременните системи за <a href="/pages/mathematical-reasoning.html">математически разсъждения в ИИ</a> могат да преодолеят историческата бариера пред формалната верификация, която досега се смяташе за твърде скъпа и трудоемка за мащабен производствен софтуер.</p>
+<h2>Как работи AlphaProof Code</h2>
+<p>Традиционната формална верификация изисква инженерите не само да дефинират строги логически спецификации, но и ръчно да изградят хиляди редове доказателства, които да убедят автоматичен проверяващ инструмент в коректността на програмата. <strong>AlphaProof Code</strong> разделя този процес на две ясно разграничени роли в средата на асистента за доказателства <a href="/pages/lean.html">Lean</a>:</p>
+<ol>
+<li><strong>Човешко-машинно дефиниране на спецификациите:</strong> Хора и ИИ агенти работят съвместно, за да формулират математическите спецификации в Lean. В случая с <code>libsignal</code> тези спецификации обхващат около 15 000 реда код, проверени и одобрени от експерти.</li>
+<li><strong>Автономно генериране на доказателства:</strong> Автономни ИИ агенти поемат тежката задача да напишат самите машинно проверими доказателства. За <code>libsignal</code> агентите са генерирали приблизително 4,0 милиона реда код на Lean.</li>
+</ol>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-----------------------+</span>     <span class="hljs-code">+------------------------+</span>
+|  Немодифициран бинарен|     |  Преизползваема Arm    |
+|  код на libsignal     |     |  семантика (15K реда)  |
+<span class="hljs-code">+-----------+</span>-----------<span class="hljs-code">+     +</span>-----------<span class="hljs-code">+------------+</span>
+<span class="hljs-code">            |                             |</span>
+<span class="hljs-code">            +--------------+--------------+</span>
+<span class="hljs-code">                           |</span>
+<span class="hljs-section">                           v
++------------------------------------------------------+</span>
+<span class="hljs-section">|  Човешки + ИИ спецификации в Lean (15 000 реда)      |
++--------------------------+---------------------------+</span>
+<span class="hljs-code">                           |</span>
+<span class="hljs-section">                           v
++------------------------------------------------------+</span>
+<span class="hljs-section">|  Автономни ИИ агенти генерират доказателства (4.0M)  |
++--------------------------+---------------------------+</span>
+<span class="hljs-code">                           |</span>
+<span class="hljs-section">                           v
++------------------------------------------------------+</span>
+<span class="hljs-section">|  Машинно проверена гаранция за сигурност в Lean      |
++------------------------------------------------------+</span></code></pre><p>Ключов елемент в архитектурата е преизползваемата формализация на семантиката на машинния код за архитектурата <a href="/pages/arm.html">Arm</a>, която също е с обем около 15 000 реда в Lean [1]. Вместо да анализират само изходния код на високо ниво — където компилаторните оптимизации или грешки в самия компилатор могат да въведат уязвимости — доказателствата стъпват директно върху инструкциите, които процесорът реално изпълнява.</p>
+<h2>Значение на верификацията на ниво машинен код</h2>
+<p>Верификацията на немодифициран компилиран код решава един от най-упоритите проблеми в приложната криптография и отбранителните технологии: разминаването между математическия модел на един протокол и неговата реална бинарна реализация. Дори когато даден криптографски алгоритъм е доказано сигурен на хартия или в изходен код, преводът му към машинен код може да създаде неочаквани странични канали или грешки при управлението на паметта.</p>
+<p>Публикуването на кода и Lean доказателствата в <a href="/pages/github.html">GitHub</a> (под хранилището <code>google-deepmind/code-verification</code>) предоставя на изследователската общност не само конкретните гаранции за <code>libsignal</code>, но и самата формализация на Arm семантиката, която може да бъде приложена към други критични библиотеки [1].</p>
+<h2>Дългосрочни системни и икономически последици</h2>
+<p>Мащабирането на формалната верификация чрез ИИ агенти променя фундаментално икономиката на софтуерната сигурност. Досега пълната математическа верификация беше икономически оправдана единствено за изключително тесни ниши — като ядра на операционни системи за авионика, космически апарати или специализирани хардуерни модули. Разходите за труд на висококвалифицирани специалисти по формални методи правеха немислимо поддържането на доказателства при всяко обновяване на комерсиален софтуер.</p>
+<p>С появата на рамки като <strong>AlphaProof Code</strong> съотношението между човешкия труд и машинната работа се измества драстично. Хората се фокусират върху критичната, но сравнително компактна задача да опишат <em>какво</em> трябва да прави системата (15 000 реда спецификации), докато ИИ агентите поемат мащабната задача да докажат <em>защо</em> компилираният код отговаря на тези изисквания (4,0 милиона реда доказателства).</p>
+<p>В дългосрочен план това отваря пътя към стандартизирана „верификация по подразбиране“ за критична инфраструктура, отбранителни комуникационни системи и базови криптографски библиотеки. Вместо да разчитат единствено на тестове, фазинг и периодични одити, организациите ще могат да изискват криптографски и математически доказателства за липсата на цели класове уязвимости директно в бинарните артефакти, доставяни до крайните устройства.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ALPHAPROOF CODE: ВЕРИФИКАЦИЯ НА LIBSIGNAL                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         4.0M          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        15 000         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         15 000         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">      реда Lean      </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     реда Signal     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  реда Arm семантика  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">    доказателства    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    спецификации     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Първи математически доказателства за немодифициран компилиран код   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Съвместна работа на хора (спецификации) и автономни ИИ агенти       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    (доказателства)                                                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Преизползваема формализация на Arm машинен код в Lean               <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на мащаба на формалната верификация на libsignal с AlphaProof Code.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Swarat Chaudhuri и др., <em>Formally Verifying Signal&#39;s Security at the Machine-Code Level</em>, <a href="https://arxiv.org/abs/2612.26424">arXiv:2612.26424</a>, 16 декември 2026 г.</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/alphaproof-code.html">AlphaProof Code</a><p>Рамка за формална верификация на софтуер с ИИ агенти и Lean, разработена за доказване на свойства за сигурност на машинен код.</p></li><li><a href="/pages/libsignal.html">libsignal</a><p>Референтната имплементация с отворен код на криптографския протокол за сигурна комуникация Signal.</p></li><li><a href="/pages/signal.html">Signal</a><p>Signal е платформа за криптирана комуникация от край до край (E2EE) с отворен код, управлявана от нестопанската фондация Signal Foundation.</p></li><li><a href="/pages/formal-verification.html">Формална верификация (Formal Verification)</a><p>Формалната верификация (Formal Verification) е математически метод за строго доказване на коректността на алгоритми, софтуерни програми или хардуерни ...</p></li><li><a href="/pages/lean.html">Lean</a><p>Lean е функционален език за програмиране и интерактивен доказател на теореми (proof assistant), разработен първоначално от Леонардо де Моура в Microso...</p></li><li><a href="/pages/arm.html">Arm</a><p>Arm е водеща британска компания за полупроводници и софтуерни инструменти, собственост на японския конгломерат SoftBank.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/mathematical-reasoning.html">Математически разсъждения в AI (Mathematical Reasoning in AI)</a><p>Математическите разсъждения в AI (Mathematical Reasoning in AI) изследват способността на моделите да разбират абстрактни логически конструкции, да из...</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

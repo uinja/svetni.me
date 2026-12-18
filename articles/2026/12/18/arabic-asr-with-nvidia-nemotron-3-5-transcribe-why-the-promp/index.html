@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Дори когато текстова инструкция на английски език изрично изисква „използвай само арабска писменост“, преминаването към инструкция на арабски език понижава коефициента н..."><title>Арабско разпознаване на реч с NVIDIA Nemotron 3.5 Transcribe: защо езикът на инструкцията има значение - Светни.ме</title><meta property="og:title" content="Арабско разпознаване на реч с NVIDIA Nemotron 3.5 Transcribe: защо езикът на инструкцията има значение - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Дори когато текстова инструкция на английски език изрично изисква „използвай само арабска писменост“, преминаването към инструкция на арабски език понижава коефициента н..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/arabic-asr-with-nvidia-nemotron-3-5-transcribe-why-the-promp/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/arabic-asr-with-nvidia-nemotron-3-5-transcribe-why-the-promp/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Арабско разпознаване на реч с NVIDIA Nemotron 3.5 Transcribe: защо езикът на инструкцията има значение</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/arabic-asr-with-nvidia-nemotron-3-5-transcribe-why-the-promp/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Дори когато текстова инструкция на английски език изрично изисква „използвай само арабска писменост“, преминаването към инструкция на арабски език понижава <a href="/pages/word-error-rate.html">коефициента на грешки при думите (WER)</a> на модела <strong>NVIDIA Nemotron 3.5 Transcribe</strong> с <strong>19.9%</strong> (или 11.28 процентни пункта) върху 6 189 аудиоклипа от тестовия набор SADA, според технически анализ на <a href="/pages/nvidia.html">NVIDIA</a>, публикуван в <a href="/pages/hugging-face.html">Hugging Face</a> [1].</p>
+<p>В един от показателните примери в изследването, при подаден арабски запис английската инструкция е довела до транскрипция на тамилска писменост, докато арабската инструкция е генерирала текст, съвпадащ с референтния след нормализация. Този резултат е особено изненадващ, тъй като обучението на модела е проведено основно с английски инструкции.</p>
+<h2>Експериментът върху SADA: език на инструкцията срещу формулировка</h2>
+<p><a href="/pages/nvidia-nemotron.html">NVIDIA Nemotron</a> 3.5 Transcribe (30B-A4B) е инструкционно-следващ модел за реч, който комбинира акустичен енкодер и езиков модел. За да изолира влиянието на самата инструкция, екипът на NVIDIA провежда контролиран експеримент върху всички 6 189 клипа от SADA при фиксирани тегла, настройки за декодиране (температура 0, изключено разсъждение) и система за <a href="/pages/evaluation.html">оценка на модели</a> (<code>eval.py</code> от Open Universal Arabic ASR Leaderboard) на единична система NVIDIA DGX Station GB300 [1].</p>
+<ul>
+<li><strong>Английска инструкция:</strong> WER <strong>56.55%</strong>, CER <strong>38.00%</strong>, предимно неарабска писменост при <strong>2 317 от 6 189 клипа</strong>.</li>
+<li><strong>Арабска инструкция:</strong> WER <strong>45.27%</strong>, CER <strong>24.85%</strong>, предимно неарабска писменост при <strong>422 от 6 189 клипа</strong>.</li>
+</ul>
+<p>От общото подобрение от 11.28 процентни пункта при WER, <strong>9.24 пункта</strong> идват от 1 900 клипа, които са преминали от неарабска към арабска писменост, а <strong>1.82 пункта</strong> — от 3 835 клипа, които са били на арабска писменост и при двете инструкции.</p>
+<p>Тъй като оригиналните английска и арабска инструкции се различават и по формулировка, изследователите провеждат кръстосан 2×2 тест чрез превод:</p>
+<ul>
+<li>При съдържанието на оригиналната английска инструкция смяната на езика от английски на арабски понижава WER с <strong>10.47 пункта</strong> (от 56.55% на 46.08%).</li>
+<li>При съдържанието на оригиналната арабска инструкция смяната на езика от английски на арабски понижава WER с <strong>5.90 пункта</strong> (от 51.17% на 45.27%).</li>
+</ul>
+<p>Това доказва, че както езикът на инструкцията, така и конкретната ѝ формулировка взаимодействат и допринасят за точността.</p>
+<h2>Къде в архитектурата възниква разминаването</h2>
+<p>За да установи дали проблемът е в акустичното възприятие или в езиковото генериране, екипът проследява вътрешните състояния на модела за осем тестови клипа.</p>
+<pre><code class="hljs language-plaintext">Аудио (<span class="hljs-number">16</span> kHz) ──&gt; Parallel Expert Encoder (ASR + Diarization)
+                            │
+                            ▼ (Идентични ембединги при двата промпта)
+Инструкция (Текст) ──&gt; Проекция ──&gt; Nemotron <span class="hljs-number">3.5</span> Lightning LM
+                                            │
+                                            ▼ (Разминаване в скритите състояния)
+                                    Първи токен с писменост:
+                                    - Английски промпт: <span class="hljs-number">62%</span> арабски (<span class="hljs-number">590</span> тамилски)
+                                    - Арабски промпт:   <span class="hljs-number">93%</span> арабски (<span class="hljs-number">178</span> тамилски)</code></pre><p>Резултатите показват, че изходът на енкодера и аудио ембедингите, подавани към езиковия модел, са <strong>побитово идентични</strong> независимо от езика на инструкцията [1]. Разминаването възниква едва в скритите състояния на езиковия модел Nemotron 3.5 Lightning и се проявява още при първия генериран <a href="/pages/tokens.html">токен</a>, носещ информация за писмеността. При английската инструкция арабските кандидати често изобщо не попадат в топ 20 най-вероятни токени, заемайки средно едва 3% от вероятностната маса при сгрешените клипове.</p>
+<p>Допълнителни тестове показват, че:</p>
+<ol>
+<li><strong>Именуването на арабския език на английски не помага достатъчно:</strong> Кратката английска команда <em>„Transcribe this Arabic audio.“</em> сваля WER само до 54.24%, а промяната на полето <em>„Language: Arabic“</em> в оригиналния промпт дори влошава WER до 57.51%.</li>
+<li><strong>Принудителното блокиране на неарабски токени при декодиране влошава резултата:</strong> Ограничаването на речника по време на <a href="/pages/inference.html">инференция</a> повишава WER от 56.55% на 75.85%, тъй като моделът започва да генерира само цифри, пунктуация или да достига лимита за дължина без букви.</li>
+<li><strong>Позицията на инструкцията има значение:</strong> Преместването на арабската инструкция от потребителското съобщение в системното (system message) намалява тамилските изходи от 172 на 32, но повишава общия WER от 45.27% на 47.93%.</li>
+</ol>
+<h2>Резултати по диалекти и в шест тестови набора</h2>
+<p>Разширената проверка обхваща всички шест набора от Open Universal Arabic ASR Leaderboard (общо 46 757 клипа или около 60 часа аудио). Непретегленият среден WER спада от <strong>36.01%</strong> (при по-ранно английско пускане) на <strong>30.89%</strong> с арабската инструкция, а CER — от <strong>19.09%</strong> на <strong>13.32%</strong>:</p>
+<ul>
+<li><strong>Common Voice 18 (10 471 клипа):</strong> спад на WER от 12.39% на 11.75%.</li>
+<li><strong>MASC clean (8 612 клипа):</strong> спад от 23.55% на 19.47%.</li>
+<li><strong>MASC noisy (9 394 клипа):</strong> спад от 37.26% на 32.14%.</li>
+<li><strong>MGB-2 (5 365 клипа):</strong> спад от 14.50% на 13.38%.</li>
+<li><strong>SADA (6 189 клипа):</strong> спад от 56.41% на 45.27%.</li>
+<li><strong>Casablanca (6 726 клипа):</strong> спад от 71.92% на 63.32%.</li>
+</ul>
+<p>В рамките на SADA подобрението е устойчиво при всички основни диалектни групи (Najdi: от 52.44% на 40.56%; Khaliji: от 67.00% на 53.11%; Hijazi: от 56.66% на 42.04%). В набора Casablanca най-нисък WER с арабска инструкция се отчита при Йордания (37.06%) и <a href="/pages/egypt.html">Египет</a> (43.97%), докато при Мароко (87.26%), Алжир (86.10%) и Мавритания (85.61%) грешките остават високи.</p>
+<h2>Системни и икономически последици за мултимодалните речеви модели</h2>
+<p>Експериментът на NVIDIA разкрива фундаментална уязвимост в съвременните инструкционно-следващи речеви модели (Speech-LLM): <strong>инструкцията не е неутрален метаданни слой, а активен компонент от конфигурацията за декодиране</strong>, чийто език директно пренасочва вероятностното разпределение на езиковия модел. Фактът, че модел, обучаван преимуществено с английски инструкции, се представя значително по-добре при арабски промптове за арабско аудио, показва, че езиковото съгласуване между системната/потребителската заявка и целевия аудио поток действа като мощен индуктивен сигнал (priors) за правилната писменост и диалектна ортография.</p>
+<p>За предприятията и разработчиците, внедряващи многофункционални модели с отворени тегла като Nemotron 3.5 Transcribe в глобални контактни центрове, медиен мониторинг и гласови асистенти, това има директни оперативни и финансови измерения. Първо, грешното конфигуриране на езика на промпта може да доведе до скрита загуба на близо 20% относителна точност — еквивалент на скъпоструващо дообучение (fine-tuning), което всъщност може да бъде избегнато или отложено чрез проста промяна на потребителската инструкция. Второ, опитите за решаване на проблема чрез твърди декодиращи ограничения (grammar/token masking) се оказват контрапродуктивни, тъй като прекъсват естествената вероятностна траектория на модела и водят до празни или зациклени изходи.</p>
+<p>В по-широк план тези данни налагат промяна в методологията за бенчмаркинг и стандартизацията на оценката. Класациите за разпознаване на реч, които фиксират единствено английски промптове за многоезични модели, системно подценяват реалния им капацитет върху нелатински писмености и регионални диалекти. Включването на целевия език на инструкцията като задължителна променлива в протоколите за оценка ще се превърне в стандартна инженерна практика при избора и внедряването на следващото поколение мултимодални системи.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕФЕКТ ОТ ЕЗИКА НА ИНСТРУКЦИЯТА (SADA, 6189 КЛИПА)                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      АНГЛИЙСКА ИНСТРУКЦИЯ       </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">        АРАБСКА ИНСТРУКЦИЯ        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> WER: 56.55% | CER: 38.00%       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> WER: 45.27% | CER: 24.85%        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Неарабска писменост: 2317 клипа <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Неарабска писменост: 422 клипа   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Тамилска писменост: 585 клипа   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Тамилска писменост: 172 клипа    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Първи токен на арабски: 62%     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Първи токен на арабски: 93%      <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Арабската инструкция понижава WER с 11.28 пр. пункта (-19.9%   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">относително)                                                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на точността и избора на писменост при английска и арабска инструкция върху набора SADA.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts">Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters — Hugging Face Blog (NVIDIA)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/nvidia-nemotron.html">NVIDIA Nemotron</a><p>NVIDIA Nemotron е фамилия от големи езикови модели (LLM), разработени от NVIDIA.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/word-error-rate.html">Коефициент на грешки при думите (WER)</a><p>Основна метрика за точност на автоматичното разпознаване на реч, измерваща грешките от замени, пропуски и вмъквания на думи.</p></li><li><a href="/pages/evaluation.html">Оценка на модели (Model Evaluation)</a><p>Оценката на модели (Model Evaluation) е методология за количествено и качествено измерване на точността, безопасността, устойчивостта на атаки и функц...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/egypt.html">Египет</a><p>Държава в Северна Африка и Близкия изток, която модернизира военновъздушните си сили и оценява изтребители от САЩ, Европа и Китай.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

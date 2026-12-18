@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Изследователите от Ai2 (Allen Institute for AI) публикуваха подробен технически разбор в блога на Hugging Face за интеграцията на мултимодалния модел Molmo 3 в популярна..."><title>Сегментация и безтекстово посочване в vLLM: как Ai2 интегрира Molmo 3 без форк на кода - Светни.ме</title><meta property="og:title" content="Сегментация и безтекстово посочване в vLLM: как Ai2 интегрира Molmo 3 без форк на кода - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Изследователите от Ai2 (Allen Institute for AI) публикуваха подробен технически разбор в блога на Hugging Face за интеграцията на мултимодалния модел Molmo 3 в популярна..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/adding-segmentation-and-text-free-pointing-to-vllm-for-molmo/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/adding-segmentation-and-text-free-pointing-to-vllm-for-molmo/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Сегментация и безтекстово посочване в vLLM: как Ai2 интегрира Molmo 3 без форк на кода</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/adding-segmentation-and-text-free-pointing-to-vllm-for-molmo/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Изследователите от <a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a> публикуваха подробен технически разбор в блога на <a href="/pages/hugging-face.html">Hugging Face</a> за интеграцията на мултимодалния модел <a href="/pages/molmo-3.html">Molmo 3</a> в популярната система за оптимизирана <a href="/pages/inference.html">инференция</a> <a href="/pages/vllm.html">vLLM</a> [1]. Задачата се оказва значително по-сложна от стандартното добавяне на нов визуално-езиков модел (VLM), тъй като Molmo 3 не генерира координати като обикновен текст, а използва специализирани глави за посочване и сегментация, базирани на механизма за <a href="/pages/attention.html">внимание</a>.</p>
+<h2>Безтекстово посочване и сегментация в Molmo 3</h2>
+<p>Традиционните визуално-езикови модели локализират обекти в изображенията, като извеждат числови координати в текстов вид (например <code>x=64.2, y=45.2</code>). Екипът на Ai2 определя този подход като тромав и неефективен за обучение. Вместо това Molmo 3 използва йерархично безтекстово посочване на три нива на детайлност, изградено върху характеристиките от <a href="/pages/vision-transformer.html">Vision Transformer (ViT)</a> [1]:</p>
+<ul>
+<li><strong>Patch ключове:</strong> Изграждат се за всеки визуален токен (покриващ област от 28x28 пиксела) чрез крайното скрито състояние на токена.</li>
+<li><strong>Subpatch ключове:</strong> Извличат се от ViT характеристиките преди обединяването (pooling) в конектора и представят области от 14x14 пиксела.</li>
+<li><strong>Location ключове:</strong> Покриват по 16 микро-региона във всеки subpatch, съответстващи на зони от 3.5x3.5 пиксела.</li>
+</ul>
+<p>Към речника на модела са добавени специални токени за локализация (<code>&lt;|PATCH|&gt;</code>, <code>&lt;|SUBPATCH|&gt;</code>, <code>&lt;|LOCATION|&gt;</code>) и сегментация (<code>&lt;|MASK|&gt;</code>). Когато моделът генерира тези токени, се активират съответните глави, които изчисляват скаларно произведение спрямо ключовете и връщат индекси (location IDs). При сегментация моделът първо генерира груба котва чрез <code>&lt;|PATCH|&gt;</code>, а след това <code>&lt;|MASK|&gt;</code> сумира оценките от трите нива, за да изгради финалната маска.</p>
+<h2>Архитектурният сблъсък с конвейера на vLLM</h2>
+<p>Стандартният конвейер на vLLM е строго регламентиран и преминава през последователни стъпки: <code>pre_process</code> (токенизация), <code>embed_multimodal</code> (ViT и конектор), <code>embed_input_ids</code> (обединяване на текстови и визуални ембединги), <code>forward</code> (изпълнение на езиковия модел с <a href="/pages/kv-cache.html">KV Cache</a>), <code>compute_logits</code> и <code>post_process</code>. В чист <a href="/pages/pytorch.html">PyTorch</a> модул тези зависимости се управляват лесно, но в vLLM данните между етапите са строго изолирани.</p>
+<pre><code class="hljs language-text">+-------------+   разширени токени    +-----------------+
+| pre_process | --------------------&gt; | embed_input_ids |
++-------------+                       +-----------------+
+      |                                        ^
+      | метаданни + размер                     | разширен bf16 тензор
+      v                                        | (ембединги + ViT)
++------------------+                           |
+| embed_multimodal | --------------------------+
++------------------+
+                                               |
+                                               v (чрез поле в модела)
++--------------+   OmniOutput (маски/точки)  +---------+
+| post_process | &lt;-------------------------- | forward |
++--------------+                             +---------+</code></pre><p>За да пренесе необходимата информация без да модифицира ядрото на vLLM, екипът прилага поредица от инженерни заобикаляния (side channels) [1]:</p>
+<ol>
+<li><strong>Скриване на индекси в токенизатора:</strong> В <code>pre_process</code> се добавят фиктивни токени от вида <code>&lt;|PATCH_591|&gt;</code>, които пренасят идентификатора на локацията директно през стандартния поток към <code>embed_input_ids</code>.</li>
+<li><strong>Разширен <code>bf16</code> тензор:</strong> Тъй като vLLM не проверява реалната ширина на тензора, връщан от <code>embed_multimodal</code>, изследователите пакетират в него не само визуалните ембединги, но и суровите ViT характеристики, картата на локациите и оригиналния размер на изображението (кодирани в база 256, за да се запази точността при <code>bf16</code>).</li>
+<li><strong>Преход към vLLM-Omni:</strong> За управление на състоянието на всяка заявка по време на паралелно декодиране и при евентуално прекъсване (preemption), интеграцията използва разширението <strong>vLLM-Omni</strong>. То предоставя речник за състояние на заявката и структурата <code>OmniOutput</code>, чрез която изходите от главите за посочване и сегментация достигат до <code>post_process</code>.</li>
+</ol>
+<h2>Системни последици: „инфраструктурно заключване“ в AI</h2>
+<p>Случаят с Molmo 3 повдига фундаментален въпрос за развитието на съвременния изкуствен интелект, който авторът на публикацията определя като <strong>инфраструктурно заключване</strong> (infrastructure lock-in) [1]. Когато софтуерната инфраструктура за обучение и инференция стане изключително оптимизирана за определен клас архитектури (като стандартните авторегресивни трансформатори), всяко отклонение от този шаблон се превръща в сериозно инженерно препятствие.</p>
+<p>Въпреки че интеграцията на Molmo 3 е постигната успешно като външен плъгин без форк на vLLM, тя идва с цената на сериозни компромиси: режимите за компилация <code>FULL</code> и <code>FULL_AND_PIECEWISE</code>, кеширането на префикси (prefix caching), паралелизмът на конвейера (pipeline parallelism), спекулативното декодиране и beam search не се поддържат. В допълнение, стрес-тестовете по време на разработката са разкрили и реален бъг в ядрото на vLLM, при който визуалните токени могат да бъдат неправилно разделени на части при подаване към <code>forward</code>.</p>
+<p>За да се избегне засядането на научната общност в „локален минимум“ от еднотипни модели, поддръжниците на инфраструктурата трябва да запазят максимална гъвкавост в своите API интерфейси, а изследователите не бива да позволяват краткосрочната лекота за внедряване да диктува изцяло архитектурните им решения.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MOLMO 3 В VLLM: АРХИТЕКТУРЕН СБЛЪСЪК                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    СТАНДАРТЕН VLLM VLM ПОТОК    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">       MOLMO 3 + VLLM-OMNI        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Координати като текст (x=64.2)  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Безтекстови глави за посочване   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Еднопосочен поток без състояние <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 3 нива: patch, subpatch,         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Линейни слоеве за логити        <span class="ai-frame">│</span>   location                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Стандартна KV кеш памет         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Странични канали за ViT данни    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Състояние на заявката чрез       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   OmniOutput                       <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> vLLM-Omni позволява плъгин интеграция без форк, но налага      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">ограничения върху кеширането на префикси.                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между стандартния VLM поток в vLLM и специализираната интеграция на Molmo 3 чрез vLLM-Omni.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/allenai/molmo3-vllm">Adding segmentation and text-free pointing to vLLM for Molmo 3 — Hugging Face Blog (Ai2)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ai2.html">Ai2 (Allen Institute for AI)</a><p>Нестопански изследователски институт за изкуствен интелект, създаден от Пол Алън, фокусиран върху отворени модели, набори от данни и научни изследвани...</p></li><li><a href="/pages/molmo-3.html">Molmo 3</a><p>Семейство отворени визуално-езикови модели (4B и 8B) на Ai2 за триизмерно възприятие, сегментиране и въплътено разсъждение.</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/vision-transformer.html">Vision Transformer (ViT)</a><p>Архитектура за компютърно зрение, базирана на трансформъри, която обработва изображения като последователности от фрагменти без класически конволюцион...</p></li><li><a href="/pages/kv-cache.html">KV Cache</a><p>KV Cache (Key-Value Cache) е техника за оптимизация при големите езикови модели (LLM), която съхранява изчислените състояния на предходни токени по вр...</p></li><li><a href="/pages/pytorch.html">PyTorch</a><p>PyTorch е водеща софтуерна библиотека с отворен код за машинно обучение и дълбоки невронни мрежи, първоначално създадена от Meta AI и понастоящем упра...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/attention.html">Внимание</a><p>Вниманието (Attention) е когнитивен процес на фокусиране върху специфичен аспект от информацията, като същевременно се игнорират други.</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

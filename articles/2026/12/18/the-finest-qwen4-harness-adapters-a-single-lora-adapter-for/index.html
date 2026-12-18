@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Екипът на Hugging Face представи нов подход за обучение на т.нар. харнес адаптери (harness adapters), демонстриран чрез модела Qwen4-35B-A3B-pi-adapted [1]. Основната це..."><title>Един LoRA адаптер за всички нива на разсъждение: как Hugging Face оптимизира Qwen4-35B-A3B за агентно програмиране - Светни.ме</title><meta property="og:title" content="Един LoRA адаптер за всички нива на разсъждение: как Hugging Face оптимизира Qwen4-35B-A3B за агентно програмиране - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Екипът на Hugging Face представи нов подход за обучение на т.нар. харнес адаптери (harness adapters), демонстриран чрез модела Qwen4-35B-A3B-pi-adapted [1]. Основната це..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/the-finest-qwen4-harness-adapters-a-single-lora-adapter-for/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/the-finest-qwen4-harness-adapters-a-single-lora-adapter-for/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Един LoRA адаптер за всички нива на разсъждение: как Hugging Face оптимизира Qwen4-35B-A3B за агентно програмиране</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/the-finest-qwen4-harness-adapters-a-single-lora-adapter-for/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Екипът на <a href="/pages/huggingface.html">Hugging Face</a> представи нов подход за обучение на т.нар. харнес адаптери (<em>harness adapters</em>), демонстриран чрез модела <code>Qwen4-35B-A3B-pi-adapted</code> [1]. Основната цел на разработката е да се обучи един-единствен <a href="/pages/lora.html">LoRA</a> адаптер, който да работи ефективно при всички три нива на разсъждение (<code>low</code>, <code>high</code> и <code>xhigh</code>) в рамките на програмния агент Pi. Резултатите на <a href="/pages/swe-bench.html">SWE-bench</a> Pro Hard показват, че при високо ниво на разсъждение (<code>high</code>) адаптираният модел използва с <strong>21% по-малко изходни <a href="/pages/tokens.html">токени</a></strong> на решена задача в сравнение с базовия <a href="/pages/qwen4-35b-a3b.html">Qwen4-35B-A3B</a> при ниско ниво (<code>low</code>), като същевременно поддържа идентичен процент на успеваемост от <strong>69,3%</strong> (avg@3).</p>
+<h2>Предизвикателството на единичния адаптер при многостепенно разсъждение</h2>
+<p>Харнес адаптерите представляват компактни набори от тегла, обучени чрез <a href="/pages/reinforcement-learning.html">обучение чрез подкрепление</a> (RL) директно вътре в конкретен <a href="/pages/agent-harness.html">AI Agent Harness</a> — софтуерната обвивка, която подава системните промптове и инструментите към модела. Докато базовите тегла остават замразени, LoRA адаптерът учи модела да решава задачи с по-малко излишни разсъждения и по-малко извиквания на инструменти.</p>
+<p>При предишните експерименти с <a href="/pages/grpo.html">GRPO</a> (Group Relative Policy Optimization), провеждани само на едно ниво на разсъждение, екипът установява, че подобренията не се прехвърлят надеждно към останалите нива. Причината се крие в шаблона за чат (<em>chat template</em>), който променя конкретно изречение в системния промпт, за да укаже на модела колко усилие да вложи. Адаптер, обучен само на едно ниво, никога не вижда останалите варианти на тази инструкция по време на RL оптимизацията.</p>
+<h2>Архитектура на съвместното GRPO обучение</h2>
+<p>За да преодолеят това ограничение, изследователите дублират всяка от 447-те задачи от трудния поднабор на набора данни <code>UltraTerminal</code> и ги изпълняват едновременно на трите нива (<code>low</code>, <code>high</code> и <code>xhigh</code>) чрез <code>AsyncGRPOTrainer</code> в библиотеката <a href="/pages/trl.html">TRL</a>.</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">               Съвместна GRPO стъпка (UltraTerminal)               </span>|
++-------------------------------------------------------------------+
+                                  |<span class="hljs-string">
+        +-------------------------+-------------------------+
+        v                         v                         v
++---------------+         +---------------+         +---------------+
+</span>|<span class="hljs-string">  Ниво: low    </span>|<span class="hljs-string">         </span>|<span class="hljs-string">  Ниво: high   </span>|<span class="hljs-string">         </span>|<span class="hljs-string">  Ниво: xhigh  </span>|
+|<span class="hljs-string">  Кап: 8k ток. </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> Кап: 16k ток. </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> Кап: 32k ток. </span>|
++---------------+         +---------------+         +---------------+
+        |<span class="hljs-string">                         </span>|<span class="hljs-string">                         </span>|
+        v                         v                         v
+  Група опити (G)           Група опити (G)           Група опити (G)
+  L_GRPO^(low)              L_GRPO^(high)             L_GRPO^(xhigh)
+        |<span class="hljs-string">                         </span>|<span class="hljs-string">                         </span>|
+        +-------------------------+-------------------------+
+                                  |<span class="hljs-string">
+                                  v
+            L_multi = 1/3 * (L_low + L_high + L_xhigh)</span></code></pre><p>Всяко ниво на разсъждение генерира собствена група от опити (<em>rollouts</em>), в рамките на която се изчислява относителното предимство (<em>advantage</em>). Наказанието за дължина нараства линейно от първия токен и достига своя таван съответно при 8 000, 16 000 и 32 000 токена за <code>low</code>, <code>high</code> и <code>xhigh</code>. Трите загуби се усредняват с равно тегло за една обща стъпка на оптимизация.</p>
+<h2>Сравнение на вариантите и защо базовият модел победи</h2>
+<p>Екипът тества няколко усъвършенствани варианта, вдъхновени от актуалната литература (включително <em>Baidu ERNIE</em>, <em>ORBIT</em> и <em>DeepSeek-V4.1-Flash</em>), сред които:</p>
+<ul>
+<li><strong>Dr. GRPO (J1 / J1c):</strong> Премахване на деленето на стандартното отклонение при нормализацията на предимството (<code>scale_rewards=&quot;none&quot;</code>), за да се избегне изкривяване в групи, където всички опити са успешни.</li>
+<li><strong>Филтриране на данни и прагове:</strong> Премахване на задачите, които базовият модел решава винаги, и въвеждане на минимален праг (<em>floor</em>) под наказанието за дължина.</li>
+</ul>
+<p>Оценката на контролните точки (<em>checkpoints</em>) върху <a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a> (89 задачи) и SWE-bench Pro Hard (51 задачи) обаче разкрива интересен парадокс. Вариантите с филтрирани данни и отслабен сигнал за дължина постигат леко повишение в точността (+1,5 до +2,9 процентни пункта средно), но спестяват едва 5–7% от изходните токени.</p>
+<p>За разлика от тях, <strong>базовият GRPO модел на стъпка 140</strong> се оказва единственият, който намалява едновременно броя на токените и броя на извикванията на инструменти във всички шест тестови конфигурации. При него средната промяна в точността (avg@3) е практически нулева (-0,4 процентни пункта), докато икономията на токени достига <strong>9–11% на Terminal-Bench 2.1</strong> и <strong>19–33% на SWE-bench Pro</strong> (средно -19%). Готовият адаптер и неговата <a href="/pages/gguf.html">GGUF</a> версия за локално изпълнение с <a href="/pages/llama-cpp.html">llama.cpp</a> вече са публично достъпни.</p>
+<h2>Системни и икономически последици за агентното програмиране</h2>
+<p>Резултатите от експеримента на Hugging Face носят важни уроци за практическото внедряване на <a href="/pages/reasoning-models.html">разсъждаващи модели</a> в софтуерното инженерство. Първо, те доказват, че не е необходимо да се поддържат отделни тегла или специализирани модели за различните бюджети на разсъждение — един-единствен лек LoRA адаптер може да превключва динамично между бързи и задълбочени режими на работа.</p>
+<p>Второ, наблюдението, че по-сложните схеми за нормализация и филтриране на данни отслабват сигнала за икономия на токени, подчертава колко крехък е балансът между точност и латентност при <a href="/pages/agentic-coding.html">агентното програмиране</a>. В корпоративна среда, където разходите за инференс и времето за отговор на автономните агенти се натрупват експоненциално с всяка стъпка в терминала, съкращаването на изходния поток с 19% до 33% без статистически значима загуба на качество директно подобрява възвръщаемостта на инвестицията (ROI) и прави локалното изпълнение на мощни модели значително по-достъпно.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕФЕКТИВНОСТ НА QWEN4-35B-A3B-PI-ADAPTED                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         69.3%         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         -21%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          -19%          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">    Решени задачи    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Токени (high vs base </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Средна икономия на  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">     (SWE-bench)     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        low)         </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        токени        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Един LoRA адаптер за low, high и xhigh нива на разсъждение          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Съвместно GRPO обучение върху 447 задачи от UltraTerminal           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Баланс на стъпка 140: -0.4 т. точност при 9-33% по-малко токени     <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови показатели за ефективността на Qwen4-35B-A3B-pi-adapted при различните нива на разсъждение.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Hugging Face Blog — <a href="https://huggingface.co/blog/qwen4-harness-adapters">The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/huggingface.html">Hugging Face</a><p>Платформа за споделяне на модели с отворени тегла, набори от данни и стандартизирани класации за машинно обучение като OpenASR.</p></li><li><a href="/pages/qwen4-35b-a3b.html">Qwen4-35B-A3B</a><p>Първият модел с отворени тегла от серията Qwen4 на Alibaba, използващ мултимодална Mixture-of-Experts архитектура с 35 милиарда общи и 3 милиарда акти...</p></li><li><a href="/pages/lora.html">LoRA (Low-Rank Adaptation)</a><p>LoRA е техника за изключително ефективно фино настройване (fine-tuning) на огромни езикови модели.</p></li><li><a href="/pages/grpo.html">GRPO</a><p>GRPO (Group Relative Policy Optimization) е алгоритъм за обучение с подсилване (reinforcement learning), използван за фини настройки на големи езикови...</p></li><li><a href="/pages/trl.html">TRL (Transformer Reinforcement Learning)</a><p>TRL (Transformer Reinforcement Learning) е библиотека с отворен код, разработена от Hugging Face, предназначена за последващо обучение (post-training)...</p></li><li><a href="/pages/agent-harness.html">AI Agent Harness (Тестови харнес за AI агенти)</a><p>Тестовият харнес за AI агенти (Agent Harness) е софтуерна рамка и тестова среда, която обвива езиковия модел с детерминистични инструменти за наблюден...</p></li><li><a href="/pages/agentic-coding.html">Агентно програмиране (Agentic Coding)</a><p>Агентното програмиране (Agentic Coding) е дисциплина за разработка на софтуер, при която автономни асистенти пишат, компилират, тестват и рефакторират...</p></li><li><a href="/pages/swe-bench.html">SWE-bench</a><p>SWE-bench е софтуерен бенчмарк за тестване на способностите на езиковите модели и автономните агенти да разрешават реални софтуерни проблеми (GitHub i...</p></li><li><a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a><p>Бенчмарк за оценка на автономни софтуерни и терминални AI агенти при реални задачи в команден ред и работни среди.</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/llama-cpp.html">llama.cpp</a><p>llama.</p></li><li><a href="/pages/gguf.html">GGUF (GPT-Generated Unified Format)</a><p>GGUF (GPT-Generated Unified Format) е бинарен файлов формат, проектиран за ефективно съхранение, квантизация и бързо зареждане на големи езикови модел...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/reasoning-models.html">Разсъждаващи модели (Reasoning Models)</a><p>Разсъждаващите модели (Reasoning Models) са ново поколение изкуствени невронни мрежи, обучени да отделят значителен изчислителен ресурс по време на из...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Databricks
+Отговорите на сложни количествени въпроси върху корпоративни архиви изискват от съвременните AI агенти много повече от просто намиране на релевантни текстови откъси. В съвместно ..."><title>Отвъд извличането: Как Databricks и NVIDIA подобряват разсъжденията върху корпоративни документи - Светни.ме</title><meta property="og:title" content="Отвъд извличането: Как Databricks и NVIDIA подобряват разсъжденията върху корпоративни документи - Светни.ме"><meta property="og:description" content="Снимка: Databricks
+Отговорите на сложни количествени въпроси върху корпоративни архиви изискват от съвременните AI агенти много повече от просто намиране на релевантни текстови откъси. В съвместно ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/beyond-retrieval-improving-document-reasoning-with-databrick/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/beyond-retrieval-improving-document-reasoning-with-databrick/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Отвъд извличането: Как Databricks и NVIDIA подобряват разсъжденията върху корпоративни документи</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/beyond-retrieval-improving-document-reasoning-with-databrick/hero.png" alt=""><br><small>Снимка: Databricks</small></p>
+<p>Отговорите на сложни количествени въпроси върху корпоративни архиви изискват от съвременните <a href="/pages/ai-agents.html">AI агенти</a> много повече от просто намиране на релевантни текстови откъси. В съвместно изследване, публикувано в официалния блог на <a href="/pages/databricks.html">Databricks</a> [1], инженери от компанията и от <a href="/pages/nvidia.html">NVIDIA</a> демонстрират как комбинацията от контекстно индексиране, домейн-специфични инструкции и устойчива <a href="/pages/python.html">Python</a> среда за изпълнение повишава точността на системата <a href="/pages/databricks-genie.html">Databricks Genie</a> в бенчмарка OfficeQA Pro V2 с 11,2 процентни пункта — от 67,8% до рекордните 79,0%.</p>
+<p>Резултатите поставят под въпрос традиционния модел на <a href="/pages/rag.html">Retrieval-Augmented Generation (RAG)</a>, при който документите се нарязват на произволни текстови блокове и се подават директно в <a href="/pages/context-window.html">контекстния прозорец</a> на езиковия модел. Вместо това изследователите показват, че превръщането на неструктурираните файлове в данни, готови за агенти, изисква запазване на йерархията на таблиците, разбиране на отчетните конвенции и програмна проверка на изчисленията.</p>
+<h2>Предизвикателството OfficeQA Pro V2 и ограниченията на стандартното извличане</h2>
+<p>Бенчмаркът OfficeQA Pro V2 съдържа 90 въпроса за количествени разсъждения, базирани на приблизително 120 000 страници от 1 435 доклада на Министерството на финансите на САЩ, обхващащи повече от два века [1]. За да реши дадена задача, агентът трябва да премине през три последователни етапа: да открие точния документ сред променяща се през годините терминология, да разчете правилно табличните заглавия, бележки под линия и мерни единици, и накрая да комбинира данни от множество източници за числени изчисления.</p>
+<pre><code class="hljs language-text">+-----------------------+     +------------------------+     +-----------------------+
+|  Databricks Parse API | --&gt; | Контекстно индексиране | --&gt; | Домейн инструкции и   |
+|  (HTML таблици,       |     | + Nemotron 3.5 Embed   |     | устойчива Python      |
+|   заглавия, бележки)  |     |   (225 000 блока)      |     | среда (NOOA / Genie)  |
++-----------------------+     +------------------------+     +-----------------------+</code></pre><p>При стандартните RAG архитектури фиксираното нарязване на текста (chunking) често разкъсва таблиците или ги отделя от техните заглавия и отчетни периоди. В резултат на това моделът получава числа без необходимия контекст за тяхното тълкуване.</p>
+<h2>Трите стълба на подобрението: от контекст до Python</h2>
+<p>В рамките на партньорството NVIDIA разработва референтен агент, базиран на NVIDIA Object-Oriented Agents (NOOA) и <a href="/pages/nvidia-nemotron.html">NVIDIA Nemotron</a> 3.5 Embed 1B, върху документи, предварително структурирани чрез <code>Databricks Parse API</code> [1]. Впоследствие Databricks адаптира избрани техники в своята изследователска среда за Genie и провежда аблационни тестове, за да измери индивидуалния принос на всеки компонент:</p>
+<ol>
+<li><strong>Запазване на документния контекст при индексиране (−3 п.п. при премахване):</strong> Вместо фиксирани фрагменти, системата индексира отделни структурни елементи (HTML таблици, параграфи, бележки под линия), създавайки около 225 000 блока. Преди векторизирането с Nemotron 3.5 Embed 1B (чиято замяна намалява точността с около 1 п.п.), всеки блок се обогатява с името на доклада, заглавието и съответните секционни заглавия. <a href="/pages/semantic-search.html">Семантичното търсене</a> се комбинира с търсене по ключови думи и филтриране по година или тип блок.</li>
+<li><strong>Домейн-специфични инструкции за интерпретация (−7 п.п. при премахване):</strong> Това се оказва най-значимият фактор в експериментите. В официалните финансови отчети числата често се ревизират в последващи години (например разходите за Medicare за фискалната 1990 г. са коригирани от 97 717 млн. долара на 98 102 млн. долара в доклада за 1991 г.). Агентът получава директно в системния си промпт правила как да проверява по-нови ревизии, как да третира празни клетки и тирета (като нула, освен ако сборовете не сочат липсващи данни) и как да отчита промени във фискалните периоди.</li>
+<li><strong>Програмни разсъждения в устойчива Python среда (−3 п.п. при премахване):</strong> Чрез NOOA агентът може да съхранява извлечените таблици в променливи на Python, да ги инспектира програмно и да извършва изчисления през множество стъпки, без да претоварва контекстния прозорец на модела. Когато моделът сам управлява контекста и обобщава предишни стъпки, потреблението на входни токени в тези опити намалява с приблизително 20%.</li>
+</ol>
+<h2>Системни, архитектурни и икономически последици</h2>
+<p>Съвместната работа на Databricks и NVIDIA бележи важен преход в развитието на <a href="/pages/enterprise-ai.html">корпоративния ИИ</a>: фокусът се измества от мащабирането на самите езикови модели към инженерното качество на слоя за достъп и интерпретация на знания. Фактът, че добавянето на ясни домейн инструкции в промпта носи по-голям прираст (7 процентни пункта) от смяната на модела за вграждане (1 процентен пункт), показва, че организационната логика и отчетните стандарти не могат да бъдат заменени единствено с по-добро векторно търсене.</p>
+<p>От архитектурна гледна точка интегрирането на устойчива Python сесия директно в цикъла на агента променя икономиката на изводите (inference). Вместо да прехвърля огромни сурови таблици между паметта и модела на всяка стъпка, агентът делегира съхранението и аритметиката на детерминистичен код. Това не само намалява разходите за токени с около една пета при сложни заявки, но и елиминира типичните за големите езикови модели грешки при многостъпкови изчисления.</p>
+<p>В по-широк макроикономически план подобни подходи адресират основната бариера пред масовото внедряване на автономни агенти в силно регулирани сектори като финанси, одит, здравеопазване и публична администрация. Когато точността върху исторически и ревизирани документи достигне нива, близки до 80%, компаниите получават надеждна основа за автоматизиран анализ, при условие че инвестират паралелно в структурирано парсване на архивите си и формализиране на вътрешните си бизнес правила.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ТОЧНОСТ НА DATABRICKS GENIE В OFFICEQA PRO V2                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Genie + подобрения (SOT… <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">79.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Без Nemotron 3.5 Embed … <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">78.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Без контекстно индексир… <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">76.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Без Python оптимизации … <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">76.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Без домейн инструкции (… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">72.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Genie базова линия       <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">67.8%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Ефектите от отделните техники се припокриват и не са строго</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">адитивни.                                                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на точността и аблационните тестове на Databricks Genie в бенчмарка OfficeQA Pro V2.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.databricks.com/blog/beyond-retrieval-improving-document-reasoning-databricks-and-nvidia">Databricks — Beyond retrieval: Improving document reasoning with Databricks and NVIDIA</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/databricks.html">Databricks</a><p>Databricks е компания за данни и изкуствен интелект, основана от създателите на Apache Spark.</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/databricks-genie.html">Databricks Genie</a><p>Databricks Genie е асистент с изкуствен интелект, интегриран в платформата Databricks, проектиран да улеснява работата с данни чрез естествен език.</p></li><li><a href="/pages/nvidia-nemotron.html">NVIDIA Nemotron</a><p>NVIDIA Nemotron е фамилия от големи езикови модели (LLM), разработени от NVIDIA.</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/context-window.html">Контекстен прозорец (Context Window)</a><p>Контекстният прозорец е максималният брой токени (думи, субдуми), които един трансформърен езиков модел може да обработи едновременно в рамките на едн...</p></li><li><a href="/pages/rag.html">Retrieval-Augmented Generation (RAG)</a><p>RAG е архитектурна рамка, която комбинира способностите на големите езикови модели (LLM) с външни системи за извличане на информация.</p></li><li><a href="/pages/semantic-search.html">Семантично търсене</a><p>Семантичното търсене (Semantic Search) е технология за извличане на информация, която се фокусира върху значението и контекста на запитването, вместо ...</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/enterprise-ai.html">Enterprise AI</a><p>Enterprise AI (Корпоративен изкуствен интелект) се отнася до внедряването на AI технологии в мащабни бизнес организации с фокус върху сигурността, пов...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

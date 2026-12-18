@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Stack Overflow Blog
+Ускоряването на съвременните големи езикови модели и автономните агенти вече не зависи единствено от по-бързи графични процесори, а все по-често от прецизното управление..."><title>Как OpenAI използва кеширането и инженерството на харнеси за по-бърз изкуствен интелект - Светни.ме</title><meta property="og:title" content="Как OpenAI използва кеширането и инженерството на харнеси за по-бърз изкуствен интелект - Светни.ме"><meta property="og:description" content="Снимка: Stack Overflow Blog
+Ускоряването на съвременните големи езикови модели и автономните агенти вече не зависи единствено от по-бързи графични процесори, а все по-често от прецизното управление..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/harnessing-the-cache-to-make-your-favorite-ai-faster/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/harnessing-the-cache-to-make-your-favorite-ai-faster/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как OpenAI използва кеширането и инженерството на харнеси за по-бърз изкуствен интелект</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/harnessing-the-cache-to-make-your-favorite-ai-faster/hero.png" alt=""><br><small>Снимка: Stack Overflow Blog</small></p>
+<p>Ускоряването на съвременните големи езикови модели и автономните агенти вече не зависи единствено от по-бързи графични процесори, а все по-често от прецизното управление на паметта и кеширането по целия софтуерен стек. В двучастен разговор в подкаста на <a href="/pages/stack-overflow.html">Stack Overflow</a> [1], <a href="/pages/joe-gershenson.html">Джо Гершенсън</a>, ръководител на агентните системи в <a href="/pages/openai.html">OpenAI</a>, заедно с Матю Ферари и Фил Тай от екипа по <a href="/pages/ai-inference.html">инференция</a>, разкриват как компанията синхронизира <a href="/pages/harness-engineering.html">инженерството на агентни харнеси</a> с инфраструктурата за изчисления, за да максимизира броя обработени <a href="/pages/tokens.html">токени</a> на ускорител.</p>
+<h2>Неизменност на промпта и „Code Mode“ в агентните харнеси</h2>
+<p>Едно от основните предизвикателства при автономните инструменти за програмиране като <a href="/pages/codex.html">Codex</a> е, че всяка итерация на агента добавя нова информация към контекста. Ако системният промпт или ранните инструкции се променят динамично по време на работа, кешът на модела се инвалидира и системата трябва да преизчисли целия контекст отначало.</p>
+<p>За да избегне това, екипът на OpenAI залага на строга <strong>неизменност на промпт кеша (prompt cache immutability)</strong> в рамките на <a href="/pages/agent-harness.html">агентния харнес</a>. Вместо да пренарежда инструкциите или да вмъква променливи данни в началото на контекста, харнесът поддържа статичен, непроменим префикс. Допълнително, използването на т.нар. <em>code mode</em> позволява на агентите да взаимодействат със средата по структуриран начин, без да нарушават кешираната последователност от токени.</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+|               АГЕНТЕН ХАРНЕС (Статичен префикс)                   |
+|  [Системен промпт + Инструменти] -&gt; Неизменен (Cache Hit)         |
+<span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+|               ДИНАМИЧЕН КОНТЕКСТ (Добавяне в края)                |
+|  [Потребителска заявка + Резултати от код] -&gt; Инкрементален       |
+<span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+|               МНОГОСЛОЕН KV КЕШ И БАЛАНСИРАНЕ                     |
+<span class="hljs-section">|  Маршрутизиране към възел с наличен KV кеш за префикса            |
++-------------------------------------------------------------------+</span></code></pre><h2>Многослойно KV кеширане и балансиране на натоварването</h2>
+<p>На ниво инфраструктура за инференция, Матю Ферари и Фил Тай подчертават значението на <strong>многослойното KV кеширане (multi-layer KV caching)</strong>. При трансформаторните модели ключовете (Keys) и стойностите (Values) от механизма за внимание заемат значителен обем памет, но тяхното запазване и преизползване спестява огромна изчислителна мощност.</p>
+<p>За да работи този механизъм ефективно в мащаб, балансирането на натоварването (load balancing) не може да разпределя заявките на случаен принцип. Маршрутизаторът трябва да насочва последващите заявки от дадена агентна сесия към същия изчислителен възел или клъстер, където съответният KV кеш вече е зареден в бързата памет. Така тясната координация между софтуерния слой (харнеса) и хардуерния слой (инференцията) директно повишава пропускателната способност на системата.</p>
+<h2>Моделите като оптимизатори на собствените си ядра</h2>
+<p>Особено интересен акцент в разговора е ролята на самите AI модели в подобряването на инфраструктурата, върху която работят. Инженерите на OpenAI използват моделите, за да анализират и оптимизират нисконивовите изчислителни <a href="/pages/kernel.html">ядра (kernels)</a> и да идентифицират скрити тесни места в процеса на инференция. Това създава затворен цикъл на самоусъвършенстване: по-добрите ядра ускоряват изпълнението, което от своя страна позволява на агентните системи да тестват повече хипотези за оптимизация за единица време.</p>
+<h2>Системни и икономически последици за AI индустрията</h2>
+<p>Преходът от изолирана оптимизация на моделите към съвместно проектиране на харнеси и инфраструктура бележи зрялост в развитието на изкуствения интелект. Докато ранните версии на <a href="/pages/chatgpt.html">ChatGPT</a> разчитаха предимно на кратки, еднократни заявки, съвременните агентни работни процеси генерират десетки последователни стъпки, при които латентността и цената на токен се натрупват експоненциално.</p>
+<p>В макроикономически план, максимизирането на токените на ускорител чрез интелигентно KV кеширане и неизменност на промпта е ключовият лост за рентабилност на облачните AI услуги. Компаниите, които успеят да намалят повторните изчисления в своите агентни рамки, ще могат да предложат по-дълбоко и по-бързо разсъждение на значително по-ниска себестойност. В дългосрочен план това превръща инженерството на агентни харнеси в критична дисциплина, равностойна по значение на самото обучение на базовите модели.</p>
+<pre class="ascii-infographic ascii-infographic--matrix"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОПТИМИЗАЦИЯ НА AI ИНФЕРЕНЦИЯТА И КЕША                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Четири стълба на архитектурата в OpenAI                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-card-head ai-accent-1">[1] НЕИЗМЕННОСТ НА ПРОМПТА       </span> <span class="ai-frame">│</span> <span class="ai-card-head ai-accent-2">[2] МНОГОСЛОЕН KV КЕШ             </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-1">•</span> Запазване на префикса в паметта <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Споделяне между заявките         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-1">•</span> Code mode в агентните харнеси   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Намаляване на повторните         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   изчисления                       <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-card-head ai-accent-3">[3] БАЛАНСИРАНЕ НА ТОВАРА        </span> <span class="ai-frame">│</span> <span class="ai-card-head ai-accent-4">[4] САМООПТИМИЗАЦИЯ               </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Интелигентно маршрутизиране     <span class="ai-frame">│</span> <span class="ai-accent-4">•</span> Моделите оптимизират ядрата      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Максимум токени на ускорител    <span class="ai-frame">│</span> <span class="ai-accent-4">•</span> Премахване на тесните места      <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови стълбове и системно въздействие                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Четирите основни стълба за ускоряване на AI инференцията и кеширането според инженерите на OpenAI.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://stackoverflow.blog/2026/12/18/harnessing-the-cache/">Harnessing the cache to make your favorite AI faster — Stack Overflow Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/codex.html">Codex</a><p>Codex е модел на изкуствен интелект, разработен от OpenAI, специализиран в генерирането и анализа на програмен код.</p></li><li><a href="/pages/chatgpt.html">ChatGPT</a><p>ChatGPT е популярен интерфейс за чат с изкуствен интелект, разработен от компанията OpenAI.</p></li><li><a href="/pages/joe-gershenson.html">Джо Гершенсън (Joe Gershenson)</a><p>Джо Гершенсън (Joe Gershenson) е софтуерен инженер и изследовател в областта на изкуствения интелект, член на техническия състав в OpenAI.</p></li><li><a href="/pages/agent-harness.html">AI Agent Harness (Тестови харнес за AI агенти)</a><p>Тестовият харнес за AI агенти (Agent Harness) е софтуерна рамка и тестова среда, която обвива езиковия модел с детерминистични инструменти за наблюден...</p></li><li><a href="/pages/harness-engineering.html">Инженерство на агентни харнеси (Harness Engineering)</a><p>Инженерството на агентни харнеси (Harness Engineering) е софтуерна дисциплина, която дефинира границата между стохастичното когнитивно ядро на езикови...</p></li><li><a href="/pages/ai-inference.html">Инференция (AI Inference)</a><p>Инференция (Inference) в контекста на машинното обучение е процесът, при който обучен модел с изкуствен интелект използва наученото, за да направи про...</p></li><li><a href="/pages/stack-overflow.html">Stack Overflow</a><p>Stack Overflow е популярна онлайн платформа за въпроси и отговори, насочена към професионални разработчици и софтуерни инженери.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/kernel.html">Ядро (Kernel)</a><p>Ядрото (kernel) е централният компонент на повечето операционни системи.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Илюстрация: Svetni.me (AI)
+Изследователи от MIT CSAIL и Харвардския университет представиха нов метод за фина настройка на изкуствен интелект директно върху устройства с ограничена памет, наречен L..."><title>Как да адаптираме ИИ модел към малко устройство: по-кратки бележки по време на обучение - Светни.ме</title><meta property="og:title" content="Как да адаптираме ИИ модел към малко устройство: по-кратки бележки по време на обучение - Светни.ме"><meta property="og:description" content="Илюстрация: Svetni.me (AI)
+Изследователи от MIT CSAIL и Харвардския университет представиха нов метод за фина настройка на изкуствен интелект директно върху устройства с ограничена памет, наречен L..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/to-adapt-an-ai-model-to-a-small-device-keep-its-training-notes-concise/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/to-adapt-an-ai-model-to-a-small-device-keep-its-training-notes-concise/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как да адаптираме ИИ модел към малко устройство: по-кратки бележки по време на обучение</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/to-adapt-an-ai-model-to-a-small-device-keep-its-training-notes-concise/hero.png" alt=""><br><small>Илюстрация: Svetni.me (AI)</small></p>
+<p>Изследователи от <a href="/pages/mit-csail.html">MIT CSAIL</a> и <a href="/pages/harvard-university.html">Харвардския университет</a> представиха нов метод за фина настройка на изкуствен интелект директно върху устройства с ограничена памет, наречен <strong>Low-memory Activation Rank Subspace (LARS)</strong> [1]. Вместо да променя само броя на обновяваните параметри, подходът свива „междинните бележки“ (активациите), които всеки <a href="/pages/llm.html">голям езиков модел (LLM)</a> съхранява по време на обучение, като намалява разхода на памет до 77% върху <a href="/pages/gpu.html">GPU</a> и до около 53% върху <a href="/pages/cpu.html">CPU</a> спрямо водещите техники за ефективно обучение [1].</p>
+<p>Досегашната практика при <a href="/pages/edge-computing.html">периферните изчисления (Edge Computing)</a> разчиташе предимно на методи за параметрично ефективна фина настройка (PEFT), като <a href="/pages/lora.html">LoRA (Low-Rank Adaptation)</a> [3]. Тези методи замразяват основните тегла на модела и обучават малки допълнителни матрици с презумпцията, че по-малкото обновени параметри автоматично означават по-нисък разход на оперативна памет. Новото изследване, представено на конференцията на Азиатско-тихоокеанския клон на Асоциацията за компютърна лингвистика и публикувано в <a href="/pages/arxiv.html">arXiv</a>, показва, че реалното тясно място е другаде [1, 2].</p>
+<h2>Защо стандартната фина настройка препълва паметта</h2>
+<p>Когато един езиков модел се адаптира към нови данни директно върху смартфон, смарт часовник или индустриален сензор, той преминава през т.нар. прав и обратен пас (forward и backward pass). По време на правия пас моделът генерира огромни масиви от междинни изчисления — <strong>съхранение на междинни активации</strong> (<em>intermediate activation storage</em>). Тези данни се пазят в паметта, за да бъдат използвани при изчисляването на градиентите по време на обратния пас.</p>
+<p>Дори при използване на LoRA, тези междинни активации остават с пълен размер и предизвикват резки пикове в потреблението на памет, особено при дълъг контекст. Резултатът на устройства с няколко гигабайта RAM често е фатална грешка за недостиг на памет (<em>out-of-memory error</em>).</p>
+<p>Водещият автор на изследването Ирен Тенисън от MIT CSAIL описва принципа на LARS с проста аналогия: вместо да преписвате дословно цяла лекция, за да си припомните съдържанието ѝ по-късно, записвате само кратко резюме от няколко изречения [1]. По същия начин LARS проектира и обединява междинните активации в по-компактно подпространство с нисък ранг, без да губи критичната информация за обучението.</p>
+<pre><code class="hljs language-plaintext">Стандартен PEFT / LoRA:
++------------------+     +----------------------------+     +-------------+
+|<span class="hljs-string"> Входен контекст  </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Пълни междинни активации   </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Пик в RAM   </span>|
+|<span class="hljs-string"> (напр. 128k)     </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (тежки матрици в паметта)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (OOM риск)  </span>|
++------------------+     +----------------------------+     +-------------+
+
+Метод LARS (MIT CSAIL &amp; Harvard):
++------------------+     +----------------------------+     +-------------+
+|<span class="hljs-string"> Входен контекст  </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Нискорангова проекция      </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> 53%-77%     </span>|
+|<span class="hljs-string"> (напр. 128k)     </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (сбити &quot;бележки&quot; LARS)     </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> разход RAM  </span>|
++------------------+     +----------------------------+     +-------------+</code></pre><h2>Производителност, енергийна ефективност и компромиси</h2>
+<p>За да проверят реалния ефект върху хардуер с ограничени ресурси, изследователите тестват LARS върху едноплатков компютър <a href="/pages/raspberry-pi.html">Raspberry Pi</a> 5 с лимит от 8 GB оперативна памет [1]. При дължина на контекста от 128 000 токена LARS спестява с 9% повече памет от LoRA, като предимството му нараства пропорционално с увеличаването на контекста [1].</p>
+<p>При тестове на по-мощни системи картината става още по-ясна:</p>
+<ul>
+<li>Върху високопроизводителни графични ускорители на <a href="/pages/nvidia.html">NVIDIA</a> LARS спестява около 10 GB повече памет спрямо водещите базови методи [1].</li>
+<li>Върху процесори на <a href="/pages/amd.html">AMD</a> икономията на памет е двойно по-голяма [1].</li>
+<li>При изпълнение на кратки, средни и дълги заявки върху CPU методът изразходва приблизително <strong>88% от енергията</strong> на сравнимите базови подходи [1].</li>
+</ul>
+<p>Изследователите отчитат и естествен компромис: при по-сложни и детайлни въпроси върху хардуер с изобилна памет LARS показва леко по-ниска точност от стандартния LoRA [1]. Въпреки това при задачи с дълъг контекст — като обобщаване на продължителни логове или анализ на данни от здравен сензор за няколко минути — методът остава силно конкурентен при драстично по-нисък хардуерен отпечатък [1].</p>
+<p>Освен това LARS е ортогонален на други оптимизации. Той може да се комбинира безпроблемно със замразяване на слоеве, квантизация на модела и техники за оптимизиране на <a href="/pages/attention-mechanism.html">механизма за внимание (Attention Mechanism)</a>, тъй като адресира именно междинните скрити изчисления, които останалите инструменти не докосват [1].</p>
+<h2>Системни и икономически последици за периферния ИИ</h2>
+<p>Появата на методи като LARS бележи важен преход в архитектурата на съвременния изкуствен интелект: изместване на фокуса от „колко параметъра обучаваме“ към „как управляваме междинната памет по време на адаптация“. Докато облачните центрове за данни могат да компенсират разточителството на памет с добавяне на нови ускорители, потребителската електроника, носимите устройства и индустриалните роботи се сблъскват с твърди физически и ценови ограничения на RAM и батерията.</p>
+<p>В средносрочен план подобни алгоритмични пробиви имат три ключови системни ефекта:</p>
+<ol>
+<li><strong>Истинска персонализация без облак:</strong> Смарт часовници, медицински сензори и смартфони ще могат да дообучават локални модели върху личните данни на потребителя (например сърдечен ритъм или специфични гласови команди), без тези данни да напускат устройството. Това решава едновременно проблемите със закъснението (latency) и поверителността.</li>
+<li><strong>Удължаване на жизнения цикъл на хардуера:</strong> Както отбелязва Тенисън, потребителите и предприятията не подменят хардуера си толкова често, колкото се развиват софтуерните модели [1]. Намаляването на нужната памет наполовина при CPU позволява на съществуващи индустриални контролери и вградени системи да поддържат съвременни ИИ функции без скъп хардуерен ъпгрейд.</li>
+<li><strong>По-ниски оперативни разходи и въглероден отпечатък:</strong> Свиването на енергийното потребление до 88% при обучение на CPU има пряко отражение върху автономията на мобилните роботи и разходите за електроенергия при масови периферни внедрявания в производството и логистиката [1].</li>
+</ol>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">LARS: ПО-МАЛКО ПАМЕТ И ЕНЕРГИЯ ЗА ЛОКАЛЕН ИИ                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          77%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          53%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          88%           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">  от паметта на GPU  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  от паметта на CPU  </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> от енергията на CPU  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">    (спрямо PEFT)    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    (спрямо PEFT)    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   (спрямо базови)    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Свива междинните активации вместо да пази всички изчисления         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Спестява 9% повече памет от LoRA на Raspberry Pi 5 при 128k         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    контекст                                                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Работи съвместно с квантизация и оптимизация на вниманието          <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на измерените икономии на памет и енергия при метода LARS спрямо стандартните подходи за фина настройка.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>MIT News — <em>To adapt an AI model to a small device, keep its training notes concise</em>: <a href="https://news.mit.edu/2026/to-adapt-ai-model-to-small-device-keep-training-notes-concise-1217">https://news.mit.edu/2026/to-adapt-ai-model-to-small-device-keep-training-notes-concise-1217</a></li>
+<li>arXiv — <em>Low-memory Activation Rank Subspace (LARS) paper</em>: <a href="https://arxiv.org/abs/2604.22783">https://arxiv.org/abs/2604.22783</a></li>
+<li>arXiv — <em>LoRA: Low-Rank Adaptation of Large Language Models</em>: <a href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/mit-csail.html">MIT CSAIL</a><p>Лабораторията за компютърни науки и изкуствен интелект на MIT (MIT CSAIL) е един от най-големите и престижни изследователски центрове в света в област...</p></li><li><a href="/pages/harvard-university.html">Харвардски университет</a><p>Харвардският университет (Harvard University), основан през 1636 г.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/lora.html">LoRA (Low-Rank Adaptation)</a><p>LoRA е техника за изключително ефективно фино настройване (fine-tuning) на огромни езикови модели.</p></li><li><a href="/pages/raspberry-pi.html">Raspberry Pi</a><p>Raspberry Pi е британска компания, известна със своята серия от едноплаткови компютри с ниска цена и малки размери, първоначално създадени за насърчав...</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/amd.html">AMD</a><p>Advanced Micro Devices (AMD) е американска мултинационална компания за полупроводници, която проектира компютърни процесори и графични технологии.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/gpu.html">GPU</a><p>GPU (Graphics Processing Unit – графичен процесор) е специализирана електронна верига, проектирана за бързо манипулиране и промяна на паметта, за да с...</p></li><li><a href="/pages/edge-computing.html">Периферни изчисления (Edge Computing)</a><p>Периферните изчисления представляват разпределена изчислителна парадигма, при която обработката на данни и изпълнението на невронни мрежи се извършват...</p></li><li><a href="/pages/attention-mechanism.html">Механизъм за внимание (Attention Mechanism)</a><p>Механизмът за внимание (Attention Mechanism) е фундаментален математически компонент на невронните мрежи, позволяващ на модела динамично да приоритизи...</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The latest from GitHub&amp;#39;s engineering team - The GitHub Blog
+По време на събитието GitHub Copilot Day, излъчено на живо на 15 декември 2026 г., инженерният екип на компанията представи с..."><title>Как GitHub Copilot Fusion избира модел: ключовите отговори от GitHub Copilot Day - Светни.ме</title><meta property="og:title" content="Как GitHub Copilot Fusion избира модел: ключовите отговори от GitHub Copilot Day - Светни.ме"><meta property="og:description" content="Снимка: The latest from GitHub&amp;#39;s engineering team - The GitHub Blog
+По време на събитието GitHub Copilot Day, излъчено на живо на 15 декември 2026 г., инженерният екип на компанията представи с..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/18/how-github-copilot-fusion-picks-a-model-and-other-questions/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/18/how-github-copilot-fusion-picks-a-model-and-other-questions/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как GitHub Copilot Fusion избира модел: ключовите отговори от GitHub Copilot Day</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->18 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/18/how-github-copilot-fusion-picks-a-model-and-other-questions/hero.png" alt=""><br><small>Снимка: The latest from GitHub&#39;s engineering team - The GitHub Blog</small></p>
+<p>По време на събитието <a href="/pages/github.html">GitHub</a> Copilot Day, излъчено на живо на 15 декември 2026 г., инженерният екип на компанията представи серия от обновления за <a href="/pages/github-copilot.html">GitHub Copilot</a> и отговори на 12-те най-често задавани въпроса от разработчиците [1]. Основният фокус падна върху <strong>GitHub Copilot Fusion</strong> — системата за динамично маршрутизиране и оркестрация на езикови модели, както и върху новите инструменти за автономни софтуерни фабрики, адаптивно ревю на код и облачни пясъчници.</p>
+<p>Съвместно с <a href="/pages/microsoft.html">Microsoft</a> AI for Good Lab, GitHub обяви и измерими ползи от използването на Copilot Fusion при агентни задачи за програмиране: <strong>58% по-нисък разход</strong> спрямо Opus 5.5 Max с <a href="/pages/claude-code.html">Claude Code</a> и <strong>41% по-ниска консумация на енергия</strong> [1]. Наред с това моделът <a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a> на <a href="/pages/openai.html">OpenAI</a> вече е общодостъпен в GitHub Copilot, включително като част от маршрутизирането на Fusion [1].</p>
+<h2>Как GitHub Copilot Fusion избира и оркестрира модели</h2>
+<p>За всяка заявка GitHub Copilot Fusion анализира какъв тип работа се изисква — логически разсъждения, генериране на код, отстраняване на грешки (debugging) или извикване на инструменти. След това системата проверява в реално време състоянието и наличността на моделите в пула, достъпен за съответния план и организация, и избира най-ефективния подход за зададеното ниво на усилие (effort level) [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------+     +--------------------------------------+
+|<span class="hljs-string"> Заявка от         </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Анализ на задачата &amp; проверка на     </span>|
+|<span class="hljs-string"> разработчика      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> наличност/здравен статус в реално    </span>|
++-------------------+     |<span class="hljs-string"> време                                </span>|
+                          +--------------------------------------+
+                                             |<span class="hljs-string">
+         +-----------------------------------+-----------------------------------+
+         </span>|<span class="hljs-string">                                   </span>|<span class="hljs-string">                                   </span>|
+         v                                   v                                   v
++-----------------+                 +-----------------+                 +-----------------+
+|<span class="hljs-string">     SINGLE      </span>|<span class="hljs-string">                 </span>|<span class="hljs-string">     CASCADE     </span>|<span class="hljs-string">                 </span>|<span class="hljs-string">    CRITIQUE     </span>|
+|<span class="hljs-string"> Един модел      </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> Бърз модел пише </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> Един модел пише </span>|
+|<span class="hljs-string"> изпълнява       </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> чернова -&gt;      </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> чернова -&gt;      </span>|
+|<span class="hljs-string"> задачата        </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> съдия приема    </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> други рецензират</span>|
+|<span class="hljs-string"> (най-често)     </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> или ескалира    </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> паралелно -&gt;    </span>|
++-----------------+                 +-----------------+                 |<span class="hljs-string"> първият коригира</span>|
+                                                                        +-----------------+</code></pre><p>Трите модела на изпълнение работят по следния начин [1]:</p>
+<ul>
+<li><strong>Single:</strong> Един модел извършва цялата работа. Повечето заявки се обработват по този начин.</li>
+<li><strong>Cascade:</strong> По-икономичен модел изготвя чернова, след което модел „съдия“ я одобрява или я ескалира към по-мощен модел.</li>
+<li><strong>Critique:</strong> Един модел създава чернова, други модели я рецензират паралелно, а първият модел я преработва. Рецензентите само посочват проблеми и никога не редактират директно кода.</li>
+</ul>
+<p>GitHub Copilot Fusion е включен във всеки план на GitHub Copilot без отделна такса — потребителят заплаща стандартната цена за всеки извикан модел, като нивата High и Max могат да извикват повече от един модел на задача [1].</p>
+<h3>Контрол за предприятията и локални модели</h3>
+<p>Администраторите на организации могат да изключват конкретни модели само за Copilot Fusion, без да ги забраняват глобално. Ако бъде изключен модел, необходим за ниво Max, тази опция автоматично изчезва от менюто за избор [1].</p>
+<p>В публичен преглед (public preview) нивото Standard вече поддържа маршрутизиране към <strong>локални модели</strong>: <code>MAI Code 1.1 Flash</code> (от фамилията <a href="/pages/mai.html">MAI</a>) на <a href="/pages/windows.html">Windows</a> или <a href="/pages/qwen3.html">Qwen3</a>.8 Flash Next, изпълняван през доставчик като <a href="/pages/ollama.html">Ollama</a> в GitHub Copilot <a href="/pages/cli.html">CLI</a> [1]. За целта се активират експерименталните функции чрез <code>copilot --experimental</code> или <code>/experimental on</code> в CLI, или чрез настройката <em>Local model auto routing</em> в приложението.</p>
+<h2>Адаптивно ревю на код и сигурност</h2>
+<p>За да се избегнат излишните разходи при <a href="/pages/code-review.html">ревю на код</a>, GitHub пусна в обща достъпност <strong>Adaptive review effort</strong> [1]. За всеки <a href="/pages/pull-request.html">Pull Request</a> системата оценява сложността и риска и избира между три нива:</p>
+<ul>
+<li><strong>Lite:</strong> средно около $0.25 в AI кредити;</li>
+<li><strong>Balanced:</strong> средно около $1.50;</li>
+<li><strong>Max:</strong> средно около $10 (изпълнява независими прегледи с модели от различни доставчици и ги обединява в едно ревю).</li>
+</ul>
+<p>От 14 януари 2027 г. Adaptive ще стане нивото по подразбиране, когато не е зададено друго. Допълнително са налични три нови функции за сигурност (изключени по подразбиране): AI сканиране за защита на тайни (secret protection), откриване на уязвимости в зависимостите и проверка за лицензионно съответствие [1].</p>
+<h2>Софтуерни фабрики, автоматизации и облачни пясъчници</h2>
+<p>Понятието „софтуерна фабрика“ описва автоматизирани работни процеси, изградени с <a href="/pages/copilot-sdk.html">GitHub Copilot SDK</a>, модели за решения и програмно извикване на инструменти (programmatic tool calling — в публичен преглед), при което моделът верижи извикванията в една кратка програма за по-малко обмени и по-нисък разход на токени [1].</p>
+<p>Автоматизациите работят в частни и вътрешни хранилища при всички платени планове, могат да се споделят чрез връзка (като моментна снимка) и да записват резултатите си като артефакти към issues или pull requests, така че човек да прегледа промените преди сливане [1].</p>
+<p>Чрез <strong>сървър-към-сървър автентикация</strong> (общодостъпна от 3 декември 2026 г.) агентите могат да се удостоверяват като GitHub App, инсталиран в организацията, използвайки краткотрайни токени без потребителски вход. Потреблението се отчита и фактурира към организацията, а администраторите могат да спрат достъпа по всяко време [1].</p>
+<p>В <strong>облачните пясъчници</strong> (cloud sandboxes) — краткотрайни изолирани <a href="/pages/linux.html">Linux</a> среди за конкретна сесия — вече са общодостъпни файлов браузър, терминал, пренасочване на портове и свързаност през <strong>Tailscale</strong> (чрез секрет <code>COPILOT_TAILSCALE_AUTH_KEY</code> и Tailscale grants за ограничен достъп до вътрешни ресурси) [1].</p>
+<h2>Системни, архитектурни и макроикономически последици</h2>
+<p>Преходът от избор на единичен модел към многомоделна оркестрация като GitHub Copilot Fusion бележи важна архитектурна промяна в софтуерното инженерство. Вместо разработчиците или организациите да се обвързват с един доставчик или да плащат максимална цена за всяка тривиална задача, маршрутизиращият слой се превръща в основен контролен механизъм за качество, латентност, енергийна ефективност и разходи.</p>
+<p>В макроикономически план данните за <strong>58% по-ниска цена</strong> и <strong>41% по-нисък енергиен разход</strong> показват, че конкуренцията при AI инструментите за разработка вече не се води само по максимална интелигентност на флагманските модели, а по ефективност на разпределението на задачите. Възможността за локално маршрутизиране (като <code>MAI Code 1.1 Flash</code> и <code>Qwen3.8 Flash Next</code> през Ollama) допълнително намалява зависимостта от облачни изчисления за рутинни операции.</p>
+<p>На организационно ниво комбинацията от сървър-към-сървър автентикация, Tailscale достъп до частни мрежи и адаптивно ревю на код превръща AI агентите от индивидуални асистенти в управляеми, одитируеми участници в корпоративната инфраструктура. Това обаче не премахва нуждата от фундаментални познания по програмиране: както подчертават от GitHub, агентите генерират все по-голям дял от кода, но отговорността за сигурността, архитектурата и крайното решение какво да влезе в продукция остава изцяло у инженерите [1].</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">GITHUB COPILOT FUSION И COPILOT DAY 2026                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         -58%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         -41%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">       $0.25-$10        </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   по-нисък разход   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">по-малко енергия при </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  оценка на PR ревю   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> спрямо Opus 5.5 Max </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   агентни задачи    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    (Lite до Max)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Три модела на изпълнение: Single, Cascade (ескалация) и Critique    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    (паралелна проверка)                                                <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Поддръжка на локални модели (MAI Code 1.1 Flash, Qwen3.8 Flash      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    Next през Ollama)                                                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Автоматизации, облачни пясъчници с Tailscale и сървър-към-сървър    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    автентикация                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови показатели и нововъведения от GitHub Copilot Day 2026.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/">How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day — The GitHub Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/github-copilot.html">GitHub Copilot</a><p>GitHub Copilot е инструмент за подпомагане на програмирането, базиран на изкуствен интелект, разработен от GitHub в сътрудничество с OpenAI.</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/gpt-6-3-astra.html">GPT-6.3 Astra</a><p>Флагмански мултимодален ИИ модел на OpenAI с директно възприятие на звук и движение, постоянен режим за продължителни автономни задачи и подобрени инж...</p></li><li><a href="/pages/ollama.html">Ollama</a><p>Ollama е софтуерна рамка (framework) с отворен код, която позволява на потребителите лесно да стартират и управляват големи езикови модели (LLM) локал...</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/mai.html">MAI (Microsoft AI Модели)</a><p>MAI (Microsoft AI) е фамилия от базови модели с изкуствен интелект, разработени изцяло вътрешно от екипите на Microsoft и представени на конференцията...</p></li><li><a href="/pages/copilot-sdk.html">GitHub Copilot SDK</a><p>GitHub Copilot SDK е програмен комплект за разработка, предоставен от Microsoft и GitHub, който позволява на софтуерните инженери да интегрират когнит...</p></li><li><a href="/pages/code-review.html">Ревю на код (Code Review)</a><p>Ревюто на код е фундаментална инженерна практика за систематична партньорска проверка на промени в изходния код преди тяхното интегриране в основния к...</p></li><li><a href="/pages/cli.html">Интерфейс с команден ред (Command-Line Interface / CLI)</a><p>Интерфейсът с команден ред (CLI) е текстов механизъм за взаимодействие с операционни системи и софтуерни програми чрез въвеждане на текстови команди и...</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li><li><a href="/pages/windows.html">Windows</a><p>Windows е водещата операционна система за персонални компютри и сървъри, разработена от Microsoft.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
