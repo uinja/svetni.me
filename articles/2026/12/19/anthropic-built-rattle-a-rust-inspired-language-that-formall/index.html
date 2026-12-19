@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The Decoder
+Компанията Anthropic пусна Rattle – изследователски език за програмиране, вдъхновен от Rust, който позволява на разработчиците математически да доказват коректността на своя код..."><title>Anthropic представи Rattle: вдъхновен от Rust език за формална верификация до машинно ниво - Светни.ме</title><meta property="og:title" content="Anthropic представи Rattle: вдъхновен от Rust език за формална верификация до машинно ниво - Светни.ме"><meta property="og:description" content="Снимка: The Decoder
+Компанията Anthropic пусна Rattle – изследователски език за програмиране, вдъхновен от Rust, който позволява на разработчиците математически да доказват коректността на своя код..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/anthropic-built-rattle-a-rust-inspired-language-that-formall/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/anthropic-built-rattle-a-rust-inspired-language-that-formall/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Anthropic представи Rattle: вдъхновен от Rust език за формална верификация до машинно ниво</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/19/anthropic-built-rattle-a-rust-inspired-language-that-formall/hero.png" alt=""><br><small>Снимка: The Decoder</small></p>
+<p>Компанията <a href="/pages/anthropic.html">Anthropic</a> пусна <a href="/pages/rattle.html">Rattle</a> – изследователски език за програмиране, вдъхновен от <a href="/pages/rust.html">Rust</a>, който позволява на разработчиците математически да доказват коректността на своя код чак до нивото на машинния код, който реално се изпълнява върху хардуера [1]. Проектът е публикуван като изследователски преглед в <a href="/pages/github.html">GitHub</a> и е насочен към бъдеще, в което моделите с изкуствен интелект пишат по-голямата част от софтуера, а неговата безопасност трябва да бъде формално доказуема, а не просто тествана [1].</p>
+<p>От Anthropic подчертават, че Rattle изрично не е предназначен за продукционна употреба, но демонстрира как софтуерната верификация може да се превърне в неразделна част от процеса на разработка при автоматизирано генериране на код [1].</p>
+<h2>Системата AnTT и скорост на компилация</h2>
+<p>Основният технологичен елемент, който отличава Rattle от традиционните езици за програмиране, е системата за формална верификация, наречена <strong>AnTT</strong> [1]. При нея разработчиците — или AI моделите, които работят от тяхно име — пишат спецификации и математически доказателства редом до самия програмен код, а компилаторът на Rattle ги проверява автоматично [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+----------------------------------+</span>
+|  Изходен код + Спецификации      |
+<span class="hljs-section">|  (писани от разработчик или AI)  |
++----------------------------------+</span>
+<span class="hljs-code">                 |</span>
+<span class="hljs-section">                 v
++----------------------------------+</span>
+|  Система за верификация AnTT     |
+|  (автоматична проверка на        |
+<span class="hljs-section">|   математическите доказателства) |
++----------------------------------+</span>
+<span class="hljs-code">                 |</span>
+<span class="hljs-section">                 v
++----------------------------------+</span>
+|  Инкрементална компилация        |
+<span class="hljs-section">|  (&lt; 100 ms при малки промени)    |
++----------------------------------+</span>
+<span class="hljs-code">                 |</span>
+<span class="hljs-section">                 v
++----------------------------------+</span>
+<span class="hljs-section">|  Верифициран машинен код         |
++----------------------------------+</span></code></pre><p>Освен математическата сигурност, Anthropic се цели и във висока производителност на самия процес по разработка. Според данните на компанията, след малки промени в кода Rattle трябва да се прекомпилира за по-малко от 100 милисекунди, като преизгражда единствено засегнатите части [1]. Същевременно debug билдовете на езика се компилират около 10 пъти по-бързо в сравнение с тези на Rust [1].</p>
+<h2>Демонстрации, Agent Skills и текущи ограничения</h2>
+<p>За да покаже възможностите на новия език на практика, Anthropic предоставя две демонстрации заедно с кода [1]:</p>
+<ul>
+<li>Бърз инструмент за компресия на данни;</li>
+<li>Формален модел на <a href="/pages/cpu.html">CPU</a>, който може да стартира <a href="/pages/linux.html">Linux</a> и да изпълнява класическата игра <a href="/pages/doom.html">DOOM</a>.</li>
+</ul>
+<p>Проектът включва и специализирани ръководства, наречени <a href="/pages/agent-skills.html">Agent Skills</a>, чиято цел е да помагат на все по-способните AI модели да формализират сложни доказателства [1]. Въпреки че Anthropic отбелязва, че Rattle може и да не бъде развиван по-нататък, компанията смята, че проектът полага важна основа за бъдещи изследвания [1].</p>
+<p>В текущия си вид езикът има редица съществени ограничения: не е преминал през одит за сигурност, съдържа известни пропуски и приема по подразбиране, че хардуерният процесор и ядрото на Linux са лишени от грешки [1]. Освен това съществува и фундаментално ограничение в основата на софтуерния стек — самото изграждане на компилатора на Rattle все още разчита на неверифицирана верига от инструменти на Rust [1].</p>
+<h2>Системни и архитектурни последици за AI-генерирания софтуер</h2>
+<p>Появата на Rattle илюстрира фундаментална промяна в начина, по който индустрията подхожда към софтуерната сигурност в ерата на автономните агенти. Докато традиционното програмиране разчита на комбинация от статичен анализ, unit тестове и човешки преглед на кода (code review), масовото генериране на код от големи езикови модели променя икономиката на тези проверки. Когато AI може да генерира хиляди редове код за секунди, човешкият преглед се превръща в тясно място, а вероятностните тестове не гарантират отсъствието на фини логически грешки или уязвимости.</p>
+<p>Формалното верифициране чрез системи като AnTT измества тежестта от „тестване на примери“ към „математическо доказателство за всички възможни състояния“. Включването на Agent Skills директно в екосистемата на езика показва, че Anthropic разглежда AI моделите не просто като генератори на синтаксис, а като автори на формални доказателства — задача, която исторически е била твърде трудоемка и скъпа за масовия софтуерен инженеринг.</p>
+<p>В дългосрочен план подобни изследвания очертават ясна пазарна и архитектурна посока: ако изкуственият интелект успее да автоматизира писането на формални спецификации и доказателства, критичната инфраструктура — от операционни системи до инструменти за компресия и мрежови протоколи — може да премине към математически гарантирана надеждност. Въпреки това, докато самите компилатори и базови инструменти (като използвания Rust toolchain при Rattle) не бъдат напълно верифицирани, доверието в долните слоеве на изчислителния стек остава отворен инженерен проблем.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">RATTLE: ФОРМАЛНА ВЕРИФИКАЦИЯ ОТ ANTHROPIC                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">       &lt; 100 ms        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          10x          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          AnTT          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">  Прекомпилация при  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   По-бързи debug    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Система за автоматични</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">    малки промени    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   билдове от Rust   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    доказателства     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Математическо доказателство за коректност до машинен код            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Две демонстрации: инструмент за компресия и формален CPU модел      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Включва Agent Skills за работа с AI модели при сложни               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    доказателства                                                       <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Основни показатели и характеристики на изследователския език Rattle.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level/">Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level — The Decoder</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/rattle.html">Rattle</a><p>Изследователски език за програмиране, вдъхновен от Rust и разработен от Anthropic за формална верификация на код до машинно ниво.</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/agent-skills.html">Агентни умения (Agent Skills)</a><p>Агентните умения (Agent Skills) са отворен структурен формат и стандарт за капсулиране на специализирани знания, работни потоци, скриптове и контекстн...</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/doom.html">DOOM</a><p>DOOM е една от най-влиятелните видеоигри в историята, издадена за първи път от id Software през 1993 г.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

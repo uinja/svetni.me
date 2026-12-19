@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / CAlbon (WMF) (CC BY-SA 4.0) – A stack view of the Lift Wing infrastructure.png
+Инженерният екип на Netflix публикува подробен технически анализ на своята нова архитектур..."><title>Генеративни препоръки в Netflix със семантични идентификатори (Semantic IDs) - Светни.ме</title><meta property="og:title" content="Генеративни препоръки в Netflix със семантични идентификатори (Semantic IDs) - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / CAlbon (WMF) (CC BY-SA 4.0) – A stack view of the Lift Wing infrastructure.png
+Инженерният екип на Netflix публикува подробен технически анализ на своята нова архитектур..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/generative-recommendation-at-netflix-with-semantic-ids/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/generative-recommendation-at-netflix-with-semantic-ids/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Генеративни препоръки в Netflix със семантични идентификатори (Semantic IDs)</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/19/generative-recommendation-at-netflix-with-semantic-ids/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / CAlbon (WMF) (CC BY-SA 4.0) – A stack view of the Lift Wing infrastructure.png</small></p>
+<p>Инженерният екип на <a href="/pages/netflix.html">Netflix</a> публикува подробен технически анализ на своята нова архитектура за генеративни препоръки, базирана на <a href="/pages/llm.html">големи езикови модели (LLM)</a> и семантични идентификатори (Semantic IDs, SID) [1]. Изследването адресира един от най-фундаменталните проблеми в съвременните системи за препоръчване — т.нар. „студен старт“ (cold start), при който новопубликувани филми и сериали разполагат със синопсис, актьорски състав и метаданни, но нямат натрупана история на гледания. Вместо да разчитат на произволни числови идентификатори в каталога, инженерите на платформата кодират съдържанието на всяко заглавие в кратка поредица от научени <a href="/pages/tokens.html">токени</a>, които езиковият модел може директно да генерира и интерпретира [1].</p>
+<h2>Как работят семантичните идентификатори (SID)</h2>
+<p>Традиционните идентификатори в каталозите функционират единствено като ключове за търсене в база данни — самото число не носи никаква информация за жанра, атмосферата или връзката между две заглавия. Семантичният идентификатор (SID), концепция, въведена в литературата за генеративно извличане [2], преодолява това ограничение, като представя всяко заглавие чрез последователност от четири научени кода, извлечени директно от неговите съдържателни ембединги (embeddings).</p>
+<p>Ранните кодове в четворката улавят широки тематични сходства, докато следващите прецизират конкретното представяне. Така два сходни трилъра могат да споделят един и същ префикс в своите SID, което позволява на модела да свърже напълно ново заглавие с вече познати на аудиторията продукции още преди първото му излъчване.</p>
+<pre><code class="hljs language-text">+-------------------+     +--------------------+     +--------------------+
+| Метаданни на      | --&gt; | Ембединг на        | --&gt; | 4-токенен SID      |
+| заглавието        |     | съдържанието       |     | [c1, c2, c3, c4]   |
++-------------------+     +--------------------+     +--------------------+
+                                                            |
+        +---------------------------------------------------+
+        v
++-------------------------------------------------------------------------+
+| Споделен LLM речник (Qwen3-8B):                                         |
+|  • История на потребителя  --&gt; Генериране на SID за препоръка           |
+|  • Въпрос за съдържанието  --&gt; Хибриден отговор (Текст + SID)           |
++-------------------------------------------------------------------------+</code></pre><p>За да обединят препоръките и отговорите на въпроси за съдържанието в един модел, инженерите добавят SID токените директно към речника на езиковия модел. По този начин стандартният слой за генериране на текст замества предишния специализиран слой за класиране с размера на целия каталог.</p>
+<h2>Авторегресивно генериране срещу Multi-Token Prediction (MTP)</h2>
+<p>Централният експеримент в публикацията на Netflix сравнява две стратегии за генериране на 4-токенните идентификатори върху отворения модел <a href="/pages/qwen3.html">Qwen3</a>-8B (с 8 милиарда параметъра) и по-малък контролен модел [1]:</p>
+<ol>
+<li><strong>Авторегресивно генериране (Single-Head + Beam Search):</strong> Моделът предсказва всеки следващ SID токен последователно, обуславяйки го от вече генерирания префикс. Използването на лъчево търсене (beam search) позволява паралелното поддържане и сравняване на няколко обещаващи префикса, а ограниченото декодиране (constrained decoding) гарантира, че на всяка стъпка моделът може да произведе единствено валиден SID от допустимия каталог.</li>
+<li><strong>Многотокенно предсказване (<a href="/pages/multi-token-prediction.html">Multi-Token Prediction / MTP</a>):</strong> Базирано на подхода от <a href="/pages/icml.html">ICML</a> 2024 [3], това решение добавя отделни изходни слоеве, които предсказват всички четири кода паралелно от един и същ контекст. Тъй като паралелните прогнози не виждат останалите генерирани кодове, екипът добавя специална цел при обучението, която оценява пълния SID и възнаграждава правилното класиране на цялото заглавие.</li>
+</ol>
+<p>Резултатите от офлайн тестовете показват ясно разпределение на компромисите. При 8-милиардния модел авторегресивният подход постига <strong>2.0% по-добро общо класиране</strong> (измерено чрез nMRR), <strong>7.3% по-висока точност при откриване на нови заглавия</strong> (discovery), <strong>2.0% по-добри отговори на въпроси за съдържанието</strong> и <strong>62% по-ниски разходи за обучение</strong> [1]. От своя страна MTP демонстрира значително предимство при обслужването на заявки — <strong>около 75% повече заявки в секунда (RPS)</strong> — както и леко предимство от 0.8% при класирането на съвсем нови заглавия. Въпреки по-високата пропускателна способност на MTP, Netflix избира авторегресивното генериране по подразбиране заради по-високото качество и по-ниската цена на обучение.</p>
+<h2>Ефективност, обучение с подкрепление и системни оптимизации</h2>
+<p>Сравнението на пълната SID система спрямо предходния модел на компанията (без SID и с отделен слой за класиране) разкрива драматично подобрение при най-трудния сегмент: <strong>+77.3% повишение на точността при нови заглавия</strong>, където липсва история на гледанията [1].</p>
+<p>Въпреки това разширяването на речника със SID токени и фината настройка (fine-tuning) водят до временен спад в общите езикови способности и следването на инструкции. За да компенсира тази деградация, екипът прилага допълнителен етап на <a href="/pages/reinforcement-learning.html">обучение чрез подкрепление (Reinforcement Learning)</a>, който повишава резултата в бенчмарка IFEval с <strong>+12.8%</strong> [1]. На системно ниво, чрез пакетиране на примери с различна дължина за елиминиране на излишните изчисления, оптимизация на паметта за големия речник и по-ефективно разпределение на състоянието върху <a href="/pages/gpus.html">графичните процесори (GPU)</a>, Netflix ускорява обучението <strong>2.8 пъти</strong> и намалява разходите със <strong>73%</strong> спрямо предишната архитектура.</p>
+<h2>Дългосрочни архитектурни и икономически последици</h2>
+<p>Преходът на Netflix към генеративни препоръки със семантични идентификатори бележи по-широка структурна промяна в индустрията на дигиталните платформи. Десетилетия наред системите за препоръчване бяха разделени на строги, изолирани етапи — извличане на кандидати (retrieval), последвано от тежки модели за класиране (ranking) — докато разговорните интерфейси и търсачките функционираха като напълно отделни продукти. Обединяването на тези функции в един общ езиков модел чрез SID токени премахва нуждата от поддържане на масивни, специфични за каталога изходни слоеве, чиято памет и изчислителна сложност растат линейно с броя на заглавията.</p>
+<p>В икономически план 73-процентното намаление на разходите за обучение и 2.8-кратното ускорение показват, че интеграцията на големи езикови модели в основната продуктова инфраструктура вече не е само изследователски експеримент, а икономически обоснована оптимизация. Въпреки това изборът между авторегресивно декодиране и MTP подчертава фундаментално напрежение в мащабните системи: докато авторегресивното генериране максимизира качеството и минимизира разходите за обучение, то остава по-скъпо и по-бавно при инференция в реално време. В бъдеще хибридни архитектури — при които MTP обслужва високочестотния трафик с ниска латентност, а авторегресивният beam search се активира за персонализирано откриване и диалогови заявки — вероятно ще се превърнат в стандарт за стрийминг и електронна търговия.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АВТОРЕГРЕСИВНО СРЕЩУ MTP ГЕНЕРИРАНЕ НА SID (QWEN3-8B)               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">  АВТОРЕГРЕСИВНО (BEAM SEARCH)   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   MULTI-TOKEN PREDICTION (MTP)   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> +2.0% по-добро общо класиране   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> +75% повече заявки в секунда     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (nMRR)                          <span class="ai-frame">│</span>   (RPS)                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> +7.3% по-добро откриване на     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> +0.8% предимство при съвсем нови <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   нови заглавия                   <span class="ai-frame">│</span>   заглавия                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 62% по-ниски разходи за         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Паралелно генериране на 4 кода   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   обучение                        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> По-висока цена на обучение       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Изисква последователно          <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   декодиране                      <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Авторегресивният подход е избран по подразбиране заради        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">качеството и цената.                                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на производителността и разходите между авторегресивното и паралелното (MTP) генериране на семантични идентификатори в Netflix.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4">Generative Recommendation at Netflix with Semantic IDs</a> — Netflix TechBlog (Medium).</li>
+<li><a href="https://arxiv.org/abs/2610.15864">Personalized LLM Recommendation with Semantic IDs: Autoregressive Beam Search vs. Multi-Token Prediction</a> — <a href="/pages/arxiv.html">arXiv</a> preprint arXiv:2610.15864 (2026).</li>
+<li><a href="https://dl.acm.org/doi/10.5555/3692070.3692700">Better &amp; faster large language models via multi-token prediction</a> — Proceedings of the 41st International Conference on Machine Learning (ICML&#39;24), 2024.</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/netflix.html">Netflix</a><p>Netflix е водещата световна платформа за стрийминг на видео съдържание.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/multi-token-prediction.html">Multi-Token Prediction (MTP)</a><p>Multi-Token Prediction (MTP) е усъвършенствана архитектура за обучение и инференция на езикови модели, предложена от изследователи на Meta и впоследст...</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/gpus.html">Графични процесори (GPU)</a><p>Графичните процесори (Graphics Processing Units - GPU) са високопаралелни чипове, проектирани първоначално за 3D визуализация, но превърнали се в стан...</p></li><li><a href="/pages/icml.html">ICML</a><p>ICML (International Conference on Machine Learning) е една от най-авторитетните академични конференции за машинно обучение и изкуствен интелект в свет...</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

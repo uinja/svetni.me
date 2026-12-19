@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Cloudflare официално представи новата функционалност Spend Management в бета версия, която позволява на клиентите с плащане при потребление (pay-as-you-go) да задават строги финансови..."><title>Cloudflare въвежда лимити на разходите за Workers и Durable Objects - Светни.ме</title><meta property="og:title" content="Cloudflare въвежда лимити на разходите за Workers и Durable Objects - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Cloudflare официално представи новата функционалност Spend Management в бета версия, която позволява на клиентите с плащане при потребление (pay-as-you-go) да задават строги финансови..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/cloudflare-introduces-spending-limits-for-workers-and-durabl/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/cloudflare-introduces-spending-limits-for-workers-and-durabl/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Cloudflare въвежда лимити на разходите за Workers и Durable Objects</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/19/cloudflare-introduces-spending-limits-for-workers-and-durabl/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p><a href="/pages/cloudflare.html">Cloudflare</a> официално представи новата функционалност <strong>Spend Management</strong> в бета версия, която позволява на клиентите с плащане при потребление (<em>pay-as-you-go</em>) да задават строги финансови лимити и да получават известия при приближаване на предварително дефинирани прагове, съобщава <a href="/pages/infoq.html">InfoQ</a> [1]. Първоначално инструментът е достъпен за услугите <strong>Cloudflare Workers</strong> и <strong>Durable Objects</strong>, като предлага механизъм за автоматично спиране на таксуваната активност при достигане на зададения таван.</p>
+<h2>Механизъм на действие и обхват</h2>
+<p>В безсървърните (<em>serverless</em>) и периферните (<em>edge</em>) изчислителни среди мащабирането се случва автоматично в отговор на входящия трафик. Макар това да е основно предимство за производителността, то крие риск от неконтролируеми разходи при внезапни пикове на трафика, софтуерни грешки (например безкрайни цикли) или атаки за отказ на услуга (DDoS).</p>
+<p>Новата система <strong>Spend Management</strong> решава този проблем чрез двустепенен подход:</p>
+<ol>
+<li><strong>Проактивни известия:</strong> Администраторите конфигурират прагове на потребление. Когато разходите за текущия отчетен период доближат тези стойности, платформата изпраща автоматични сигнали, позволявайки навременна реакция.</li>
+<li><strong>Автоматично паузиране:</strong> При достигане на абсолютния финансов лимит Cloudflare автоматично преустановява таксуваната активност за съответните Workers и Durable Objects ресурси, предотвратявайки натрупването на неочаквани сметки [1].</li>
+</ol>
+<pre><code class="hljs language-text">+-------------------+     +--------------------+     +-------------------+
+| Входящ трафик     | --&gt; | Измерване на       | --&gt; | Проверка спрямо   |
+| (Workers / DO)    |     | потреблението      |     | зададения лимит   |
++-------------------+     +--------------------+     +-------------------+
+                                                               |
+                 +---------------------------------------------+
+                 |
+                 v
+      +---------------------+       Да      +----------------------------+
+      | Достигнат ли е      | ------------&gt; | Автоматично паузиране на   |
+      | прагът за спиране?  |               | таксуваната активност      |
+      +---------------------+               +----------------------------+
+                 | Не
+                 v
+      +---------------------+       Да      +----------------------------+
+      | Близо до прага      | ------------&gt; | Изпращане на известие      |
+      | за предупреждение?  |               | до администратора          |
+      +---------------------+               +----------------------------+</code></pre><h2>Системни, архитектурни и макроикономически последици</h2>
+<p>Въвеждането на твърди лимити за разходите (<em>hard spending caps</em>) в периферните изчисления бележи важен етап в зрелостта на <em>serverless</em> екосистемата. Исторически погледнато, един от най-големите бариери пред масовото приемане на моделите <em>pay-as-you-go</em> от страна на стартъпи, независими разработчици и средни предприятия е т.нар. „страх от облачната сметка“ (<em>bill shock</em>). Докато традиционните виртуални машини имат предвидим месечен разход (с цената на по-ниска гъвкавост при пикове), безсървърните функции прехвърлят финансовия риск директно върху разработчика.</p>
+<p>От <strong>архитектурна гледна точка</strong>, наличието на автоматично спиране на таксуваната активност налага нова дисциплина при проектирането на приложения. Екипите трябва да предвидят как техните системи ще деградират грациозно (<em>graceful degradation</em>), ако даден Worker или Durable Object бъде паузиран в края на месеца поради изчерпан бюджет. Това стимулира разделянето на критичните бизнес процеси от второстепенните задачи в отделни акаунти или изолирани работни пространства, така че спирането на некритична услуга да не засегне основната функционалност.</p>
+<p>В <strong>макроикономически план</strong> и в контекста на управлението на облачните разходи (<em>FinOps</em>), ходът на Cloudflare засилва конкурентния натиск върху големите облачни доставчици. Потребителите все по-често изискват вградени предпазни механизми на ниво платформа, вместо да разчитат на сложни външни инструменти за мониторинг или ръчни скриптове за изключване на ресурси. Осигуряването на финансова предвидимост без загуба на гъвкавостта на <em>edge</em> архитектурата прави Cloudflare Workers значително по-привлекателна алтернатива за експериментални AI агенти, API шлюзове и високочестотни уеб приложения, при които натоварването може да варира драстично.</p>
+<pre class="ascii-infographic ascii-infographic--matrix"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">CLOUDFLARE SPEND MANAGEMENT (BETA)                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Контрол на разходите за Workers и Durable Objects                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-card-head ai-accent-1">[1] ЗАДАВАНЕ НА ЛИМИТИ           </span> <span class="ai-frame">│</span> <span class="ai-card-head ai-accent-2">[2] РАННИ ИЗВЕСТИЯ                </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-1">•</span> Фиксирани месечни тавани        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Сигнали при доближаване на прага <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-1">•</span> Настройка за Pay-as-you-go      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Превенция на неочаквани сметки   <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-card-head ai-accent-3">[3] АВТОМАТИЧНО СПИРАНЕ          </span> <span class="ai-frame">│</span> <span class="ai-card-head ai-accent-4">[4] ОБХВАТ В БЕТА ФАЗА            </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Паузиране на таксуваната        <span class="ai-frame">│</span> <span class="ai-accent-4">•</span> Cloudflare Workers               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   активност                       <span class="ai-frame">│</span> <span class="ai-accent-4">•</span> Durable Objects                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Защита при пикове или DDoS      <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови стълбове и системно въздействие                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни механизми и обхват на Cloudflare Spend Management в бета фаза.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>InfoQ — <em>Cloudflare Introduces Spending Limits for Workers and Durable Objects</em> (Renato Losio): <a href="https://www.infoq.com/news/2026/12/cloudflare-spending-limits/">https://www.infoq.com/news/2026/12/cloudflare-spending-limits/</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/cloudflare.html">Cloudflare</a><p>Cloudflare е водеща глобална платформа за облачни услуги, сигурност и производителност на уебсайтове.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

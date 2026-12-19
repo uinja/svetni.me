@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Платформата GitLab официално въведе поддръжка за постквантови SSH ключове на GitLab.com, позволявайки пълна защита от край до край за разработчиците, които използват Git за изте..."><title>GitLab.com вече поддържа постквантови SSH ключове - Светни.ме</title><meta property="og:title" content="GitLab.com вече поддържа постквантови SSH ключове - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Платформата GitLab официално въведе поддръжка за постквантови SSH ключове на GitLab.com, позволявайки пълна защита от край до край за разработчиците, които използват Git за изте..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/gitlab-com-now-supports-post-quantum-ssh-keys/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/gitlab-com-now-supports-post-quantum-ssh-keys/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>GitLab.com вече поддържа постквантови SSH ключове</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/19/gitlab-com-now-supports-post-quantum-ssh-keys/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Платформата <a href="/pages/gitlab.html">GitLab</a> официално въведе поддръжка за постквантови <a href="/pages/ssh.html">SSH</a> ключове на GitLab.com, позволявайки пълна защита от край до край за разработчиците, които използват <a href="/pages/git.html">Git</a> за изтегляне и качване на код [1]. С внедряването на тази функционалност в GitLab 19.7 и използването на <a href="/pages/openssh.html">OpenSSH</a> 10.6 или по-нова версия, всеки етап от SSH връзката вече може да устои на атаки от бъдещи квантови компютри.</p>
+<h2>Защо постквантовият SSH е критичен за сигурността</h2>
+<p>Повечето съвременни SSH ключове разчитат на класически криптографски алгоритми като <a href="/pages/rsa.html">RSA</a>, <a href="/pages/ecdsa.html">ECDSA</a> или Ed25519. Тяхната сигурност се основава на математически задачи, които достатъчно мощен квантов компютър би могъл да реши за кратко време. Въпреки че подобна машина все още не съществува, водещи агенции за сигурност призовават организациите да започнат прехода още сега. През декември 2026 г. Агенцията за национална сигурност на САЩ (<a href="/pages/nsa.html">NSA</a>) официално препоръча на организациите да инвентаризират употребата на SSH и да започнат незабавен преход към постквантова <a href="/pages/cryptography.html">криптография</a> [1].</p>
+<p>Рискът при SSH ключовете е особено висок, тъй като публичните ключове са общодостъпни — всеки може да изтегли публичния ключ на потребител в GitLab директно от адреса <code>https://gitlab.com/&lt;username&gt;.keys</code>. При наличието на квантов компютър, атакуващ би могъл да изчисли частния ключ от публичния и да изпраща зловреден код от името на легитимния разработчик.</p>
+<h2>Трислойна хибридна архитектура</h2>
+<p>Една стандартна SSH сесия използва асиметрична криптография в три отделни компонента. С OpenSSH 10.6+ и трите слоя на GitLab.com вече поддържат постквантови алгоритми:</p>
+<pre><code class="hljs language-text">+-----------------------------------------------------------------------+
+|                ПОСТКВАНТОВА SSH СЕСИЯ (OPENSSH 10.6+)                 |
++-----------------------------------------------------------------------+
+|                                                                       |
+|  1. Обмен на ключове (Key Exchange)                                   |
+|     └─&gt; mlkem768x25519-sha256 (защита от запис и бъдещо дешифриране)  |
+|                                                                       |
+|  2. Идентификация на сървъра (Host Key)                               |
+|     └─&gt; ssh-mldsa44-ed25519 (доказва, че говорите с GitLab.com)       |
+|                                                                       |
+|  3. Потребителски ключ (User SSH Key)                                 |
+|     └─&gt; ssh-mldsa44-ed25519 (доказва вашата самоличност пред сървъра) |
+|                                                                       |
++-----------------------------------------------------------------------+</code></pre><p>Всеки от тези алгоритми е <strong>хибриден</strong> — той комбинира нов постквантов стандарт (ML-KEM или ML-DSA) с доказан класически алгоритъм. За да компрометира връзката, атакуващият трябва да разбие и двата механизма едновременно, което гарантира сигурност дори при откриване на слабост в по-новите алгоритми [1].</p>
+<h2>Практическо внедряване и изисквания</h2>
+<p>Поддръжката на ключовете <code>ssh-mldsa44-ed25519</code> е налична за всички нива в GitLab 19.7 — GitLab.com, GitLab Self-Managed и GitLab Dedicated. Те могат да се използват за стандартни Git операции, подписване на комити и като сертификатни органи (CA) за групи в Premium и Ultimate плановете.</p>
+<p>За да активират защитата, разработчиците трябва да изпълнят няколко стъпки:</p>
+<ol>
+<li><strong>Актуализация на OpenSSH:</strong> Необходима е версия 10.6 или по-нова. Потребителите на <a href="/pages/macos.html">macOS</a> трябва да инсталират актуална версия чрез Homebrew, тъй като вграденият системен клиент (или по-старата версия 10.5) генерира експериментален формат, който GitLab отхвърля. При <a href="/pages/linux.html">Linux</a> е необходимо да се провери версията на пакета в съответната дистрибуция.</li>
+<li><strong>Генериране на ключ:</strong> Изпълнява се командата <code>ssh-keygen -t mldsa44-ed25519</code>. Новият публичен ключ е значително по-дълъг (около 1800 символа) в сравнение с Ed25519.</li>
+<li><strong>Добавяне в профила и доверие на хоста:</strong> Ключът се добавя в настройките на GitLab, след което новият постквантов хост ключ на <code>gitlab.com</code> се верифицира и записва в <code>~/.ssh/known_hosts</code>.</li>
+<li><strong>Конфигуриране на приоритетите:</strong> В <code>~/.ssh/config</code> се задават <code>HostKeyAlgorithms ^ssh-mldsa44-ed25519</code> и <code>KexAlgorithms ^mlkem768x25519-sha256</code>, за да се даде предимство на постквантовите методи пред класическите.</li>
+</ol>
+<p>За корпоративните клиенти със собствени сървъри (Self-Managed) е необходимо сървърната част да използва <code>gitlab-sshd</code> от версия 19.7+ или OpenSSH 10.6+. Важно ограничение е, че новият тип ключове все още не е достъпен в режим FIPS [1].</p>
+<h2>Системни и стратегически последици за софтуерната индустрия</h2>
+<p>Внедряването на постквантов SSH в една от най-големите платформи за разработка на софтуер бележи повратен момент в прехода от теоретична подготовка към реална индустриална защита. Доскоро постквантовата криптография се разглеждаше предимно в контекста на TLS трафика и дългосрочното криптиране на бази данни, за да се предотвратят атаките тип „събери сега, дешифрирай по-късно“ (Harvest Now, Decrypt Later). С пренасянето на фокуса върху автентикацията на разработчиците и целостта на изходния код, индустрията адресира директно сигурността на веригата за доставки на софтуер (Software Supply Chain).</p>
+<p>От архитектурна гледна точка изборът на хибридни схеми (<code>mlkem768x25519-sha256</code> и <code>ssh-mldsa44-ed25519</code>) демонстрира прагматичен подход към управлението на риска. Вместо рискована рязка подмяна на утвърдените стандарти, хибридизацията осигурява обратна съвместимост и защита в дълбочина. Това обаче поставя нови изисквания пред оперативните екипи: по-големите размери на ключовете и подписите изискват обновяване на инструментите за автоматизация, хардуерните токени и системите за управление на достъпа, които често имат твърдо зададени ограничения за дължината на буферите.</p>
+<p>В макроикономически и регулаторен план стъпката на GitLab ускорява натиска върху останалите доставчици на облачна инфраструктура и хранилища за код. След като регулатори като NSA задават ясни срокове и препоръки за отказ от класическите алгоритми, липсата на постквантова поддръжка ще се превърне в пречка при сертифицирането за държавни и отбранителни поръчки. За технологичните компании ранната миграция към OpenSSH 10.6+ и хибридни ключове се превръща от експериментална опция в базов стандарт за киберсигурност.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕВОЛЮЦИЯ НА SSH СИГУРНОСТТА В GITLAB.COM                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">         КЛАСИЧЕСКИ SSH          </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2"> ПОСТКВАНТОВ SSH (OPENSSH 10.6+)  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> RSA, ECDSA или Ed25519          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Хибриден ML-DSA + Ed25519        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Уязвим на квантови атаки        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Защита от HNDL атаки (ML-KEM)    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Публичният ключ разкрива риска  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Пълна защита от край до край     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Единичен криптографски слой     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Изисква двойно разбиване         <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Стандартизирана защита на кода срещу бъдещи квантови компютри  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между класическия и новия постквантов SSH стандарт, внедрен в GitLab.com.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://about.gitlab.com/blog/gitlabcom-now-supports-post-quantum-ssh/">GitLab Blog: GitLab.com now supports post-quantum SSH keys</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/gitlab.html">GitLab</a><p>GitLab е уеб-базирана DevOps платформа, която предоставя Git хранилища под наем, инструменти за проследяване на грешки, непрекъсната интеграция и дост...</p></li><li><a href="/pages/openssh.html">OpenSSH</a><p>Свободна и широко разпространена имплементация на криптографския протокол SSH за сигурен отдалечен достъп и трансфер на файлове, разработвана от проек...</p></li><li><a href="/pages/ssh.html">SSH протокол (Secure Shell)</a><p>SSH (Secure Shell) е криптографски мрежов протокол за сигурна комуникация, отдалечено управление на операционни системи и изпълнение на команди през н...</p></li><li><a href="/pages/nsa.html">NSA</a><p>Агенцията за национална сигурност на САЩ (NSA) е разузнавателна агенция към Министерството на отбраната на САЩ, която отговаря за глобалния мониторинг...</p></li><li><a href="/pages/git.html">Git</a><p>Git
+Git е стандартната в софтуерната индустрия разпределена система за контрол на версиите (DVCS), създадена първоначално от Линус Торвалдс за разрабо...</p></li><li><a href="/pages/rsa.html">RSA</a><p>RSA е един от първите и най-широко използвани алгоритми за асиметрична криптография с публичен ключ, чиято сигурност се базира на изчислителната трудн...</p></li><li><a href="/pages/ecdsa.html">ECDSA (Elliptic Curve Digital Signature Algorithm)</a><p>ECDSA е криптографски алгоритъм за цифров подпис, базиран на алгебричната структура на елиптичните криви над крайни полета.</p></li><li><a href="/pages/macos.html">macOS</a><p>macOS е операционната система, разработена от Apple за нейните персонални компютри от серията Mac.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/cryptography.html">Криптография (Cryptography)</a><p>Криптографията е наука за сигурната комуникация и защитата на информация чрез математически протоколи, шифри и дигитални подписи.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

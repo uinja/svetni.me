@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Компанията за киберсигурност Manifold пусна официално с отворен код инструмента Chicane, предназначен да защитава уебсайтове и API интерфейси от автоматизирани атаки, задвижвани..."><title>Manifold пусна с отворен код Chicane за защита на уебсайтове и API от ИИ атаки - Светни.ме</title><meta property="og:title" content="Manifold пусна с отворен код Chicane за защита на уебсайтове и API от ИИ атаки - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Компанията за киберсигурност Manifold пусна официално с отворен код инструмента Chicane, предназначен да защитава уебсайтове и API интерфейси от автоматизирани атаки, задвижвани..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/manifold-open-sources-chicane-to-help-defend-against-ai-powe/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/manifold-open-sources-chicane-to-help-defend-against-ai-powe/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Manifold пусна с отворен код Chicane за защита на уебсайтове и API от ИИ атаки</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/19/manifold-open-sources-chicane-to-help-defend-against-ai-powe/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Компанията за киберсигурност <a href="/pages/manifold.html">Manifold</a> пусна официално с отворен код инструмента <a href="/pages/chicane.html">Chicane</a>, предназначен да защитава уебсайтове и <a href="/pages/api.html">API</a> интерфейси от автоматизирани атаки, задвижвани от изкуствен интелект [1]. Софтуерът е достъпен безплатно под лиценза <a href="/pages/apache-2-0.html">Apache 2.0</a> в платформата <a href="/pages/github.html">GitHub</a> и използва концепцията за активни примамки (decoys), за да забавя, обърква и проследява автономните <a href="/pages/ai-agents.html">AI агенти</a>, преди техните заявки да достигнат до реалното приложение.</p>
+<h2>Как действат атаките с ИИ агенти</h2>
+<p>При съвременните автоматизирани атаки злонамерените участници задават крайна цел на ИИ агентите и ги оставят сами да намерят пътя до нея. Агентите могат да се разгърнат паралелно в рамките на един уебсайт, като един модул търси страници за персонала, а друг – частни файлове и конфигурации.</p>
+<p>Всеки агент използва отговорите на сървъра, за да планира следващата си стъпка. Когато сървърът откаже достъп до даден ресурс, ИИ моделът приема това като сигнал да продължи търсенето в друга посока. Подобен сценарий доведе до сериозен инцидент през декември, когато щатът <a href="/pages/maryland.html">Мериленд</a> бе принуден да изключи временно портала си за обезщетения при безработица, а губернаторът <a href="/pages/wes-moore.html">Уес Мур</a> обяви извънредно положение заради координирани ИИ кибератаки.</p>
+<p>Вдъхновени от предишните си изследвания върху рамката за автоматизирани атаки <a href="/pages/artex.html">ARTEX</a>, инженерите на Manifold си поставят практическата цел да видят какво точно търси атакуващият агент, без да му дават реален достъп до системите или данните зад уебсайта.</p>
+<h2>Архитектура и режими на работа на Chicane</h2>
+<p>Наименованието на инструмента идва от моторните спортове, където „шикан“ (chicane) представлява поредица от остри завои, принуждаващи пилотите да намалят скоростта и да сменят посоката. Chicane застава пред уебсайта или API като самостоятелно обратно прокси (reverse proxy) или се интегрира с <a href="/pages/envoy.html">Envoy</a>, <a href="/pages/nginx.html">NGINX</a> и Traefik.</p>
+<pre><code class="hljs language-text">+-------------------+       +------------------------+       +---------------+
+|  Клиент / ИИ      | ----&gt; |  Chicane (YAML правила)| ----&gt; |  Реално       |
+|  агент            |       |                        |       |  приложение   |
++-------------------+       +------------------------+       +---------------+
+                                        |
+                                        v (При съвпадение с примамка)
+                            +------------------------+
+                            |  Фалшива страница /    |
+                            |  Симулиран отговор     |
+                            |  + уникален фалшив ключ|
+                            +------------------------+</code></pre><p>Когато входяща заявка съвпадне с правило, дефинирано в <a href="/pages/yaml.html">YAML</a> конфигурация, Chicane може да сервира фалшива страница с измислени записи или да върне симулирано потвърждение (например „Промените са запазени“), без заявката изобщо да стигне до бекенда. Освен това системата може да издаде уникален фалшив ключ на всеки посетител, което позволява последващо проследяване на сесията, ако ключът бъде използван другаде.</p>
+<p>За безопасно внедряване в продукционна среда Chicane поддържа три етапа на проверка:</p>
+<ul>
+<li><strong>Observe (Наблюдение):</strong> Записва съвпаденията с правилата, докато приложението продължава да отговаря нормално, за да се идентифицират легитимни клиенти и инструменти за мониторинг.</li>
+<li><strong>Shadow (Сенчест режим):</strong> Chicane симулира отговори за избрани тесни правила, позволявайки на екипите да сравнят изгледа на клиента с логовете на приложението.</li>
+<li><strong>Verify (Верификация):</strong> Потвърждава, че симулираните промени никога не достигат до реалната база данни и легитимният трафик не е засегнат.</li>
+</ul>
+<h2>Резултати от тестове и реален трафик</h2>
+<p>За да измерят ефективността на инструмента, от Manifold провеждат експерименти с инструмента с отворен код за <a href="/pages/penetration-testing.html">тестване за проникване</a> Strix срещу уебсайт с известни уязвимости. При изключени примамки и двата тествани ИИ модела успяват да пробият защитата. След активиране на примамките на Chicane нито един от моделите не успява да експлоатира системата:</p>
+<ul>
+<li>При <a href="/pages/claude-mythos-5-2.html">Claude Mythos 5.2</a> броят на заявките, достигнали до тестовия сайт, спада драстично от 4 707 на едва 27.</li>
+<li>При <a href="/pages/glm-5-3.html">GLM 5.3</a> заявките намаляват от 288 на 120.</li>
+</ul>
+<p>В рамките на седемдневен тест върху реален трафик през два поддомейна Chicane е проверил 177 019 заявки, регистрирал е 701 попадения в примамки и е отчел 1 654 прехода в заложените лабиринти. Добавеното времезакъснение (латентност) е минимално – 0,1 милисекунди на медианно ниво и 2,5 милисекунди на 99-ия персентил. Желаещите да изпробват системата локално могат да използват готовия <a href="/pages/docker-compose.html">Docker Compose</a> демонстрационен пакет.</p>
+<h2>Системни и икономически последици от активната защита</h2>
+<p>Появата на инструменти като Chicane бележи важна промяна в архитектурата на уеб сигурността. Докато традиционните защитни стени за уеб приложения (WAF) и системите за ограничаване на заявките (rate limiting) разчитат на статични сигнатури и блокиране на трафика, автономните ИИ агенти превръщат самото блокиране в полезна обратна връзка за следващия си опит.</p>
+<p>Чрез въвеждането на контролирана измама (active deception) защитниците променят икономиката на атаката. Вместо да изразходва ресурси за постоянна защита на всяка потенциална входна точка, организацията кара атакуващия агент да хаби изчислителен бюджет, токени и време в изследване на безкрайни, правдоподобни лабиринти. В дългосрочен план подобен подход не замества нуждата от навременно инсталиране на актуализации и строг контрол на достъпа, но добавя ценен слой на телеметрия, който разкрива намеренията и методите на автоматизираните противници в реално време.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕФЕКТИВНОСТ НА CHICANE СРЕЩУ ИИ АГЕНТИ                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">      4,707 → 27       </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        177,019        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         0.1 ms         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   Заявки с Claude   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Проверени заявки за 7</span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Медианна латентност  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">     Mythos 5.2      </span> <span class="ai-frame">│</span> <span class="ai-subtitle">         дни         </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Примамките спират напълно експлоатацията на уязвимости в тестова    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    среда                                                               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 701 попадения в примамки и 1654 прехода в лабиринта при реалния     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    трафик                                                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Симулираните промени никога не достигат до основното приложение     <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови показатели от тестовете и реалната работа на Chicane.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.manifold.security/blog/chicane-open-source-web-decoy">Manifold Open-Sources Chicane to Help Defend Against AI-Powered Attacks — Manifold Security</a></li>
+<li><a href="https://github.com/manifold-security/chicane">Chicane Repository — GitHub</a></li>
+<li><a href="https://governor.maryland.gov/news/press-releases/governor-moore-declares-state-emergency-protect-marylanders-against-recent-ai-driven-cyber-inc">Governor Moore Declares State of Emergency — Office of Governor Wes Moore</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/manifold.html">Manifold</a><p>Компания за киберсигурност, разработваща инструменти за защита на уеб приложения и API от автоматизирани атаки с ИИ агенти.</p></li><li><a href="/pages/chicane.html">Chicane</a><p>Инструмент с отворен код на Manifold, който използва примамки и лабиринти за забавяне и проследяване на ИИ атаки срещу уебсайтове и API.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/maryland.html">Мериленд (Maryland)</a><p>Щат в САЩ, чийто губернатор Уес Мур обяви извънредно положение през декември 2026 г.</p></li><li><a href="/pages/wes-moore.html">Уес Мур (Wes Moore)</a><p>Губернатор на американския щат Мериленд, обявил извънредно положение в отговор на вълната от автоматизирани кибератаки срещу обществената администраци...</p></li><li><a href="/pages/artex.html">ARTEX</a><p>Автономна многоагентна AI рамка за тестване за проникване и автоматизирани кибератаки, публикувана първоначално с отворен код през юли 2026 г.</p></li><li><a href="/pages/claude-mythos-5-2.html">Claude Mythos 5.2</a><p>Предварителна и специализирана версия от серията Claude Mythos на Anthropic, тествана от UK AISI за наблюдаемост, осъзнаване на оценки и устойчивост н...</p></li><li><a href="/pages/glm-5-3.html">GLM 5.3</a><p>Модел с отворени тегла от серията GLM на китайската компания Zhipu AI.</p></li><li><a href="/pages/yaml.html">YAML</a><p>YAML (YAML Ain&amp;#39;t Markup Language) е формат за сериализация на данни, четим от хора, който често се използва за конфигурационни файлове и дефиниран...</p></li><li><a href="/pages/envoy.html">Envoy</a><p>Високопроизводителен мрежов и сервизен прокси сървър с отворен код, проектиран за облачно-нативни приложения и микросървиси.</p></li><li><a href="/pages/nginx.html">NGINX</a><p>NGINX е високопроизводителен уеб сървър с отворен код, обратен прокси сървър и балансьор на натоварването, широко използван в облачни и контейнеризира...</p></li><li><a href="/pages/apache-2-0.html">Apache 2.0</a><p>Пермисивен лиценз за софтуер и модели с отворен код на Apache Software Foundation, позволяващ свободна търговска употреба, модификация и дистрибуция с...</p></li><li><a href="/pages/docker-compose.html">Docker Compose</a><p>Docker Compose е инструмент за дефиниране и стартиране на многоконтейнерни Docker приложения.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/penetration-testing.html">Тестване за проникване (Penetration Testing)</a><p>Тестването за проникване (Pentesting) е оторизирана симулация на кибератака срещу софтуерни системи, мрежи и облачна инфраструктура с цел идентифицира...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

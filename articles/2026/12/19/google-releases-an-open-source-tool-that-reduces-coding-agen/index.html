@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Google представи SpannerCG (Spanner Code Graph) — нов инструмент с отворен код за индексиране на кодови бази и сървър по стандарта Model Context Protocol (MCP), предназначен да ..."><title>Google пусна отворен инструмент, който намалява разхода на токени при ИИ агентите за програмиране - Светни.ме</title><meta property="og:title" content="Google пусна отворен инструмент, който намалява разхода на токени при ИИ агентите за програмиране - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Google представи SpannerCG (Spanner Code Graph) — нов инструмент с отворен код за индексиране на кодови бази и сървър по стандарта Model Context Protocol (MCP), предназначен да ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/google-releases-an-open-source-tool-that-reduces-coding-agen/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/google-releases-an-open-source-tool-that-reduces-coding-agen/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Google пусна отворен инструмент, който намалява разхода на токени при ИИ агентите за програмиране</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/19/google-releases-an-open-source-tool-that-reduces-coding-agen/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p><a href="/pages/google.html">Google</a> представи <a href="/pages/spannercg.html">SpannerCG</a> (Spanner Code Graph) — нов инструмент с отворен код за индексиране на кодови бази и сървър по стандарта <a href="/pages/mcp.html">Model Context Protocol (MCP)</a>, предназначен да намали драстично разхода на <a href="/pages/tokens.html">токени</a> при работа с <a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране</a> [1]. Според официалните данни на компанията, базирани на вътрешни A/B тестове върху големи хранилища с множество файлове, инструментът позволява на агентите да използват до <strong>50% по-малко токени</strong> и да правят до <strong>65% по-малко извиквания на инструменти</strong> (tool calls) [1].</p>
+<p>Решението атакува един от най-сериозните финансови и технически проблеми при корпоративното внедряване на автономни инструменти като <a href="/pages/claude-code.html">Claude Code</a>, <a href="/pages/antigravity.html">Google Antigravity</a> и <a href="/pages/openai-codex.html">OpenAI Codex</a>: неефективното, многократно сканиране на файлове, с което агентите губят огромна част от контекстния си прозорец още преди да са написали и един ред код [1].</p>
+<h2>Защо корпоративните ИИ агенти удрят „таван на токените“</h2>
+<p>В малки прототипни проекти ИИ агентите изглеждат впечатляващо бързи. Когато обаче бъдат насочени към реални корпоративни системи със стотици хиляди редове код, разпределени в множество <a href="/pages/microservices.html">микроуслуги</a>, организациите бързо достигат своите квоти и лимити [1]. За да направи дори една безопасна промяна, агентът първо трябва да разбере как са свързани различните модули.</p>
+<p>Използвайки традиционни инструменти за търсене като <code>grep</code>, <code>find</code> и пълно четене на файлове, агентите често изразходват между <strong>40% и 60% от своите разговорни ходове и бюджет от токени</strong> единствено за намиране на правилния код [1]. Това поражда три критични проблема:</p>
+<ul>
+<li><strong>Преждевременно изчерпване на токените:</strong> Агентите изгарят десетки хиляди токени само в ориентиране, което води до достигане на лимитите за скорост (rate limits) или капацитета на контекста по средата на задачата [1].</li>
+<li><strong>Натрупващи се разходи в многоходови сесии:</strong> Сесиите на големите езикови модели (LLM) запазват състоянието си. Когато агентът зареди 50 000 токена сурови файлове по време на ранното проучване, тези токени се изпращат и таксуват отново при всеки следващ ход до края на задачата [1]. При стотици разработчици това води до лавинообразно нарастване на сметките.</li>
+<li><strong>Размиване на контекста и „слепи“ редакции:</strong> Заливането на контекстния прозорец с ненужни файлове влошава точността на разсъжденията на модела, като същевременно не му дава ясна представа за реалния обхват на въздействие (blast radius) върху зависимите тестове и услуги [1].</li>
+</ul>
+<h2>От сканиране на файлове към графови заявки</h2>
+<p>SpannerCG променя фундаментално начина, по който агентите навигират в кода. Вместо да четат файлове на сляпо, те изпращат целенасочени заявки към граф на кода, съхраняван в Google Cloud Spanner [1].</p>
+<pre><code class="hljs language-plaintext">+-----------------------+       +-----------------------------------+
+|<span class="hljs-string">  CI/CD Pipeline       </span>|<span class="hljs-string">       </span>|<span class="hljs-string">  ИИ Агент (Claude Code, Codex,    </span>|
+|<span class="hljs-string">  (spannercg sync)     </span>|<span class="hljs-string">       </span>|<span class="hljs-string">  Antigravity) чрез MCP            </span>|
++-----------+-----------+       +-----------------+-----------------+
+            |<span class="hljs-string">                                     </span>|
+            |<span class="hljs-string"> 1. Парсване (локално / SCIP)        </span>|<span class="hljs-string"> 2. Целева графова
+            v                                     </span>|<span class="hljs-string">    заявка (без четене
++-----------------------+                         </span>|<span class="hljs-string">    на цели файлове)
+</span>|<span class="hljs-string">  Cloud Spanner        </span>|<span class="hljs-string">&lt;------------------------+
+</span>|<span class="hljs-string">  (Граф на символите,  </span>|
+|<span class="hljs-string">   зависимости и       </span>|<span class="hljs-string">-------------------------&gt; 3. Прецизен срез код
+</span>|<span class="hljs-string">   вериги от повиквания</span>|<span class="hljs-string">                            и анализ на обхвата
++-----------------------+</span></code></pre><p>Системата индексира синтактичните структури, дефинициите на символи, веригите от повиквания и зависимостите между различни хранилища [1]. Когато агентът проследява поток на изпълнение, той получава единствено прецизния срез от кода и засегнатите пътища.</p>
+<p>Сред основните предимства на подхода са:</p>
+<ul>
+<li><strong>Анализ на обхвата на промяната (Blast-radius analysis):</strong> Идентифицира вериги от повиквания и тестови пакети през множество стъпки, използвайки проверени от компилатора връзки (чрез опционална поддръжка на SCIP файлове) [1].</li>
+<li><strong>Навигация без локално изтегляне (Zero-checkout):</strong> Агентите могат да анализират връзки между различни микроуслуги, без да се налага локално клониране на огромни хранилища [1].</li>
+<li><strong>Суверенитет на данните и поверителност:</strong> Изходният код остава изцяло в периметъра на организацията. Парсването се извършва локално или в CI/CD средата, а в Spanner се съхраняват само структурните метаданни на графа, защитени от ключове за криптиране на клиента (CMEK) [1].</li>
+</ul>
+<h2>Внедряване в две стъпки</h2>
+<p>За <a href="/pages/devops.html">DevOps</a> и платформените екипи процесът започва с еднократно индексиране и автоматична синхронизация в CI/CD чрез командата <code>spannercg sync</code> или готови <a href="/pages/terraform.html">Terraform</a> шаблони [1]. След това разработчиците инсталират съответния плъгин в своя ИИ агент (или използват CLI инструмента чрез <code>npm install -g @google-cloud/spannercg</code> и <code>spannercg connect</code>) [1]. За индивидуални тестове Google предлага и локално стартиране чрез SpannerOmni Developer edition с 90-дневен гратисен период [1].</p>
+<h2>Системни и икономически последици: Краят на „грубата сила“ в контекста</h2>
+<p>Появата на SpannerCG сигнализира за важен архитектурен преход в индустрията за софтуерна разработка с изкуствен интелект. Досегашният подход разчиташе на „груба сила“ — непрекъснато разширяване на контекстните прозорци до милиони токени и кеширане на огромни обеми суров текст. На практика обаче този модел се оказва икономически неустойчив и технически неефективен при мащабиране в корпоративна среда.</p>
+<p>В дългосрочен план преминаването към споделени, централизирано индексирани графи на кода създава ефект на натрупване (compounding effect) в рамките на цялата организация. Вместо всеки отделен агент на всеки разработчик да плаща „данък проучване“ при всяка нова сесия, знанието за архитектурата се изчислява веднъж в CI/CD и се преизползва хиляди пъти. Това не само намалява директните разходи за API заявки към моделите, но и отваря вратата за по-надеждни автономни промени в сложни разпределени системи, където разбирането на зависимостите между услугите е по-важно от самото генериране на синтаксис.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">SPANNERCG: ГРАФИ НА КОДА ЗА ИИ АГЕНТИ                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         -50%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         -65%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         40-60%         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   По-малко токени   </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> По-малко извиквания </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Спестен дял от търсене</span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Еднократно индексиране в CI/CD за целия екип                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Съвместимост с MCP: Claude Code, Antigravity, Codex                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Пълен суверенитет: кодът остава в периметъра                        <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови показатели за ефективността и архитектурата на SpannerCG.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Google Cloud Blog — <a href="https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner">Cut AI coding agent token costs with code graphs on Spanner</a></li>
+<li>GitHub — <a href="https://github.com/cloudspannerecosystem/spannercg">cloudspannerecosystem/spannercg</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/spannercg.html">SpannerCG</a><p>Отворен инструмент на Google за индексиране на графи на кода върху Cloud Spanner и свързване с ИИ агенти чрез Model Context Protocol (MCP).</p></li><li><a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране (AI Coding Agents)</a><p>ИИ агентите за програмиране (AI Coding Agents) са автономни системи на основата на големи езикови модели, които не просто генерират фрагменти от код, ...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/antigravity.html">Antigravity</a><p>Antigravity е водещата платформа на Google за разработка, фокусирана върху изкуствения интелект и автономните агенти.</p></li><li><a href="/pages/openai-codex.html">OpenAI Codex</a><p>OpenAI Codex е базиран на архитектурата Transformer модел, обучен върху милиарди редове публичен и лицензиран програмен код, послужил за основа на Git...</p></li><li><a href="/pages/microservices.html">Microservices (Микроуслуги)</a><p>Микроуслугите (Microservices) са архитектурен стил за разработка на софтуер, при който голямо приложение се изгражда като набор от малки, независими у...</p></li><li><a href="/pages/devops.html">DevOps</a><p>DevOps е методология и култура, която обединява разработката на софтуер (Dev) и ИТ операциите (Ops).</p></li><li><a href="/pages/data-sovereignty.html">Суверенитет на данните</a><p>Суверенитетът на данните (Data Sovereignty) е концепцията, че дигиталните данни са предмет на законите и регулациите на държавата или организацията, в...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/terraform.html">Terraform</a><p>Популярен инструмент с отворен код на HashiCorp за автоматизирано управление и провизиониране на облачна инфраструктура като код (IaC).</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

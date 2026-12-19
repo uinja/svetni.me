@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Mike1979 Russia (CC BY-SA 3.0) – AI-222-25 engine at Engineering Technologies 2012.jpg
+Ново изследване, публикувано в arXiv от Антал ван ден Бош на 17 декември 2026 г., ..."><title>Предсказване на следващия токен за 0.76 милисекунди на едно CPU ядро - Светни.ме</title><meta property="og:title" content="Предсказване на следващия токен за 0.76 милисекунди на едно CPU ядро - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Mike1979 Russia (CC BY-SA 3.0) – AI-222-25 engine at Engineering Technologies 2012.jpg
+Ново изследване, публикувано в arXiv от Антал ван ден Бош на 17 декември 2026 г., ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/next-token-prediction-in-0-76-milliseconds-on-a-single-cpu-c/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/next-token-prediction-in-0-76-milliseconds-on-a-single-cpu-c/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Предсказване на следващия токен за 0.76 милисекунди на едно CPU ядро</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/19/next-token-prediction-in-0-76-milliseconds-on-a-single-cpu-c/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Mike1979 Russia (CC BY-SA 3.0) – AI-222-25 engine at Engineering Technologies 2012.jpg</small></p>
+<p>Ново изследване, публикувано в <a href="/pages/arxiv.html">arXiv</a> от Антал ван ден Бош на 17 декември 2026 г., демонстрира, че предсказването на следващия токен може да се извършва за едва <strong>0.76 милисекунди</strong> и при разход от <strong>48 милиджаула (mJ)</strong> на токен върху <strong>едно единствено <a href="/pages/cpu.html">CPU</a> ядро</strong> [1]. Постижението е резултат от хибридна архитектура, която комбинира две външни памети с изключително компактна <a href="/pages/neural-network.html">невронна мрежа</a>, преодолявайки традиционните ограничения за латентност и енергийна ефективност при езиковото моделиране без специализирани графични ускорители.</p>
+<h2>Архитектура на хибридния модел: памет вместо мащаб</h2>
+<p>В основата на изследването стои въпросът колко точен може да бъде един модел за предсказване на <a href="/pages/tokens.html">токени</a>, ако разполага с бюджет от максимум една милисекунда на токен върху стандартно процесорно ядро [1]. Вместо да разчита на масивен езиков модел с милиарди параметри, системата разделя изчислителната тежест между три компонента:</p>
+<ol>
+<li><strong>Дърво на решенията (Decision Tree):</strong> Първата памет представлява дърво на решенията, което анализира четирите предходни токена и бързо стеснява възможните локални продължения.</li>
+<li><strong>Търсене на най-близък съсед (k-NN):</strong> Втората памет извършва търсене на най-близък съсед сред <strong>83.7 милиона скрити състояния</strong> на „замразен“ (frozen) <a href="/pages/transformer.html">трансформър</a> с едва <strong>14 милиона параметъра</strong>, като всяко състояние е съхранено заедно с токена, който го следва [1].</li>
+<li><strong>Селективен изходен слой:</strong> Изходният слой на невронната мрежа не изчислява вероятности за целия речник, а се прилага <strong>само върху няколкото десетки кандидат-токени</strong>, предложени от двете памети [1].</li>
+</ol>
+<pre><code class="hljs language-plaintext">+------------------------+     +-----------------------------------+
+|<span class="hljs-string"> Предходни 4 токена     </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> 14M замразен трансформър          </span>|
++------------------------+     +-----------------------------------+
+            |<span class="hljs-string">                                    </span>|
+            v                                    v
++------------------------+     +-----------------------------------+
+|<span class="hljs-string"> Памет 1: Дърво на      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> Памет 2: Търсене на най-близък    </span>|
+|<span class="hljs-string"> решенията              </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> съсед (83.7M скрити състояния)    </span>|
++------------------------+     +-----------------------------------+
+            \                                    /
+             \                                  /
+              v                                v
+     +--------------------------------------------------+
+     |<span class="hljs-string"> Обединени кандидати (няколко десетки токена)     </span>|
+     +--------------------------------------------------+
+                               |<span class="hljs-string">
+                               v
+     +--------------------------------------------------+
+     </span>|<span class="hljs-string"> Селективен изходен слой -&gt; Предсказан токен      </span>|
+     |<span class="hljs-string"> (0.76 ms </span>|<span class="hljs-string"> 48 mJ </span>|<span class="hljs-string"> 33.3% точност на 1 CPU ядро)  </span>|
+     +--------------------------------------------------+</code></pre><h2>Сравнение на производителността и енергийната ефективност</h2>
+<p>При измерване от край до край (end-to-end) на едно CPU ядро хибридният подход постига <strong>точност от 0.333</strong> за <strong>0.76 ms</strong> и <strong>48 mJ</strong> на токен [1]. За сравнение, същият 14-милионен трансформър, стартиран като стандартен езиков модел, достига точност едва <strong>0.251</strong> при значително по-висока латентност от <strong>1.19 ms</strong> и консумация от <strong>74 mJ</strong> [1].</p>
+<p>Още по-показателно е сравнението с пет пъти по-голям модел (около 70 милиона параметъра): той постига точност <strong>0.295</strong>, но изисква <strong>7.8 ms</strong> на токен – над десет пъти по-бавно от хибрида [1]. Изследователят тества и алтернативен подход за ускоряване чрез обучен скрининг модел, който ограничава изходния слой на трансформъра: това сваля времето до <strong>0.42 ms</strong>, но точността пада до <strong>0.247</strong>, без да може да надмине базовия модел [1].</p>
+<p>Когато ограничението от една милисекунда бъде премахнато и хибридният принцип се приложи около по-големи енкодери, точността нараства до <strong>0.351</strong> (при <strong>1.6 ms</strong>) и <strong>0.366</strong> (при <strong>4.5 ms</strong>), като във всеки от тези сценарии хибридът остава по-точен, по-бърз и по-икономичен от собствения си базов енкодер [1].</p>
+<h2>Ограничения при граматика и логически извод</h2>
+<p>Въпреки впечатляващите резултати при предсказването на следващия токен, авторът коректно отчита и границите на метода [1]. Точността на модела расте стабилно с увеличаването на обема текст в паметите, докато времето за обработка на токен остава константно. Въпреки това, при специализирани <a href="/pages/benchmarks.html">бенчмаркове</a> за граматични знания или текстова <a href="/pages/inference.html">инференция</a> (text inference), печалбата от паметите не се пренася – там хибридът просто следва възможностите на своя базов енкодер [1].</p>
+<h2>Дългосрочни системни и икономически последици</h2>
+<p>Резултатите от това изследване поставят под въпрос доминиращата през последните години парадигма, според която повишаването на точността при езиковите модели изисква експоненциално нарастване на броя параметри и прехвърляне на изчисленията към скъпи GPU или TPU клъстери. Изместването на фокуса от „всичко в теглата на мрежата“ към <strong>индексирана външна памет</strong> (non-parametric memory) отваря врата към коренно различна архитектура на софтуерните системи.</p>
+<p>На микроикономическо и инфраструктурно ниво възможността за локална инференция под 1 милисекунда на стандартно CPU ядро има преки последици за периферните изчисления (edge computing), вградените системи и мобилните устройства. Приложения като интелигентно дописване на код в реално време, локални гласови асистенти или системи за сигурност, работещи без интернет връзка, могат да постигнат висока точност с минимален енергиен отпечатък (48 mJ на токен), елиминирайки нуждата от постоянни облачни заявки и свързаните с тях разходи за трафик и сървърно време.</p>
+<p>В по-широк макроикономически план разделянето на „знанието“ (съхранявано в разширяеми бази от скрити състояния) от „изчислителното ядро“ (малък, замразен трансформър) променя и икономиката на обучението и актуализацията на ИИ. Вместо скъпоструващо преобучение на цели модели при появата на нова информация, системите могат да актуализират своите k-NN индекси и дървета на решенията почти мигновено. Това подсказва бъдеще, в което масовите езикови задачи ще се решават от хибридни, енергийно ефективни архитектури върху масов хардуер, оставяйки гигантските невронни мрежи единствено за задачи, изискващи дълбоко абстрактно разсъждение.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СРАВНЕНИЕ НА ПРОИЗВОДИТЕЛНОСТТА (1 CPU ЯДРО)                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Хибриден модел (0.76 ms… <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">33.3% точност     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Базов 14M трансформър (… <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">25.1% точност     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  5x по-голям модел (7.80… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">29.5% точност     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Скрининг модел (0.42 ms) <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">24.7% точност     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Източник: arXiv:2612.28930 (Антал ван ден Бош, декември    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">2026)                                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Количествено сравнение на точността и латентността при предсказване на следващ токен върху едно CPU ядро.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Antal Van Den Bosch, <em>Accuracy within a Millisecond: Hybrid Memory-Based and Neural Next-Token Prediction on One CPU Core</em>, arXiv:2612.28930 [cs.CL], 17 декември 2026 г. — <a href="https://arxiv.org/abs/2612.28930">https://arxiv.org/abs/2612.28930</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/transformer.html">Архитектурата Transformer</a><p>Трансформаторът (Transformer) е архитектура на невронни мрежи, представена за първи път от изследователи на Google през 2017 г.</p></li><li><a href="/pages/neural-network.html">Невронна мрежа (Neural Network)</a><p>Изкуствената невронна мрежа (ANN) е изчислителен модел, вдъхновен от структурата и функцията на биологичния мозък.</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

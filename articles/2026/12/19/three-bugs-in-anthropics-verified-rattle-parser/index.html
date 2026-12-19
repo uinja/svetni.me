@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Изследователят Модестас Валаускас откри три синтактични бъга в парсера на Rattle — новия език за програмиране на Anthropic, подобен на Rust, чийто парсер е формално верифициран ..."><title>Три бъга във формално верифицирания парсер на Rattle от Anthropic - Светни.ме</title><meta property="og:title" content="Три бъга във формално верифицирания парсер на Rattle от Anthropic - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Изследователят Модестас Валаускас откри три синтактични бъга в парсера на Rattle — новия език за програмиране на Anthropic, подобен на Rust, чийто парсер е формално верифициран ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/19/three-bugs-in-anthropics-verified-rattle-parser/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/19/three-bugs-in-anthropics-verified-rattle-parser/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Три бъга във формално верифицирания парсер на Rattle от Anthropic</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->19 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/19/three-bugs-in-anthropics-verified-rattle-parser/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Изследователят Модестас Валаускас откри три синтактични бъга в парсера на <a href="/pages/rattle.html">Rattle</a> — новия език за програмиране на <a href="/pages/anthropic.html">Anthropic</a>, подобен на <a href="/pages/rust.html">Rust</a>, чийто парсер е формално верифициран [1]. Езикът беше представен като изследователски преглед заедно с инструмента за доказателства AnTT, в който са написани неговите договори и формални гаранции. Въпреки че математическото доказателство за коректност на парсера преминава успешно, граматиката на езика отхвърля три напълно валидни вида програми, които очевидно е трябвало да бъдат приети.</p>
+<p>Случаят предизвика сериозен интерес в общността на <a href="/pages/hacker-news.html">Hacker News</a>, където потребители компилираха <a href="/pages/compiler.html">компилатора</a> на Rattle и възпроизведоха и трите грешки [1]. Откритието илюстрира фундаментално ограничение при <a href="/pages/formal-verification.html">формалната верификация</a>: тя доказва, че имплементацията отговаря точно на своята спецификация, но не може да гарантира, че самата спецификация отразява истинските намерения на авторите.</p>
+<h2>Парадоксът на формалната верификация</h2>
+<p>В класическата шега за математиците, които ловят лъвове, един от методите гласи: построи малка клетка, влез вътре и дефинирай останалата част от света като вътрешността на клетката. Така лъвът е в клетката, а ти си отвън. Подобен принцип стои и зад коректността на парсера на Rattle [1].</p>
+<p>Парсерът е доказано еквивалентен на своята спецификация — граматика, написана като изпълнима програма. Когато доказателството се провери, парсерът прави точно това, което спецификацията изисква. Проблемът възниква, когато самата спецификация съдържа неволни ограничения.</p>
+<pre><code class="hljs language-plaintext">+------------------------+       +------------------------+
+|<span class="hljs-string">  Намерение на авторите </span>|<span class="hljs-string">  !=   </span>|<span class="hljs-string">  Формална спецификация </span>|
+|<span class="hljs-string"> (Какво трябва да       </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> (Граматиката, записана </span>|
+|<span class="hljs-string">  приема езикът Rattle) </span>|<span class="hljs-string">       </span>|<span class="hljs-string">  като програма)        </span>|
++------------------------+       +------------------------+
+                                            |<span class="hljs-string">
+                                            </span>|<span class="hljs-string"> Формално доказателство
+                                            v
+                                 +------------------------+
+                                 </span>|<span class="hljs-string">   Парсер на Rattle     </span>|
+                                 |<span class="hljs-string"> (100% верен спрямо     </span>|
+                                 |<span class="hljs-string">  спецификацията)       </span>|
+                                 +------------------------+</code></pre><p>Формално погледнато, отхвърлените програми не са валиден Rattle код. На практика обаче никой не е целял атрибут за подсказка преди символен литерал да счупи <code>match</code> израз или супертрейт с име <code>spec</code> да направи декларацията на трейт невалидна.</p>
+<h2>Трите конкретни синтактични бъга</h2>
+<p>Валаускас представя всеки от трите бъга заедно с контролен пример, който се различава само с няколко токена и се компилира без проблем [1].</p>
+<h3>1. Подсказка (hint) преди литерал</h3>
+<p>В Rattle атрибути като <code>#[allow(unreachable_patterns)]</code> служат като подсказки, които не променят семантиката на програмата и се отхвърлят от парсера. Езикът позволява такива подсказки преди рамена на <code>match</code>, параметри и инструкции. При проверката на токените на подсказката обаче парсерът проверява и токена непосредствено след затварящата скоба <code>]</code>.</p>
+<p>Когато следващият токен е низ, символ (<code>&#39;a&#39;</code>) или байтов литерал, подсказката се отхвърля и компилацията пропада с грешка <code>expected a pattern</code>. Ако вместо <code>&#39;a&#39;</code> се използва числото <code>1</code>, същият код се приема нормално [1].</p>
+<h3>2. Трейт с име като ключова дума за договор</h3>
+<p>Думите <code>always</code>, <code>canceled</code>, <code>panics_only_if</code>, <code>spec</code> и <code>total_if</code> в Rattle започват клаузи за договори, но на всяко друго място са обикновени идентификатори. След списък от граници (bounds) парсерът спира, ако срещне някоя от тези думи, последвана от <code>{</code>, за да може конструкцията <code>-&gt; impl Tr always {..}</code> да работи.</p>
+<p>Проблемът е, че тази логика се прилага и при декларации на трейтове, където не може да стои клауза за договор. Така <code>trait Shown: spec {}</code> се отхвърля с грешка <code>expected &#39;{&#39;</code>, докато <code>trait Shown: spec + Sized {}</code> се приема, защото <code>spec</code> не е последната граница преди отварящата скоба [1].</p>
+<h3>3. Целева клауза <code>for</code> след граници</h3>
+<p>В Rattle ключовата дума <code>for</code> има две различни роли: за граници от по-висок ранг (<code>for&lt;&#39;a&gt; Fn(&amp;&#39;a u8)</code>) и за клауза, която задава договор за конкретна хардуерна цел (<code>for &quot;x86-64-v3&quot; { .. }</code>).</p>
+<p>След списък от граници, като например <code>-&gt; impl Copy</code>, парсерът интерпретира всяко <code>for</code> като начало на нова граница. Поради това целевата клауза <code>for &quot;x86-64-v3&quot; { .. }</code> се чете погрешно и файлът се отхвърля с грешка <code>expected another token</code>. Проверка за наличието на <code>&lt;</code> след <code>for</code> би предотвратила този конфликт, тъй като същата клауза с <code>ensures</code> или след <code>-&gt; u8</code> работи безпроблемно [1].</p>
+<h2>Системни и архитектурни последици</h2>
+<p>Откритието на тези три бъга в Rattle повдига важни въпроси за ролята на формалната верификация в съвременното софтуерно инженерство, особено при разработката на <a href="/pages/compiler.html">компилатори</a> и инструменти с високи изисквания за надеждност. Формалните методи често се представят като абсолютна гаранция срещу грешки, но реалността е по-нюансирана: те преместват проблема от имплементацията към спецификацията.</p>
+<p>Когато спецификацията на един език — неговата граматика — стане сложна и включва контекстно-зависими правила (като контекстни ключови думи и атрибути), вероятността самата спецификация да съдържа логически пропуски нараства значително. В такива случаи формалното доказателство може дори да създаде фалшиво чувство за сигурност, ако не е съпроводено от независим одит, фазинг (fuzzing) и диференциално тестване.</p>
+<p>В по-широк икономически и индустриален план случаят показва, че инвестициите във верифициран софтуер — направление, в което компании като Anthropic влагат значителни ресурси — изискват хибриден подход. Математическите доказателства в среди като AnTT елиминират цели класове уязвимости и сривове на ниво изпълнение, но граничните случаи в дизайна на езиците все още зависят от човешката преценка и специализираните инструменти за анализ на граматики.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ФОРМАЛНАТА ВЕРИФИКАЦИЯ НА RATTLE                                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3"> КАКВО ДОКАЗВАТ ДОКАЗАТЕЛСТВАТА  </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     КЪДЕ СЕ КРИЯТ ТРИТЕ БЪГА     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Парсерът съответства точно на   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Атрибут #[allow(...)] пред       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   граматиката                     <span class="ai-frame">│</span>   char/string литерал              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Няма разминаване между код и    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Трейт с име spec като последна   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   спецификация                    <span class="ai-frame">│</span>   граница                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Формално елиминирани парсерни   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Клауза for за цел след impl Copy <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   грешки                          <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Верификацията гарантира съответствие със спецификацията, но    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">не и че самата спецификация отразява намеренията на авторите.       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между формалните гаранции на парсера на Rattle и реалните синтактични ограничения.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/">Three bugs in Anthropic&#39;s verified Rattle parser — ModuloValue</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/rattle.html">Rattle</a><p>Изследователски език за програмиране, вдъхновен от Rust и разработен от Anthropic за формална верификация на код до машинно ниво.</p></li><li><a href="/pages/formal-verification.html">Формална верификация (Formal Verification)</a><p>Формалната верификация (Formal Verification) е математически метод за строго доказване на коректността на алгоритми, софтуерни програми или хардуерни ...</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/compiler.html">Компилатор (Compiler)</a><p>Компилаторът е специализирана компютърна програма, която транслира софтуерен код, написан на език от високо ниво, в машинен код, байткод или междинно ...</p></li><li><a href="/pages/hacker-news.html">Hacker News</a><p>Hacker News е социален уебсайт за новини, фокусиран върху компютърните науки, софтуерното инженерство и предприемачеството.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
