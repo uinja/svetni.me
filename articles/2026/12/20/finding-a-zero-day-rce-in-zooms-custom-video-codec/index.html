@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Илюстрация: Svetni.me (генерирана с AI)
+Изследовател по сигурността публикува подробен технически анализ на непоправена уязвимост тип препълване на буфера (buffer overflow) в собствения H.264 видео..."><title>Непоправена zero-day уязвимост в собствения видео кодек на Zoom позволява препълване на буфера - Светни.ме</title><meta property="og:title" content="Непоправена zero-day уязвимост в собствения видео кодек на Zoom позволява препълване на буфера - Светни.ме"><meta property="og:description" content="Илюстрация: Svetni.me (генерирана с AI)
+Изследовател по сигурността публикува подробен технически анализ на непоправена уязвимост тип препълване на буфера (buffer overflow) в собствения H.264 видео..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/20/finding-a-zero-day-rce-in-zooms-custom-video-codec/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/20/finding-a-zero-day-rce-in-zooms-custom-video-codec/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Непоправена zero-day уязвимост в собствения видео кодек на Zoom позволява препълване на буфера</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->20 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/20/finding-a-zero-day-rce-in-zooms-custom-video-codec/hero.png" alt=""><br><small>Илюстрация: Svetni.me (генерирана с AI)</small></p>
+<p>Изследовател по сигурността публикува подробен технически анализ на непоправена <a href="/pages/vulnerability.html">уязвимост</a> тип препълване на буфера (buffer overflow) в собствения H.264 видео декодер на <a href="/pages/zoom.html">Zoom</a>, която при определени условия може да доведе до отдалечено изпълнение на код (<a href="/pages/rce.html">RCE</a>) [1]. Според автора на изследването пробивът е открит в рамките на четиридневен маратон от около 60–70 часа обратно инженерство, предприет като човешки отговор на скорошна демонстрация, при която изкуствен интелект намира подобна уязвимост в Zoom за под 24 часа [1].</p>
+<p>Въпреки че изследователят докладва проблема още през август 2026 г. чрез платформата <a href="/pages/hackerone.html">HackerOne</a>, от Zoom затварят сигнала със статус „Informative“, аргументирайки се, че уязвимостта не може да бъде експлоатирана отдалечено в реална видеосреща [1]. Случаят предизвика широк дебат в общността по киберсигурност както заради архитектурните рискове на персонализираните видео кодеци, написани на <a href="/pages/c-plus-plus.html">C++</a>, така и заради комуникацията между вендорите и участниците в <a href="/pages/bug-bounty.html">програми за награди при уязвимости</a>.</p>
+<h2>От монолитен бинарен файл до модулния декодер zlt.dll</h2>
+<p>Първоначалният опит на изследователя да анализира клиента на Zoom за <a href="/pages/linux.html">Linux</a> в IDA Pro се сблъсква с мащаба на монолитния изпълним файл — над 300 MB и повече от 511 697 функции, чието зареждане отнема над три часа [1]. За да ускори процеса, той извлича инсталациите за <a href="/pages/windows.html">Windows</a>, <a href="/pages/macos.html">macOS</a> и <a href="/pages/android.html">Android</a>, които използват модулна архитектура.</p>
+<p>Благодарение на експортираните символи в 148 динамични библиотеки (общо около 70 000 експортирани функции), вниманието му е привлечено от библиотеката <code>zlt.dll</code> [1]. Наличието на низове като „Decoder“, „Encoder“, „Width“, „Height“, „Framerate“ и препратки към видео формата <code>.yuv</code> потвърждават, че става дума за собствен H.264 видео кодек на Zoom, разработен на C++ [1].</p>
+<h2>Механизъм на препълването на буфера в zltCDecodeSession</h2>
+<p>При проследяване на виртуалната таблица с функции (vtable) на класа <code>zltCDecodeSession</code> и метода <code>Decode(zltFrameIn*, zltFrameOut*)</code>, анализът достига до функцията <code>FrameInit</code>, която обработва два ключови типа видео кадри [1]:</p>
+<ul>
+<li><strong>SPS (Sequence Parameter Set):</strong> съдържа основни метаданни за видеопотока, включително ширината и височината на картината.</li>
+<li><strong>SEI (Supplemental Enhancement Information):</strong> следва след SPS кадъра и носи допълнителни данни като субтитри или HDR информация.</li>
+</ul>
+<p>Проблемът възниква при начина, по който <code>FrameInit</code> изчислява размера на буфера преди извикването на алокатора <code>sub_180097D90</code> (<code>malloc</code>) [1]:</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+| Входящ видео кадър в zltCDecodeSession::Decode -&gt; FrameInit       |
++-------------------------------------------------------------------+
+          |
+          +---&gt; [SPS кадър] ---&gt; Фиксиран буфер: 5120 байта
+          |                      (Препълване, ако SPS &gt; 5120 байта)
+          |
+          +---&gt; [SEI кадър] ---&gt; Използва Width/Height от предходния SPS
+                                 Размер на буфера = 2 * Width * Height
+                                 (При SPS 1x1 -&gt; ~2 байта буфер;
+                                  голям SEI кадър препълва буфера)</code></pre><p>И в двата сценария — подаване на SPS кадър с размер над 5120 байта или комбинация от валиден SPS кадър с резолюция 1x1, последван от голям SEI кадър — декодерът заделя недостатъчно памет, което води до директно препълване на буфера [1].</p>
+<h2>Доказателство за концепцията (PoC) и ролята на SVC</h2>
+<p>Тъй като бинарната експлоатация не е основната специализация на автора, той използва китайския езиков модел <a href="/pages/glm.html">GLM</a>, за да генерира работещ <a href="/pages/exploit.html">експлойт</a> за локално изпълнение [1]. Стратегията на модела се основава на презаписване на указателя към виртуалната таблица (vtable) на парсера, който обработва кадъра веднага след зареждането му в паметта. При следващото обръщение към функцията за парсиране, изпълнението прескача директно към вградения в злонамерения видео кадър шелкод [1].</p>
+<p>Въпреки успешния локален PoC, дистанционното задействане в реална Zoom среща се оказва блокирано от архитектурно условие: уязвимият път в декодера се активира само при включена технология <strong>Scalable Video Coding (SVC)</strong>, при която участниците изпращат множество видео слоеве с различна резолюция (например 1080p, 720p и 360p) [1]. Активирането на SVC се контролира изцяло от сървърите на Zoom въз основа на непрозрачни критерии като скорост на интернет връзката и хардуерна производителност. Изследователят не успява да предизвика включване на SVC в тестова среда, макар по-късно да отбелязва, че клиентът за macOS не изисква SVC за достигане до уязвимия парсер [1].</p>
+<h2>Реакцията на Zoom и спорът около доклада</h2>
+<p>След като докладва уязвимостта на 18 август 2026 г. и иска информация за условията за активиране на SVC, изследователят получава отговор едва на 5 октомври. Zoom затваря доклада като „Informative“ с аргумента, че клиентът няма проблем с препълване, тъй като PoC-ът заобикаля предварителната проверка преди кодиране чрез директно закачане (hook) към интерфейса [1].</p>
+<p>Авторът възразява, че клиентската санитизация от страна на подателя е безпредметна в реален сценарий, тъй като всеки атакуващ контролира собствения си клиент и може да изпрати модифициран поток. След месец без отговор и уведомление за предстояща публикация, Zoom изисква предварително одобрение на текста. Едва след публичното излизане на анализа компанията публикува официално изявление, в което уточнява, че уязвимият код не може да бъде достигнат отдалечено в среща, но въпреки това са внедрени допълнителни сървърни защити и предстои втвърдяване (hardening) на клиента Zoom Workplace [1].</p>
+<h2>Системни, архитектурни и икономически последици</h2>
+<p>Случаят с <code>zlt.dll</code> осветява три фундаментални проблема в съвременната софтуерна индустрия:</p>
+<ol>
+<li><strong>Рисковете на собствените C/C++ кодеци:</strong> Разработката и поддръжката на персонализирани видео декодери на езици без защита на паметта остава един от най-високорисковите вектори за RCE. Неслучайно индустрията все по-активно търси преход към паметово-безопасни алтернативи — например инициативи за пренаписване на критични компоненти от <a href="/pages/ffmpeg.html">FFmpeg</a> на <a href="/pages/rust.html">Rust</a> [1].</li>
+<li><strong>Илюзията за сигурност чрез недостижимост:</strong> Оставянето на доказано препълване на буфера непоправено под претекст, че „кодът не е достижим отдалечено“, създава скрит технически дълг. При бъдеща промяна в логиката на сървърите или клиентските флагове (като SVC), „мъртвият“ или труднодостижим код може внезапно да стане критично уязвим.</li>
+<li><strong>Асиметрията в Bug Bounty екосистемата:</strong> Бавната комуникация и затварянето на валидни архитектурни дефекти без ясно техническо обяснение подкопават доверието между независимите изследователи и технологичните компании, превръщайки координираното оповестяване в конфликтен процес.</li>
+</ol>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХРОНОЛОГИЯ НА УЯЗВИМОСТТА В ZOOM (ZLT.DLL)                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">14.08.2026    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Начало на анализа                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Обратно инженерство на бинарните файлове на Zoom за  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Linux, Windows, macOS и Android                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">17.08.2026    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Откриване на буферното препълване                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Идентифициран проблем в zltCDecodeSession при SPS    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> (5120 B) и SEI кадри (2*W*H)                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">18.08.2026    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Докладване в HackerOne                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Изпратен PoC за локално RCE чрез презаписване на     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> vtable с помощта на GLM                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">05.10.2026    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Затваряне като Informative                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Zoom твърди, че уязвимостта не е експлоатируема      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> отдалечено без SVC                                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">12.2026       </span> <span class="ai-accent-3">●</span> <span class="ai-title">Публично оповестяване                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Публикуване на анализа; Zoom обявява допълнително    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   подсилване на клиента                                <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронология на откриването, докладването и публичното оповестяване на уязвимостта в видео кодека на Zoom.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>mrbruh.com — <em>Finding a zero-day RCE in Zoom&#39;s custom video codec</em> (<a href="https://mrbruh.com/zoom/">https://mrbruh.com/zoom/</a>)</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/zoom.html">Zoom</a><p>Платформа за видеоконферентна връзка и корпоративна комуникация, разработвана от Zoom Video Communications.</p></li><li><a href="/pages/rce.html">RCE</a><p>Remote Code Execution (RCE) или отдалечено изпълнение на код е една от най-критичните уязвимости в киберсигурността.</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/c-plus-plus.html">C++</a><p>C++ остава индустриалният стандарт за разработка на системни ядра, графични двигатели и AI инференс платформи.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/windows.html">Windows</a><p>Windows е водещата операционна система за персонални компютри и сървъри, разработена от Microsoft.</p></li><li><a href="/pages/macos.html">macOS</a><p>macOS е операционната система, разработена от Apple за нейните персонални компютри от серията Mac.</p></li><li><a href="/pages/android.html">Android</a><p>Android е мобилна операционна система с отворен код, разработена от Google.</p></li><li><a href="/pages/hackerone.html">HackerOne</a><p>HackerOne е водеща платформа за киберсигурност, която свързва организации с най-голямата в света общност от хакери с „бели шапки“.</p></li><li><a href="/pages/glm.html">GLM (Zhipu AI)</a><p>GLM (General Language Model) е семейство от авангардни базови езикови и мултимодални модели, разработени от китайската изследователска лаборатория Zhi...</p></li><li><a href="/pages/ffmpeg.html">FFmpeg</a><p>FFmpeg е водещ софтуерен пакет с отворен код за декодиране, кодиране и обработка на аудио и видео потоци, често използван за нисколатентно извличане н...</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/bug-bounty.html">Програми за награди при уязвимости (Bug Bounty)</a><p>Програмите за награди при уязвимости са организирани инициативи на технологични компании, които предлагат финансови възнаграждения на етични хакери и ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Evening World (Public domain) – Captain William Oldrin (1772-1858), and others, in the Evening World of New York City on August 15, 1888.png
+Компанията Confluent обяви о..."><title>Confluent представи Lightning Tables: директни SQL заявки върху Kafka потоци за 100 милисекунди - Светни.ме</title><meta property="og:title" content="Confluent представи Lightning Tables: директни SQL заявки върху Kafka потоци за 100 милисекунди - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Evening World (Public domain) – Captain William Oldrin (1772-1858), and others, in the Evening World of New York City on August 15, 1888.png
+Компанията Confluent обяви о..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/20/introducing-lightning-tables-just-ask-the-stream/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/20/introducing-lightning-tables-just-ask-the-stream/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Confluent представи Lightning Tables: директни SQL заявки върху Kafka потоци за 100 милисекунди</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->20 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/20/introducing-lightning-tables-just-ask-the-stream/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Evening World (Public domain) – Captain William Oldrin (1772-1858), and others, in the Evening World of New York City on August 15, 1888.png</small></p>
+<p>Компанията <a href="/pages/confluent.html">Confluent</a> обяви общата достъпност (GA) на <strong>Lightning Tables</strong> — напълно управляван обслужващ слой (serving layer), който превръща топиците на <a href="/pages/apache-kafka.html">Apache Kafka</a> в таблици само за четене, достъпни чрез <a href="/pages/sql.html">SQL</a> заявки [1]. Новите записи стават достъпни за заявка в рамките на 100 милисекунди (p50) след потвърждаването им в Kafka, без да е необходимо поддържането на втора обслужваща база данни. Решението стартира в 11 региона на <a href="/pages/aws.html">AWS</a>, след като беше представено на конференцията Current San Francisco на 4 ноември 2026 г. [1].</p>
+<h2>Защо актуалните данни са критични за AI агентите</h2>
+<p>Съвременните <a href="/pages/ai-agents.html">AI агенти</a> все по-често работят в непрекъснат режим: те се абонират за бизнес събития и предприемат действия в момента на възникването им, често без човешка намеса на всяка стъпка. В подобна среда точността на контекста, който агентът чете, определя надеждността на крайния резултат.</p>
+<p>В скорошно изследване, публикувано в <a href="/pages/arxiv.html">arXiv</a>, само един остарял документ е довел до това моделът <a href="/pages/gpt-5-5.html">GPT-5.5</a> да даде грешни отговори на 74 от 83 медицински въпроса, на които преди това е отговарял правилно [2]. Същият принцип важи и за оперативните приложения в реалния свят: когато верига ресторанти в платформата <a href="/pages/doordash.html">DoorDash</a> преминава от обновяване на менютата на всеки 8 часа към актуализации в реално време за изчерпани продукти, провалените поръчки намаляват със 75%, а отказите — с 42% [3].</p>
+<p>Традиционните хранилища за данни (data warehouses) и <a href="/pages/lakehouse.html">лейкхаус</a> архитектурите са удобни за заявки, но съдържат копие на информацията със закъснение от минути до часове. От друга страна, Kafka разполага с най-актуалното състояние на бизнеса, но досега не позволяваше директно задаване на въпроси към потока. Това принуждаваше екипите да прехвърлят данни от Kafka към бърза външна база данни, което пораждаше три основни проблема:</p>
+<ul>
+<li><strong>Закъснение при синхронизацията</strong>, тъй като конвейерът и базата данни често записват на пакети (batches).</li>
+<li><strong>Тройно управление на схемите</strong> — всяка промяна в структурата на данните трябва да се отразява в Kafka, в конвейера за пренос и в крайната база данни.</li>
+<li><strong>Допълнителна инфраструктурна тежест</strong> за мащабиране, сигурност и поддръжка на още една система.</li>
+</ul>
+<h2>Как работи Lightning Tables</h2>
+<p>Lightning Tables елиминира нуждата от втора база данни, като изгражда жива, индексирана таблица директно от избрания Kafka топик с едно кликване в контролния панел. Услугата непрекъснато чете данните от потока, индексира ги и ги съхранява едновременно в оперативна памет и в обектно хранилище. Заявките се изпълняват през SQL интерфейс и никога не натоварват директно изходните системи.</p>
+<p>Тъй като таблицата произлиза директно от топика, тя автоматично използва неговата схема от Schema Registry, следи промените в реално време и спазва съществуващите RBAC права за достъп. Освен това Lightning Tables поддържа собствен период на съхранение (retention), независим от този на Kafka топика, което позволява заявки към данни, вече изтекли от самия поток [1].</p>
+<p>Поведението на таблицата се определя от типа на топика:</p>
+<ul>
+<li><strong>Append топик:</strong> Всяко събитие (например резервация на полет, промяна, ъпгрейд и чекиране) се записва като отделен ред, предоставяйки пълна история.</li>
+<li><strong>Compacted топик:</strong> Таблицата извършва upsert по ключ, показвайки един ред с актуалното текущо състояние (например „чекиран“).</li>
+</ul>
+<pre><code class="hljs language-plaintext">+---------------+      +------------------+      +-----------------------+
+|<span class="hljs-string"> Източници и   </span>|<span class="hljs-string"> ---&gt; </span>|<span class="hljs-string">   Apache Kafka   </span>|<span class="hljs-string"> ---&gt; </span>|<span class="hljs-string">   Lightning Tables    </span>|
+|<span class="hljs-string"> конектори     </span>|<span class="hljs-string">      </span>|<span class="hljs-string"> (управляван поток)</span>|<span class="hljs-string">      </span>|<span class="hljs-string"> (памет + обектно хр.) </span>|
++---------------+      +------------------+      +-----------------------+
+                                |<span class="hljs-string">                            </span>|
+                                v                            v
+                       +------------------+      +-----------------------+
+                       |<span class="hljs-string">   Apache Flink   </span>|<span class="hljs-string">      </span>|<span class="hljs-string">  SQL / API / JDBC /   </span>|
+                       |<span class="hljs-string"> (обогатяване)    </span>|<span class="hljs-string">      </span>|<span class="hljs-string">  MCP сървър за агенти </span>|
+                       +------------------+      +-----------------------+</code></pre><h2>Интерфейси за заявки и интеграция с Streamhouse</h2>
+<p>При старта на услугата заявките към Lightning Tables са достъпни през пет канала [1]:</p>
+<ul>
+<li>Вграден SQL редактор в уеб конзолата на Confluent Cloud.</li>
+<li>Lightning Tables <a href="/pages/api.html">API</a> (синхронен режим за бързи четения и асинхронен за по-големи отговори).</li>
+<li>Confluent <a href="/pages/cli.html">CLI</a>.</li>
+<li>JDBC драйвер за интеграция с BI инструменти и табла за управление.</li>
+<li><strong>Real-Time Context Engine</strong> — <a href="/pages/mcp.html">MCP</a> сървър на Confluent, който позволява на AI агентите да заявяват директно таблиците.</li>
+</ul>
+<p>Всички опции изпълняват read-only SQL върху една таблица (търсене по ключ, филтриране, сортиране и логически оператори AND/OR), като поддръжката на агрегации се очаква скоро. В рамките на концепцията <strong>Streamhouse</strong> на Confluent, <a href="/pages/apache-flink.html">Apache Flink</a> обединява и обогатява потоците, Lightning Tables обслужва текущото състояние към приложенията и агентите, а Tableflow записва същите данни в отворени таблици за анализи.</p>
+<p>Към момента на обявяването услугата поддържа Basic, Standard, Enterprise и Dedicated клъстери с пропускателна способност до 10 MB/s на топик и мрежова свързаност чрез VPC peering, Transit Gateway и PrivateLink [1].</p>
+<h2>Системни и архитектурни последици за корпоративните данни</h2>
+<p>Появата на Lightning Tables бележи важна стъпка към премахването на традиционното разделение между оперативните бази данни и платформите за стрийминг на събития. В продължение на десетилетие архитектурите за обработка на данни в реално време се сблъскваха с т.нар. „проблем на последната миля“: събитията се събираха и транспортираха за милисекунди, но за да станат удобни за потребителски приложения или аналитични заявки, те трябваше да бъдат материализирани във външни системи като Redis, Elasticsearch или PostgreSQL.</p>
+<p>Този модел не само удвояваше разходите за съхранение и изчисления, но и създаваше крехки интеграционни точки. С развитието на автономните AI агенти закъснението и несъответствието в схемите престават да бъдат просто техническо неудобство и се превръщат в директен източник на бизнес риск. Когато един агент за обслужване на клиенти или система за предотвратяване на измами взема решения на базата на остаряло състояние, грешките се мултиплицират автоматично.</p>
+<p>От макроикономическа и инфраструктурна гледна точка интегрирането на обслужващия слой директно в стрийминг платформата намалява общата цена на притежание (TCO) за компаниите, които изграждат агентни работни потоци. Чрез комбинирането на директни SQL заявки с протоколи като MCP, платформи като Kafka еволюират от пасивни транспортни шини в активна, незабавно достъпна памет за корпоративния изкуствен интелект.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">LIGHTNING TABLES: КЛЮЧОВИ ПАРАМЕТРИ                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        100 ms         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        11 AWS         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        10 MB/s         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Закъснение (p50) за </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     Региона при     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    Пропускателна     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">       заявки        </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   стартиране (GA)   </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> способност на топик  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Директни SQL заявки върху Kafka топици без втора база данни         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Автоматична синхронизация на схеми и RBAC права от Schema Registry  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Поддръжка на MCP сървър (Real-Time Context Engine) за AI агенти     <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на техническите параметри и интеграционните възможности на Lightning Tables при общата му достъпност в AWS.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.confluent.io/blog/introducing-lightning-tables/">Confluent Blog — Introducing Lightning Tables: Just Ask the Stream</a></li>
+<li><a href="https://arxiv.org/abs/2609.31342">arXiv — Изследване за влиянието на остарелия контекст върху точността на GPT-5.5</a></li>
+<li><a href="https://developer.doordash.com/docs/marketplace/how_to/item_status">DoorDash Developer Docs — Real-time Item Status Updates</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/confluent.html">Confluent</a><p>Confluent предоставя инфраструктурна платформа за непрекъсната обработка на събития и потоци от данни, захранваща съвременните облачни и AI приложения...</p></li><li><a href="/pages/apache-kafka.html">Apache Kafka</a><p>Apache Kafka е разпределена платформа за стрийминг на събития с отворен код, използвана за изграждане на тръбопроводи за данни в реално време и стрийм...</p></li><li><a href="/pages/apache-flink.html">Apache Flink</a><p>Apache Flink е разпределена система с отворен код за високопроизводителна обработка на потоци от данни (stream processing) и пакетни масиви (batch pro...</p></li><li><a href="/pages/aws.html">AWS (Amazon Web Services)</a><p>Amazon Web Services (AWS) е най-всеобхватната и широко приета облачна платформа в света, предлагаща над 200 напълно функционални услуги от центрове за...</p></li><li><a href="/pages/sql.html">SQL (Structured Query Language)</a><p>Стандартен декларативен език за заявки към релационни бази данни, прилаган от ИИ агентите за детерминистично извличане на събития.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/gpt-5-5.html">GPT-5.5</a><p>GPT-5.</p></li><li><a href="/pages/doordash.html">DoorDash</a><p>DoorDash е водеща американска технологична компания, която оперира онлайн платформа за доставка на храна, хранителни стоки и местни логистични услуги.</p></li><li><a href="/pages/lakehouse.html">Лейкхаус (Data Lakehouse)</a><p>Хибридна архитектура за управление на данни, която обединява гъвкавостта и ниската цена на езерата от данни (data lakes) с транзакционната надеждност,...</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/cli.html">Интерфейс с команден ред (Command-Line Interface / CLI)</a><p>Интерфейсът с команден ред (CLI) е текстов механизъм за взаимодействие с операционни системи и софтуерни програми чрез въвеждане на текстови команди и...</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
