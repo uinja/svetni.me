@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The JetBrains Blog
+В публикация в официалния си блог [1] екипът на JetBrains разкрива инженерната архитектура зад безплатното ниво на своя кодиращ агент Junie Lite. Чрез самостоятелен хости..."><title>Как JetBrains постигна 3.3× по-висока пропускателна способност при самостоятелния хостинг на Junie Lite - Светни.ме</title><meta property="og:title" content="Как JetBrains постигна 3.3× по-висока пропускателна способност при самостоятелния хостинг на Junie Lite - Светни.ме"><meta property="og:description" content="Снимка: The JetBrains Blog
+В публикация в официалния си блог [1] екипът на JetBrains разкрива инженерната архитектура зад безплатното ниво на своя кодиращ агент Junie Lite. Чрез самостоятелен хости..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/21/bridging-the-frontier-with-efficiency-self-hosting-junie-lit/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/21/bridging-the-frontier-with-efficiency-self-hosting-junie-lit/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как JetBrains постигна 3.3× по-висока пропускателна способност при самостоятелния хостинг на Junie Lite</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->21 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/21/bridging-the-frontier-with-efficiency-self-hosting-junie-lit/hero.png" alt=""><br><small>Снимка: The JetBrains Blog</small></p>
+<p>В публикация в официалния си блог [1] екипът на <a href="/pages/jetbrains.html">JetBrains</a> разкрива инженерната архитектура зад безплатното ниво на своя кодиращ агент <a href="/pages/junie.html">Junie</a> Lite. Чрез самостоятелен хостинг на отворения модел Qwen3.6-27B върху собствен хардуер и серия от оптимизации на маршрутизирането, кеширането и <a href="/pages/inference.html">инференцията</a>, компанията увеличава пропускателната способност приблизително <strong>3.3 пъти</strong> без компромис с качеството на генерирания код.</p>
+<p>През 2026 г. масовото навлизане на <a href="/pages/ai-agents.html">AI агенти</a> в <a href="/pages/software-development.html">софтуерната разработка</a> породи явлението „<a href="/pages/tokenmaxxing.html">tokenmaxxing</a>“ – практиката да се използват скъпи гранични модели за всякакви задачи с надеждата за по-висока продуктивност. Паралелно с това обаче по-малките отворени модели скъсиха дистанцията до затворените си конкуренти до едва няколко месеца. JetBrains прилага този принцип още с отварянето на кода на <a href="/pages/mellum.html">Mellum</a> 2, а с Junie Lite пренася идеята директно в основния агент: сложните архитектурни миграции остават за граничните модели, докато рутинните имплементации се поемат от оптимизиран собствен модел.</p>
+<h2>Защо AI агентите са толкова скъпи за поддръжка</h2>
+<p>За разлика от стандартния чат, кодиращият агент работи в многостъпков цикъл: чете част от хранилището, планира, извиква инструмент, анализира резултата и повтаря процеса. Всяка стъпка представлява нова заявка към модела, която по правило трябва да пренесе целия натрупан до момента контекст – системния промпт, структурата на проекта и всички предходни извиквания на инструменти.</p>
+<p>Тази динамика води до квадратично или свръхлинейно натрупване на входни токени спрямо броя стъпки, докато изходът остава сравнително малък (кратък план или извикване на инструмент). Дори при използване на кеширане на префикси от външни доставчици, кешираните токени продължават да се таксуват на всяка стъпка, а при изтичане на кеша цената скача отново до пълната тарифа. Самостоятелният хостинг на по-малък модел решава този проблем фундаментално: компанията контролира не само цената на токена, но и точно кой сървър обслужва дадена заявка, гарантирайки „топъл“ кеш.</p>
+<h2>Изборът на модел: Qwen3.6-27B срещу DeepSeek V4 Flash</h2>
+<p>За да определи параметрите на инфраструктурата, екипът дефинира ясни цели за ниво на обслужване (SLO) на базата на реален профил на натоварването: средно ~40 000 входни токена и ~500 изходни токена на стъпка, с медианна латентност (p50) под 5 секунди и капацитет от поне 900 заявки в минута в пикови часове (еквивалент на минимум 100 токена в секунда на потребител).</p>
+<p>След оценка на няколко отворени модела (включително Qwen3.5-35B, Gemma4-26B-A4B, Gemma4-31B и GLM), до финала достигат плътният Qwen3.6-27B (от семейството <a href="/pages/qwen.html">Qwen</a>) и MoE (Mixture-of-Experts) моделът <a href="/pages/deepseek-v4.html">DeepSeek V4</a> Flash. Тестовете върху графични процесори <a href="/pages/nvidia-h200.html">NVIDIA H200</a> показват категорично предимство за Qwen3.6-27B:</p>
+<ul>
+<li><strong>Липса на разходи за маршрутизиране на експерти:</strong> Като плътен модел, матричните умножения се изпълняват върху целия пакет (batch), което оползотворява GPU ресурса много по-ефективно.</li>
+<li><strong>Зряла екосистема от ядра:</strong> Изчислителните ядра за плътни модели са значително по-оптимизирани за целевия хардуер.</li>
+<li><strong>Хибридно линейно внимание:</strong> Повечето слоеве в Qwen3.6-27B използват линейно внимание, което поддържа състояние с фиксиран размер за всяка заявка, вместо да расте линейно с контекста.</li>
+</ul>
+<h2>Архитектура на обслужването с llm-d и vLLM</h2>
+<p>Моделът работи върху двигателя <a href="/pages/vllm.html">vLLM</a> в конфигурация с тензорен паралелизъм върху 4 броя H200 за всяка реплика. Оркестрацията на трафика се поема от системата <code>llm-d</code>, която решава два критични проблема: насочване на заявките към правилния кеш и защита от претоварване.</p>
+<pre><code class="hljs language-plaintext">Потребителска заявка (Агентна стъпка)
+<span class="hljs-code">       │</span>
+<span class="hljs-section">       ▼
++-------------------------------------------------------+</span>
+| llm-d Контрол на потока (Глобален лимит на опашката)  |
+<span class="hljs-section">| - При претоварване &gt;5 сек.: връща HTTP 429 за retry   |
++-------------------------------------------------------+</span>
+<span class="hljs-code">       │</span>
+<span class="hljs-section">       ▼
++-------------------------------------------------------+</span>
+| llm-d Маршрутизатор с прогнозиране на латентността    |
+<span class="hljs-section">| - Оценява трафик, натоварване и KV Cache попадения    |
++-------------------------------------------------------+</span>
+<span class="hljs-code">       │</span>
+<span class="hljs-section">       ▼
++-------------------------------------------------------+</span>
+| vLLM 0.31 Реплика (4× NVIDIA H200 Tensor Parallel)    |
+| - 16-токенова граница за KV Cache префикси            |
+<span class="hljs-section">| - Линейно внимание в bfloat16 + Спекул. декодиране    |
++-------------------------------------------------------+</span></code></pre><p>Тъй като всяка стъпка на агента повтаря предходната, репликата, обслужила предишната стъпка, вече държи контекста в своя <a href="/pages/kv-cache.html">KV Cache</a>. Първоначалното твърдо обвързване на сесията към една реплика обаче води до срив при 5–6 заявки в секунда (RPS), изстрелвайки p90 латентността от 10 на 45 секунди. Преминаването към маршрутизатора с прогнозиране на латентността в <code>llm-d</code> – който използва онлайн модел, обучен върху живия трафик, кеш попаденията и натоварването – намалява p90 латентността с 9% до 17% и вдига капацитета с 10%.</p>
+<p>За предпазване от каскадни сривове при пиков трафик <code>llm-d</code> налага глобален лимит на активните заявки в целия пул. Всяка заявка, която чака в опашката над 5 секунди, получава <code>HTTP 429</code>, позволявайки на клиента да опита отново. Дори при 2.5 пъти надвишаване на капацитета, приетите заявки запазват p50 под 10 секунди и p90 под 16 секунди.</p>
+<h2>Оптимизации на двигателя и пробивът със спекулативното декодиране</h2>
+<p>След стабилизирането на маршрутизирането, екипът фокусира усилията си върху самия vLLM двигател:</p>
+<ol>
+<li><strong>По-фин KV Cache:</strong> По подразбиране vLLM съпоставя кеширани префикси в блокове от 784 токена за хибридни модели. Промяната на границата на всеки 16 токена намалява излишните преизчисления.</li>
+<li><strong>bfloat16 за линейното внимание:</strong> Преминаването от <code>float32</code> към <code>bfloat16</code> за съхранение на състоянието на линейното внимание намалява наполовина четените данни на всяка стъпка без никаква загуба на точност в агентните бенчмаркове. Двете промени заедно носят 15% ръст на капацитета.</li>
+<li><strong><a href="/pages/speculative-decoding.html">Спекулативно декодиране</a> (SD):</strong> Най-големият скок идва при обновяването до vLLM 0.31. Докато във vLLM 0.26 спекулативното декодиране подобрява латентността при ниско натоварване, но я влошава с 204% при 12 RPS, версия 0.31 въвежда нов изпълнител на модели, улавяне на черновите стъпки в единичен <a href="/pages/cuda.html">CUDA</a> граф и слято ядро (fused kernel) за слоевете с линейно внимание. Резултатът е драматичен: медианната латентност пада от 4–6 секунди на 1.5–2 секунди, а капацитетът в рамките на 5-секундния SLO скача от 9.6 на <strong>25.2 RPS</strong> (2.6× увеличение от една конфигурационна промяна).</li>
+</ol>
+<p>В продукция клъстерът от 48 броя NVIDIA H200 (12 реплики) обслужва пикови натоварвания до 45 RPS с резерв до 75 RPS без деградация, поддържайки средна медианна латентност под 1 секунда.</p>
+<h2>Системни и икономически последици за индустрията</h2>
+<p>Успехът на JetBrains с Junie Lite бележи важен повратен момент в икономиката на AI инструментите за разработка. В продължение на две години индустрията приемаше за даденост, че автономните агенти изискват най-скъпите гранични модели за всяка микро-операция. Реалните продукционни данни на JetBrains доказват, че разделянето на задачите на „планиране“ (граничен модел) и „изпълнение“ (оптимизиран отворен модел) не само е технически осъществимо, но и позволява предлагането на безплатни агентни услуги в мащаб.</p>
+<p>От архитектурна гледна точка случаят подчертава две ключови тенденции. Първо, хибридните архитектури с линейно внимание (като Qwen3.6-27B) решават проблема с раздуването на паметта при дълги агентни сесии, правейки самостоятелния хостинг предвидим. Второ, софтуерната оптимизация на стека за инференция (vLLM 0.31, CUDA графи, фино кеширане и интелигентно маршрутизиране чрез <code>llm-d</code>) вече носи съизмерим или по-голям принос за цената на токен от самия хардуерен ъпгрейд. За компаниите, изграждащи AI продукти с висока честота на заявките, контролът върху собствената инфраструктура за инференция се превръща от експеримент в стратегическо конкурентно предимство.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕФЕКТИВНОСТ ПРИ САМОСТОЯТЕЛЕН ХОСТИНГ НА JUNIE LITE                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         3.3×          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">       25.2 RPS        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        &lt; 1 сек.        </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">     Общ ръст на     </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Капацитет на 16 GPU </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Медианна латентност  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   пропускателната   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  (спрямо 7.5 RPS)   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  (p50) в продукция   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">     способност      </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 48 графични процесора NVIDIA H200 обслужват до 75 RPS без           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    деградация                                                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Спекулативното декодиране във vLLM 0.31 носи 2.6× скок в            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    капацитета                                                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Маршрутизирането с прогнозиране на латентността намалява p90 с      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    9%–17%                                                              <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови показатели за производителност на Junie Lite в продукция.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.jetbrains.com/ai/2026/12/bridging-the-frontier-with-efficiency-self-hosting-junie-lite/">Bridging the Frontier With Efficiency: Self-Hosting Junie Lite — The JetBrains Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/jetbrains.html">JetBrains</a><p>JetBrains е водеща софтуерна компания, специализирана в разработването на инструменти за програмиране и среди за разработка (IDEs) като IntelliJ IDEA,...</p></li><li><a href="/pages/junie.html">Junie</a><p>Junie е интелигентен агент за разработка на софтуер, създаден от JetBrains, който помага на разработчиците в кодирането, анализа на проекти и отстраня...</p></li><li><a href="/pages/qwen.html">Qwen</a><p>Qwen (Tongyi Qianwen) е фамилия от големи езикови модели и мултимодални системи с изкуствен интелект, разработени от подразделението за облачни услуги...</p></li><li><a href="/pages/nvidia-h200.html">Nvidia H200</a><p>Високопроизводителен графичен ускорител за изкуствен интелект и научни симулации, базиран на архитектурата Hopper с бърза HBM3e памет.</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/kv-cache.html">KV Cache</a><p>KV Cache (Key-Value Cache) е техника за оптимизация при големите езикови модели (LLM), която съхранява изчислените състояния на предходни токени по вр...</p></li><li><a href="/pages/speculative-decoding.html">Спекулативно декодиране</a><p>Спекулативното декодиране (Speculative Decoding) е техника за оптимизация на производителността при големи езикови модели (LLM), която цели да ускори ...</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/software-development.html">Софтуерна разработка (Software Development)</a><p>Софтуерната разработка (Software Development) е процес на проектиране, създаване, тестване, внедряване и поддръжка на софтуерни приложения, системи и ...</p></li><li><a href="/pages/mellum.html">Mellum</a><p>Mellum е семейство специализирани езикови модели за код, разработени от JetBrains за интеграция в екосистемата от среди за разработка (IntelliJ, PyCha...</p></li><li><a href="/pages/deepseek-v4.html">DeepSeek-V4</a><p>DeepSeek-V4 е четвъртото поколение голям езиков модел на DeepSeek, представено през април 2026 г.</p></li><li><a href="/pages/tokenmaxxing.html">Tokenmaxxing</a><p>Tokenmaxxing е термин, възникнал в технологичните среди през 2026 г.</p></li><li><a href="/pages/cuda.html">CUDA</a><p>CUDA (Compute Unified Device Architecture) е паралелна изчислителна платформа и приложно-програмен интерфейс (API), разработени от NVIDIA.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

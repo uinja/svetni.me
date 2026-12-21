@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Blog | Heroku
+Преходът към постквантова криптография (PQC) вече е в ход, а облачната платформа Heroku официално обяви как постквантовият TLS 1.3 защитава приложенията на нейните потребители..."><title>Готовност за PQC: как постквантовият TLS защитава приложенията в Heroku - Светни.ме</title><meta property="og:title" content="Готовност за PQC: как постквантовият TLS защитава приложенията в Heroku - Светни.ме"><meta property="og:description" content="Снимка: Blog | Heroku
+Преходът към постквантова криптография (PQC) вече е в ход, а облачната платформа Heroku официално обяви как постквантовият TLS 1.3 защитава приложенията на нейните потребители..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/21/pqc-readiness-how-post-quantum-tls-protects-your-heroku-apps/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/21/pqc-readiness-how-post-quantum-tls-protects-your-heroku-apps/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Готовност за PQC: как постквантовият TLS защитава приложенията в Heroku</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->21 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/21/pqc-readiness-how-post-quantum-tls-protects-your-heroku-apps/hero.png" alt=""><br><small>Снимка: Blog | Heroku</small></p>
+<p>Преходът към постквантова <a href="/pages/cryptography.html">криптография</a> (PQC) вече е в ход, а облачната платформа <a href="/pages/heroku.html">Heroku</a> официално обяви как постквантовият TLS 1.3 защитава приложенията на нейните потребители [1]. След като <a href="/pages/nist.html">NIST</a> финализира стандарта ML-KEM (FIPS 203) през 2024 г., а Go 1.24 и <a href="/pages/openssl.html">OpenSSL</a> 3.5 добавиха поддръжка през 2025 г., основните библиотеки, които обслужват по-голямата част от интернет трафика, вече преминават към квантово-устойчиво криптиране.</p>
+<p>Това променя фундаментално начина, по който се оценява <a href="/pages/cybersecurity.html">киберсигурността</a> в ерата на <a href="/pages/quantum-computing.html">квантовите изчисления</a>. Криптиране, което е напълно надеждно срещу класическия хардуер днес, може да остави чувствителни данни уязвими след години. При модела на заплаха „събирай сега, декриптирай по-късно“ (harvest now, decrypt later) атакуващите записват криптиран трафик в настоящето, за да го декриптират в бъдеще, когато се появи достатъчно мощен квантов хардуер.</p>
+<h2>Какво означава „сигурно“ в началото на постквантовата ера</h2>
+<p>Повечето одити на сигурността проверяват дали даден шифър може да бъде разбит днес. Постквантовата криптография добавя втори въпрос: ще останат ли данните защитени след години? Отговорът зависи пряко от жизнения цикъл на съхраняваната информация:</p>
+<ul>
+<li><strong>Краткотрайни данни:</strong> Дебъг логове или временни телеметрични записи, които след шест месеца няма да имат стойност, не се нуждаят от постквантова защита днес.</li>
+<li><strong>Дълготрайни данни:</strong> Здравни досиета, финансова информация, лични данни на клиенти (PII) или многогодишни договорни условия изискват защита веднага, тъй като времевият прозорец за събиране на трафик от атакуващите вече е отворен.</li>
+</ul>
+<p>Скоростта, с която дадена организация може да надгради своя софтуерен стек, е толкова важна, колкото и самите данни. ML-KEM е първата стъпка, а постквантовите цифрови подписи са следващите на ред.</p>
+<h2>Насоките на NIST, NSA и IETF за постквантов TLS</h2>
+<p>Преходът към PQC засяга два отделни слоя на комуникацията. Обменът на ключове (key exchange), при който двете страни в TLS връзка договарят споделена тайна, е най-спешният слой и вече разполага с работещо решение. Цифровите подписи, които удостоверяват сертификати или подписан код, зависят от нови сертифициращи органи (CA) и корени на доверие, които все още се изграждат.</p>
+<p>През декември 2026 г. <a href="/pages/nsa.html">NSA</a> публикува препоръката за киберсигурност PP-26-4956, придружаваща Изпълнителна заповед 14412, в която шестте приоритетни действия са подредени по обхват:</p>
+<ol>
+<li>Инвентаризация на всички места, където се използва криптография.</li>
+<li>Преминаване към TLS 1.3 с хибриден обмен на ключове (съгласно <a href="/pages/ietf.html">IETF</a> RFC 10024).</li>
+<li>Изграждане на постквантови сертифициращи органи и корени на доверие.</li>
+<li>Подмяна или преконфигуриране на сертификати, PKI и подписване на код.</li>
+<li>Актуализиране на софтуер и фърмуер за поддръжка на постквантови алгоритми.</li>
+<li>Триаж на системи, които не могат да бъдат надградени, и наблюдение за остатъчна слаба криптография.</li>
+</ol>
+<p>Сертификатите и подписването на код са по-назад в списъка, тъй като разчитат на по-нови стандарти като ML-DSA (FIPS 204) и SLH-DSA (FIPS 205).</p>
+<h2>Входящ и изходящ трафик в Heroku: техническа архитектура</h2>
+<p>При приложенията в Heroku защитата на трафика е разделена между рутера на платформата и индивидуалната среда за изпълнение (dyno):</p>
+<pre><code class="hljs language-plaintext">+-------------------+      <span class="hljs-type">TLS</span> <span class="hljs-number">1.3</span> (<span class="hljs-type">X25519MLKEM768</span>)      +---------------+
+| Клиент / Браузър  | ---------------------------------&gt; | <span class="hljs-type">Heroku</span> <span class="hljs-type">Router</span> |
++-------------------+   (Автоматично за входящ трафик)   +-------+-------+
+                                                                 |
+                                                                 v
++-------------------+   <span class="hljs-type">TLS</span> <span class="hljs-number">1.3</span> (Зависи от стека/езика)  +---------------+
+| Външно <span class="hljs-type">API</span> / БД   | &lt;--------------------------------- |  <span class="hljs-type">Heroku</span> <span class="hljs-type">Dyno</span>  |
++-------------------+   (Изисква <span class="hljs-type">OpenSSL</span> <span class="hljs-number">3.5</span> / нов <span class="hljs-type">SDK</span>)  +---------------+</code></pre><p><strong>Входящ трафик:</strong> TLS за входящите заявки се терминира на ниво Heroku рутер, преди заявката да достигне до dyno контейнера. Рутерът вече поддържа TLS 1.3 с ML-KEM хибриден обмен на ключове (<code>X25519MLKEM768</code>, <code>SecP256r1MLKEM768</code> и <code>SecP384r1MLKEM1024</code>), активиран по подразбиране, когато клиентът го предложи. Ако клиентът все още не поддържа хибридна група, връзката автоматично преминава към най-силния класически вариант.</p>
+<p>Важно е да се отбележи, че постквантовият TLS е актуализация на обмена на ключове, а не на сертификатите. Отделно от това, системата Automated Certificate Management (ACM) на Heroku започна да издава <a href="/pages/ecdsa.html">ECDSA</a> сертификати по кривата P-384 вместо P-256 през декември 2026 г. — най-силната класическа крива, препоръчвана от NSA, докато постквантовите подписи узреят.</p>
+<p><strong>Изходящ трафик:</strong> Когато приложението се свързва с база данни или външен <code>https://</code> интерфейс, TLS се договаря от самото dyno. Това зависи от версията на езика или системния OpenSSL:</p>
+<ul>
+<li><strong>Собствен TLS стек:</strong> Go (1.24+), <a href="/pages/nodejs.html">Node.js</a> (24+, с вграден OpenSSL 3.5) и <a href="/pages/java.html">Java</a> (JDK 27+ чрез JEP 527) предлагат ML-KEM хибриди по подразбиране.</li>
+<li><strong>Системен OpenSSL:</strong> <a href="/pages/python.html">Python</a>, <a href="/pages/ruby.html">Ruby</a>, <a href="/pages/php.html">PHP</a> и <a href="/pages/dotnet.html">.NET</a> разчитат на системния OpenSSL 3.5, който се предоставя чрез стека <code>heroku-26</code> (за Classic Buildpacks) или базовия образ <code>heroku/builder:26</code> (за Cloud Native Buildpacks).</li>
+</ul>
+<h2>Системни и архитектурни последици: крипто-гъвкавостта като стандарт</h2>
+<p>Преходът към постквантова сигурност показва, че статичните криптографски конфигурации вече не са жизнеспособни. Индустрията все още е в началния етап на този процес — повечето организации тепърва инвентаризират къде се използва класическа криптография в техните системи. В този контекст основната архитектурна цел е <strong>крипто-гъвкавостта (crypto agility)</strong>: способността на платформите и приложенията да подменят алгоритми, хибридни групи и параметри без прекъсване на услугата.</p>
+<p>В макроикономически и оперативен план разделението между платформената отговорност (входящ трафик на ниво рутер) и отговорността на разработчика (изходящи зависимости в dyno) намалява бариерата пред сигурността, но не я премахва напълно. Компаниите, които поддържат остарели версии на езици или стари базови образи, остават уязвими за прихващане на изходящия трафик към външни API-та и бази данни, дори когато входната им точка е защитена. Дългосрочната устойчивост изисква редовно обновяване на runtime средите и проследяване на стандартите на NIST и NSA, вместо изчакване на регулаторни крайни срокове.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРЕХОД КЪМ ПОСТКВАНТОВ TLS (PQC)                                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">2024          </span> <span class="ai-accent-3">●</span> <span class="ai-title">NIST FIPS 203 (ML-KEM)                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Финализиране на стандарта за обмен на ключове        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">2025          </span> <span class="ai-accent-3">●</span> <span class="ai-title">Go 1.24 и OpenSSL 3.5                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Вградена поддръжка в основните библиотеки            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Дек 2026      </span> <span class="ai-accent-3">●</span> <span class="ai-title">NSA PP-26-4956 и Heroku                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   TLS 1.3 хибриден обмен на рутера и ECDSA P-384       <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронология на стандартизацията и внедряването на постквантов TLS в Heroku.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.heroku.com/blog/pqc-readiness-how-post-quantum-tls-protects-your-heroku-apps/">Heroku Blog — PQC Readiness: How Post-Quantum TLS Protects Your Heroku Apps</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/heroku.html">Heroku</a><p>Облачна платформа като услуга (PaaS), която управлява внедряването, мащабирането и сигурността на уеб приложения.</p></li><li><a href="/pages/nist.html">NIST</a><p>Национален институт по стандарти и технологии на САЩ (NIST) — федерална агенция, разработваща глобалните стандарти за постквантова криптография.</p></li><li><a href="/pages/nsa.html">NSA</a><p>Агенцията за национална сигурност на САЩ (NSA) е разузнавателна агенция към Министерството на отбраната на САЩ, която отговаря за глобалния мониторинг...</p></li><li><a href="/pages/openssl.html">OpenSSL</a><p>Широко използвана софтуерна библиотека с отворен код, предоставяща криптографски примитиви и имплементации на протоколите TLS и SSL.</p></li><li><a href="/pages/ietf.html">IETF (Internet Engineering Task Force)</a><p>Международна организация по стандартизация, която разработва и поддържа отворените интернет стандарти и протоколни спецификации чрез RFC документи.</p></li><li><a href="/pages/quantum-computing.html">Квантови изчисления (Quantum Computing)</a><p>Квантовите изчисления (Quantum Computing) използват принципите на квантовата механика (суперпозиция и квантово вплитане) за извършване на специфични и...</p></li><li><a href="/pages/cryptography.html">Криптография (Cryptography)</a><p>Криптографията е наука за сигурната комуникация и защитата на информация чрез математически протоколи, шифри и дигитални подписи.</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/ecdsa.html">ECDSA (Elliptic Curve Digital Signature Algorithm)</a><p>ECDSA е криптографски алгоритъм за цифров подпис, базиран на алгебричната структура на елиптичните криви над крайни полета.</p></li><li><a href="/pages/nodejs.html">Node.js</a><p>Кросплатформена сървърна среда с отворен код за изпълнение на JavaScript код извън уеб браузър, базирана на двигателя V8.</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/ruby.html">Ruby</a><p>Ruby е динамичен, интерпретируем, обектно-ориентиран програмен език с отворен код, създаден в средата на 90-те години на 20-ти век от Юкихиро Мацумото...</p></li><li><a href="/pages/php.html">PHP</a><p>PHP е един от най-широко разпространените езици за уеб програмиране на сървърната страна, захранващ десетки милиони сайтове и платформи за управление ...</p></li><li><a href="/pages/dotnet.html">.NET</a><p>.</p></li><li><a href="/pages/java.html">Java</a><p>Java е един от най-популярните и широко използвани езици за програмиране в света, известен със своята надеждност, мащабируемост и преносимост.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Анимирането на триизмерен дигитален обект по зададено видео би трябвало да променя единствено начина, по който той се движи, а не самата му същност. Въпреки това досегашните дир..."><title>ActionMeshV2: Самообучаваща се 3D факторизация за дълга 4D генерация без загуба на форма - Светни.ме</title><meta property="og:title" content="ActionMeshV2: Самообучаваща се 3D факторизация за дълга 4D генерация без загуба на форма - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Анимирането на триизмерен дигитален обект по зададено видео би трябвало да променя единствено начина, по който той се движи, а не самата му същност. Въпреки това досегашните дир..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/21/actionmeshv2-self-supervised-3d-shape-factorization-for-long/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/21/actionmeshv2-self-supervised-3d-shape-factorization-for-long/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>ActionMeshV2: Самообучаваща се 3D факторизация за дълга 4D генерация без загуба на форма</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->21 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/21/actionmeshv2-self-supervised-3d-shape-factorization-for-long/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Анимирането на триизмерен дигитален обект по зададено видео би трябвало да променя единствено начина, по който той се движи, а не самата му същност. Въпреки това досегашните директни методи за преобразуване на видео в 4D сцени се сблъскват с фундаментален компромис: те или преизчисляват 3D латентното представяне на обекта на всеки кадър (което е изчислително скъпо и води до постепенна деградация на формата), или генерират движение, строго обвързано с конкретна геометрия. Новата разработка <strong>ActionMeshV2</strong>, представена от екип изследователи (Реми Сабатие, Давид Новотни, Нилой Дж. Митра и Том Моние), предлага елегантно решение чрез самообучаваща се факторизация на 3D формата [1].</p>
+<h2>Проблемът с „плаващата“ идентичност при 4D генерация</h2>
+<p>При класическите подходи за видео-към-4D синтез, като например генерирането на последователност от 3D латентни вектори, моделът трябва едновременно да поддържа геометрията, текстурата и кинематиката на обекта във времето. При по-дълги видеа (над 100 кадъра) натрупването на малки грешки при всяко преизчисляване води до така наречения <em>дрейф на идентичността</em> – обектът започва да губи детайли, да променя пропорциите си или да се изкривява.</p>
+<p>Освен това, повечето съществуващи решения са тясно специализирани: те работят или само с полигонални мрежи (meshes), или само с <a href="/pages/gaussian-splatting.html">3D Gaussian Splatting</a>. Това налага поддържането и обучението на отделни модели за различните 3D формати, използвани в компютърната графика.</p>
+<h2>Архитектура на ActionMeshV2: Разделяне на идентичност и поза</h2>
+<p>Ключовата иновация в ActionMeshV2 е изграждането на системата върху генеричните VecSet латентни пространства на предварително обучени 3D генератори и разделянето им на два независими компонента:</p>
+<ol>
+<li><strong>Фиксирана идентичност (<code>Id*</code>):</strong> Описва какво представлява обектът (неговата форма и структура), като се извлича еднократно от референтния 3D актив.</li>
+<li><strong>Компактна поза:</strong> Представена чрез оскъден набор от едва <strong>128 явни възела за деформация</strong> (deformation nodes) върху повърхността на обекта.</li>
+</ol>
+<p>Това разделяне се осъществява от две невронни компоненти – <strong>Decoupler</strong> (разделител) и <strong>Coupler</strong> (съединител), които се обучават напълно самообучаващо се върху различни пози на едни и същи форми, без нужда от ръчни анотации [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------+       +------------+       +---------------------+
+|<span class="hljs-string"> Референтен 3D     </span>|<span class="hljs-string"> ----&gt; </span>|<span class="hljs-string"> Decoupler  </span>|<span class="hljs-string"> ----&gt; </span>|<span class="hljs-string"> Фиксирана           </span>|
+|<span class="hljs-string"> актив (VecSet)    </span>|<span class="hljs-string">       +------------+       </span>|<span class="hljs-string"> идентичност (Id*)   </span>|
++-------------------+                            +---------------------+
+                                                            |<span class="hljs-string">
+                                                            v
++-------------------+       +------------+       +---------------------+
+</span>|<span class="hljs-string"> Входно видео      </span>|<span class="hljs-string"> ----&gt; </span>|<span class="hljs-string"> Дифузионен </span>|<span class="hljs-string"> ----&gt; </span>|<span class="hljs-string"> Траектории на 128   </span>|
+|<span class="hljs-string"> (последователност)</span>|<span class="hljs-string">       </span>|<span class="hljs-string"> модел за   </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> възела за деформация</span>|
++-------------------+       |<span class="hljs-string"> движение   </span>|<span class="hljs-string">       +---------------------+
+                            +------------+                  </span>|
+                                                            v
+                                                 +---------------------+
+                                                 |<span class="hljs-string"> Coupler / Деформация</span>|
+                                                 |<span class="hljs-string"> -&gt; Mesh или 3DGS    </span>|
+                                                 +---------------------+</code></pre><p>Тъй като идентичността <code>Id*</code> никога не се генерира наново по време на анимацията, <a href="/pages/diffusion.html">дифузионните модели</a> за движение генерират единствено траекториите на 128-те възела на кадър вместо хиляди латентни токени. При полигоналните мрежи възлите директно деформират геометрията, запазвайки нейната <a href="/pages/topology.html">топология</a> и текстура, докато при 3D Gaussians моделът Coupler възстановява кадъра директно от фиксираната идентичност и новата поза.</p>
+<h2>Скорост, точност и приложение в реални сцени</h2>
+<p>В тестовете върху бенчмарка ActionBench, ActionMeshV2 демонстрира значително превъзходство над предходните методи:</p>
+<ul>
+<li><strong>11× по-висока скорост</strong> от край до край в сравнение с оригиналния ActionMesh.</li>
+<li><strong>До 23% подобрение</strong> на качеството при дълги видео последователности.</li>
+<li><strong>Нулев дрейф на формата</strong> при видеа с над 100 кадъра.</li>
+</ul>
+<p>Въпреки че моделът е обучен изключително върху <a href="/pages/synthetic-data.html">синтетични данни</a>, тестовете върху реални видеа от набора DAVIS показват висока степен на обобщение. В комбинация със стандартни модели за реконструкция на статични 3D сцени, ActionMeshV2 запълва липсващото звено – позволява превръщането на обикновено видео в пълноценна 4D сцена, която може да бъде разглеждана свободно от всеки ъгъл [1].</p>
+<h2>Системни и индустриални последици за 4D съдържанието</h2>
+<p>Преходът от преизчисляване на пълни 3D латентни пространства към компактна факторизация с 128 възела бележи важна архитектурна промяна в генеративния ИИ за пространствени изчисления. Намаляването на размерността на пространството на движение с порядъци прави 4D генерацията икономически жизнеспособна за индустрии като видеоигрите, визуалните ефекти (VFX) и роботиката.</p>
+<p>Унифицирането на анимацията за полигонални мрежи и 3D Gaussian Splatting под един общ дифузионен модел решава един от най-големите фрагментационни проблеми в съвременните графични пайплайни. Студиата и разработчиците вече не са принудени да избират между редактируемостта на традиционните мрежи и фотореализма на Gaussian представянията на ниво генерация на движение. В дългосрочен план подобни самообучаващи се подходи за разделяне на „идентичност“ и „динамика“ ще се превърнат в стандарт не само за анимация на обекти, но и за симулация на физически взаимодействия в реално време.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ACTIONMESHV2: КЛЮЧОВИ ПОКАЗАТЕЛИ                                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          11×          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          128          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          +23%          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">по-бърз от ActionMesh</span> <span class="ai-frame">│</span> <span class="ai-subtitle">възела за деформация </span> <span class="ai-frame">│</span> <span class="ai-subtitle">по-добро качество при </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">      на кадър       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     дълги сцени      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Един модел анимира както полигонални мрежи, така и 3D Gaussians     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Без изкривяване на формата при над 100 кадъра (фиксирана            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    идентичност)                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Самообучаваща се факторизация без ръчни анотации                    <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови предимства и производителност на ActionMeshV2 спрямо предходните методи за 4D генерация.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://actionmeshv2.rsabathier.com/">ActionMeshV2: Animate 3D assets from video</a> — Remy Sabathier, David Novotny, Niloy J. Mitra, Tom Monnier (2026).</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/diffusion.html">Дифузионни модели (Diffusion)</a><p>Дифузионните модели са технологичният гръбнак на съвременните инструменти за генериране на изображения и видео като Midjourney, DALL-E 3 и Sora.</p></li><li><a href="/pages/gaussian-splatting.html">3D Gaussian Splatting</a><p>3D Gaussian Splatting е авангардна компютърна графична техника за рафинирано триизмерно пресъздаване на сцени от комплект двуизмерни снимки в реално в...</p></li><li><a href="/pages/synthetic-data.html">Синтетични данни (Synthetic Data)</a><p>Синтетичните данни са компютърно генерирана информация, създадена чрез симулации, генеративни невронни мрежи или математически модели, която точно отр...</p></li><li><a href="/pages/topology.html">Топология</a><p>Дял от математиката, който изучава свойствата на геометричните пространства и фигури, запазващи се при непрекъснати деформации без разкъсване или слеп...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

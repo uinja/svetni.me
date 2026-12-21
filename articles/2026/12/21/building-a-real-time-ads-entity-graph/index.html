@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Netflix TechBlog / Илюстративно изображение
+Инженерният екип на Netflix представи архитектурата на Ads Entity Graph — платформа в реално време, която обединява около 100 милиона връзки ме..."><title>Как Netflix изгради рекламен граф на субектите в реално време върху Amazon Neptune - Светни.ме</title><meta property="og:title" content="Как Netflix изгради рекламен граф на субектите в реално време върху Amazon Neptune - Светни.ме"><meta property="og:description" content="Източник: Netflix TechBlog / Илюстративно изображение
+Инженерният екип на Netflix представи архитектурата на Ads Entity Graph — платформа в реално време, която обединява около 100 милиона връзки ме..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/21/building-a-real-time-ads-entity-graph/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/21/building-a-real-time-ads-entity-graph/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как Netflix изгради рекламен граф на субектите в реално време върху Amazon Neptune</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->21 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/21/building-a-real-time-ads-entity-graph/hero.png" alt=""><br><small>Източник: Netflix TechBlog / Илюстративно изображение</small></p>
+<p>Инженерният екип на <a href="/pages/netflix.html">Netflix</a> представи архитектурата на <strong>Ads Entity Graph</strong> — платформа в реално време, която обединява около 100 милиона връзки между 245 типа субекти и 65 милиона инстанции в рекламната екосистема на компанията [1]. Системата позволява на услуги и автономни агенти да обхождат рекламните данни двупосочно за милисекунди, преодолявайки структурните ограничения на федеративния <a href="/pages/graphql.html">GraphQL</a> слой.</p>
+<h2>Защо федеративният GraphQL не е достатъчен</h2>
+<p>В рекламния бизнес на Netflix данните следват йерархия: рекламодател (advertiser) купува чрез един или повече рекламни акаунта, всеки акаунт съдържа кампании, а всяка кампания се разделя на отделни позиции (line items), които се таргетират, остойностяват и доставят. Тези субекти се управляват от различни екипи зад общ федеративен GraphQL (GQL) шлюз.</p>
+<p>Проблемът възниква при аналитични и оперативни въпроси, които изискват обръщане на йерархията — например: <em>„Кои рекламодатели имат позиции в риск от недоизпълнение през това тримесечие?“</em>. Тъй като GQL схемата сочи само надолу по дървото, подобна заявка води до тежки N+1 обръщения към множество услуги или изисква въвеждане на скрити зависимости между екипите, което нарушава принципа на компанията за висока съгласуваност и слаба свързаност.</p>
+<p>Ads Entity Graph решава този проблем, като поддържа предварително изчислен, двупосочен <a href="/pages/entity-graph.html">граф на субектите</a> в клъстер на <a href="/pages/amazon.html">Amazon</a> Neptune (като Labeled Property Graph), достъпен чрез езика за заявки <a href="/pages/gremlin.html">Gremlin</a>. Графът не е източник на истината (system of record), а специализирано огледало, оптимизирано за бързо обхождане и строга <a href="/pages/authorization.html">оторизация</a>.</p>
+<h2>Архитектура на потока за данни в реално време</h2>
+<p>За да отразява актуалното състояние на рекламните кампании, системата разчита на събитиен поток (event-driven pipeline) вместо на периодични пакетни обработки. Промените в изходните бази данни достигат до графа средно за около 3 секунди (P50) и до 10 секунди при 99-ия персентил.</p>
+<pre><code class="hljs language-plaintext">+----------------+     +-----------------------+     +-----------------+
+|<span class="hljs-string"> CDC Източник   </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Flink GQL Обогатяване </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Data Mesh (Avro)</span>|
+|<span class="hljs-string"> (ключове/промяна)    </span>|<span class="hljs-string"> (федеративен API)     </span>|<span class="hljs-string">     +--------+--------+
++----------------+     +-----------------------+              </span>|
+                                                              v
+                                               +--------------+--------------+
+                                               |<span class="hljs-string">                             </span>|
+                                               v                             v
+                                    +--------------------+        +--------------------+
+                                    |<span class="hljs-string"> Apache Iceberg     </span>|<span class="hljs-string">        </span>|<span class="hljs-string"> Amazon Neptune     </span>|
+                                    |<span class="hljs-string"> (история и одит)   </span>|<span class="hljs-string">        </span>|<span class="hljs-string"> (Gremlin mergeV/E) </span>|
+                                    +--------------------+        +--------------------+</code></pre><p>Всеки тип субект разполага със собствен декларативен поток в платформата Data Mesh на Netflix:</p>
+<ol>
+<li><strong>CDC източник:</strong> Излъчва единствено ключа на променения субект (чрез анотацията <code>@primaryKey</code>), като гарантира пълно покритие на пространството от ключове за безопасно преиграване.</li>
+<li><strong>GraphQL обогатяване (Flink):</strong> При получаване на ключ, процесорът извиква федеративния API с автоматично генерирана GQL заявка. Тя разгръща вложените стойностни типове (value types без собствен ключ, като например времеви обхват на кампания), но спира при препратки към други субекти, събирайки само техните ключове.</li>
+<li><strong>Двойно записване (Sinks):</strong> Обогатеният Avro запис се подава едновременно към Apache Iceberg (за исторически анализи и одит) и към новия конектор за Amazon Neptune.</li>
+</ol>
+<h2>Детерминистични идентификатори и идемпотентност</h2>
+<p>Основната инженерна сложност при преобразуването от Avro към граф е гарантирането, че паралелните потоци могат да работят без координация помежду си. Конекторът за Neptune постига това чрез три механизма:</p>
+<ul>
+<li><strong>Детерминистични ID:</strong> Всеки възел получава уникален идентификатор от вида <code>urn:nflx:uda:&lt;домейн&gt;:&lt;тип&gt;:&lt;ключ&gt;</code>. Стойностните типове получават ID спрямо родителя си, а ребрата — спрямо двата си края и етикета си.</li>
+<li><strong>Идемпотентни операции:</strong> Всяко събитие се превръща в единична Gremlin заявка с <code>mergeV</code> и <code>mergeE</code>. Повторното преиграване на събития не създава дубликати и не променя крайния резултат.</li>
+<li><strong>Временни възли (Stubs):</strong> Когато акаунт реферира към кампания, която все още не е обработена от собствения си поток, конекторът създава временен възел (stub) само с ключа на кампанията. Когато потокът на кампанията пристигне по-късно, той попълва данните, без да засяга акаунта.</li>
+</ul>
+<p>В проведените тестове на инстанция <code>r8g.24xlarge</code> с размер на пакета 50 записа, конекторът за Neptune достига скорост на запис от около <strong>130 000 графови елемента в секунда</strong>. При текущия обем от ~165 милиона елемента, пълното прегенериране на графа от нулата би отнело приблизително 21 минути.</p>
+<h2>Единният модел на данните (UDA) като двигател</h2>
+<p>Цялата система се управлява от Единната архитектура на данните (Unified Data Architecture — UDA) на Netflix [1]. UDA издига GraphQL схемите на отделните услуги до формален домейн модел, описан на езика Upper (базиран на RDF). От този единен модел автоматично се генерират GQL заявките за обогатяване, Avro схемите за Iceberg, както и етикетите, свойствата и правилата за собственост в Neptune. Потребителите могат дори да маркират конкретни URI полета в модела, които да бъдат премахвани (филтрирани), за да се намали шумът в графа.</p>
+<h2>Системни и архитектурни последици за големите технологични платформи</h2>
+<p>Изграждането на Ads Entity Graph демонстрира фундаментална промяна в начина, по който големите технологични компании проектират своята <a href="/pages/data-architecture.html">архитектура на данните</a>. С навлизането на автономните ИИ агенти, които трябва да отговарят на сложни бизнес въпроси в реално време, традиционните микроуслуги и федеративните API слоеве се оказват тясно място. Агентите не могат да си позволят да правят десетки последователни мрежови заявки или да пишат сложна логика за обхождане на дървовидни схеми, когато отговорът изисква инверсия на йерархията.</p>
+<p>Отделянето на четенето (read-optimized graph mirror) от записа (source-of-truth microservices) позволява на Netflix да мащабира аналитичните и агентните натоварвания хоризонтално до 15 реплики за четене в Neptune, без да натоварва оперативните екипи с нови изисквания към техните бази данни. Същевременно, използването на двойно записване към Iceberg и Neptune осигурява детерминистичен механизъм за проверка на целостта (сравняване на таблиците с графа на всеки 30 минути).</p>
+<p>В дългосрочен план този подход поставя две ключови предизвикателства. Първото е зависимостта от единичния възел за запис (single-writer) в Amazon Neptune — при прогнозирания 10-кратен ръст на рекламния граф на Netflix, оптимизирането на пакетните записи и контролът върху претоварването на потоците ще станат критични. Второто е превръщането на графа в споделена инфраструктурна зависимост: макар екипите да са освободени от координация на ниво схема, надеждността на техните интелигентни инструменти вече зависи пряко от наличността и ниското закъснение на този централен графов слой.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ADS ENTITY GRAPH НА NETFLIX В ЧИСЛА                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         165M          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        ~3 сек         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        130k/сек        </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">елемента в графа (245</span> <span class="ai-frame">│</span> <span class="ai-subtitle">    закъснение от    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  скорост на запис в  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">        типа)        </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   източника (P50)   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">       Neptune        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Двупосочно обхождане вместо N+1 заявки в GraphQL                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Декларативни Data Mesh потоци с UDA модел и двойно записване        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    (Iceberg + Neptune)                                                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Детерминистични ID и идемпотентни mergeV/mergeE операции за         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    сигурно преиграване                                                 <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Основни показатели и архитектурни предимства на Ads Entity Graph на Netflix.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371">Building a Real-Time Ads Entity Graph — Netflix TechBlog (Medium)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/netflix.html">Netflix</a><p>Netflix е водещата световна платформа за стрийминг на видео съдържание.</p></li><li><a href="/pages/graphql.html">GraphQL</a><p>GraphQL е език за заявки към приложни програмни интерфейси (API) и софтуерна среда за изпълнението им, разработен първоначално от Meta през 2012 г.</p></li><li><a href="/pages/amazon.html">Amazon</a><p>Amazon е глобален лидер в електронната търговия и облачните изчисления чрез своето подразделение Amazon Web Services (AWS).</p></li><li><a href="/pages/gremlin.html">Gremlin</a><p>Gremlin е водещо корпоративно решение за тестване на устойчивостта на критични дигитални инфраструктури.</p></li><li><a href="/pages/entity-graph.html">Граф на субектите</a><p>Граф на субектите (Entity Graph) е структура от данни, която представя мрежа от свързани обекти (субекти) и техните взаимоотношения.</p></li><li><a href="/pages/data-architecture.html">Архитектура на данните (Data Architecture)</a><p>Архитектурата на данните дефинира стандартите, конвенциите и топологията за събиране, съхранение, трансформация и достъп до структурирани и неструктур...</p></li><li><a href="/pages/authorization.html">Оторизация (Authorization)</a><p>Оторизацията е процесът на определяне на правата за достъп на идентифициран потребител или система до конкретни ресурси.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

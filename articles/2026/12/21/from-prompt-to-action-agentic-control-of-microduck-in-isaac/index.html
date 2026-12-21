@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hugging Face - Blog
+Симулаторът NVIDIA Isaac Sim 6.2 вече поддържа нативните приложни програмни интерфейси (API) на двукракия робот Microduck на Pollen Robotics, което позволява на разработ..."><title>От текстова команда до действие: Агентно управление на Microduck в Isaac Sim и Jetson Orin Nano - Светни.ме</title><meta property="og:title" content="От текстова команда до действие: Агентно управление на Microduck в Isaac Sim и Jetson Orin Nano - Светни.ме"><meta property="og:description" content="Снимка: Hugging Face - Blog
+Симулаторът NVIDIA Isaac Sim 6.2 вече поддържа нативните приложни програмни интерфейси (API) на двукракия робот Microduck на Pollen Robotics, което позволява на разработ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/21/from-prompt-to-action-agentic-control-of-microduck-in-isaac/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/21/from-prompt-to-action-agentic-control-of-microduck-in-isaac/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>От текстова команда до действие: Агентно управление на Microduck в Isaac Sim и Jetson Orin Nano</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->21 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/21/from-prompt-to-action-agentic-control-of-microduck-in-isaac/hero.png" alt=""><br><small>Снимка: Hugging Face - Blog</small></p>
+<p>Симулаторът <a href="/pages/nvidia-isaac-sim.html">NVIDIA Isaac Sim</a> 6.2 вече поддържа нативните приложни програмни интерфейси (API) на двукракия робот Microduck на <a href="/pages/pollen-robotics.html">Pollen Robotics</a>, което позволява на разработчиците да изграждат и тестват приложения за <a href="/pages/robotics.html">роботика</a> изцяло в симулирана среда, преди да ги пренесат върху физически хардуер [1]. Чрез интеграцията на <a href="/pages/jetson.html">NVIDIA Jetson</a> Orin Nano, <a href="/pages/hermes-agent.html">Hermes Agent</a> и локални мултимодални модели на <a href="/pages/nvidia.html">NVIDIA</a>, екипите могат да изпращат текстови команди на естествен език, които се превеждат в прецизни двигателни действия и визуално разбиране на околната среда.</p>
+<h2>Архитектура „хардуер в цикъла“ (Hardware-in-the-Loop)</h2>
+<p>Ключовото предимство на представения работен процес е разделянето на изчислителните отговорности между работна станция с графичен ускорител и периферно устройство (edge AI). Работната станция под Linux изпълнява Isaac Sim 6.2.0 в <a href="/pages/docker.html">Docker</a> контейнер и използва физическия енджин Newton (<a href="/pages/physics-engine.html">физика в симулациите</a>), за да моделира тялото на Microduck, движението на ставите и контакта на стъпалата с пода.</p>
+<p>От своя страна, Jetson Orin Nano Super Developer Kit изпълнява самото агентно приложение и контролера <code>robotd</code> на Pollen Robotics. От гледна точка на <code>robotd</code>, комуникацията с виртуалния робот е напълно идентична с управлението на физическия Microduck.</p>
+<pre><code class="hljs language-text">+-----------------------------------+       +-----------------------------------+
+|      Работна станция (Linux)      |       |     Jetson Orin Nano (Edge AI)    |
+|                                   |       |                                   |
+|  [ Isaac Sim 6.2 + Newton ]       |  TCP  |  [ Контролер robotd / tofd ]      |
+|  - Виртуален Microduck &amp; стави    |&lt;-----&gt;|  - Политика за ходене и баланс    |
+|  - Камера на главата + 8x8 ToF    |       |  - Четене на IMU и сензори        |
++-----------------------------------+       +-----------------+-----------------+
+                                                              | WebRTC
+                                                              v
+                                            +-----------------------------------+
+                                            |   Локални AI модели и интерфейс   |
+                                            |  - Nemotron 3.5 Bolt (език/инстр.)|
+                                            |  - Cosmos 3 Edge (VLM зрение)     |
+                                            |  - Браузърно табло (чат и видео)  |
+                                            +-----------------------------------+</code></pre><h2>Локални модели: Nemotron 3.5 Bolt и Cosmos 3 Edge</h2>
+<p>Цялата логика за разбиране на естествен език и визуален анализ се изпълнява локално върху Jetson Orin Nano без зависимост от облачни услуги:</p>
+<ul>
+<li><strong><a href="/pages/nemotron.html">Nemotron</a> 3.5 Bolt E2B 2GB:</strong> Квантуван езиков модел (GGUF формат <code>Q4_K_M</code>), който отговаря за интерпретирането на потребителските заявки, избора на подходящи инструменти (tool calling) и генерирането на текстови отговори.</li>
+<li><strong><a href="/pages/cosmos.html">NVIDIA Cosmos</a> 3 Edge:</strong> Визуално-езиков модел (VLM), който анализира видеопотока от камерата на главата на Microduck, разпознава обекти в сцената и подава визуален контекст към Nemotron Bolt.</li>
+</ul>
+<p>Когато потребителят въведе команда като „Огледай се и ми кажи какво виждаш“ или „Отиди до синята топка“, Nemotron избира съответната политика за движение, докато Cosmos локализира целта в зрителното поле. Вграден модул за проследяване поддържа обекта центриран в кадъра и насочва робота към него, като използва виртуалния <a href="/pages/sensors.html">сензор</a> за време на прелитане (Time-of-Flight, 8×8 мрежа) за преценка на разстоянието и плавно спиране.</p>
+<h2>Преход от конзолно управление към агентна автономност</h2>
+<p>Системата поддържа два режима на работа през уеб браузър чрез <a href="/pages/webrtc.html">WebRTC</a> (<code>mediad</code>). Първият е директното ръчно управление чрез стандартната конзола на Pollen Robotics (<code>sim/launch.py --gui</code>), където операторът може да тества базови маневри и да наблюдава синхронизирано изгледа от Isaac Sim и камерата на робота.</p>
+<p>Вторият режим активира пълния HIL цикъл чрез <code>scripts/jetson_hil.py</code>, който стартира симулацията на работната станция и чрез SSH инициализира контролера, AI моделите и чат таблото на Jetson. В демонстрационната сцена на офис кафене роботът успешно изпълнява последователност от команди на естествен език: сядане („Sit down“), изправяне („Stand up“), сканиране на помещението с описание на червен конус, синя топка и зелено кубче, автономно придвижване до топката и преобръщане („Roll over“) с последващо изправяне. Всяка стъпка може да бъде рестартирана мигновено за многократно тестване на <a href="/pages/actuators.html">актуаторите</a> и политиките за баланс.</p>
+<h2>Системни и индустриални последици</h2>
+<p>Уеднаквяването на програмния интерфейс между симулатора и физическия хардуер бележи съществен етап в развитието на т.нар. физически изкуствен интелект (Physical AI). Доскоро преходът от обучение в симулация (Sim-to-Real) изискваше сериозно пренаписване на софтуерните слоеве за комуникация, сензорна обработка и управление на ниско ниво. Подходът, демонстриран с Microduck, премахва тази бариера: същият контейнер, същият контролер <code>robotd</code> и същите WebRTC потоци работят без промяна както срещу виртуалния енджин Newton, така и срещу реалните сервомотори.</p>
+<p>В дългосрочен план това има три ключови икономически и архитектурни последствия. Първо, разходите за разработка и валидиране на автономни агенти спадат драстично, тъй като скъпият физически хардуер не е изложен на риск от механични повреди по време на ранните тестове на езикови и визуални модели. Второ, локалното изпълнение на компактни модели като Nemotron 3.5 Bolt (2GB) и Cosmos 3 Edge върху достъпен периферен хардуер от класа на Jetson Orin Nano доказва, че сложната агентна логика вече не изисква постоянна облачна свързаност или високоскоростен интернет — критично изискване за индустриални, домашни и мобилни роботи. Трето, стандартизирането на отворени инструменти (като Isaac Lab, Newton и отворените модели в Hugging Face) ускорява превръщането на специализираните роботи в универсални платформи, управлявани чрез естествен език, което отваря пазара за по-малки инженерни екипи.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АГЕНТНО УПРАВЛЕНИЕ НА MICRODUCK (HIL АРХИТЕКТУРА)                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3"> РАБОТНА СТАНЦИЯ (ISAAC SIM 6.2) </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    JETSON ORIN NANO (EDGE AI)    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Симулация на тялото с Newton    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Локален езиков модел Nemotron    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   Physics                         <span class="ai-frame">│</span>   3.5 Bolt                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Виртуална камера и 8x8 ToF      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Визуален модел Cosmos 3 Edge     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   сензор                          <span class="ai-frame">│</span>   (VLM)                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Повтаряеми сценарии в офис      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Контролер robotd на Pollen       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   кафене                          <span class="ai-frame">│</span>   Robotics                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> TCP обмен на команди и IMU      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> WebRTC видео и чат интерфейс     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   данни                           <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Един и същ API позволява безпроблемен преход от симулация към  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">физически робот                                                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на компонентите в хардуерно-в-цикъла (HIL) архитектурата между работната станция и Jetson Orin Nano.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck">From Prompt to Action: Agentic Control of Microduck in Isaac Sim and Jetson Orin Nano — Hugging Face Blog (NVIDIA)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/nvidia-isaac-sim.html">NVIDIA Isaac Sim</a><p>Платформа на NVIDIA за фотореалистична и физически точна 3D симулация и синтетично генериране на данни за роботика.</p></li><li><a href="/pages/jetson.html">NVIDIA Jetson</a><p>NVIDIA Jetson е линия от компактни изчислителни модули и платформи (system-on-module) на компанията NVIDIA, проектирани за периферни изчисления (edge ...</p></li><li><a href="/pages/pollen-robotics.html">Pollen Robotics</a><p>Френска компания за роботика с отворен код, създател на роботизираните платформи Reachy и Microduck, тясно интегрирани с екосистемата LeRobot и Huggin...</p></li><li><a href="/pages/hermes-agent.html">Hermes Agent</a><p>Hermes Agent е популярна автономна агентна рамка с отворен код, създадена от Nous Research.</p></li><li><a href="/pages/cosmos.html">NVIDIA Cosmos</a><p>NVIDIA Cosmos е семейство от базови модели на физическия свят (world foundation models), разработени от компанията NVIDIA за целите на автономните сис...</p></li><li><a href="/pages/nemotron.html">Nemotron</a><p>Nemotron е фамилия от усъвършенствани модели с отворен код, разработени от NVIDIA за научни изследвания, генериране на синтетични данни и агентни рабо...</p></li><li><a href="/pages/robotics.html">Роботика</a><p>Роботиката е интердисциплинарна област от науката и инженерството, фокусирана върху проектирането, изграждането и използването на роботи.</p></li><li><a href="/pages/webrtc.html">WebRTC</a><p>WebRTC
+WebRTC (Web Real-Time Communication) е комуникационен стандарт и технология с отворен код, позволяваща директен обмен на глас, видео и данни ме...</p></li><li><a href="/pages/physics-engine.html">Физически симулационни енджини (Physics Engines)</a><p>Физическите енджини са незаменим фундамент за обучението на въплътен изкуствен интелект (Embodied AI) и автономни роботи.</p></li><li><a href="/pages/sensors.html">Сензори и сензорно сливане</a><p>Сензорите са очите и ушите на съвременните роботизирани комплекси и автономни превозни средства.</p></li><li><a href="/pages/actuators.html">Актуатори и прецизни задвижващи механизми</a><p>Актуаторите са електро-механични компоненти, които преобразуват електрическата енергия и сигналите за управление във физическо движение и въртящ момен...</p></li><li><a href="/pages/docker.html">Docker</a><p>Docker е водеща платформа за контейнеризация с отворен код, която позволява на разработчиците да пакетират, доставят и стартират приложения в изолиран...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
