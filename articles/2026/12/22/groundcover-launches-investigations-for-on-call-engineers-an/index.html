@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Платформата за наблюдаемост groundcover обяви пускането на Investigations — споделено работно пространство, предназначено за дежурни (on-call) инженери и AI агенти, които реагират на ..."><title>groundcover пуска Investigations: споделено пространство за дежурни инженери и AI агенти при инциденти - Светни.ме</title><meta property="og:title" content="groundcover пуска Investigations: споделено пространство за дежурни инженери и AI агенти при инциденти - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Платформата за наблюдаемост groundcover обяви пускането на Investigations — споделено работно пространство, предназначено за дежурни (on-call) инженери и AI агенти, които реагират на ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/22/groundcover-launches-investigations-for-on-call-engineers-an/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/22/groundcover-launches-investigations-for-on-call-engineers-an/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>groundcover пуска Investigations: споделено пространство за дежурни инженери и AI агенти при инциденти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->22 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/22/groundcover-launches-investigations-for-on-call-engineers-an/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Платформата за наблюдаемост <a href="/pages/groundcover.html">groundcover</a> обяви пускането на <strong>Investigations</strong> — споделено работно пространство, предназначено за дежурни (on-call) инженери и <a href="/pages/ai-agents.html">AI агенти</a>, които реагират на производствени инциденти [1]. Новата функционалност, представена на 19 ноември, въвежда двустепенен модел за анализ на първопричините (root-cause analysis): агент-инвестигатор проверява възможни хипотези спрямо производствената <a href="/pages/telemetry.html">телеметрия</a>, докато отделен агент-модератор верифицира доказателствата, преди да приеме дадено заключение [1].</p>
+<h2>Двустепенен механизъм: Инвестигатор и Модератор</h2>
+<p>Екипите могат да конфигурират монитор, който автоматично да стартира разследване при задействане на аларма, или да го отворят ръчно от интерфейса на groundcover или директно от нишката на алармата в <a href="/pages/slack.html">Slack</a> [1]. Вместо да генерира еднократен текстов отговор, инвестигаторът превръща първоначалния въпрос в структурирано дърво от хипотези.</p>
+<p>За да тества всяка хипотеза, агентът изпълнява заявки към логове, <a href="/pages/metrics.html">метрики</a>, трасирания (traces) и данни от <a href="/pages/kubernetes.html">Kubernetes</a>. Всяка заявка и нейният резултат се записват и прикачват към съответната констатация, което позволява на инженерите да инспектират суровите доказателства зад всяко твърдение [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------+</span>     заявки     <span class="hljs-code">+-----------------------------+</span>
+|   Инвестигатор    | -------------&gt; | Логове, метрики, Kubernetes |
+| (дърво хипотези)  | &lt;------------- | (сурови доказателства)      |
+<span class="hljs-code">+-------------------+</span>   резултати    <span class="hljs-code">+-----------------------------+</span>
+<span class="hljs-code">         |</span>
+<span class="hljs-code">         | предложено заключение</span>
+<span class="hljs-code">         v</span>
+<span class="hljs-code">+-------------------+</span>     одобрява / връща
+|     Модератор     | -------------------&gt; Затваряне на хипотеза
+<span class="hljs-section">| (LLM верификация) |                      (само при доказателства)
++-------------------+</span>
+<span class="hljs-code">         ^</span>
+<span class="hljs-section">         | намеса в реално време
++-------------------+</span>
+<span class="hljs-section">|  Дежурен инженер  | ---&gt; Промяна на статус / спиране на клон
++-------------------+</span></code></pre><p>Ролята на модератора е ключова за ограничаване на халюцинациите. Той използва голям езиков модел (LLM), за да преглежда предложените оценки, и връща за доработка всяко твърдение, което няма подкрепящи данни. Модераторът е единственият агент, който има право да затвори дадена хипотеза, макар че човешките инженери винаги могат да променят статуса ръчно или да спрат работата по конкретен клон на разследването [1]. Записът запазва отворените хипотези видими редом до отхвърлените — детайл, който често се губи в крайните резюмета на инцидентите.</p>
+<h2>Отворена екосистема чрез MCP и BYOC архитектура</h2>
+<p>Според инженерния анализ на компанията, екипите не са ограничени само до вградения инвестигатор [1]. Външни AI агенти като <a href="/pages/claude-code.html">Claude Code</a> и <a href="/pages/codex.html">Codex</a> могат да четат същия запис на инцидента и да добавят свои собствени констатации чрез сървъра на groundcover за <a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a> [1]. Модераторът прилага същата строга проверка и към техните предложения, а системата отчита кой точно е допринесъл за всяко откритие.</p>
+<p>Комуникацията в реално време е интегрирана със Slack: новите хипотези, оценки и крайното заключение се публикуват в нишката на съответната аларма, а отговорите на инженерите се връщат обратно в разследването. По думите на Омер Майер, старши продуктов мениджър в groundcover, това позволява на инженерите да наблюдават как всяка хипотеза се потвърждава или отхвърля в реално време и да насочват процеса, ако той поеме в грешна посока [1].</p>
+<p>От архитектурна гледна точка, разследванията се изпълняват в собствения облак на клиента под модела bring-your-own-cloud (BYOC). Самата телеметрия никога не напуска инфраструктурата на клиента, докато извикванията към езиковите модели се насочват към избрания от него доставчик. При автоматично стартирани разследвания агентът използва правата и AI бюджета на потребителя, настроил съответния тригер [1].</p>
+<h2>Конкурентен контекст и текуща наличност</h2>
+<p>На пазара вече съществуват сходни решения, като например <strong>Bits Investigation</strong> на <a href="/pages/datadog.html">Datadog</a> [1]. За разлика от фокуса на groundcover върху собствената BYOC телеметрия и MCP разширяемостта, решението на Datadog залага на интеграции за извличане на телеметрия от външни системи като <a href="/pages/grafana.html">Grafana</a> и <a href="/pages/splunk.html">Splunk</a>, както и на проверка на свързани заявки за промяна в <a href="/pages/servicenow.html">ServiceNow</a> [1].</p>
+<p>groundcover Investigations е достъпно за всички клиенти на платформата като бета функционалност, която трябва да бъде активирана от администратор. След включване, редакторите и администраторите могат да стартират и да допринасят за разследвания. Системата записва крайното заключение — включително първопричината, въздействието и времевата линия — но умишлено не прилага автоматични поправки и не затваря монитора на инцидента [1].</p>
+<h2>Системни и архитектурни последици за управлението на инциденти</h2>
+<p>Въвеждането на разделението между „инвестигатор“ и „модератор“ бележи важна еволюция в дизайна на автономните системи за поддръжка на софтуер (AIOps). Досегашните опити за директно прилагане на генеративен AI при производствени сривове често се проваляха заради липсата на проследимост: инженерите получаваха убедително звучащи хипотези, но без директна връзка със суровите логове или метрики, което ги принуждаваше да извършват проверката от нулата. Архитектурата на groundcover адресира този проблем, като превръща верификацията в отделен, независим етап от работния процес.</p>
+<p>От организационна гледна точка, поддръжката на Model Context Protocol (MCP) сигнализира за преход към отворени, оперативно съвместими среди за реакция при инциденти. Вместо да заключват потребителите в един-единствен фирмен AI асистент, платформите за наблюдаемост започват да функционират като споделена „памет“ (shared state), до която различни специализирани агенти — независимо дали са на Anthropic, OpenAI или вътрешни корпоративни инструменти — могат да достъпват и да допринасят при равни правила за одит.</p>
+<p>В дългосрочен план запазването на човешкия контрол върху крайното действие (липсата на автоматично прилагане на поправки) остава икономически и оперативно обосновано. В сложни разпределени системи цената на погрешна автоматична интервенция значително надвишава ползата от спестените минути. Поради това ролята на AI агентите в близко бъдеще ще се концентрира именно върху ускоряването на диагностиката и структурирането на доказателствата, оставяйки финалната преценка и промяната в продукционната среда в ръцете на дежурните инженери.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АРХИТЕКТУРА НА GROUNDCOVER INVESTIGATIONS                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   ИНВЕСТИГАТОР (INVESTIGATOR)   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">      МОДЕРАТОР (MODERATOR)       </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Генерира дърво от хипотези при  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Проверява заключенията спрямо    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   инцидент                        <span class="ai-frame">│</span>   доказателствата                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Изпълнява заявки към логове,    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Отхвърля твърдения без           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   метрики и Kubernetes            <span class="ai-frame">│</span>   подкрепящи данни                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Прикрепя сурови данни като      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Единствен може да затвори дадена <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   доказателство                   <span class="ai-frame">│</span>   хипотеза                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Поддържа отворени и отхвърлени  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Валидира и външни агенти през    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   хипотези                        <span class="ai-frame">│</span>   MCP                              <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Човешкият инженер запазва пълен контрол и може да насочва      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">разследването в реално време.                                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на ролите на Инвестигатора и Модератора в groundcover Investigations.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/groundcover-investigations/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">InfoQ — groundcover Launches Investigations for On-Call Engineers and AI Agents</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/groundcover.html">groundcover</a><p>Платформа за наблюдаемост (observability) на облачни и Kubernetes среди, базирана на eBPF и BYOC архитектура.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/kubernetes.html">Kubernetes</a><p>Kubernetes (често съкращаван като K8s) е водеща платформа с отворен код за автоматизиране на разгръщането, мащабирането и управлението на контейнеризи...</p></li><li><a href="/pages/telemetry.html">Телеметрия</a><p>Телеметрията е автоматизиран процес на събиране, измерване и предаване на системни данни, потребителско поведение и диагностична информация от отдалеч...</p></li><li><a href="/pages/metrics.html">Софтуерни метрики (Software Metrics)</a><p>Софтуерните метрики (Software Metrics) са количествени показатели за оценка на размера, сложността, качеството и поддържаемостта на изходния код.</p></li><li><a href="/pages/slack.html">Slack</a><p>Slack е водеща платформа за бизнес комуникация и сътрудничество, собственост на Salesforce.</p></li><li><a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a><p>Model Context Protocol (MCP) е отворен стандарт, който позволява на разработчиците да изграждат сигурни и тип-безопасни (type-safe) връзки между ИИ мо...</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/codex.html">Codex</a><p>Codex е модел на изкуствен интелект, разработен от OpenAI, специализиран в генерирането и анализа на програмен код.</p></li><li><a href="/pages/datadog.html">Datadog</a><p>Datadog е водеща платформа за наблюдаемост (observability) и сигурност за облачни приложения.</p></li><li><a href="/pages/grafana.html">Grafana Labs</a><p>Grafana Labs е създателят на водещата отворена платформа за визуализация, анализ на данни и оперативно наблюдение на ИТ системи.</p></li><li><a href="/pages/splunk.html">Splunk</a><p>Splunk е американска технологична компания, специализирана в разработката на софтуер за търсене, мониторинг и анализ на машинно генерирани големи данн...</p></li><li><a href="/pages/servicenow.html">ServiceNow</a><p>ServiceNow е американска софтуерна компания, която предоставя облачна платформа за управление на цифрови работни процеси (digital workflows) в корпора...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

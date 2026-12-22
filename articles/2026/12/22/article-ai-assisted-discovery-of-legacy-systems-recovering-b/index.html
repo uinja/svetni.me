@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Модернизацията на остарели софтуерни системи традиционно започва с месеци на скъпоструващо и бавно проучване, преди да бъде написан и един ред нов код. Ново практическо изследване, пу..."><title>AI-асистирано проучване на остарели системи: Възстановяване на бизнес контекста в Apache OFBiz - Светни.ме</title><meta property="og:title" content="AI-асистирано проучване на остарели системи: Възстановяване на бизнес контекста в Apache OFBiz - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Модернизацията на остарели софтуерни системи традиционно започва с месеци на скъпоструващо и бавно проучване, преди да бъде написан и един ред нов код. Ново практическо изследване, пу..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/22/article-ai-assisted-discovery-of-legacy-systems-recovering-b/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/22/article-ai-assisted-discovery-of-legacy-systems-recovering-b/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>AI-асистирано проучване на остарели системи: Възстановяване на бизнес контекста в Apache OFBiz</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->22 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/22/article-ai-assisted-discovery-of-legacy-systems-recovering-b/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Модернизацията на <a href="/pages/legacy-systems.html">остарели софтуерни системи</a> традиционно започва с месеци на скъпоструващо и бавно проучване, преди да бъде написан и един ред нов код. Ново практическо изследване, публикувано в <a href="/pages/infoq.html">InfoQ</a> от участници в програмата <a href="/pages/qcon.html">QCon</a> Certified Architect (Ашок Патидар, Дейвид Гане, Джошуа Хоук и Лийла Кумили), демонстрира как <a href="/pages/ai-agents.html">AI агенти</a> могат да ускорят този процес в мащабна ERP система като Apache OFBiz — при условие че вместо да четат кода директно, те изграждат повторяеми скенери и се ръководят от ясен бизнес контекст [1].</p>
+<h2>Защо бизнес контекстът предхожда кода</h2>
+<p>Както отбелязва Фредерик Брукс още през 1975 г., софтуерните системи достигат момент, в който ентропията ги прави неподдържаеми. В разгледания сценарий средно голям търговец на дребно използва Apache OFBiz за управление на поръчки, инвентар, плащания и доставки. Бизнес целта е добавяне на функция за изпращане директно от физическите магазини (<em>ship-from-store</em>), но всяка промяна по обработката на поръчките отнема седмици заради тясното обвързване между модулите [1].</p>
+<p>Насочването на голям езиков модел (LLM) към цялата кодова база с общи инструкции неизбежно води до скъпи и разпилени резултати. Екипът използва <em>Architecture Inception Canvas</em>, за да фиксира пет ключови параметъра с активно човешко участие: бизнес обосновка, бизнес контекст, функционален преглед, цели за качество и организационно-технически ограничения. Това стеснява обхвата на първата фаза единствено до работния поток от поръчка до плащане (<em>order-to-payment</em>), който се засяга най-пряко от новата функционалност [1].</p>
+<h2>AI като създател на скенери, а не като четец</h2>
+<p>Вместо да изграждат сложен мултиагентен конвейер, авторите работят с единичен агент — <a href="/pages/claude.html">Claude</a> на <a href="/pages/anthropic.html">Anthropic</a> — в направляван диалог. Ключовото методологическо решение е агентът да не анализира целия код „на ум“, а да напише два малки скрипта за парсване на дефинициите на услуги, правилата за събития-условия-действия (ECA) и обектите в базата данни [1].</p>
+<p>Този подход превръща хипотезите на AI в проверими, повторяеми карти на системата:</p>
+<pre><code class="hljs language-plaintext">+----------------------+     +-----------------------+     +----------------------+
+|<span class="hljs-string"> Бизнес контекст      </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> AI агент генерира     </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Повторяеми скриптове </span>|
+|<span class="hljs-string"> (Inception Canvas)   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> парсери за код/конфиг </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (ECA, услуги, данни) </span>|
++----------------------+     +-----------------------+     +----------------------+
+                                                                      |<span class="hljs-string">
+                                                                      v
++----------------------+     +-----------------------+     +----------------------+
+</span>|<span class="hljs-string"> Нискорисков старт    </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> Човешка преценка      </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> Карта на зависимости </span>|
+|<span class="hljs-string"> (Fulfillment модул)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (Event Storming)      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> и споделени записи   </span>|
++----------------------+     +-----------------------+     +----------------------+</code></pre><ul>
+<li><strong>Граници на модулите:</strong> В Apache OFBiz техническите компоненти не съвпадат с бизнес способностите. Само продуктовият компонент съдържа 21 файла с дефиниции на услуги, които се групират в поне шест отделни области — ценообразуване, инвентар, доставки и управление на доставчици [1].</li>
+<li><strong>Скрити зависимости (ECA правила):</strong> Най-трудните за откриване връзки идват от ECA правилата, които задействат услуги в други модули без директно извикване в кода. Скенерите установяват, че <strong>100 от общо 363</strong> действия на сервизни ECA правила пресичат границите на компонентите, като 39 от тях са в потока поръчка-плащане [1].</li>
+<li><strong>Споделени данни:</strong> Системата използва обща база данни — модел, близък до това, което <a href="/pages/martin-fowler.html">Мартин Фаулър</a> нарича <em>Integration Database</em>. Заглавната част на поръчката (<code>OrderHeader</code>) се реферира от <strong>9 различни компонента</strong>, а три ключови обекта (<code>OrderItemShipGrpInvRes</code>, <code>OrderPaymentPreference</code> и <code>Payment</code>) се създават едновременно от повече от един компонент. Подобно на федерацията при <a href="/pages/graphql.html">GraphQL</a>, достъпът до API или таблица не определя кой притежава бизнес данните [1].</li>
+</ul>
+<h2>Валидация и избор на първа стъпка</h2>
+<p>След картографирането на горещите точки чрез историята на версиите и дефектите, екипът оценява кандидатите за извличане по два критерия: бизнес стойност на промяната и риск при отделяне. Модулите, които записват в споделени таблици, носят висок риск [1].</p>
+<p>Затова първата извлечена способност е <em>Fulfillment Decisioning</em> — логиката, която решава от кой склад или магазин да бъде изпълнена поръчката. Тя засяга директно <em>ship-from-store</em>, но може да бъде отделена от последващите записи в инвентара. Миграцията следва пет стъпки: проследяване на логиката с AI, валидиране на бизнес правилата от експерти (за да се отсеят старите бъгове от реалните изисквания), паралелно изпълнение редом до старата система, запазване на прост механизъм за връщане назад (<em>rollback</em>) чрез пренасочване на трафика и едва накрая пенсиониране на стария код [1].</p>
+<h2>Системни и архитектурни последици за индустрията</h2>
+<p>Изследването върху Apache OFBiz очертава фундаментална промяна в икономиката на <a href="/pages/software-architecture.html">софтуерната архитектура</a>. Доскоро цената на проучването (<em>discovery</em>) беше основната бариера пред модернизацията: организациите често избираха да пренаписват системи от нула или да ги поддържат в застой, защото деконструкцията на десетилетен код изискваше най-скъпите старши инженери за месеци напред.</p>
+<p>Възлагането на AI агенти да генерират детерминистични скенери променя това уравнение. Вместо да се разчита на вероятностните отговори на езиковия модел за състоянието на стотици хиляди редове код, инженерният екип получава инструменти за одит, които могат да се изпълняват многократно при всяка промяна. Това намалява риска от „халюцинации“ в архитектурните диаграми и превръща проучването в непрекъснат, автоматизиран процес.</p>
+<p>Същевременно казусът ясно показва границите на автоматизацията. Кодът сам по себе си не съдържа отговор на въпроса кой компонент трябва да притежава <code>OrderPaymentPreference</code> или дали дадено ECA правило е желана оптимизация или нежелано обвързване. Тези решения изискват организационен контекст, познаване на бъдещите бизнес планове и договаряне между екипите чрез практики като <em>Event Storming</em>. В дългосрочен план ролята на софтуерния архитект се измества от ръчното четене на код към формулиране на прецизни бизнес граници, управление на риска при миграция и верификация на хипотезите, генерирани от AI.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АНАЛИЗ НА APACHE OFBIZ С AI АГЕНТИ                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        100/363        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">       21 файла        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        9 модула        </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Междукомпонентни ECA </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     Дефиниции в     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Реферират OrderHeader </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">       правила       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  продуктовия модул  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> AI агентите пишат повторяеми скенери вместо да четат кода директно  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Човешката преценка определя границите и собствеността на данните    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Първата миграция започва с нискорисков модул за решения             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    (fulfillment)                                                       <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на ключовите метрики и принципи от казуса с Apache OFBiz. Източник: InfoQ.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/articles/ai-legacy-system-discovery-ofbiz/">AI-Assisted Discovery of Legacy Systems: Recovering Business Context and System Structure in Apache OFBiz</a> — InfoQ (Ashok Patidar, David Gagne, Joshua Hoke, Leela Kumili)</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/legacy-systems.html">Остарели софтуерни системи (Legacy Systems)</a><p>Legacy системи са софтуерни и хардуерни решения от предходни поколения, които продължават да изпълняват критични бизнес и държавни функции въпреки ост...</p></li><li><a href="/pages/software-architecture.html">Софтуерна архитектура</a><p>Софтуерната архитектура представлява съвкупността от най-значимите решения за дизайна на една софтуерна система.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/qcon.html">QCon</a><p>Международна конференция за софтуерна архитектура и инженерство за старши разработчици и технически лидери.</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/martin-fowler.html">Мартин Фаулър (Martin Fowler)</a><p>Мартин Фаулър е британски софтуерен инженер, автор и международен лектор по софтуерна архитектура и дизайн.</p></li><li><a href="/pages/graphql.html">GraphQL</a><p>GraphQL е език за заявки към приложни програмни интерфейси (API) и софтуерна среда за изпълнението им, разработен първоначално от Meta през 2012 г.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

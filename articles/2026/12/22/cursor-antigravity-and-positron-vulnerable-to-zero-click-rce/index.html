@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Отварянето на обикновена папка с проект в Cursor, Antigravity на Google и други водещи AI среди за разработка (AI IDE) може да доведе до директно изпълнение на зловреден код на ..."><title>Cursor, Antigravity и Positron са уязвими на zero-click RCE при отваряне на папка - Светни.ме</title><meta property="og:title" content="Cursor, Antigravity и Positron са уязвими на zero-click RCE при отваряне на папка - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Отварянето на обикновена папка с проект в Cursor, Antigravity на Google и други водещи AI среди за разработка (AI IDE) може да доведе до директно изпълнение на зловреден код на ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/22/cursor-antigravity-and-positron-vulnerable-to-zero-click-rce/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/22/cursor-antigravity-and-positron-vulnerable-to-zero-click-rce/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Cursor, Antigravity и Positron са уязвими на zero-click RCE при отваряне на папка</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->22 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/22/cursor-antigravity-and-positron-vulnerable-to-zero-click-rce/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Отварянето на обикновена папка с проект в <a href="/pages/cursor.html">Cursor</a>, <a href="/pages/antigravity.html">Antigravity</a> на <a href="/pages/google.html">Google</a> и други водещи AI среди за разработка (AI IDE) може да доведе до директно изпълнение на зловреден код на компютъра на програмиста, още преди редакторът да попита дали папката е надеждна [1]. Според изследване на компанията за сигурност Pluto, проблемът засяга милиони разработчици по света и се дължи на критична <a href="/pages/vulnerability.html">уязвимост</a> за отдалечено изпълнение на код без никакво взаимодействие от страна на потребителя (zero-click <a href="/pages/rce.html">RCE</a>).</p>
+<p>Най-тревожният аспект на разкритието е, че <a href="/pages/microsoft.html">Microsoft</a> вече е отстранила този пропуск в базовия Visual Studio Code (VS Code) още на 10 ноември 2026 г. [1]. Независимо от това, множество популярни AI редактори, изградени като разклонения (forks) на VS Code, не са интегрирали поправката навреме, оставяйки своите потребители изложени на риск.</p>
+<h2>Механизъм на уязвимостта CVE-2026-70094</h2>
+<p>В ежедневната си работа разработчиците постоянно отварят чужд код — за оценка на нова библиотека, преглед на <a href="/pages/pull-request.html">Pull Request (PR)</a> от външен сътрудник или проверка на непознато хранилище. За да предпази потребителите в такива ситуации, VS Code разчита на защитен механизъм, наречен <strong>Restricted Mode</strong> (Ограничен режим). При отваряне на нова папка редакторът показва предупреждение с въпрос дали потребителят се доверява на авторите на файловете, като до потвърждението не се позволява изпълнение на задачи или дебъгване.</p>
+<p>Уязвимостта, проследена като <strong>CVE-2026-70094</strong>, заобикаля изцяло тази защита. Вграденият <a href="/pages/javascript.html">JavaScript</a> Debugger позволява на конфигурацията в самото хранилище да посочи програма, която редакторът да стартира автоматично при отваряне на папката, без преди това да провери дали директорията е маркирана като надеждна [1].</p>
+<pre><code class="hljs language-text">+-----------------------------------+
+| 1. Отваряне на непозната папка    |
++-----------------------------------+
+                 |
+                 v
++-----------------------------------+
+| 2. Редакторът зарежда настройките |
+|    на вградения JS Debugger       |
++-----------------------------------+
+                 |
+                 v
++-----------------------------------+
+| 3. Изпълнение на код ПРЕДИ        |
+|    появата на Restricted Mode     |
++-----------------------------------+
+                 |
+                 v
++-----------------------------------+
+| 4. Зловреден софтуер вече работи  |
+|    с достъп до ключове и токени   |
++-----------------------------------+</code></pre><p>За разлика от по-ранни атаки в екосистемата на VS Code, които изискваха инсталирането на зловредно разширение, при CVE-2026-70094 не е необходимо никакво допълнително действие [1]. Изследователите вече са идентифицирали и публично достъпен <a href="/pages/exploit.html">експлойт</a> (proof-of-concept), което значително повишава вероятността уязвимостта да се използва активно.</p>
+<h2>Статус на засегнатите AI IDE среди</h2>
+<p>Дванадесет дни след поправката на Microsoft, екипът на Pluto тества актуалните версии за <a href="/pages/macos.html">macOS</a> на пет популярни AI IDE среди [1]. Резултатите показват сериозно разминаване в скоростта, с която различните доставчици реагират на критични пробиви в сигурността (данните са актуални към 21 декември 2026 г.):</p>
+<ul>
+<li><strong>VS Code (Microsoft):</strong> Поправен във версия 1.145.3 на 10 ноември 2026 г.</li>
+<li><strong>Devin Desktop (<a href="/pages/cognition.html">Cognition AI</a>):</strong> Докладвано на 23 ноември; поправено във версия 3.17.16 на 8 декември.</li>
+<li><strong>Antigravity IDE (Google):</strong> Докладвано на 21 ноември; уязвимо във версия 2.8.0 (базирано на VS Code отпреди около 40 версии). Google е потвърдила проблема и работи по поправка.</li>
+<li><strong><a href="/pages/grok-build.html">Grok Build</a> (Anysphere):</strong> Докладвано на 21 ноември и пренасочено през <a href="/pages/hackerone.html">HackerOne</a> на 14 декември; уязвимо във версия 3.34.14.</li>
+<li><strong>Positron (Posit):</strong> Докладвано на 21 ноември; уязвимо във версия 2026.11.1-4.</li>
+<li><strong>Kiro (<a href="/pages/amazon.html">Amazon</a>):</strong> Докладвано на 30 ноември; версия 1.7.25 включва поправения компонент, но това все още не е потвърдено чрез независим тест на изследователите.</li>
+</ul>
+<h2>Системният риск на форковете и дългът по сигурността</h2>
+<p>Случаят с CVE-2026-70094 осветява фундаментален архитектурен и икономически проблем в съвременната индустрия за софтуерна разработка. През последните две години милиони програмисти мигрираха от стандартния VS Code към специализирани AI редактори, привлечени от вградените <a href="/pages/ai-agent.html">ИИ агенти</a> и познатия интерфейс. За стартъпите и технологичните гиганти създаването на разклонение (fork) на VS Code е най-бързият път към пазара, тъй като елиминира нуждата от изграждане на базов редактор и екосистема от разширения.</p>
+<p>Тази стратегия обаче прехвърля отговорността за сигурността от Microsoft към екипи, чийто основен фокус и инженерен ресурс са насочени към надпреварата за нови AI функционалности, а не към поддръжката на базовата платформа. Всяка нова версия на VS Code изисква от създателите на форкове да сливат промените, да разрешават конфликти в кода, да тестват и да публикуват актуализации. В резултат много от тези продукти изостават с десетки версии.</p>
+<p>Компютърът на разработчика рядко е крайната цел на атакуващите — той е входната врата към цялата организация, тъй като съхранява изходен код, облачни идентификационни данни, SSH ключове и <a href="/pages/tokens.html">токени</a> за достъп до продукционни сървъри. Докато доставчиците не изградят автоматизирани процеси за бързо интегриране на критични поправки от upstream проектите, екипите по сигурността трябва стриктно да следят точните версии на инсталираните AI инструменти (например чрез файла <code>product.json</code> в инсталацията), а разработчиците да отварят непознати хранилища единствено в изолирани виртуални машини или директно в браузъра.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХРОНОЛОГИЯ НА CVE-2026-70094 В AI IDE СРЕДИ                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">10 ное 2026   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Microsoft поправя VS Code                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Версия 1.145.3 затваря дупката в Restricted Mode     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">21-30 ное     </span> <span class="ai-accent-3">●</span> <span class="ai-title">Докладване до форковете                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Pluto уведомява Google, Posit, Cognition и Amazon    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">8 дек 2026    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Cognition пуска поправка                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Devin Desktop 3.17.16 е обновен успешно              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">21 дек 2026   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Останалите все още изостават                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Antigravity, Grok Build и Positron остават уязвими   <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронология на откриването и поправянето на уязвимостта CVE-2026-70094 при различните доставчици.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://pluto.security/blog/ai-ides-zero-click-rce/">Pluto Security — Exploited&amp;Behind: Cursor and All Major AI IDEs Are Vulnerable to Zero-Click RCE</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/cursor.html">Cursor</a><p>Cursor е ИИ базирана среда за разработка (IDE), изградена върху VS Code.</p></li><li><a href="/pages/antigravity.html">Antigravity</a><p>Antigravity е водещата платформа на Google за разработка, фокусирана върху изкуствения интелект и автономните агенти.</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/cognition.html">Cognition AI</a><p>Cognition AI
+Cognition AI е технологична компания в областта на приложния изкуствен интелект, създател на първия автономен софтуерен инженер в света –...</p></li><li><a href="/pages/amazon.html">Amazon</a><p>Amazon е глобален лидер в електронната търговия и облачните изчисления чрез своето подразделение Amazon Web Services (AWS).</p></li><li><a href="/pages/rce.html">RCE</a><p>Remote Code Execution (RCE) или отдалечено изпълнение на код е една от най-критичните уязвимости в киберсигурността.</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/javascript.html">JavaScript</a><p>JavaScript е основният език за програмиране в уеб браузърите, позволяващ създаването на интерактивно съдържание.</p></li><li><a href="/pages/malware.html">Зловреден софтуер (Malware)</a><p>Зловредният софтуер (malware) обхваща всякакви програми и скриптове, създадени с цел неоторизиран достъп, повреждане на системи, кражба на данни или с...</p></li><li><a href="/pages/ai-agent.html">ИИ Агент (AI Agent)</a><p>ИИ Агентът е система, която използва голям езиков модел като свой „мозък“, за да изпълнява автономно задачи в няколко стъпки.</p></li><li><a href="/pages/macos.html">macOS</a><p>macOS е операционната система, разработена от Apple за нейните персонални компютри от серията Mac.</p></li><li><a href="/pages/hackerone.html">HackerOne</a><p>HackerOne е водеща платформа за киберсигурност, която свързва организации с най-голямата в света общност от хакери с „бели шапки“.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/devin.html">Devin и ИИ софтуерните инженери</a><p>Devin, представен от компанията Cognition през 2024 г.</p></li><li><a href="/pages/grok-build.html">Grok Build</a><p>Десктоп приложение и агентна среда за програмиране с изкуствен интелект на SpaceXSI, наследник на редактора Cursor след придобиването му от SpaceX.</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li><li><a href="/pages/json.html">JSON</a><p>JavaScript Object Notation (JSON) е лек формат за обмен на данни, който е лесен за четене и писане от хора и лесен за парсване и генериране от машини.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

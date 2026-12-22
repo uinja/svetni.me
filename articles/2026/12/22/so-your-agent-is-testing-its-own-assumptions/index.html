@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Илюстрация: Stack Overflow Blog / ИИ генериране на тестове
+Едно от най-привлекателните обещания в съвременното софтуерно инженерство е, че генерираните от изкуствен интелект тестове сами ще решат п..."><title>Когато ИИ агентът тества собствените си допускания: защо високото тестово покритие не гарантира качество - Светни.ме</title><meta property="og:title" content="Когато ИИ агентът тества собствените си допускания: защо високото тестово покритие не гарантира качество - Светни.ме"><meta property="og:description" content="Илюстрация: Stack Overflow Blog / ИИ генериране на тестове
+Едно от най-привлекателните обещания в съвременното софтуерно инженерство е, че генерираните от изкуствен интелект тестове сами ще решат п..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/22/so-your-agent-is-testing-its-own-assumptions/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/22/so-your-agent-is-testing-its-own-assumptions/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Когато ИИ агентът тества собствените си допускания: защо високото тестово покритие не гарантира качество</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->22 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/22/so-your-agent-is-testing-its-own-assumptions/hero.png" alt=""><br><small>Илюстрация: Stack Overflow Blog / ИИ генериране на тестове</small></p>
+<p>Едно от най-привлекателните обещания в съвременното софтуерно инженерство е, че генерираните от изкуствен интелект тестове сами ще решат проблема с тестовото покритие. Логиката изглежда проста: щом един езиков модел може да напише кода, той може да напише и тестовете за него, което би трябвало автоматично да компенсира рисковете от т.нар. <a href="/pages/vibe-coding.html">вайб кодинг</a>. Анализ на <a href="/pages/stack-overflow.html">Stack Overflow</a> обаче показва, че тази предпоставка е фундаментално погрешна и повечето инженерни екипи осъзнават това едва след сериозен инцидент в продукционна среда [1].</p>
+<h2>Защо покритието не е равносилно на коректност</h2>
+<p>Когато един и същ модел пише както приложението, така и тестовете към него без независим контекст, и двата артефакта произлизат от едно и също разбиране за системата. Това означава, че тестовете наследяват абсолютно същите слепи петна, пропуски и погрешни допускания, които присъстват в самия код. Резултатът е високо отчетено покритие (coverage), което измерва единствено въображението на модела, но не и реалната коректност на софтуера.</p>
+<p>Сринивасан Секар, директор „Инженерство“ в TestMu AI (бившата LambdaTest), отбелязва, че дори прецизният <a href="/pages/prompt-engineering.html">промпт инженеринг</a> не решава проблема. По негови наблюдения при общоцелевите модели за програмиране едва около 20% от генерираните тестове проверяват реално поведение, докато останалите 80% са просто пълнеж, създаден да запълни поисканата бройка. В отчетите за непрекъсната интеграция (CI) обаче всички 50 теста изглеждат еднакво зелени.</p>
+<p>Класически пример от практиката на TestMu AI илюстрира този капан: екип използва ИИ асистент за изчисляване на отстъпка от 10 долара в електронна кошница. Според бизнес изискването отстъпката трябва да се приспадне от междинната сума преди начисляване на данъка. Моделът обаче я прилага след данъка в кода, а след това написва тест, който възпроизвежда същата погрешна формула:</p>
+<ul>
+<li><strong>Погрешна логика (код и тест):</strong> <code>100.00 + (100.00 * 0.18) - 10.00 = 108.00</code></li>
+<li><strong>Коректна логика (по задание):</strong> <code>(100.00 - 10.00) * 1.18 = 106.20</code></li>
+</ul>
+<p>Тестът преминава успешно, но всеки клиент би бил надтаксуван с 1.80 долара.</p>
+<h2>Независим критик-агент и контекстно инженерство</h2>
+<p>За да се прекъсне този затворен кръг, индустрията преминава към архитектури с независим „критик-агент“ и строго <a href="/pages/context-engineering.html">контекстно инженерство</a>. Вместо да чете имплементацията, критик-агентът получава единствено оригиналните критерии за приемане (например от <a href="/pages/jira.html">Jira</a> тикети или продуктови спецификации) и проверява генерираните тестове спрямо тях.</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+----------------------+</span>       <span class="hljs-code">+-----------------------+</span>
+| Бизнес изисквания    |       | Генериращ ИИ модел    |
+| (Jira / PRD)         |       | (Код + 50 теста)      |
+<span class="hljs-code">+----------+</span>-----------<span class="hljs-code">+       +</span>-----------<span class="hljs-code">+-----------+</span>
+<span class="hljs-code">           |                               |</span>
+<span class="hljs-section">           v                               v
++------------------------------------------------------+</span>
+|          Независим критик-агент / Карантина          |
+|  1. Мутационно тестване (улавя ли реални грешки?)    |
+<span class="hljs-section">|  2. LLM-като-съдия спрямо структурни рубрики         |
++--------------------------+---------------------------+</span>
+<span class="hljs-code">                           |</span>
+<span class="hljs-code">                           v</span>
+<span class="hljs-code">               +-----------------------+</span>
+<span class="hljs-code">               | Валидиран CI пакет    |</span>
+<span class="hljs-code">               +-----------------------+</span></code></pre><p>Андрю Артюховски, ръководител на отдела по качеството в Innowise, прилага строга политика на „агентна карантина“. Всеки тест, написан от ИИ, първо влиза в изолирана среда (sandbox), където събира <a href="/pages/telemetry.html">телеметрия</a>, без да може да блокира деплоймънт или да се брои към покритието. За да излезе от карантината, тестът трябва да премине две порти: мутационно тестване (умишлено инжектиране на грешки в кода, за да се провери дали тестът ги хваща) и <a href="/pages/evaluation.html">оценка на модели</a> чрез LLM-като-съдия спрямо предварително дефинирани рубрики.</p>
+<h2>Предизвикателствата на реалната среда и недетерминизма</h2>
+<p>Дори когато логиката на даден тест е вярна, неговото изпълнение често се проваля в реални браузъри и мобилни устройства. Причините са тривиални за опитните автоматизатори, но трудни за ИИ: динамични локатори, липсващи тестови данни или колизии при паралелно изпълнение. Затова платформи за <a href="/pages/orchestration.html">оркестрация на агенти</a> и тестове като HyperExecute изолират всяко паралелно изпълнение в отделна виртуална машина.</p>
+<p>Още по-сложен е случаят с вероятностните ИИ системи. Саяли Патил, изследовател в USC Viterbi и бивш старши инженер в <a href="/pages/cisco.html">Cisco</a>, посочва, че при недетерминистичните модели фиксираните очаквани стойности не работят. Нейният екип заменя твърдите проверки с поведенческо семплиране при многократно изпълнение — измерване на дисперсията на отговорите спрямо калибриран базов праг, за да се улови нестабилност, дори когато отделните отговори изглеждат правдоподобни.</p>
+<h2>Системни и макроикономически последици за софтуерното инженерство</h2>
+<p>Навлизането на автономни агенти за писане на код и тестове променя фундаментално икономиката на софтуерната разработка. Вместо да елиминира нуждата от QA инженери и архитекти, автоматизацията премества тежестта от писането на шаблонен код към дефинирането на формални, машинно проверими спецификации и изграждането на детерминистични контролни порти. Организациите, които разчитат сляпо на метрики за тестово покритие, генерирани от същия модел, който пише продукционния код, натрупват скрит технически дълг с безпрецедентна скорост. В дългосрочен план конкурентното предимство ще принадлежи на екипите, които третират тестовата инфраструктура, мутационния анализ и независимото оценяване като критичен слой за сигурност, а не като формалност за преминаване на CI.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">КАПАНА НА ИИ ТЕСТВАНЕТО                                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          20%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          80%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        2 порти         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">  Реално качествени  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Пълнеж за бройка   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Мутационен + LLM одит </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">       тестове       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">                      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> ИИ тества собствените си грешни допускания                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Покритието (coverage) не означава коректност                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Необходим е независим критик-агент и карантина                      <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на основните рискове при ИИ генерираните тестове и двустепенния модел за верификация.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://stackoverflow.blog/2026/12/21/so-your-agent-is-testing-its-own-assumptions/">So Your Agent Is Testing Its Own Assumptions — Stack Overflow Blog</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/stack-overflow.html">Stack Overflow</a><p>Stack Overflow е популярна онлайн платформа за въпроси и отговори, насочена към професионални разработчици и софтуерни инженери.</p></li><li><a href="/pages/vibe-coding.html">Вайб кодинг (Vibe Coding)</a><p>Вайб кодинг (Vibe Coding) е термин, въведен за първи път в общността на разработчиците, който описва стил на разработка на софтуер, силно разчитащ на ...</p></li><li><a href="/pages/context-engineering.html">Контекстно инженерство (Context Engineering)</a><p>Контекстното инженерство (Context Engineering) е научно-приложна дисциплина за оптимизиране, компресиране и йерархично структуриране на информацията, ...</p></li><li><a href="/pages/prompt-engineering.html">Промпт инженеринг (Prompt Engineering)</a><p>Промпт инженерингът е изкуството и науката за структуриране на входните данни (подкани), така че да се извлече максимално качествен и точен резултат о...</p></li><li><a href="/pages/evaluation.html">Оценка на модели (Model Evaluation)</a><p>Оценката на модели (Model Evaluation) е методология за количествено и качествено измерване на точността, безопасността, устойчивостта на атаки и функц...</p></li><li><a href="/pages/jira.html">Jira</a><p>Платформа на Atlassian за проследяване на задачи, грешки и управление на софтуерни проекти, използвана като източник на контекст от агентите за програ...</p></li><li><a href="/pages/cisco.html">Cisco</a><p>Cisco (Cisco Systems, Inc.</p></li><li><a href="/pages/telemetry.html">Телеметрия</a><p>Телеметрията е автоматизиран процес на събиране, измерване и предаване на системни данни, потребителско поведение и диагностична информация от отдалеч...</p></li><li><a href="/pages/orchestration.html">Оркестрация на агенти</a><p>Оркестрацията на агенти обхваща архитектурните шаблони и среди за координиране на десетки или стотици автономни специализирани агенти.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
