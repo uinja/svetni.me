@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Независим одит на новия програмен език Rattle, публикуван от Anthropic в GitHub под лиценз Apache-2.0, разкрива как изкуственият интелект променя структурата на големите софтуер..."><title>Одит на Rattle: 70% от новия език на Anthropic идва от отворен код и само 0.003% се засича от скенери - Светни.ме</title><meta property="og:title" content="Одит на Rattle: 70% от новия език на Anthropic идва от отворен код и само 0.003% се засича от скенери - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Независим одит на новия програмен език Rattle, публикуван от Anthropic в GitHub под лиценз Apache-2.0, разкрива как изкуственият интелект променя структурата на големите софтуер..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/23/i-audited-rattle-anthropics-new-language-70-open-source-6-ne/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/23/i-audited-rattle-anthropics-new-language-70-open-source-6-ne/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Одит на Rattle: 70% от новия език на Anthropic идва от отворен код и само 0.003% се засича от скенери</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->23 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/23/i-audited-rattle-anthropics-new-language-70-open-source-6-ne/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Независим одит на новия програмен език <a href="/pages/rattle.html">Rattle</a>, публикуван от <a href="/pages/anthropic.html">Anthropic</a> в <a href="/pages/github.html">GitHub</a> под лиценз Apache-2.0, разкрива как изкуственият интелект променя структурата на големите софтуерни проекти [1]. Според анализа на Гари Гитън върху commit <code>3237c14</code>, хранилището съдържа 13,28 милиона реда код в 57 870 файла, като 70,3% от обема представлява преведен или пренаписан <a href="/pages/open-source.html">отворен код</a> и формални спецификации от 204 проекта, докато 29,7% са новогенерирани доказателства и тестове [1].</p>
+<p>Въпреки огромния мащаб на заимстванията, стандартните инструменти за проверка на лицензи засичат едва <strong>0,003%</strong> буквално съвпадение (121 от 4,45 милиона 4-редови блока спрямо 68 клонирани хранилища) [1]. Причината е, че моделите на Anthropic са превели десетки библиотеки на C++, <a href="/pages/rust-lang.html">Rust</a> и Coq директно в новия синтаксис на Rattle (<code>.rt</code>) и формални доказателства (<code>.antt</code>), което прави текстовото сравнение практически сляпо [1].</p>
+<h2>Анатомия на 13,28 милиона реда код</h2>
+<p>Стандартните броячи на код като <code>tokei</code> отчитат само около 1,05 милиона реда Rust в Rattle, тъй като пропускат специфичните разширения на езика [1]. Реалното разпределение на 57 870-те файла показва три основни слоя:</p>
+<ul>
+<li><strong><code>.rs</code> файлове (1,27M реда / 1,05M SLOC):</strong> 2 037 файла, изграждащи ядрото за проверка на доказателства (AnTT proof checker) на Rust.</li>
+<li><strong><code>.rt</code> файлове (1,31M реда / 1,07M SLOC):</strong> 7 643 файла за самохостващия се <a href="/pages/compiler.html">компилатор</a> и стандартната библиотека на Rattle.</li>
+<li><strong><code>.antt</code> и файлове с данни (10,71M реда):</strong> 9,56 милиона реда формални доказателства в 40 533 файла — водени от 5,92-милионния порт на <a href="/pages/mathlib.html">Mathlib</a> от <a href="/pages/lean-4.html">Lean 4</a> — плюс 1,15 милиона реда символни карти, тестове и документация [1].</li>
+</ul>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">               СТРУКТУРА НА RATTLE (13.28M РЕДА КОД)               </span>|
++-------------------------------------------------------------------+
+|<span class="hljs-string">                                                                   </span>|
+|<span class="hljs-string">  [52.0%] Преведен OSS &amp; Mathlib4 (6.90M)                          </span>|
+|<span class="hljs-string">     </span>|<span class="hljs-string">-- 5.92M от Lean 4 Mathlib4 + 687k карти                     </span>|
+|<span class="hljs-string">     </span>|<span class="hljs-string">-- 295k от 76 библиотеки в third_party/                      </span>|
+|<span class="hljs-string">                                                                   </span>|
+|<span class="hljs-string">  [18.3%] Пренаписани ядра, Coq и x86 (2.43M)                      </span>|
+|<span class="hljs-string">     </span>|<span class="hljs-string">-- 1.03M .rt компилатор/stdlib + 814k AnTT ядро              </span>|
+|<span class="hljs-string">     </span>|<span class="hljs-string">-- 386k Coq логика (Iris, Nola) + 200k x86-64 спецификации   </span>|
+|<span class="hljs-string">                                                                   </span>|
+|<span class="hljs-string">  [20.4%] Нови AI доказателства .antt (2.71M)                      </span>|
+|<span class="hljs-string">  [ 9.3%] Тестове, фикстури и документация (1.24M)                 </span>|
++-------------------------------------------------------------------+</code></pre><p>Ако се изключи 6,61-милионният порт на <code>mathlib4</code>, ядрото на Rattle се свива до 6,67 милиона реда [1]. От тях 3,95 милиона (59,2%) са новогенерирани доказателства и тестове, а 2,72 милиона са код и спецификации, включително около 773 000 реда (5,8% от общия проект) изцяло нова архитектура на компилатора [1].</p>
+<h2>Защо Rust ядро за формална верификация</h2>
+<p><a href="/pages/formal-verification.html">Формалната верификация</a> е ключова за системния код, генериран от изкуствен интелект, тъй като модулните тестове проверяват само отделни примери, докато математическото доказателство обхваща всеки възможен път на изпълнение [1]. Въпреки че Lean 4 е изключително изразителен, проверката на многомилионни дървета от доказателства в него се сблъсква с ограничения в производителността [1].</p>
+<p>Изборът на Anthropic да напише проверяващото ядро AnTT на Rust осигурява четири структурни предимства:</p>
+<ol>
+<li><strong>Липса на паузи за почистване на паметта (GC):</strong> нормализирането на милиони зависими типове протича с предвидима латентност.</li>
+<li><strong>Плътни DAG структури в паметта:</strong> използването на компактни <code>u32</code> индекси задържа състоянието на доказателствата в кеша на процесора.</li>
+<li><strong>Безопасен паралелизъм:</strong> моделът за собственост на Rust позволява независимите теореми да се проверяват едновременно на всички процесорни ядра без състояния на надпревара.</li>
+<li><strong>Защита на паметта:</strong> самото доверено ядро остава защитено от грешки като препълване на буфера [1].</li>
+</ol>
+<h2>Лицензионна хигиена и 72-часовият одит за произход</h2>
+<p>Одитът на Гари Гитън потвърждава, че Anthropic не е нарушила лицензите на отворения код: в хранилището няма копирани GPL или AGPL файлове, а пермисивните портове (MIT, Apache-2.0, BSD) са надлежно документирани в <code>third_party/</code> и в 1 725-редовия файл <code>rattle/NOTICE</code> [1].</p>
+<p>Интересен технически детайл е историята около <a href="/pages/provenance.html">произхода на данните</a>. Тъй като по-ранна, непубликувана версия на Rattle е генерирала модули „по памет“ без оригиналните заглавни коментари (като <code>hash/sip.rt</code> от стандартната библиотека на Rust и <code>two_way.rt</code> от <code>memchr</code>), между 13 и 15 декември 2026 г. Anthropic провежда 72-часова автоматизирана сесия с езикови модели [1]. Те сравняват файловете с оригиналните хранилища и възстановяват 1 238 символни връзки и атрибуции, преди проектът да бъде публикуван на 17 декември [1].</p>
+<p>Въпреки това един файл — <code>powers.rt</code> в модула за парсване на числа с плаваща запетая — остава извън <code>third_party/</code> с авторски права на Anthropic, въпреки че 653 от 668-те му 128-битови константи съвпадат с таблицата на C++ библиотеката <code>fast_float</code> (97,8%) [1]. Макар математическите константи да не подлежат на авторско право, случаят показва колко лесно автоматизираните процеси могат да пропуснат отделни артефакти [1].</p>
+<h2>Системни последици за софтуерната индустрия</h2>
+<p>Появата на проекти като Rattle бележи фундаментална промяна в икономиката на системното програмиране. Доскоро пренаписването на десетки сложни библиотеки — от алокатора <code>mimalloc</code> и алгоритмите на <a href="/pages/llvm.html">LLVM</a> до моделите на паметта от Coq — изискваше години инженерен труд. Днес езиковите модели могат да преведат тези компоненти в нов, формално верифициран език за дни, елиминирайки нуждата от тежки външни зависимости и транзитивни пакети [1].</p>
+<p>Този подход обаче изпреварва съществуващите инструменти за съответствие и одит. Скенерите за лицензи все още разчитат на текстово търсене (grep) и предполагат, че кодът е копиран буквално. Когато един модел преведе алгоритъм от C++ на Rattle и остави едва 0,003% текстово съвпадение, традиционният контрол става безполезен. В бъдеще организациите ще трябва да преминат от проверка на синтактични прилики към семантично проследяване на произхода и архитектурна верификация.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОДИТ НА RATTLE (13.28M РЕДА КОД)                                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Преведен код от OSS и M… <span class="ai-frame">[</span><span class="ai-bar-mid">███████████</span><span class="ai-bar-empty">░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">52.0% (6.90M)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Нови AI доказателства (… <span class="ai-frame">[</span><span class="ai-bar-low">████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">20.4% (2.71M)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Пренаписани ядра, Coq и… <span class="ai-frame">[</span><span class="ai-bar-low">████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">18.3% (2.43M)     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Тестове, фикстури и док… <span class="ai-frame">[</span><span class="ai-bar-low">██</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">9.3% (1.24M)      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Буквално съвпадение (ск… <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">0.003%            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Източник: Одит на Gary Gitton върху commit 3237c14 (204    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">библиотеки)                                                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Количествено разпределение на кодовата база на Rattle (13,28 млн. реда) според одита на Гари Гитън.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Gary Gitton — <a href="https://www.garygitton.com/notes/rattle-lineage-audit">I Audited Rattle, Anthropic&#39;s New Language: 70% Open Source, 6% New Code</a> (21 декември 2026 г.)</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/rattle.html">Rattle</a><p>Изследователски език за програмиране, вдъхновен от Rust и разработен от Anthropic за формална верификация на код до машинно ниво.</p></li><li><a href="/pages/rust-lang.html">Rust</a><p>Rust е системен програмен език с фокус върху производителността, паралелизма и абсолютната безопасност на паметта.</p></li><li><a href="/pages/lean-4.html">Lean 4</a><p>Lean 4 е съвременен интерактивен инструмент за доказване на теореми и функционален програмен език, разработен под ръководството на Леонардо де Моура в...</p></li><li><a href="/pages/mathlib.html">Mathlib</a><p>Общностно поддържаната математическа библиотека за формализирания асистент за доказателства Lean, съдържаща формални дефиниции и теореми от съвременна...</p></li><li><a href="/pages/formal-verification.html">Формална верификация (Formal Verification)</a><p>Формалната верификация (Formal Verification) е математически метод за строго доказване на коректността на алгоритми, софтуерни програми или хардуерни ...</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/provenance.html">Произход на данните (Provenance)</a><p>Произходът на данните (Provenance) описва хронологичната проследимост на историята, модификациите, преноса и съхранението на даден дигитален актив от ...</p></li><li><a href="/pages/compiler.html">Компилатор (Compiler)</a><p>Компилаторът е специализирана компютърна програма, която транслира софтуерен код, написан на език от високо ниво, в машинен код, байткод или междинно ...</p></li><li><a href="/pages/llvm.html">LLVM</a><p>LLVM е модулна инфраструктура за изграждане на компилатори и инструментариум за оптимизация и генериране на машинен код за различни хардуерни архитект...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

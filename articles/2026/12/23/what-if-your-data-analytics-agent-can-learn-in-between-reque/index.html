@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The latest from GitHub&amp;#39;s engineering team - The GitHub Blog
+Инженерният екип на GitHub представи нов подход за изграждане на самообучаващи се системи за анализ на данни, описвайки как в..."><title>Как аналитичният агент Qubot на GitHub се научи да „сънува“ между заявките - Светни.ме</title><meta property="og:title" content="Как аналитичният агент Qubot на GitHub се научи да „сънува“ между заявките - Светни.ме"><meta property="og:description" content="Снимка: The latest from GitHub&amp;#39;s engineering team - The GitHub Blog
+Инженерният екип на GitHub представи нов подход за изграждане на самообучаващи се системи за анализ на данни, описвайки как в..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/23/what-if-your-data-analytics-agent-can-learn-in-between-reque/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/23/what-if-your-data-analytics-agent-can-learn-in-between-reque/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как аналитичният агент Qubot на GitHub се научи да „сънува“ между заявките</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->23 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/23/what-if-your-data-analytics-agent-can-learn-in-between-reque/hero.png" alt=""><br><small>Снимка: The latest from GitHub&#39;s engineering team - The GitHub Blog</small></p>
+<p>Инженерният екип на <a href="/pages/github.html">GitHub</a> представи нов подход за изграждане на самообучаващи се системи за анализ на данни, описвайки как вътрешният им <a href="/pages/ai-agent.html">ИИ агент</a> Qubot, захранван от <a href="/pages/copilot.html">Microsoft Copilot</a>, използва два автоматизирани цикъла за обучение между потребителските заявки [1]. Първоначалната версия на Qubot разчита на куриран контекстен слой, който помага на екипите да получават отговори от хранилището за данни на компанията по-точно и три пъти по-бързо [1]. Практиката обаче показва, че най-ценният контекст често остава извън официалния каталог – в ежедневните SQL и KQL заявки на служителите и в собствените лог файлове от сесиите на агента, където едни и същи грешки и повторни опити се повтарят.</p>
+<p>Търсенето в месеци наред исторически данни по време на всяка отделна заявка би добавило неприемливо забавяне и висок разход на <a href="/pages/tokens.html">токени</a>. За да реши този проблем, екипът въвежда две фонови <a href="/pages/automation.html">автоматизации</a>, които работят офлайн между заявките и превръщат суровата история в структурирани знания.</p>
+<h2>Трите принципа за отсяване на шума</h2>
+<p>Основното предизвикателство пред всеки самообучаващ се агент е да не препълва контекстния си прозорец с безполезни данни. Затова инженерите на GitHub налагат три строги критерия за всеки артефакт, генериран от двата цикъла на обучение:</p>
+<ul>
+<li><strong>Приложимост (Actionable):</strong> Артефактът трябва реално да подобрява бъдещото поведение или способности на Qubot.</li>
+<li><strong>Обобщаемост (Generalizable):</strong> Знанието трябва да е приложимо за цял клас бъдещи задачи, а не само за един изолиран случай.</li>
+<li><strong>Неочевидност (Non-obvious):</strong> Информацията трябва да добавя нова стойност отвъд това, което агентът вече знае.</li>
+</ul>
+<p>Всеки елемент, който не отговаря на тези три условия, се третира като шум и се изключва, тъй като хаби токени, конкурира се с по-полезни знания и може да подведе агента.</p>
+<h2>Нощен цикъл: Библиотека от доказани заявки</h2>
+<p>Първата автоматизация се изпълнява всяка нощ и изгражда търсима библиотека от реални заявки, които служителите на GitHub вече са написали. Суровите логове са пълни с автоматични опреснявания на табла, проверки на състоянието и повтарящи се заявки с различни дати. За да извлече само стойностните модели, нощният процес преминава през четири етапа:</p>
+<pre><code class="hljs language-plaintext">+-------------------+     +--------------------+     +-------------------+
+|<span class="hljs-string"> Сурова история    </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Филтриране по      </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Генериране на     </span>|
+|<span class="hljs-string"> (SQL / KQL логове)</span>|<span class="hljs-string">     </span>|<span class="hljs-string"> форма и отпечатък  </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> бизнес описание   </span>|
++-------------------+     +--------------------+     +-------------------+
+                                                               |<span class="hljs-string">
+                                                               v
++-------------------+     +--------------------+     +-------------------+
+</span>|<span class="hljs-string"> Qubot намира      </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> Дневна партициони- </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> Оценка на качество</span>|
+|<span class="hljs-string"> прецедент в реално</span>|<span class="hljs-string">     </span>|<span class="hljs-string"> рана библиотека    </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> и разнообразие    </span>|
+|<span class="hljs-string"> време             </span>|<span class="hljs-string">     </span>|<span class="hljs-string">                    </span>|<span class="hljs-string">     </span>|<span class="hljs-string">                   </span>|
++-------------------+     +--------------------+     +-------------------+</code></pre><ol>
+<li><strong>Наблюдение и филтриране по форма:</strong> Избират се само успешни, инициирани от хора ad hoc заявки със смислена аналитична структура (joins, групиране, CTE или прозоречни функции), като се премахват заявките от инструменти за оркестрация като Airflow.</li>
+<li><strong>Снемане на отпечатък (Fingerprinting):</strong> Текстът на всяка заявка се нормализира, така че една и съща логика с различни дати, лимити или коментари се свежда до един уникален отпечатък. Запазва се само един представител, за да не се наводнява библиотеката.</li>
+<li><strong>Оценка на качеството и разнообразие:</strong> Кандидатите се класират според това колко различни потребители са ги изпълнявали в различни дни, колко са скорошни и каква е аналитичната им сложност. Прилагат се и лимити за разнообразие по потребител и схема, за да не доминира един-единствен експерт.</li>
+<li><strong>Семантично обогатяване:</strong> ИИ агент преглежда всяка избрана заявка и генерира описание на бизнес проблема, който тя решава. Описанията се съхраняват по двигател, отпечатък, версия на промпта и модел, за да не се хабят токени за повторно описване всяка нощ.</li>
+</ol>
+<p>При <a href="/pages/evaluation.html">оценката на модела</a> в офлайн тестова среда с лесни, средни и трудни въпроси, включването на библиотеката повишава точността при трудните въпроси с около 20 процентни пункта без осезаемо увеличение на времето за отговор [1].</p>
+<h2>Седмичен цикъл: Учене от повтарящи се грешки</h2>
+<p>Докато нощният цикъл събира успешни примери, седмичната автоматизация анализира собствените сесийни логове на Qubot – разсъждения, извиквания на инструменти, неуспешни заявки, повторни опити и корекции от потребители. Ръчното четене на тези логове е непрактично, тъй като стойността на един отделен лог е близка до нула, но в съвкупност те разкриват системни слабости.</p>
+<p>Веднъж седмично специализирана Copilot автоматизация в хранилището на Qubot преглежда натрупаните сесии, търси повтарящи се модели на грешки, проверява ги спрямо текущото състояние на кода и отваря единичен <a href="/pages/pull-request.html">Pull Request</a> с конкретни подобрения:</p>
+<ul>
+<li><strong>Поправка в каталога с данни:</strong> Автоматизацията открива, че Qubot многократно се опитва да използва остарял път до таблица от каталога, преди да успее по заобиколен начин. Тъй като сесиите в крайна сметка завършват успешно, проблемът остава незабелязан от екипите, докато седмичният анализ не отваря PR за актуализация на документацията.</li>
+<li><strong>Поправка в уменията (Skills):</strong> При KQL заявки агентът допуска, че типовете колони са еднакви в различните бази данни, което води до грешки от първи опит. Автоматизацията предлага промяна в инструкциите, така че Qubot да проверява и съобразява тези разлики предварително.</li>
+</ul>
+<h2>Системни и архитектурни последици за корпоративния ИИ</h2>
+<p>Подходът на GitHub с Qubot илюстрира важен преход в корпоративната архитектура на ИИ агентите: от статични системи с фиксирани системни промптове към <strong>непрекъснато самокоригиращи се софтуерни екосистеми</strong>. Разделянето на изпълнението в реално време от офлайн обучението („сънуването“ между заявките) решава фундаменталния компромис между латентност, цена на токените и дълбочина на контекста.</p>
+<p>В дългосрочен план този модел променя ролята на инженерните екипи и анализаторите на данни. Вместо да поддържат ръчно огромни каталози с метаданни и правила, те се превръщат в рецензенти на автоматично генерирани Pull Request-и. Подобна архитектура превръща всяко ежедневно взаимодействие с данните в структуриран тренировъчен сигнал, намалява оперативния технически дълг в документацията и поставя основата за агенти, които натрупват институционална памет без човешка намеса.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ДВАТА ЦИКЪЛА НА ОБУЧЕНИЕ НА QUBOT                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      НОЩЕН ЦИКЪЛ (ЗАЯВКИ)       </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   СЕДМИЧЕН ЦИКЪЛ (ЛОГ ФАЙЛОВЕ)   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Извлича успешни ad hoc SQL/KQL  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Анализира минали сесии на агента <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   заявки                          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Открива повтарящи се грешки и    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Филтрира и групира по отпечатък <span class="ai-frame">│</span>   корекции                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Описва бизнес целта чрез ИИ     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Проверява актуалността на        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> +20 п.п. точност при трудни     <span class="ai-frame">│</span>   каталога                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   въпроси                         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Отваря Pull Request с конкретни  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   поправки                         <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Офлайн обучението между заявките премахва шума и повишава      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">точността без забавяне в реално време.                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на нощния и седмичния цикъл за офлайн обучение на аналитичния агент Qubot.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/">What if your data analytics agent can learn in between requests?</a> — The GitHub Blog</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/copilot.html">Microsoft Copilot</a><p>Microsoft Copilot е екосистемата от генеративни AI асистенти и агентни инструменти на корпорацията Microsoft, дълбоко интегрирана в операционната сист...</p></li><li><a href="/pages/ai-agent.html">ИИ Агент (AI Agent)</a><p>ИИ Агентът е система, която използва голям езиков модел като свой „мозък“, за да изпълнява автономно задачи в няколко стъпки.</p></li><li><a href="/pages/automation.html">Automation (Автоматизация)</a><p>Автоматизацията в контекста на софтуерното инженерство и изкуствения интелект се отнася до използването на технологии за изпълнение на задачи с минима...</p></li><li><a href="/pages/evaluation.html">Оценка на модели (Model Evaluation)</a><p>Оценката на модели (Model Evaluation) е методология за количествено и качествено измерване на точността, безопасността, устойчивостта на атаки и функц...</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

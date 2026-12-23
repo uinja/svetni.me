@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Amazon Web Services (AWS) представи нова функционалност за автоматична оптимизация на тестовия харнес (harness optimization) в рамките на своята платформа Strands Evals, съобщава Info..."><title>Strands Evals автоматизира оптимизацията на AI агенти и намалява разхода на токени - Светни.ме</title><meta property="og:title" content="Strands Evals автоматизира оптимизацията на AI агенти и намалява разхода на токени - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Amazon Web Services (AWS) представи нова функционалност за автоматична оптимизация на тестовия харнес (harness optimization) в рамките на своята платформа Strands Evals, съобщава Info..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/23/strands-evals-harness-optimization-improves-agent-success-ra/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/23/strands-evals-harness-optimization-improves-agent-success-ra/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Strands Evals автоматизира оптимизацията на AI агенти и намалява разхода на токени</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->23 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/23/strands-evals-harness-optimization-improves-agent-success-ra/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p><a href="/pages/amazon.html">Amazon Web Services (AWS)</a> представи нова функционалност за автоматична оптимизация на тестовия харнес (harness optimization) в рамките на своята платформа Strands Evals, съобщава <a href="/pages/infoq.html">InfoQ</a> [1]. Новият модул <code>strands_evals.optimization</code> позволява на разработчиците да настройват автоматично системните промптове, описанията на инструменти и праговете за обобщаване на контекста, за да постигнат по-висока успеваемост на <a href="/pages/ai-agents.html">AI агентите</a> при строго спазване на зададен бюджет от <a href="/pages/tokens.html">токени</a>.</p>
+<p>Досега настройването на <a href="/pages/agent-harness.html">тестовия харнес</a> — софтуерната обвивка около езиковия модел, която управлява инструкциите, паметта и извикването на инструменти — се извършваше предимно ръчно. Според екипа на AWS обаче този подход е бавен и рядко позволява на инженерите да изследват повече от няколко комбинации от параметри, оставяйки оптималните конфигурации неизпробвани.</p>
+<h2>Как работи автоматичната оптимизация в Strands Evals</h2>
+<p>За да използват новия оптимизатор, разработчиците дефинират набор от експериментални задачи, целева функция (например максимизиране на дела успешно изпълнени задачи) и ограничения (като максимален брой токени на заявка). Инструментът може да бъде извикан по три начина: като умение (skill) в кодиращ агент чрез естествен език, през Strands CLI в режим за разработка или директно от <a href="/pages/python.html">Python</a> код чрез Strands SDK.</p>
+<p>Ключов елемент от архитектурата на <code>strands_evals.optimization</code> е предотвратяването на преобучение (over-fitting) върху тестовите данни. За целта процесът разделя експерименталните случаи на три независими множества:</p>
+<pre><code class="hljs language-plaintext">+--------------------+     +--------------------+     +--------------------+
+|<span class="hljs-string"> Тренировъчно       </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Валидационно       </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Тестово            </span>|
+|<span class="hljs-string"> множество          </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> множество          </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> множество          </span>|
+|<span class="hljs-string"> (търсене и избор   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (избор на една     </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (сравнение спрямо  </span>|
+|<span class="hljs-string"> на финалисти)      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> печеливша конф.)   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> базовия агент)     </span>|
++--------------------+     +--------------------+     +--------------------+</code></pre><p>Първо, оптимизаторът изследва пространството от параметри върху тренировъчното множество и селектира няколко „финалисти“. След това тези конфигурации се оценяват върху валидационното множество, за да се избере един победител. Накрая печелившата конфигурация се сравнява с базовия агент върху тестовото множество. От AWS предупреждават, че оптимизаторът генерира пълни транскрипти на тестовите задачи, поради което тези изходни данни не бива да се качват в системи за контрол на версиите.</p>
+<h2>Резултати в индустриалните бенчмаркове</h2>
+<p>AWS тества новия подход върху агент, базиран на модела <a href="/pages/claude-haiku-5-5.html">Claude Haiku 5.5</a>, в четири утвърдени <a href="/pages/benchmarks.html">бенчмарка</a>: τ²-bench telecom, τ³-bench banking, AppWorld и <a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a>. Във всички тестове успеваемостта на агента се повишава, като в повечето случаи това е съпроводено и от значително намаляване на разхода на токени.</p>
+<p>Най-впечатляващите резултати са отчетени при:</p>
+<ul>
+<li><strong>τ²-bench telecom:</strong> При оптимизация за максимална успеваемост и последващо минимизиране на разходите, делът на успешно решените задачи скача от 60% на 99%, докато потреблението на токени спада с 16%.</li>
+<li><strong>Terminal-Bench 2.1:</strong> При зададена цел за минимизиране на разходите в рамките на 5 процентни пункта от базовата успеваемост, оптимизаторът постига 71% намаление на използваните токени.</li>
+</ul>
+<p>Ученият от AWS Сихън Сионг (Siheng Xiong) отбеляза, че изграждането на по-добри AI агенти не зависи единствено от усъвършенстването на самите базови модели, а и от прецизната настройка на целия харнес — включително системните промптове, описанията на инструментите и уменията. Актуалната версия на Strands Evals SDK вече е достъпна като проект с отворен код в <a href="/pages/github.html">GitHub</a>.</p>
+<h2>Системни и икономически последици за разработката на AI агенти</h2>
+<p>Появата на автоматизирани оптимизатори за харнеса бележи важен преход в индустрията на изкуствения интелект — от ръчно „занаятчийско“ писане на промптове (prompt engineering) към систематично, базирано на данни инженерство на агентни системи. В корпоративна среда, където AI агентите обработват хиляди заявки дневно, разликата между 60% и 99% успеваемост определя дали една автоматизация е приложима в реално производство, или изисква постоянна човешка намеса.</p>
+<p>Същевременно, способността за драстично съкращаване на разхода на токени — като отчетените 71% при Terminal-Bench 2.1 — има пряко макроикономическо отражение върху оперативните разходи (OpEx) на компаниите. Вместо да мигрират към по-скъпи и по-тежки модели за постигане на по-висока точност, организациите могат да извлекат максимална ефективност от по-малки и бързи модели като Claude Haiku 5.5 чрез математически обоснована оптимизация на обкръжаващия ги софтуер. В дългосрочен план подобни инструменти ще се превърнат в стандартен компонент от CI/CD процесите за AI приложения, превръщайки оценката и самонастройката в непрекъснат автоматизиран цикъл.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">STRANDS EVALS: ОПТИМИЗАЦИЯ НА ХАРНЕСА                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  τ²-bench (успеваемост п… <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">60%               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  τ²-bench (успеваемост с… <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████████</span><span class="ai-bar-empty"></span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">99%               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  τ²-bench (спестени токе… <span class="ai-frame">[</span><span class="ai-bar-low">████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">-16% токени       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Terminal-Bench 2.1 (спе… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">-71% токени       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Резултати с Claude Haiku 5.5 чрез автоматично тунинговане  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">на промптове и прагове.                                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на успеваемостта и спестените токени при автоматична оптимизация със Strands Evals.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/strands-harness-optimizer/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">InfoQ: Strands Evals Harness Optimization Improves Agent Success Rates While Reducing Token Usage</a></li>
+<li><a href="https://strandsagents.com/blog/introducing-harness-optimization-strands-evals/">Strands Agents Blog: Introducing Harness Optimization in Strands Evals</a></li>
+<li><a href="https://github.com/strands-agents/evals">GitHub: Strands Evals SDK</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/amazon.html">Amazon</a><p>Amazon е глобален лидер в електронната търговия и облачните изчисления чрез своето подразделение Amazon Web Services (AWS).</p></li><li><a href="/pages/agent-harness.html">AI Agent Harness (Тестови харнес за AI агенти)</a><p>Тестовият харнес за AI агенти (Agent Harness) е софтуерна рамка и тестова среда, която обвива езиковия модел с детерминистични инструменти за наблюден...</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/claude-haiku-5-5.html">Claude Haiku 5.5</a><p>Компактен и бърз модел от поколението Claude 5.</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/terminal-bench-2-1.html">Terminal-Bench 2.1</a><p>Бенчмарк за оценка на автономни софтуерни и терминални AI агенти при реални задачи в команден ред и работни среди.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

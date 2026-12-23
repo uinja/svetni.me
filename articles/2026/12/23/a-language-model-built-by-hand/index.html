@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Почти всеки съвременен езиков модел се ражда чрез статистическа оптимизация върху огромни масиви от данни. В нов експеримент, публикуван от изследователя Геби Джаф в Vals.ai, ек..."><title>Езиков модел, изграден изцяло на ръка без обучение: 200 агента и 1024 слоя - Светни.ме</title><meta property="og:title" content="Езиков модел, изграден изцяло на ръка без обучение: 200 агента и 1024 слоя - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Почти всеки съвременен езиков модел се ражда чрез статистическа оптимизация върху огромни масиви от данни. В нов експеримент, публикуван от изследователя Геби Джаф в Vals.ai, ек..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/23/a-language-model-built-by-hand/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/23/a-language-model-built-by-hand/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Езиков модел, изграден изцяло на ръка без обучение: 200 агента и 1024 слоя</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->23 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/23/a-language-model-built-by-hand/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Почти всеки съвременен езиков модел се ражда чрез статистическа оптимизация върху огромни масиви от данни. В нов експеримент, публикуван от изследователя Геби Джаф в Vals.ai, екип от 200 софтуерни агента получава коренно различна задача: да конструира <a href="/pages/transformer.html">архитектурата Transformer</a> с до 100 милиона параметъра изцяло на ръка — без <a href="/pages/gradient-descent.html">градиентно спускане</a>, без функция на загубата и без напасване на <a href="/pages/weights.html">тегла</a> по текстови корпуси [1]. Резултатът след 73 часа работа е 1024-слойна мрежа, наречена Loch Ericht, която успява да предсказва текста на Уикипедия по-ефективно от стандартния алгоритъм за компресия PPMd в 7-Zip и решава 100% от задачите за точна аритметика [1].</p>
+<h2>Правилата на експеримента: нула обучение, пълна проследимост</h2>
+<p>Целта на изследването е да провери границите на ръчното инженерство спрямо автоматизираната оптимизация. В средата на агентите дори не е инсталирана библиотеката <a href="/pages/pytorch.html">PyTorch</a>, а използването на <a href="/pages/python.html">Python</a> е разрешено единствено за директно изчисляване и компилиране на детерминистични схеми [1].</p>
+<p>Всички тегла в модела трябва да бъдат логически изводими и обясними. Забранено е използването на n-грам статистики, честоти на думи от корпуси, метода на най-малките квадрати или копиране на параметри от вече обучени невронни мрежи [1]. Агентите разполагат само с предварителни знания за английския език и света, както и с обобщени резултати от затворена тестова среда за <a href="/pages/inference.html">инференция</a>, работеща на ниво байтове (byte-level tokenization) [1]. В предишни опити като проекта Tracr на <a href="/pages/google-deepmind.html">Google DeepMind</a> изследователите заключават, че компилирането на пълноценни езикови модели едва ли е възможно — но мащабът на 200 координирани агента променя тази граница [1].</p>
+<h2>Архитектурата на Loch Ericht: 1024 слоя и „тих режим“</h2>
+<p>Вместо широка и плитка структура като тази на ранния GPT-2 (12 слоя при сходен брой параметри), агентите изграждат изключително дълбока и тясна мрежа: 1024 слоя с ширина едва 463 канала, без позиционни вграждания (positional embeddings) и без слоеве за нормализация [1]. Цели 96.4% от параметрите са нули, а ненулевите стойности (около 3.57 милиона) са концентрирани в отделни слоеве — например слой 731 съдържа 27.3% от всички ненулеви тегла [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">|                   Вход (до 4,096 байта / токени)                  |
++---------------------------------+---------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+|        Фронтенд и маршрутизатор (без позиционни вграждания)       |
+<span class="hljs-section">|  * Следене на позицията чрез внимание към началния токен (BOS)    |
++----------------+---------------------------------+----------------+</span>
+<span class="hljs-code">                 |                                 |</span>
+<span class="hljs-code">                 v                                 v</span>
+<span class="hljs-code">+---------------------------------+</span> <span class="hljs-code">+-------------------------------+</span>
+|  Решаващ модул (Solver Rail)    | | Четящ модул (Reader Rail)     |
+|  * 429-стъпкова програма        | | * Стартира около слой 657     |
+|  * 15,595 виртуални регистъра   | | * Таблици с цени (242k+ реда) |
+|  * Тих режим (464 скрити токена)| | * Зависи от канал 28          |
+<span class="hljs-code">+----------------+</span>----------------<span class="hljs-code">+ +</span>---------------<span class="hljs-code">+---------------+</span>
+<span class="hljs-code">                 |                                  |</span>
+<span class="hljs-code">                 +----------------+-----------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+<span class="hljs-section">|            Изход: предсказване на следващия байт / отговор        |
++-------------------------------------------------------------------+</span></code></pre><p>За да поддържат изчислителна прецизност без натрупване на грешки, агентите изобретяват оригинален трик за изчистване на паметта: добавят огромни стойности (най-често $2^{124}$), които в 32-битова аритметика с плаваща запетая буквално „измиват“ по-малките числа чрез закръгляване, след което изваждат същата огромна стойност, оставяйки чиста нула [1]. Моделът използва и 464 специални вътрешни <a href="/pages/tokens.html">токени</a> в т.нар. „тих режим“, чрез които извършва междинни изчисления (например пресмятане по модул на 16 малки прости числа), преди да изведе крайния резултат [1]. Механизмът на <a href="/pages/attention.html">внимание</a> е силно разреден — от 4,862 глави повечето имат ширина едва 1 или 2 [1].</p>
+<h2>Резултати на стандартни бенчмаркове и enwik8</h2>
+<p>След 73 часа работа и 153,117 съобщения между 200-те агента (разделени в две групи, като втората записва теглата си изцяло ръчно без <a href="/pages/compiler.html">компилатор</a>), моделът постига впечатляващи резултати на структурирани <a href="/pages/benchmarks.html">бенчмаркове</a>, но остава далеч от съвременните обучени модели при свободния текст [1].</p>
+<p>На набора от данни <code>enwik8</code> (предсказване на английската Уикипедия байт по байт) Loch Ericht постига 1.54 бита на байт върху последните 5 MB. Това е с около 17% по-добре от алгоритъма PPMd в 7-Zip (1.85 бита на байт) и почти двойно по-добре от <code>gzip</code> (2.82 бита на байт), макар да изостава от обучения GPT-2 с 117M параметъра (1.16 бита на байт) [1].</p>
+<p>На тестовете за <a href="/pages/reasoning.html">логически разсъждения</a> моделът постига 100% точност при 400 аритметични задачи (включително събиране на 120-цифрени числа в последващи проверки) и 94.3% на BIG-Bench Hard, като решава без грешка 18 от 27-те подзадачи [1]. При програмирането (HumanEval и MBPP) точността е около 39%, а при текстовите математически задачи (GSM8K и MATH-500) спада до около 28% [1]. Специална проверка с измисленото село „Zorvantis“ показва, че при първото споменаване моделът изразходва 39.5 бита, но при второто цената пада до 6.2 бита благодарение на вериги за директно припомняне на контекста от текущата страница [1].</p>
+<h2>Системни, архитектурни и икономически последици</h2>
+<p>Експериментът на Vals.ai не е просто любопитна демонстрация, а фундаментален тест за природата на изчислителната интелигентност. Той показва, че границата между „написан софтуер“ и „тегла на невронна мрежа“ е напълно пропусклива: при достатъчно координация, агентите могат да превърнат трансформатора в програмируем компютър с регистри, таблици за търсене и алгоритмични маршрутизатори.</p>
+<p>От архитектурна гледна точка експериментът разкрива колко различно изглежда една ръчно проектирана мрежа спрямо обучената. Докато градиентното спускане разпределя информацията плътно и непрозрачно из всички канали, човешкото (или агентното) проектиране води до екстремна разреденост (96.4% нули), пълна модулност и директна проследимост. Всяко тегло в Loch Ericht може да бъде проследено до конкретен ред код и именуван модул, което решава проблема с интерпретируемостта по конструктивен път.</p>
+<p>В икономически и оперативен план обаче методът ясно очертава защо статистическото обучение доминира. За да се доближат до невронен модел от 2013 г. при предсказване на текст, 200 агента са вложили около 17 месеца еквивалентно агентно време. Ръчното моделиране превъзхожда обучението при точни алгоритмични задачи като многоцифрена аритметика и формална логика, където невронните мрежи често халюцинират. За гъвкавото разбиране и генериране на естествен език обаче огромните масиви от данни и автоматичната оптимизация остават незаменими — а бъдещето вероятно принадлежи на хибридни системи, които съчетават прецизни компилирани вериги с обучени езикови ядра.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">РЕЗУЛТАТИ НА РЪЧНО ИЗГРАДЕНИЯ МОДЕЛ LOCH ERICHT                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Точна аритметика         <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████████</span><span class="ai-bar-empty"></span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">100.0%            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  BIG-Bench Hard           <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">94.3%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  MBPP (код)               <span class="ai-frame">[</span><span class="ai-bar-low">█████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">39.2%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  HumanEval (код)          <span class="ai-frame">[</span><span class="ai-bar-low">█████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">39.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  GSM8K (математика)       <span class="ai-frame">[</span><span class="ai-bar-low">██████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">28.4%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  MATH-500                 <span class="ai-frame">[</span><span class="ai-bar-low">██████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">27.6%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Постижения без градиентно спускане и без обучение с данни  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">(1,024 слоя).                                                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Количествени показатели на ръчно изградения 1024-слоен модел Loch Ericht по данни на Vals.ai.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.vals.ai/research/hand-built-language-model">A Language Model Built by Hand — Vals.ai (Geby Jaff)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/transformer.html">Архитектурата Transformer</a><p>Трансформаторът (Transformer) е архитектура на невронни мрежи, представена за първи път от изследователи на Google през 2017 г.</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/attention.html">Внимание</a><p>Вниманието (Attention) е когнитивен процес на фокусиране върху специфичен аспект от информацията, като същевременно се игнорират други.</p></li><li><a href="/pages/gradient-descent.html">Градиентно спускане (Gradient Descent)</a><p>Градиентното спускане е фундаментален оптимизационен алгоритъм от първи ред в машинното обучение, използван за минимизиране на функцията на загубата ч...</p></li><li><a href="/pages/google-deepmind.html">Google DeepMind</a><p>Google DeepMind е подразделението за изкуствен интелект на Google (Alphabet), създадено след сливането на лондонската лаборатория DeepMind и Google Br...</p></li><li><a href="/pages/pytorch.html">PyTorch</a><p>PyTorch е водеща софтуерна библиотека с отворен код за машинно обучение и дълбоки невронни мрежи, първоначално създадена от Meta AI и понастоящем упра...</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/compiler.html">Компилатор (Compiler)</a><p>Компилаторът е специализирана компютърна програма, която транслира софтуерен код, написан на език от високо ниво, в машинен код, байткод или междинно ...</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/reasoning.html">Логически разсъждения в ИИ (AI Reasoning)</a><p>Логическите разсъждения при системите с изкуствен интелект представляват способността на моделите да извличат заключения от дадени факти, да извършват...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

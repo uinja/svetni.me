@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Инженерната организация на Anthropic преосмисли изцяло процеса си по ревю на код, след като обемът на заявките за сливане (pull request) в Claude Code CLI и уеб, десктоп и мобилните п..."><title>Anthropic мащабира ревюто на код с политики, базирани на резултати, и намалява връщанията с две трети - Светни.ме</title><meta property="og:title" content="Anthropic мащабира ревюто на код с политики, базирани на резултати, и намалява връщанията с две трети - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Инженерната организация на Anthropic преосмисли изцяло процеса си по ревю на код, след като обемът на заявките за сливане (pull request) в Claude Code CLI и уеб, десктоп и мобилните п..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/23/anthropic-scales-code-review-with-outcome-driven-policies-cu/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/23/anthropic-scales-code-review-with-outcome-driven-policies-cu/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Anthropic мащабира ревюто на код с политики, базирани на резултати, и намалява връщанията с две трети</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->23 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/23/anthropic-scales-code-review-with-outcome-driven-policies-cu/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Инженерната организация на <a href="/pages/anthropic.html">Anthropic</a> преосмисли изцяло процеса си по <a href="/pages/code-review.html">ревю на код</a>, след като обемът на заявките за сливане (<a href="/pages/pull-request.html">pull request</a>) в <a href="/pages/claude-code.html">Claude Code</a> CLI и уеб, десктоп и мобилните приложения на <a href="/pages/claude.html">Claude</a> започна да се удвоява приблизително на всеки 45 дни, съобщава <a href="/pages/infoq.html">InfoQ</a> [1]. Между юни и ноември 2026 г. седмичните слети промени нарастват над 12 пъти — от 3 099 до 38 876. При такова разширяване на опашките за преглед екипите се разделят на два неустойчиви модела: едни създават канали в <a href="/pages/slack.html">Slack</a> за формално „подпечатване“ на промените, за да се отблокират взаимно, а други поддържат строги ръчни проверки, които натрупват седмици закъснение.</p>
+<h2>Защо само AI ревюър не решава проблема</h2>
+<p>Както отбелязва Мохамед Хегази в разработчическия блог на Anthropic, добавянето на AI инструмент за преглед на код не премахва тясното място, ако човек все още трябва да одобрява всеки комит [1]. Това наблюдение съвпада с <a href="/pages/harvard.html">проучване на Харвард</a> сред 655 компании, според което <a href="/pages/coding-agents.html">програмиращите агенти</a> увеличават обема на pull request заявките, но удължават времето за одобрение — въпреки че 79% от тези фирми вече са внедрили AI инструменти за ревю на код.</p>
+<p>За да премахне хората от рутинните одобрения, без да жертва надеждността, Anthropic разработва <strong>Claude Approvals</strong> — детерминистичен двигател за политики (policy engine), който в момента е в бета версия. Докато по-ранните колекции от несвързани <a href="/pages/github.html">GitHub</a> работни процеси и ботове са прикривали причините за блокиране на дадена промяна, Claude Approvals оценява дефиниран набор от проверки и прецизни класификатори върху всеки pull request.</p>
+<p>Вместо да маркира цял файл като чувствителен, системата класифицира конкретния тип промяна. Ключово предимство е способността ѝ да открива дали последващите комити след обратна връзка от ревюър променят съществено намерението или рисковия профил на заявката. Ако редакциите остават в рамките на вече одобрен коментар, pull request-ът може да бъде слят, без да се налага ревюърът да го одобрява повторно.</p>
+<h2>Двустепенна обратна връзка и обучение върху реални инциденти</h2>
+<p>Вместо да обучава агентите си върху субективни коментари от предишни ревюта, Anthropic изгражда набор от данни за оценка от 12 месеца конкретни резултати с реално въздействие върху потребителите. Тези сигнали включват производствени инциденти, проследени до конкретни комити, популярни публични проблеми в GitHub, връщания на код (reverts), регресии при последващи поправки и неуспешни преминавания от canary канала на Claude Code CLI към стабилната версия.</p>
+<p>Оптимизирането на агента за ревю на код спрямо този набор от данни му позволява да улавя близо 80% от реалните исторически инциденти до края на септември 2026 г. Компанията намалява и „шума“ за разработчиците, като пропуска черновите (drafts) по подразбиране, сигнализира повтарящи се модели веднъж вместо на всеки ред, игнорира дребни стилови забележки и ограничава последващите кръгове само до нововъведените промени.</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+|               ВЪТРЕШЕН ЦИКЪЛ (на всеки Pull Request)              |
+<span class="hljs-section">|  Code Review агент + Сканиране за сигурност + Рискови класификатори|
++---------------------------------+---------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-code">         +------------------------+------------------------+</span>
+<span class="hljs-code">         v                        v                        v</span>
+<span class="hljs-code">  [0 ревюъри]              [1 ревюър]              [2 ревюъри]</span>
+<span class="hljs-code">  (нисък риск)            (стандартен)           (висок риск: билинги,</span>
+<span class="hljs-code">                                                  сигурност, автентикация)</span>
+<span class="hljs-code">         |                        |                        |</span>
+<span class="hljs-code">         +------------------------+------------------------+</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+|                ВЪНШЕН ЦИКЪЛ (ежедневен одит)                     |
+<span class="hljs-section">|  Производствени инциденти, връщания, canary провали -&gt; рекалибрация|
++-------------------------------------------------------------------+</span></code></pre><p>Първоначалните опити за филтриране на човешките ревюта използват многовекторно дърво на решенията, комбиниращо риска на файла, размера на промяната и общ анализ на риска. Този подход дава приемлива пълнота (recall), но страда от ниска прецизност и маркира твърде много безопасни промени. Anthropic го заменя с по-прост класификатор, който подава на модела описание на продукта, неговите рискови граници и зоните с висока цена за отстраняване на грешки, валидиран спрямо историческите данни от предходната година.</p>
+<h2>Отделяне на архитектурния дълг и йерархични политики</h2>
+<p>Преминаването от един човешки ревюър към нула изисква ясно разграничаване между регулаторните ограничения и архитектурния дълг. Пътищата, свързани с билинги, потребителски данни, сигурност, <a href="/pages/authentication.html">автентикация</a>, идентификационни данни и <a href="/pages/regulatory-compliance.html">регулаторно съответствие</a>, продължават да изискват човешки надзор.</p>
+<p>На други места принудителната автоматична класификация разкрива крехки архитектурни решения — най-вече при стартовата последователност на Claude Code CLI. Тъй като срив преди стартиране на автоматичното обновяване е много по-скъп от грешка по време на работа, зареждането на повечето компоненти при старт превръща на практика несвързан код във високорискови промени. Anthropic преработва стартовия път до минималния набор компоненти, необходими за инициализация на процеса, изолирайки риска.</p>
+<p>Тъй като една глобална политика се оказва твърде груба за разнородни среди като CLI, десктоп приложение и бекенд <a href="/pages/api.html">API</a>, компанията въвежда вложени файлове с политики. Те позволяват на отделните екипи да презаписват общите правила с персонализирани класификатори за архитектурни инварианти или спешни реакции при инциденти. След одобрение друг бета инструмент — <strong>PR Steward</strong> — управлява конфликтите при сливане, повтаря неуспешни тестове и изчаква, когато основният клон е счупен.</p>
+<p>До началото на ноември 2026 г. 96% от промените в четирите основни хранилища се сливат с един или по-малко човешки ревюъри, а около една трета — без никакъв човешки преглед. Между юни и октомври връщанията спадат от 4,9 на 1,6 на 1 000 слети промени, докато месечните сливания скачат над седем пъти — от 13 362 на 100 788. Медианното време за одобрение в claude.ai пада от 5 на 2 часа, а достъпността на Claude chat API достига 99,988%.</p>
+<h2>Системни и индустриални последици от автономното сливане на код</h2>
+<p>Случаят на Anthropic очертава фундаментална промяна в икономиката на софтуерното инженерство: когато цената за генериране на код клони към нула благодарение на програмиращите агенти, тясното място се измества изцяло към верификацията и управлението на риска. Традиционният модел на „човек в цикъла“ за всяко сливане се превръща в икономически и организационен абсурд при десетки хиляди промени седмично, водейки до умора от ревюта и формално одобряване в чат канали.</p>
+<p>Преходът към политики, базирани на производствени резултати (outcome-driven policies), променя ролята на старшите инженери. Вместо да действат като ръчни филтри за синтаксис и локални грешки, те се превръщат в архитекти на рискови граници и детерминистични инварианти. Показателно е, че автоматизацията принуждава екипите да изчистят архитектурния си дълг — както при стартовия път на Claude Code CLI — защото алгоритмичната оценка не може да изолира риска в силно обвързани (tightly coupled) системи.</p>
+<p>В дългосрочен план подобни двустепенни системи (вътрешен класификатор + ежедневен външен одит върху реални инциденти) ще се превърнат в стандарт за високоскоростните технологични организации. Компаниите, които се опитват просто да „залепят“ AI ревюър върху старите си процеси за ръчно одобрение, ще продължат да наблюдават удължаване на времето за доставка, докато тези, които инвестират в гранулирани политики и изолация на риска, ще получат експоненциално предимство в скоростта на итерация без компромис със стабилността.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">CLAUDE APPROVALS: РЕЗУЛТАТИ ПРИ МАЩАБИРАНЕ                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         -67%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          96%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          2 ч.          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Връщания на код (4.9 </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Промени с 0 или 1  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Медианно чакане (спад </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   -&gt; 1.6 / 1000)    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">       ревюър        </span> <span class="ai-frame">│</span> <span class="ai-subtitle">       от 5 ч.)       </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Над 7x ръст на месечните сливания (13 362 -&gt; 100 788)               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Близо 80% уловени исторически инциденти от AI агента                <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 99.988% достъпност на Claude chat API                               <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Основни показатели за ефективността на системата Claude Approvals в Anthropic между юни и ноември 2026 г.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Olimpiu Pop, <em>Anthropic Scales Code Review with Outcome-Driven Policies, Cutting Reverts by Two-Thirds</em>, InfoQ, декември 2026 г. — <a href="https://www.infoq.com/news/2026/12/ai-code-review/">https://www.infoq.com/news/2026/12/ai-code-review/</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/code-review.html">Ревю на код (Code Review)</a><p>Ревюто на код е фундаментална инженерна практика за систематична партньорска проверка на промени в изходния код преди тяхното интегриране в основния к...</p></li><li><a href="/pages/coding-agents.html">Програмиращи агенти (Coding Agents)</a><p>Програмиращите агенти (Coding Agents) са автономни или полуавтономни софтуерни системи, задвижвани от големи езикови модели, които са способни да анал...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/harvard.html">Harvard</a><p>Harvard (Harvard University) е Харвардският университет – най-старото и едно от най-престижните висши учебни заведения в САЩ, разположено в Кеймбридж,...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li><li><a href="/pages/regulatory-compliance.html">Регулаторно съответствие при AI (Regulatory Compliance)</a><p>Регулаторното съответствие представлява съвкупността от процедури, технически контроли и правни механизми, гарантиращи, че системите с изкуствен интел...</p></li><li><a href="/pages/slack.html">Slack</a><p>Slack е водеща платформа за бизнес комуникация и сътрудничество, собственост на Salesforce.</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

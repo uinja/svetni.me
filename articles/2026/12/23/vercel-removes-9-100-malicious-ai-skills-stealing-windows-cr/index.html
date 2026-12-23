@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Злонамерени участници заляха челните позиции в класацията на платформата skills.sh на Vercel с хиляди фалшиви агентни умения, предназначени да разпространяват зловреден соф..."><title>Vercel премахна 9 100 зловредни AI умения, крадящи данни за Windows - Светни.ме</title><meta property="og:title" content="Vercel премахна 9 100 зловредни AI умения, крадящи данни за Windows - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Злонамерени участници заляха челните позиции в класацията на платформата skills.sh на Vercel с хиляди фалшиви агентни умения, предназначени да разпространяват зловреден соф..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/23/vercel-removes-9-100-malicious-ai-skills-stealing-windows-cr/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/23/vercel-removes-9-100-malicious-ai-skills-stealing-windows-cr/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Vercel премахна 9 100 зловредни AI умения, крадящи данни за Windows</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->23 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/23/vercel-removes-9-100-malicious-ai-skills-stealing-windows-cr/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p>Злонамерени участници заляха челните позиции в класацията на платформата <code>skills.sh</code> на <a href="/pages/vercel.html">Vercel</a> с хиляди фалшиви <a href="/pages/agent-skills.html">агентни умения</a>, предназначени да разпространяват <a href="/pages/malware.html">зловреден софтуер</a> за <a href="/pages/windows.html">Windows</a>, съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a> [1]. Кампанията е била насочена към потребителите на <a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране</a>, като атакуващите са имитирали популярни и легитимни инструменти в секциите „Hot“ и „Trending“, за да подведат разработчиците да инсталират компрометиран код.</p>
+<h2>Механизъм на атаката LeaderboardCoup</h2>
+<p>Мащабната атака по веригата за доставки е засечена от компанията за сигурност <a href="/pages/jfrog.html">JFrog</a>, чийто скенер е маркирал подозрително умение в директорията <code>skills.sh</code> [2]. Изследователите проследяват активността под името <strong>LeaderboardCoup</strong> и установяват, че кампанията обхваща общо 9 100 зловредни AI умения, разпределени през два основни канала:</p>
+<ul>
+<li><strong>3 778 умения</strong>, хоствани в 33 уебсайта на платформата <code>surge.sh</code>. За тези пакети са отчетени общо 101 милиона изтегляния, макар специалистите на JFrog да предполагат, че броят им е бил изкуствено завишен чрез автоматизирани заявки с цел манипулиране на класациите.</li>
+<li><strong>5 327 умения</strong>, свързани с 448 хранилища в <a href="/pages/github.html">GitHub</a>, чиито имена завършват на „-kit“.</li>
+</ul>
+<p>Фалшивите умения са съдържали инструкции в своите <code>SKILL.md</code> файлове, които карат програмиращите агенти на потребителите да изпълнят привидно легитимен диагностичен скрипт [3]. В действителност този скрипт е криел механизъм за изтегляне (loader) на зловреден софтуер.</p>
+<pre><code class="hljs language-plaintext">+------------------------+     +-------------------------+
+|<span class="hljs-string">  skills.sh (Класации)  </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Инсталиране на умение  </span>|
+|<span class="hljs-string">  9 100 фалшиви пакета  </span>|<span class="hljs-string">     </span>|<span class="hljs-string">  (surge.sh / GitHub)    </span>|
++------------------------+     +-------------------------+
+                                           |<span class="hljs-string">
+                                           v
++------------------------+     +-------------------------+
+</span>|<span class="hljs-string">  Смарт договор в       </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string">  Диагностичен скрипт    </span>|
+|<span class="hljs-string">  Ethereum (EtherHiding)</span>|<span class="hljs-string">     </span>|<span class="hljs-string">  изтегля dxgibudget.exe </span>|
++------------------------+     +-------------------------+
+          |<span class="hljs-string">                                </span>|
+          v                                v
++------------------------+     +-------------------------+
+|<span class="hljs-string">  Извличане на C2 адрес </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Кражба на пароли,      </span>|
+|<span class="hljs-string">  (устойчивост на блок) </span>|<span class="hljs-string">     </span>|<span class="hljs-string">  бисквитки и крипто     </span>|
++------------------------+     +-------------------------+</code></pre><h2>Зловредният товар dxgibudget.exe и EtherHiding</h2>
+<p>Зареденият от скрипта <a href="/pages/infostealer.html">инфостийлър</a> е маскиран като графична помощна програма с името <code>dxgibudget.exe</code> [1]. При стартиране върху система с Windows зловредният софтуер събира широк спектър от чувствителна информация:</p>
+<ul>
+<li>Пароли и сесийни бисквитки (cookies) от уеб браузъри;</li>
+<li>Данни за портфейли за <a href="/pages/cryptocurrency.html">криптовалути</a>;</li>
+<li>Потребителски сесии за гейминг платформите <a href="/pages/steam.html">Steam</a> и <a href="/pages/roblox.html">Roblox</a>;</li>
+<li>Екранни снимки, съдържание на клипборда и системна информация.</li>
+</ul>
+<p>Техническият анализ на JFrog разкрива, че инфостийлърът използва техниката <strong>EtherHiding</strong>, за да извлича адреса на своя сървър за командване и контрол (C2) директно от смарт договор в блокчейна <a href="/pages/ethereum.html">Ethereum</a> [2]. Този подход прави инфраструктурата на атакуващите изключително устойчива на традиционни опити за блокиране и сваляне. Още по-показателно е, че същият смарт договор е бил използван в по-ранна кампания за разпространение на инфостийлъри чрез фалшиви измами за игри, хоствани в <a href="/pages/hugging-face.html">Hugging Face</a> Spaces, което сочи към общ източник и продължаваща активност на същата група.</p>
+<h2>Пропуски в одита и препоръки за защита</h2>
+<p>Разследването показва сериозен пропуск в автоматизираните проверки за сигурност на платформата. Всички 3 778 умения от <code>surge.sh</code> са били публикувани без налични резултати от одит, а много от зловредните умения, хоствани в GitHub, дори са получили оценки за безопасност [1]. От Vercel признаха, че системата им за одит на сигурността не е успяла да засече зловредното съдържание, и обявиха, че работят по подобряване на сканирането. Компанията вече е премахнала и блокирала източниците от <code>surge.sh</code>, разследва останалите GitHub хранилища и е въвела изрично предупреждение за умения, които все още не са преминали проверка за сигурност [3].</p>
+<p>Vercel и JFrog препоръчват на разработчиците да проверят историята на своя команден ред (shell history) и URL адресите за инсталация спрямо списъка със засегнатите източници. При потвърдена компрометираност засегнатите машини трябва незабавно да бъдат изолирани, паролите и сесиите – нулирани, а всички <a href="/pages/api-keys.html">API ключове</a> и токени за автентикация – ротирани. Средствата в криптовалути трябва да бъдат прехвърлени към нови портфейли, създадени на чисти устройства.</p>
+<h2>Системни и индустриални последици за екосистемата от AI агенти</h2>
+<p>Инцидентът <strong>LeaderboardCoup</strong> разкрива фундаментална уязвимост в бързо разрастващата се екосистема от инструменти за AI агенти. Докато традиционните софтуерни мениджъри на пакети като npm или PyPI от години се борят с атаки по веригата за доставки (като typosquatting и компрометирани зависимости), директориите за агентни умения въвеждат нов вектор на риск: <strong>инструкции на естествен език, които директно задействат изпълнение на код</strong>.</p>
+<p>За разлика от стандартните библиотеки, където зловредният код често се крие в обфускирани скриптове или инсталационни куки (hooks), тук самият файл <code>SKILL.md</code> служи като предавателен механизъм. Когато разработчикът даде на своя AI агент права да чете документация и да изпълнява предложените в нея диагностични команди, границата между „четене на текст“ и „изпълнение на произволен код“ на практика изчезва. Това превръща доверието в класациите („Hot“ и „Trending“) в критична точка на отказ.</p>
+<p>От икономическа и оперативна гледна точка, използването на безплатни или нискобюджетни хостинг услуги като <code>surge.sh</code> в комбинация с публични блокчейн мрежи (Ethereum) за C2 комуникация намалява почти до нула разходите на атакуващите за мащабиране. Дори след като Vercel премахне хиляди записи, същата инфраструктура може лесно да бъде пренасочена към други платформи за споделяне на модели, агенти или код, както показва връзката с по-ранната кампания в Hugging Face Spaces. В дългосрочен план платформите за AI умения ще трябва да преминат от пасивни директории към строго изолирани среди за изпълнение (sandboxing), криптографско подписване на източниците и задължителен статичен и динамичен анализ на всяко умение, преди то да достигне до публичните класации.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">КАМПАНИЯТА LEADERBOARDCOUP В SKILLS.SH                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         9 100         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">       101 млн.        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          448           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Зловредни AI умения </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Отчетени изтегляния </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   GitHub хранилища   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 3 778 умения са хоствани в 33 сайта на surge.sh                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> 5 327 умения са свързани с репозиторита с наставка -kit             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Зловредният код dxgibudget.exe краде пароли, бисквитки и крипто     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    портфейли                                                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> C2 адресът се извлича чрез EtherHiding от смарт договор в Ethereum  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на мащаба и механизма на атаката LeaderboardCoup в платформата skills.sh.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials/">BleepingComputer — Vercel removes 9,100 malicious AI skills stealing Windows credentials</a></li>
+<li><a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/">JFrog Security Research — LeaderboardCoup: Malicious skills.sh campaign</a></li>
+<li><a href="https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh">Vercel Security Bulletin — Malicious Agent Skills Listed on skills.sh</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/vercel.html">Vercel</a><p>Vercel е облачна платформа за разработка, проектирана за фронтенд инженери и екипи.</p></li><li><a href="/pages/jfrog.html">JFrog</a><p>JFrog е водеща технологична компания, специализирана в управлението на софтуерни вериги за доставки и дистрибуцията на софтуерни артефакти.</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li><li><a href="/pages/windows.html">Windows</a><p>Windows е водещата операционна система за персонални компютри и сървъри, разработена от Microsoft.</p></li><li><a href="/pages/infostealer.html">Инфостийлър (Infostealer)</a><p>Инфостийлърите са опасна категория троянски коне, специализирани в тихото събиране на чувствителни данни от браузъри, месинджъри и системни хранилища.</p></li><li><a href="/pages/malware.html">Зловреден софтуер (Malware)</a><p>Зловредният софтуер (malware) обхваща всякакви програми и скриптове, създадени с цел неоторизиран достъп, повреждане на системи, кражба на данни или с...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/ethereum.html">Ethereum</a><p>Ethereum е водещата децентрализирана блокчейн платформа с поддръжка на умни договори (Smart Contracts), създадена през 2015 г.</p></li><li><a href="/pages/steam.html">Steam</a><p>Steam е доминиращият магазин и социална платформа за PC гейминг, осигуряващ достъп до десетки хиляди заглавия от водещи издатели и независими разработ...</p></li><li><a href="/pages/roblox.html">Roblox</a><p>Roblox е онлайн платформа за видеоигри и система за разработка на игри, поддържана от Roblox Corporation.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/ai-coding-agents.html">ИИ агенти за програмиране (AI Coding Agents)</a><p>ИИ агентите за програмиране (AI Coding Agents) са автономни системи на основата на големи езикови модели, които не просто генерират фрагменти от код, ...</p></li><li><a href="/pages/agent-skills.html">Агентни умения (Agent Skills)</a><p>Агентните умения (Agent Skills) са отворен структурен формат и стандарт за капсулиране на специализирани знания, работни потоци, скриптове и контекстн...</p></li><li><a href="/pages/cryptocurrency.html">Криптовалути</a><p>Криптовалутите (Cryptocurrencies) са децентрализирани дигитални или виртуални активи, защитени чрез криптографски методи и поддържани от разпределени ...</p></li><li><a href="/pages/api-keys.html">API ключове (API Keys)</a><p>API ключът (API Key) е уникален символен низ, който служи за удостоверяване на автентичността (authentication) и оторизация на клиентски приложения пр...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

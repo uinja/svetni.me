@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Strumenta
+Използването на големи езикови модели (LLM) за превод на наследен софтуер към модерни езици вече е рутинна практика, но оставя критичен въпрос без отговор: как да сме сигурни, че ..."><title>Формално доказателство на LLM миграция на RPG код: разходи, находки и системни граници - Светни.ме</title><meta property="og:title" content="Формално доказателство на LLM миграция на RPG код: разходи, находки и системни граници - Светни.ме"><meta property="og:description" content="Снимка: Strumenta
+Използването на големи езикови модели (LLM) за превод на наследен софтуер към модерни езици вече е рутинна практика, но оставя критичен въпрос без отговор: как да сме сигурни, че ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/23/proving-an-llm-migration-of-real-rpg-code-correct-what-it-co/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/23/proving-an-llm-migration-of-real-rpg-code-correct-what-it-co/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Формално доказателство на LLM миграция на RPG код: разходи, находки и системни граници</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->23 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/23/proving-an-llm-migration-of-real-rpg-code-correct-what-it-co/hero.png" alt=""><br><small>Снимка: Strumenta</small></p>
+<p>Използването на големи езикови модели (LLM) за превод на наследен софтуер към модерни езици вече е рутинна практика, но оставя критичен въпрос без отговор: как да сме сигурни, че новият код запазва точното поведение на оригинала? В нов технически анализ екипът на Strumenta тества практическата приложимост на <a href="/pages/formal-verification.html">формалната верификация</a> при реална миграция от RPG към <a href="/pages/java.html">Java</a> и <a href="/pages/spring-boot.html">Spring Boot</a>, като измерва както техническите открития, така и реалната цена на процеса [1].</p>
+<p>Основният извод от експеримента е едновременно обнадеждаващ и отрезвяващ: машинно провереното доказателство за еквивалентност работи върху реален индустриален код, но може да струва до <strong>100 пъти повече</strong> от самото генериране на превода.</p>
+<h2>Методът: математически модели в Lean и споделена библиотека от леми</h2>
+<p>Подходът на Strumenta представя както оригиналната RPG програма, така и генерираната Java услуга като математически модели в средата за доказване на теореми <a href="/pages/lean.html">Lean</a> [1]. Целта е да се докаже формално, че при еднакви входни данни и еднакво начално състояние на <a href="/pages/database.html">базата данни</a>, двете програми произвеждат идентични наблюдаеми резултати и оставят базата данни в точно същото крайно състояние.</p>
+<p>За да не се започва от нулата при всяка отделна програма, методът разделя активите на две категории:</p>
+<ul>
+<li><strong>Преизползваеми активи:</strong> интерпретатор на RPG в Lean и транслатор за него; интерпретатор на Java в Lean, модел на операциите в Spring Data и транслатор; генератор на теореми и нарастваща библиотека от леми (малки предварително доказани твърдения, които свързват конкретни RPG и Java операции).</li>
+<li><strong>Работа за конкретния проект:</strong> изграждане на схемата на базата данни от DDS дефинициите, формулиране на допусканията за производствената среда, генериране на Java кода от LLM, преглед на теоремата от инженер и изграждане на самото доказателство в Lean.</li>
+</ul>
+<pre><code class="hljs language-plaintext">+-------------------+       +-------------------+
+|<span class="hljs-string">   RPG изходен код </span>|<span class="hljs-string">       </span>|<span class="hljs-string">  Java / Spring    </span>|
++-------------------+       +-------------------+
+          |<span class="hljs-string">                           </span>|
+          v                           v
++-------------------+       +-------------------+
+|<span class="hljs-string"> Транслатор -&gt; Lean</span>|<span class="hljs-string">       </span>|<span class="hljs-string"> Транслатор -&gt; Lean</span>|
++-------------------+       +-------------------+
+          \                           /
+           \                         /
+            v                       v
+      +-----------------------------------+
+      |<span class="hljs-string"> Генератор на теорема за           </span>|
+      |<span class="hljs-string"> еквивалентност + Библиотека леми  </span>|
+      +-----------------------------------+
+                        |<span class="hljs-string">
+                        v
+      +-----------------------------------+
+      </span>|<span class="hljs-string">   Claude Opus 5.5 + Lean проверка </span>|
+      +-----------------------------------+</code></pre><h2>Експериментът с реални RPG програми</h2>
+<p>Екипът прилага подхода върху реално приложение с 48 RPG програми (около 15 000 реда код), преведено към Spring Boot. За формална верификация са избрани две кратки, но критични програми, които променят състоянието на базата данни [1]:</p>
+<ol>
+<li><strong>Програма R (88 реда RPG):</strong> реактивира компоненти и маршрутизация на артикул чрез два цикъла за четене и актуализация, като използва подпрограми за инициализация и запис на история (дата, час, потребител, задача). Декларира шест външни файла.</li>
+<li><strong>Програма O (42 реда RPG):</strong> без подпрограми, обхожда файл с корекции на капацитета, изтрива свързаните планирани поръчки, връща количеството им в таблицата за капацитет и изтрива съответните записи. Декларира пет външни файла.</li>
+</ol>
+<h2>Три скрити проблема, разкрити по време на доказателството</h2>
+<p>Най-голямата практическа стойност на формалната верификация се проявява не в самото „зелено тикче“, а в грешките и неявните допускания, които Lean принуждава инженерите да открият:</p>
+<h3>1. Различен ред на записите (EBCDIC срещу Unicode)</h3>
+<p>Програма O чете записите по ключ. На <a href="/pages/ibm.html">IBM</a> i символните ключове се сортират по стандарта EBCDIC, докато първоначалната конфигурация на целевата база данни връща редовете в Unicode ред. При определени ключове това променя реда на обработка, а оттам и крайните изчислени количества в базата данни. Екипът решава проблема, като конфигурира специфична ICU колация в <a href="/pages/postgresql.html">PostgreSQL</a> 16, която възпроизвежда EBCDIC подредбата — и проверява коректността ѝ чрез сравнение на 3 000 случайно генерирани ключа [1].</p>
+<h3>2. Невалидни символи и обхват на теоремата</h3>
+<p>Първата версия на теоремата ограничава само ключовите полета до кодовата таблица на източника, позволявайки произволни символи в останалите текстови полета. Lean намира контрапример с емоджи в текстово поле: RPG моделът го сравнява с буква и продължава, докато Java моделът спира. Тъй като изходната система използва EBCDIC кодова таблица 37 (която не може да съхранява емоджита), екипът явно ограничава всички символни полета в теоремата до този набор.</p>
+<h3>3. Липсваща дефиниция на дата</h3>
+<p>При Програма R дефиницията на полето за дата липсва от предоставените изходни файлове и първоначално е реконструирана със 7 цифри. Съвременна дата като <code>20240115</code> изисква 8 цифри. В 7-цифрения модел програмата се проваля при опит за запис на история, което означава, че теоремата формално важи само за случаите, в които не се извършва реактивация. Корекцията до 8 цифри и прегенерирането на схемите позволяват на Lean да докаже еквивалентността и за реални съвременни дати.</p>
+<h2>Разходи и оптимизация чрез карта на граничните точки</h2>
+<p>Първоначалните сесии с <a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a> (ограничени до $5 на сесия по API цени) показват рязък контраст между цената на превода и цената на доказателството [1]:</p>
+<ul>
+<li><strong>Превод на Програма R:</strong> $0.83</li>
+<li><strong>Първо пълно доказателство на Програма R (без карта):</strong> $82.04 (седем рунда)</li>
+<li><strong>Допълнителна инвестиция в библиотеката от леми:</strong> $34.94</li>
+</ul>
+<p>Опитът да се докаже еквивалентността на цяла програма наведнъж се оказва математически тромав. Затова екипът въвежда <strong>карта на граничните точки (cut-point map)</strong>: LLM сдвоява конкретни RPG блокове със съответните Java методи или цикли и дефинира условията, които трябва да съвпадат на границата между тях. С този подход разходите спадат значително:</p>
+<ul>
+<li><strong>Програма R (с карта):</strong> $37.82 (4 042 реда Lean доказателство, 3 сесии) — около 45 пъти цената на превода, или $0.43 на ред RPG.</li>
+<li><strong>Програма O (с карта):</strong> $62.97 (5 795 реда Lean доказателство, 9 сесии) — около $1.50 на ред RPG, заради сложността на цикли, които изтриват записи по време на четене.</li>
+<li><strong>Споделена библиотека от леми:</strong> общо <del>$55 за три етапа на разработка (</del>9 600 реда в Lean).</li>
+</ul>
+<h2>Дългосрочни архитектурни и икономически импликации</h2>
+<p>Резултатите от експеримента на Strumenta очертават нова икономическа реалност за софтуерното инженерство в ерата на LLM. Докато генерирането на код вече е почти безплатно ($0.83 за цяла програма), <strong>гарантирането на неговата коректност</strong> се превръща в доминиращия разходен център. При линейна екстраполация от Програма R ($0.43/ред), верификацията на система с 1 милион реда RPG би струвала около <strong>$430 000 само за API токени</strong>, спрямо едва <strong>$10 000 за самия превод</strong> — и то без да се включва инженерният труд по изграждане и валидиране на езиковите модели в Lean.</p>
+<p>От архитектурна гледна точка експериментът доказва, че при критични миграции не можем да дадем пълна свобода на LLM да пренаписва кода по произволен начин. За да бъде формалното доказателство финансово и изчислително осъществимо, преведеният Java код трябва да запази разпознаваема структурна съответност с оригиналния RPG код, така че блоковете да могат да се сдвояват чрез карта на граничните точки.</p>
+<p>В дългосрочен план организациите ще трябва да прилагат <strong>селективна верификация</strong> базирана на риска: пълни формални доказателства в Lean за финансови, счетоводни и критични модули, комбинирани с по-евтини техники като ограничена проверка на модели (bounded model checking), символно изпълнение или паралелно тестване (side-by-side execution) за останалата част от системата.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">РАЗХОДИ ЗА ПРЕВОД И ФОРМАЛНО ДОКАЗАТЕЛСТВО (API ЦЕНИ)               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Превод на Програма R (C… <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">$0.83             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Доказателство с карта: … <span class="ai-frame">[</span><span class="ai-bar-mid">██████████</span><span class="ai-bar-empty">░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">$37.82            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Доказателство с карта: … <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">$62.97            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Първо доказателство без… <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████████</span><span class="ai-bar-empty"></span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">$82.04            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Допълнително: ~$55 за споделена библиотека от леми (9,600  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">реда в Lean).                                                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на разходите за LLM превод и формална верификация в Lean по API цени.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://tomassetti.me/proving-an-llm-migration-of-real-rpg-code-correct/">Strumenta / Federico Tomassetti: Proving an LLM Migration of Real RPG Code Correct: What It Cost and What It Found</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/formal-verification.html">Формална верификация (Formal Verification)</a><p>Формалната верификация (Formal Verification) е математически метод за строго доказване на коректността на алгоритми, софтуерни програми или хардуерни ...</p></li><li><a href="/pages/lean.html">Lean</a><p>Lean е функционален език за програмиране и интерактивен доказател на теореми (proof assistant), разработен първоначално от Леонардо де Моура в Microso...</p></li><li><a href="/pages/java.html">Java</a><p>Java е един от най-популярните и широко използвани езици за програмиране в света, известен със своята надеждност, мащабируемост и преносимост.</p></li><li><a href="/pages/spring-boot.html">Spring Boot</a><p>Spring Boot е популярен софтуерен рамков инструмент (framework) с отворен код, базиран на Java, предназначен за бързо и опростено създаване на самосто...</p></li><li><a href="/pages/ibm.html">IBM</a><p>IBM (International Business Machines Corporation) е глобален технологичен лидер, предоставящ облачни услуги, когнитивни изчисления (като Watson) и кор...</p></li><li><a href="/pages/postgresql.html">PostgreSQL</a><p>PostgreSQL (често наричана просто Postgres) е мощна система за управление на релационни бази данни (RDBMS) с отворен код.</p></li><li><a href="/pages/claude-opus-5-5.html">Claude Opus 5.5</a><p>Claude Opus 5.</p></li><li><a href="/pages/database.html">База данни</a><p>Базата данни (Database) е организирана колекция от структурирани данни, съхранявани по начин, който позволява лесен достъп, управление и актуализиране...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
