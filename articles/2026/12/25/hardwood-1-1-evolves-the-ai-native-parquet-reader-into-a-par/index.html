@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Олекотената Java библиотека за работа с Apache Parquet — Hardwood, основана от Гунар Морлинг, достигна версия 1.1, превръщайки се от инструмент само за четене в пълноценен двупосочен ..."><title>Hardwood 1.1: Олекотената Java библиотека за Apache Parquet добавя паралелен запис и 50x по-бързи филтри - Светни.ме</title><meta property="og:title" content="Hardwood 1.1: Олекотената Java библиотека за Apache Parquet добавя паралелен запис и 50x по-бързи филтри - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Олекотената Java библиотека за работа с Apache Parquet — Hardwood, основана от Гунар Морлинг, достигна версия 1.1, превръщайки се от инструмент само за четене в пълноценен двупосочен ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/25/hardwood-1-1-evolves-the-ai-native-parquet-reader-into-a-par/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/25/hardwood-1-1-evolves-the-ai-native-parquet-reader-into-a-par/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Hardwood 1.1: Олекотената Java библиотека за Apache Parquet добавя паралелен запис и 50x по-бързи филтри</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->25 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/25/hardwood-1-1-evolves-the-ai-native-parquet-reader-into-a-par/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Олекотената <a href="/pages/java.html">Java</a> библиотека за работа с <a href="/pages/parquet.html">Apache Parquet</a> — <strong>Hardwood</strong>, основана от Гунар Морлинг, достигна версия <strong>1.1</strong>, превръщайки се от инструмент само за четене в пълноценен двупосочен двигател за четене и запис без задължителни външни зависимости [1]. Според публикация в <a href="/pages/infoq.html">InfoQ</a>, между август и декември 2026 г. проектът е преминал през четири предварителни версии и над 550 решени задачи, за да предложи паралелен запис към локални файлове и S3-съвместими обектни хранилища, значително ускорение при четене и нови разширения на формата Parquet [1].</p>
+<h2>Архитектура на паралелния запис: RowWriter, ColumnWriter и S3</h2>
+<p>Централната архитектурна промяна в Hardwood 1.1 е въвеждането на многонишков запис, който запазва философията на библиотеката за минимални зависимости. Подобно на съществуващия интерфейс за четене, новият модул за запис предлага два отделни приложни интерфейса:</p>
+<ul>
+<li><strong>RowWriter</strong>: Стабилен, ориентиран към записи интерфейс, подходящ за вложени структури (structs), списъци и асоциативни масиви (maps).</li>
+<li><strong>ColumnWriter</strong>: Експериментален, ориентиран към пакетна обработка (batch-oriented) интерфейс, оптимизиран за високопроизводителни процеси по компактиране и презаписване на данни.</li>
+</ul>
+<p>Пътят до финалната версия преминава през няколко ключови етапа. След първоначалния еднонишков локален преглед в 1.1.0.Beta1, версия 1.1.0.Beta2 добавя изричен контрол върху границите на групите от редове чрез <code>endRowGroup()</code>, нефатална обработка на отхвърлени записи чрез <code>tryWriteRow()</code>, колонни и отместващи индекси, както и генериране на Bloom филтри. Версия 1.1.0.CR1 завършва основната архитектура, като паралелизира кодирането и компресирането на колонните парчета (column chunks) през пула от нишки <code>HardwoodContext</code> и позволява директен изход към S3 чрез <code>S3Source.outputFile()</code>.</p>
+<pre><code class="hljs language-plaintext">+-------------------+     +-----------------------+     +------------------+
+|<span class="hljs-string"> RowWriter /       </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> HardwoodContext       </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Локален файл или </span>|
+|<span class="hljs-string"> ColumnWriter      </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (паралелно кодиране   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> S3 Multipart     </span>|
+|<span class="hljs-string"> (записи/пакети)   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> и ZSTD компресия)     </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (8 MiB, до 4 в   </span>|
++-------------------+     +-----------------------+     |<span class="hljs-string"> паралел)         </span>|
+                                                        +------------------+</code></pre><p>При запис на по-големи файлове в S3 системата предава данните поточно като фонови multipart качвания с размер на частта по подразбиране от 8 MiB и до четири активни качвания едновременно. За нуждите на съвременните езера от данни (data lakes) библиотеката поддържа:</p>
+<ul>
+<li>Bloom филтри на ниво колона с 1% честота на фалшиво положителни резултати по подразбиране;</li>
+<li>Конфигурируеми нива на ZSTD компресия и <code>DATA_PAGE_V2</code> страници;</li>
+<li>Декларирани <code>sortingColumns()</code>, които се проверяват по време на самия запис;</li>
+<li>Идентификатори на полета, използвани от <a href="/pages/apache-iceberg.html">Apache Iceberg</a>, <a href="/pages/delta-lake.html">Delta Lake</a> и DuckLake.</li>
+</ul>
+<h2>Производителност, виртуални нишки и защита от регресии</h2>
+<p>Hardwood служи и като реален тест за практиките за разработка, подпомагана от изкуствен интелект (AI-native development). Гунар Морлинг отбелязва, че макар автоматизираните тестове да гарантират функционалната коректност, улавянето на регресии в производителността при код, генериран с помощта на ИИ, остава сериозно предизвикателство.</p>
+<p>За да реши този проблем, екипът изгражда автоматизиран нощен пакет от бенчмаркове, който се изпълнява върху процесори <a href="/pages/intel.html">Intel</a> N300 и 16-ядрен <a href="/pages/amd.html">AMD</a> Ryzen 9 9950X. Системата следи времето за изпълнение, процесорното време, алокациите на памет и пиковата заетост, използвайки Apache Otava за засичане на промени в тенденциите. Още преди финалното издание този механизъм улавя сериозна регресия при широки схеми: сканирането на 10 000 колони внезапно се забавя от 101 ms до 16,8 секунди, а алокациите скачат от 222 MiB до 127 GiB.</p>
+<p>В комбинация с преработен планировчик на задачи, който изпълнява отдалечените S3 заявки за байтови диапазони върху виртуални нишки (virtual threads), а декодирането — върху пула <code>HardwoodContext</code>, Hardwood 1.1 постига:</p>
+<ul>
+<li><strong>8,5x</strong> ускорение при сканиране на дълбоко вложени колони (от 4232 ms на 497 ms);</li>
+<li><strong>18x</strong> ускорение при работа с 12 емулирани S3 файла;</li>
+<li><strong>50x</strong> ускорение при речниково кодирани <code>IN</code> филтри спрямо версия 1.0.</li>
+</ul>
+<h2>Нови формати, сигурност и преход към 1.2</h2>
+<p>Отвъд суровата скорост, Hardwood 1.1 добавя поддръжка за четене и запис на <code>FINITE_VECTOR</code> векторни колони (embedding columns) във формати <code>FLOAT</code> и <code>FLOAT16</code>, кодиране Adaptive Lossless Floating-Point (ALP), логически типове <code>FILE</code>, наносекундни времеви отпечатъци с широк обхват, както и експериментално кеширане на футъри. Сигурността при работа с недоверени файлове е подсилена чрез стриктни проверки на границите и <a href="/pages/fuzzing.html">фъзинг</a> с инструмента Jazzer.</p>
+<p>Екипите, които надграждат от версия 1.0, трябва да съобразят две несъвместими промени: изчерпателните <code>switch</code> конструкции върху <code>LogicalType</code> и <code>Encoding</code> вече трябва да обработват новите варианти, а индексният достъп при прожектирани четения следва реда на проекцията, а не реда на схемата. Тъй като ALP остава в предварителен статус в спецификацията на Parquet, а <code>ColumnWriter</code> е маркиран като експериментален, се препоръчва тестване на кодирането за всяка колона поотделно. За версия 1.2 през първата половина на 2027 г. авторите планират модулно криптиране при четене, пълна поддръжка на <code>VARIANT</code> и проучвания за интеграция с Apache Arrow и GPU-ускорено декодиране.</p>
+<h2>Системни и икономически последици: Защо олекотените двигатели променят играта</h2>
+<p>Еволюцията на Hardwood от експериментален четец до пълноценен двигател за запис без зависимости отразява по-широка структурна промяна в инфраструктурата за данни. В продължение на десетилетие работата с Apache Parquet в Java екосистемата беше почти неразривно свързана с тежкия стек на Hadoop, което водеше до сложни зависимости, висок разход на памет и бавно стартиране на микроуслуги. Премахването на тези зависимости позволява на модерни Java приложения, AI агенти и аналитични услуги да четат и записват директно в обектни хранилища като S3 с минимален отпечатък.</p>
+<p>Второто ключово измерение е методологично. Hardwood 1.1 демонстрира как AI-подпомаганата разработка може да бъде успешно интегрирана в критичен системен софтуер само когато е обвързана с непрекъснато, автоматизирано измерване на производителността. В свят, в който генерирането на функционален код става все по-евтино, истинската инженерна стойност се измества към архитектурната чистота, контрола на публичния интерфейс и статистическото засичане на регресии в паметта и процесорното време.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">HARDWOOD 1.1: ПАРАЛЕЛЕН ЗАПИС И УСКОРЕНО ЧЕТЕНЕ                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         8.5x          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          18x          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          50x           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">По-бързо сканиране на</span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Ускорение при 12   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">По-бързи речникови IN </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   вложени колони    </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> емулирани S3 файла  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        филтри        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Двупосочен JVM двигател за Apache Parquet без задължителни          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    зависимости                                                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Паралелен запис към локални файлове и S3 чрез multipart качвания    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Нощни бенчмаркове с Apache Otava за ранно засичане на регресии      <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на ключовите подобрения в производителността и архитектурата на Hardwood 1.1.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/java-parquet-writer/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">InfoQ — Hardwood 1.1 Evolves the AI-Native Parquet Reader Into a Parallel Writer for Local and S3 Storage</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/parquet.html">Apache Parquet</a><p>Apache Parquet е свободен колонен формат за съхранение на данни, оптимизиран за висока компресия, паралелна обработка и ефективно изпълнение на компле...</p></li><li><a href="/pages/java.html">Java</a><p>Java е един от най-популярните и широко използвани езици за програмиране в света, известен със своята надеждност, мащабируемост и преносимост.</p></li><li><a href="/pages/apache-iceberg.html">Apache Iceberg</a><p>Apache Iceberg е високопроизводителен формат на таблици с отворен код, предназначен за масивни аналитични масиви от данни.</p></li><li><a href="/pages/delta-lake.html">Delta Lake</a><p>Отворен слой за съхранение на данни върху облачни езера от данни, разработен първоначално от Databricks, който осигурява ACID транзакции, мащабируемо ...</p></li><li><a href="/pages/intel.html">Intel</a><p>Intel Corporation е американска технологична компания и един от най-големите производители на полупроводници в света.</p></li><li><a href="/pages/amd.html">AMD</a><p>Advanced Micro Devices (AMD) е американска мултинационална компания за полупроводници, която проектира компютърни процесори и графични технологии.</p></li><li><a href="/pages/fuzzing.html">Фъзинг (Fuzzing)</a><p>Фъзинг (Fuzzing) е автоматизирана техника за тестване на софтуер, която включва подаване на невалидни, неочаквани или случайни данни като вход към ком...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

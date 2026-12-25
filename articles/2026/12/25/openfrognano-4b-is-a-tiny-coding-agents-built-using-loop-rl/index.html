@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Малките езикови модели с отворен код вече не се ограничават до прости задачи за довършване на текст, а все по-уверено навлизат в територията на автономните програмиращи агенти. Най-но..."><title>OpenFrogNano-4B: 4-милиарден кодинг агент с Loop RL надминава базовия Qwen3.5-4 - Светни.ме</title><meta property="og:title" content="OpenFrogNano-4B: 4-милиарден кодинг агент с Loop RL надминава базовия Qwen3.5-4 - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Малките езикови модели с отворен код вече не се ограничават до прости задачи за довършване на текст, а все по-уверено навлизат в територията на автономните програмиращи агенти. Най-но..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/25/openfrognano-4b-is-a-tiny-coding-agents-built-using-loop-rl/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/25/openfrognano-4b-is-a-tiny-coding-agents-built-using-loop-rl/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>OpenFrogNano-4B: 4-милиарден кодинг агент с Loop RL надминава базовия Qwen3.5-4</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->25 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/25/openfrognano-4b-is-a-tiny-coding-agents-built-using-loop-rl/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Малките езикови модели с отворен код вече не се ограничават до прости задачи за довършване на текст, а все по-уверено навлизат в територията на автономните <a href="/pages/coding-agents.html">програмиращи агенти</a>. Най-новото доказателство за това е <strong>OpenFrogNano-4B</strong> — 4-милиарден модел, разработен от екипа на Tiiny върху основата на <a href="/pages/qwen3-5.html">Qwen3.5</a>-4, който възпроизвежда и разширява изследването FrogNano-4B на <a href="/pages/microsoft.html">Microsoft</a> [1]. За разлика от Microsoft, които публикуваха единствено <a href="/pages/weights.html">теглата</a> на своя модел, Tiiny отварят целия цикъл за обучение, набора от 794 синтетични задачи и <a href="/pages/eval-harness.html">инфраструктурата за оценка</a> под лиценз Apache-2.0 [2][3].</p>
+<h2>Как работи Loop RL и защо надминава статичното обучение</h2>
+<p>Централната иновация зад OpenFrogNano-4B е методът <strong>Loop RL</strong> — форма на <a href="/pages/reinforcement-learning.html">обучение чрез подкрепление</a>, при която <a href="/pages/synthetic-data.html">синтетичните данни</a> не се третират като статичен, предварително генериран набор. Вместо това процесът свързва синтеза на задачи, онлайн калибрирането на трудността и оптимизацията на политиката в последователни итерации [3].</p>
+<pre><code class="hljs language-text">+-------------------+       +-------------------+
+|     TaskPilot     | ----&gt; |  OpenFrogNano-RL  |
+| (синтез и подбор  |       |  (асинхронно RL   |
+|  на задачи)       |       |   обучение)       |
++-------------------+       +-------------------+
+          ^                           |
+          |  обратна връзка           v
+          |  за трудност    +-------------------+
+          +---------------- |  Hermes Runtime   |
+                            |  (контейнерно     |
+                            |   изпълнение)     |
+                            +-------------------+</code></pre><p>Пълният софтуерен стек на OpenFrogNano-4B се състои от три взаимносвързани компонента, публикувани в <a href="/pages/github.html">GitHub</a> [1]:</p>
+<ul>
+<li><strong>TaskPilot (<code>OpenFrogNano-TaskPilot</code>)</strong>: Отговаря за синтеза на задачи на ниво софтуерно хранилище и динамичното калибриране на тяхната трудност спрямо текущите възможности на модела.</li>
+<li><strong>OpenFrogNano-RL</strong>: Адаптирана версия на рамката MOLT-RL, която управлява асинхронното обучение чрез подкрепление.</li>
+<li><strong>Hermes Runtime (<code>OpenFrogNano-Hermes</code>)</strong>: Среда за изпълнение, базирана на <a href="/pages/hermes-agent.html">Hermes Agent</a>, която стартира многоходови (multi-turn) епизоди в изолирани контейнери.</li>
+</ul>
+<p>Резултатите от този подход са значителни: на теста <a href="/pages/swe-bench.html">SWE-bench</a> Verified моделът скача от <strong>40.73%</strong> (при базовия Qwen3.5-4) до <strong>61.33% avg@3</strong>, а на по-сложния SWE-bench Pro V2 достига <strong>51.61% avg@3</strong> [1][3].</p>
+<h2>Локално изпълнение на CPU и избор на агентна обвивка</h2>
+<p>Едно от най-големите предимства на 4-милиардния размер е възможността моделът да работи на достъпен хардуер. В независима оценка на канала Bench Tested AI в <a href="/pages/youtube.html">YouTube</a>, OpenFrogNano-4B постига резултат <strong>23/25</strong>, изпреварвайки Phi-4 Mini на Microsoft (19/25) [4]. Тестът е проведен с квантизирана версия <strong>Q4_K_M</strong> във формат <a href="/pages/gguf.html">GGUF</a>, предоставена от члена на общността <code>bartowski</code> в <a href="/pages/huggingface.html">Hugging Face</a>, върху облачна виртуална машина само с <a href="/pages/cpu.html">CPU</a> и 16 GB RAM [1][5].</p>
+<p>Важен практически детайл, отбелязан при тестовете, е необходимостта режимът на „мислене“ да бъде изключен (<code>enable_thinking: false</code>), за да се оптимизира скоростта и точността при работа с малък контекст [1][4].</p>
+<p>В общността <code>r/LocalLLaMA</code> в <a href="/pages/reddit.html">Reddit</a> вече тече активна дискусия коя агентна обвивка (harness) е най-подходяща за толкова компактен модел. Част от потребителите препоръчват минималистични решения като Pi, за да се намали първоначалното натоварване на <a href="/pages/context-window.html">контекстния прозорец</a> [1]. Други обаче посочват <a href="/pages/vibe.html">Vibe</a> — лекия CLI агент на <a href="/pages/mistral.html">Mistral AI</a> — като по-добър избор за малки модели заради ниския разход на контекст и вградената поддръжка на MCP и умения (skills) [1].</p>
+<h2>Системни и икономически последици за софтуерното инженерство</h2>
+<p>Публикуването на OpenFrogNano-4B под Apache-2.0 бележи важен повратен момент в екосистемата на отворения изкуствен интелект. Докато големите технологични компании често пускат единствено финалните тегла на своите компактни модели — както направи Microsoft с FrogNano-4B — отварянето на целия тръбопровод за Loop RL демократизира самия процес на <em>създаване</em> на специализирани агенти. Това означава, че екипи с ограничен бюджет вече могат да адаптират 4B модели към собствените си вътрешни хранилища, езици и инструменти, без да разчитат на затворени API услуги.</p>
+<p>От архитектурна гледна точка успехът на Loop RL потвърждава, че качеството на обратната връзка в реално време е по-важно от суровия брой параметри. Когато моделът сам служи като сигнал за трудността на следващата порция синтетични задачи, обучението избягва двете класически крайности: твърде лесни задачи, които не носят градиент, и твърде сложни задачи, които водят до нестабилност. В дългосрочен план това премества фокуса на разходите от масивни клъстери за предварително обучение към ефективни, контейнеризирани среди за изпълнение на код и верификация.</p>
+<p>Икономическият ефект върху пазара на разработчици и облачни услуги също е съществен. Способността на 4-милиарден модел да решава над 61% от задачите в SWE-bench Verified и да работи задоволително на обикновен CPU с 16 GB RAM превръща автономните кодинг агенти от скъпа облачна услуга в стандартен локален инструмент. За компаниите с високи изисквания за сигурност и поверителност на кода това премахва основната бариера пред внедряването на AI асистенти — данните и изчисленията остават изцяло в рамките на локалната инфраструктура.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">OPENFROGNANO-4B: ПРОИЗВОДИТЕЛНОСТ НА 4B КОДИНГ АГЕНТ                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Qwen3.5-4 базов (SWE-be… <span class="ai-frame">[</span><span class="ai-bar-mid">█████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">40.73%            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  OpenFrogNano-4B (SWE-be… <span class="ai-frame">[</span><span class="ai-bar-mid">█████████████</span><span class="ai-bar-empty">░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">61.33%            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  OpenFrogNano-4B (SWE-be… <span class="ai-frame">[</span><span class="ai-bar-mid">███████████</span><span class="ai-bar-empty">░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">51.61%            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  OpenFrogNano-4B (Bench … <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">23/25 (92%)       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Phi-4 Mini (Bench Teste… <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">19/25 (76%)       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Loop RL повишава резултата с +20.6% спрямо базовия         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Qwen3.5-4.                                                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на резултатите на OpenFrogNano-4B спрямо базовия Qwen3.5-4 и Phi-4 Mini.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/openfrognano-4b-coding-agent/">InfoQ — OpenFrogNano-4B is a Tiny Coding Agents Built Using Loop RL that Outperforms its Qwen3.5-4 Foundation</a></li>
+<li><a href="https://huggingface.co/Tiiny/OpenFrogNano-4B">Hugging Face — Tiiny/OpenFrogNano-4B</a></li>
+<li><a href="https://arxiv.org/pdf/2612.14924">arXiv — OpenFrogNano-4B Technical Report (2612.14924)</a></li>
+<li><a href="https://www.youtube.com/watch?app=desktop&v=X2FLL-S7-v4">YouTube (Bench Tested AI) — OpenFrogNano-4B Evaluation</a></li>
+<li><a href="https://huggingface.co/bartowski/Tiiny_OpenFrogNano-4B-GGUF">Hugging Face — bartowski/Tiiny_OpenFrogNano-4B-GGUF</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/qwen3-5.html">Qwen3.5</a><p>Мултимодален базов модел от семейството Qwen, обработващ изображения и текст, използван като основа за визуални уеб агенти като MolmoWeb 2.</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/reinforcement-learning.html">Обучение чрез подкрепление (Reinforcement Learning)</a><p>Обучението чрез подкрепление (Reinforcement Learning - RL) е дял от машинното обучение, при който интелигентен агент се учи да взема решения чрез взаи...</p></li><li><a href="/pages/swe-bench.html">SWE-bench</a><p>SWE-bench е софтуерен бенчмарк за тестване на способностите на езиковите модели и автономните агенти да разрешават реални софтуерни проблеми (GitHub i...</p></li><li><a href="/pages/synthetic-data.html">Синтетични данни (Synthetic Data)</a><p>Синтетичните данни са компютърно генерирана информация, създадена чрез симулации, генеративни невронни мрежи или математически модели, която точно отр...</p></li><li><a href="/pages/coding-agents.html">Програмиращи агенти (Coding Agents)</a><p>Програмиращите агенти (Coding Agents) са автономни или полуавтономни софтуерни системи, задвижвани от големи езикови модели, които са способни да анал...</p></li><li><a href="/pages/hermes-agent.html">Hermes Agent</a><p>Hermes Agent е популярна автономна агентна рамка с отворен код, създадена от Nous Research.</p></li><li><a href="/pages/huggingface.html">Hugging Face</a><p>Платформа за споделяне на модели с отворени тегла, набори от данни и стандартизирани класации за машинно обучение като OpenASR.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/youtube.html">YouTube</a><p>YouTube е глобална платформа за споделяне на видео съдържание и социална мрежа, собственост на Alphabet, която служи като основна инфраструктура за дъ...</p></li><li><a href="/pages/gguf.html">GGUF (GPT-Generated Unified Format)</a><p>GGUF (GPT-Generated Unified Format) е бинарен файлов формат, проектиран за ефективно съхранение, квантизация и бързо зареждане на големи езикови модел...</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/reddit.html">Reddit</a><p>Reddit е платформа за социални новини и дискусии, организирана в хиляди тематични общности, наречени „субредити“ (subreddits).</p></li><li><a href="/pages/context-window.html">Контекстен прозорец (Context Window)</a><p>Контекстният прозорец е максималният брой токени (думи, субдуми), които един трансформърен езиков модел може да обработи едновременно в рамките на едн...</p></li><li><a href="/pages/mistral.html">Mistral AI</a><p>Mistral AI е водеща европейска компания за изкуствен интелект, базирана в Париж, Франция, известна със своя ангажимент към моделите с отворен код (ope...</p></li><li><a href="/pages/vibe.html">Vibe (Mistral AI)</a><p>Vibe (познат в миналото като Le Chat) е чат асистент и цялостна платформа за автономни ИИ агенти, разработена от френския ИИ пионер Mistral AI.</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li><li><a href="/pages/eval-harness.html">Evaluation Harness</a><p>Evaluation Harness е софтуерна рамка за непрекъснато тестване на AI модели срещу стандартизирани бенчмаркове.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

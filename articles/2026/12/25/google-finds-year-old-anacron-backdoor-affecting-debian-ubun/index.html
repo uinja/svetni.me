@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Изследователи по сигурността от Google разкриха скрит бекдор в пакетите на системната програма Anacron за Debian, който е останал незабелязан в продължение на цяла година, ..."><title>Google откри едногодишен бекдор в Anacron, засягащ Debian, Ubuntu и Kali Linux - Светни.ме</title><meta property="og:title" content="Google откри едногодишен бекдор в Anacron, засягащ Debian, Ubuntu и Kali Linux - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Изследователи по сигурността от Google разкриха скрит бекдор в пакетите на системната програма Anacron за Debian, който е останал незабелязан в продължение на цяла година, ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/25/google-finds-year-old-anacron-backdoor-affecting-debian-ubun/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/25/google-finds-year-old-anacron-backdoor-affecting-debian-ubun/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Google откри едногодишен бекдор в Anacron, засягащ Debian, Ubuntu и Kali Linux</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->25 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/25/google-finds-year-old-anacron-backdoor-affecting-debian-ubun/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p>Изследователи по сигурността от <a href="/pages/google.html">Google</a> разкриха скрит бекдор в пакетите на системната програма <a href="/pages/anacron.html">Anacron</a> за <a href="/pages/debian.html">Debian</a>, който е останал незабелязан в продължение на цяла година, съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a> [1]. Уязвимостта, проследявана като CVE-2026-159651, позволява на атакуващи с ограничен локален достъп до <a href="/pages/linux.html">Linux</a> система да повишат привилегиите си до ниво <code>root</code>.</p>
+<p>Проблемът засяга версиите на Anacron от 2.3-46 до 2.3-53, които са разпространявани в клоновете <code>unstable</code>, <code>testing</code> и <code>experimental</code> на Debian. Актуалната стабилна версия Debian 13 (Trixie) използва по-старата версия 2.3-43, издадена преди внедряването на зловредния код, и не е засегната. Въпреки това компрометираният пакет е достигнал до стабилното издание <a href="/pages/ubuntu.html">Ubuntu</a> 26.10, както и до <a href="/pages/kali-linux.html">Kali Linux</a>, чиито разработчици импортираха поправената версия от Debian на 25 декември 2026 г.</p>
+<h2>Внедряване под прикритието на софтуерен фикс</h2>
+<p>Anacron е стандартна Linux помощна програма, предназначена за изпълнение на планирани задачи (cron jobs) на системи, които не работят непрекъснато — например настолни компютри и лаптопи, които се изключват периодично.</p>
+<p>Според доклада на изследователя от Google Чарли Шезлайн, публикуван в пощенския списък OpenWall на 24 декември, бекдорът е открит по време на рутинен одит на пакети в Debian. Зловредният код е въведен на 18 декември 2025 г. във версия 2.3-46 от потребител с псевдоним „Henri P“ чрез commit, който привидно поправя докладван от самия него бъг.</p>
+<p>В описанието на промяната се посочва, че тя добавя опция за генериране и проверка на криптографски хешове на скриптовете за задачи, както и подобрено логване за по-лесно отстраняване на грешки. Зад тази легитимна функционалност обаче кодът е бил умишлено фрагментиран и прикрит.</p>
+<h2>Механизъм на атаката и прикритие в кода</h2>
+<p>Шезлайн установява, че зловредната логика е разпределена в няколко отделни части от изходния код на Anacron — включително във функциите за парсване на конфигурационни файлове, проверка на файлови хешове, изпълнение на планирани задачи и изпращане на имейл известия.</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-----------------------------------+</span>
+<span class="hljs-section">|  Проверка в /tmp/anacron-XXXXXXX  |  (4 KB файл, базиран на системното време)
++-----------------------------------+</span>
+<span class="hljs-code">                  |</span>
+<span class="hljs-section">                  v
++-----------------------------------+</span>
+<span class="hljs-section">| Извличане на Base64 низ от грешка |  (Скрит в изходния код на Anacron)
++-----------------------------------+</span>
+<span class="hljs-code">                  |</span>
+<span class="hljs-section">                  v
++-----------------------------------+</span>
+<span class="hljs-section">|  Сравнение на SHA-256 хешовете    |  (d7f2db3b224f3a5fe4365534d3c64bbf...)
++-----------------------------------+</span>
+<span class="hljs-code">                  |</span>
+<span class="hljs-section">                  v  (При съвпадение)
++-----------------------------------+</span>
+<span class="hljs-section">|  Изпълнение като root чрез имейл  |  (Злоупотреба с функцията за известия)
++-----------------------------------+</span></code></pre><p>Когато Anacron се стартира, бекдорът проверява за наличието на файл с размер 4 KB в директорията <code>/tmp</code> с име във формат <code>/tmp/anacron-XXXXXXX</code>, където <code>XXXXXXX</code> се генерира на базата на системното време. Ако такъв файл съществува, програмата декодира Base64 низ, скрит в съобщение за грешка в самия изходен код, за да получи очаквания SHA-256 хеш на полезния товар (<code>d7f2db3b224f3a5fe4365534d3c64bbf893f5329beabd698d3c65fb93964d01d</code>), последван от пътя <code>/usr/sbin/anacron</code>.</p>
+<p>Тъй като директорията <code>/tmp</code> обикновено е достъпна за запис от непривилегировани потребители, всеки локален атакуващ може да постави съответния файл там. При съвпадение на хешовете, Anacron използва вградената си функция за имейл известия, за да изпълни съдържанието на файла като системна команда с <code>root</code> права. Изследователите на Google са потвърдили работоспособността на уязвимостта в тестова среда, успявайки да изпълнят произволна команда без конфигурирани легитимни задачи.</p>
+<p>Google докладва находката на екипа по сигурността на Debian на 23 декември 2026 г., а на следващия ден Себастиан Делафонд премахва зловредния commit във версия 2.3-53.1.</p>
+<h2>Системни поуки за сигурността на отворения код</h2>
+<p>Случаят с Anacron демонстрира нарастващата сложност на атаките срещу веригата за доставки (supply chain attacks) в екосистемата на свободния софтуер. Подобно на предишни инциденти като компрометирането на <code>xz-utils</code>, атакуващият не разчита на техническа грешка, а на социално инженерство — създаване на легитимен на вид проблем и предлагане на „решение“, което преминава през процесите на преглед.</p>
+<p>Фактът, че бекдорът е останал активен в тестовите клонове на Debian в продължение на 12 месеца и е достигнал до стабилно издание на Ubuntu, подчертава критичната нужда от по-строг одит на промените в системни пакети с високи привилегии. Използването на криптографски хешове за проверка на полезния товар показва, че авторът е искал да гарантира, че само той (или притежателят на конкретния бинарен файл) може да задейства експлойта, което затруднява случайното му откриване при динамичен анализ.</p>
+<p>За системните администратори и организациите това означава, че доверието в официалните хранилища на дистрибуциите вече не е достатъчно само по себе си. Необходими са автоматизирани инструменти за статичен анализ при всяко обновяване на пакети, както и ограничаване на правата на системните демони, така че дори компрометирана програма да не може да изпълнява произволен код извън строго дефинирания си обхват.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХРОНОЛОГИЯ НА БЕКДОРА В ANACRON                                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">18 дек 2025   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Внедряване на кода                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Henri P добавя скрит бекдор в Anacron 2.3-46 чрез    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> фалшив фикс                                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">23 дек 2026   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Откритие от Google                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Изследователят Чарли Шезлайн докладва уязвимостта    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> на Debian                                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">24 дек 2026   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Официална кръпка                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Debian Security Team премахва кода във версия        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> 2.3-53.1                                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">25 дек 2026   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Обновяване на Kali                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Kali Linux импортира поправения пакет за своите      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   потребители                                          <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронология на внедряването, откриването и отстраняването на бекдора в Anacron</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/">BleepingComputer: Google finds year-old Anacron backdoor affecting Debian, Ubuntu, Kali Linux</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/debian.html">Debian</a><p>Debian е една от най-старите и влиятелни Linux дистрибуции с отворен код, известна със своята изключителна стабилност, строга политика за свободен соф...</p></li><li><a href="/pages/ubuntu.html">Ubuntu</a><p>Ubuntu е най-широко използваната операционна система с отворен код, базирана на ядрото Linux.</p></li><li><a href="/pages/kali-linux.html">Kali Linux</a><p>Специализирана Linux дистрибуция, базирана на Debian, предназначена за тестове за проникване и киберсигурност.</p></li><li><a href="/pages/anacron.html">Anacron</a><p>Системна програма в Linux за изпълнение на планирани задачи, които не изискват непрекъсната работа на компютъра.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

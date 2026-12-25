@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: ИИ-генерирана илюстрация
+Изследователите по киберсигурност от компанията Calif публикуваха подробен технически анализ [1], демонстриращ как наскоро отстранената TLS уязвимост CVE-2026-114..."><title>Пълна 0-click AirDrop верига чрез TLS уязвимост в iOS 27.3 и латерална атака с откраднати ключове - Светни.ме</title><meta property="og:title" content="Пълна 0-click AirDrop верига чрез TLS уязвимост в iOS 27.3 и латерална атака с откраднати ключове - Светни.ме"><meta property="og:description" content="Източник: ИИ-генерирана илюстрация
+Изследователите по киберсигурност от компанията Calif публикуваха подробен технически анализ [1], демонстриращ как наскоро отстранената TLS уязвимост CVE-2026-114..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/25/a-full-0-click-airdrop-chain-from-a-tls-bug/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/25/a-full-0-click-airdrop-chain-from-a-tls-bug/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Пълна 0-click AirDrop верига чрез TLS уязвимост в iOS 27.3 и латерална атака с откраднати ключове</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->25 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/25/a-full-0-click-airdrop-chain-from-a-tls-bug/hero.png" alt=""><br><small>Източник: ИИ-генерирана илюстрация</small></p>
+<p>Изследователите по киберсигурност от компанията <a href="/pages/calif.html">Calif</a> публикуваха подробен технически анализ [1], демонстриращ как наскоро отстранената TLS уязвимост <strong>CVE-2026-114015</strong> в операционната система на <a href="/pages/apple.html">Apple</a> може да бъде използвана не само за прихващане на мрежов трафик (Man-in-the-Middle), но и за пълна <strong>0-click атака през AirDrop</strong> срещу <a href="/pages/iphone.html">iPhone</a> 18 Pro с iOS 27.3 — дори когато настройката за поверителност е оставена на стандартното ниво „Само за контакти“ (<em>Contacts Only</em>).</p>
+<p>Уязвимостта CVE-2026-114015 беше отстранена от Apple с актуализацията <strong>iOS 27.3.1</strong>, след доклади от изследователи в Substrate, <a href="/pages/openai.html">OpenAI</a>, <a href="/pages/anthropic.html">Anthropic</a> и Катрин Джоан Лийвър [2]. Докато първоначалното внимание на общността беше насочено към декриптирането на сървърен трафик, екипът на Calif показа, че грешката засяга симетрично и клиентските сертификати в AirDrop, превръщайки всеки 1-click документен <a href="/pages/exploit.html">експлойт</a> в напълно автоматизирана 0-click верига.</p>
+<h2>Петстепенната 0-click верига през AirDrop</h2>
+<p>В демонстрацията на Calif атакуващ лаптоп изпраща злонамерен PDF файл (маскиран като коледна картичка) към заключен iPhone 18 Pro с iOS 27.3 без никаква намеса от страна на потребителя. Веригата се състои от пет последователни етапа:</p>
+<ol>
+<li><strong>TLS имперсонация:</strong> Уязвимостта в <code>libboringssl.dylib</code> позволява на лаптопа да се представи за друго устройство на същия <a href="/pages/icloud.html">iCloud</a> акаунт.</li>
+<li><strong>Автоматично приемане и отваряне:</strong> Понеже iOS смята, че файлът идва от собственото устройство на потребителя, AirDrop го приема без запитване и го отваря директно в системния PDF преглед.</li>
+<li><strong>Експлойт на прегледа:</strong> Злонамереният PDF компрометира приложението за преглед.</li>
+<li><strong>Излизане от sandbox:</strong> Втори етап преодолява изолацията на процеса.</li>
+<li><strong>Компрометиране на <a href="/pages/kernel.html">ядрото</a>:</strong> Финален кернел експлойт поема пълен контрол над устройството.</li>
+</ol>
+<p>Критичната промяна, която прави тази верига толкова опасна, е в първите две стъпки: всяко устройство на същия акаунт се ползва с безусловно доверие, което елиминира необходимостта от социално инженерство.</p>
+<h2>Коренът на проблема: разминаване между BoringSSL и Security.framework</h2>
+<p>Причината за уязвимостта се крие в начина, по който Apple свързва библиотеката <strong>BoringSSL</strong> на Google със собствения си стек <strong>Security.framework</strong> чрез слоя <code>libboringssl.dylib</code>. При сравнение на фърмуера на iOS 27.3 (24C69) и iOS 27.3.1 (24C101) изследователите установяват промяна само в една функция: <code>boringssl_helper_copy_certificates_from_CRYPTO_BUFFERs</code>.</p>
+<p>Apple използва BoringSSL в т.нар. <em>buffers mode</em> (<code>TLS_with_buffers_method</code>), при който библиотеката не извършва пълна X.509 валидация, а я делегира на <code>Security.framework</code>. Въпреки това, за да завърши TLS ръкостискането, BoringSSL трябва да извлече публичния ключ от първия сертификат (leaf сертификата) чрез функцията <code>ssl_cert_skip_to_spki</code>. Тази функция прескача версията, серийния номер, издателя, валидността и субекта, без да проверява техните стойности или подписа.</p>
+<p>Обратно, парсерът на Apple (<code>SecCertificateParse</code>) чете целия сертификат стриктно и го отхвърля при първото несъответствие — например сериен номер с дължина над 37 байта. В старата версия на <code>libboringssl.dylib</code>, ако сертификат №0 не може да бъде парснат, той просто се пропуска с <code>continue</code>, а сертификат №1 заема неговото място като leaf сертификат:</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string"> Верига от сертификати, изпратена от атакуващия:                   </span>|
+|<span class="hljs-string"> [Cert #0: Повреден (ключ на атакуващия, 40B сериен номер)]        </span>|
+|<span class="hljs-string"> [Cert #1: Валиден Apple Account сертификат на жертвата]           </span>|
++-------------------------------------------------------------------+
+           |<span class="hljs-string">                                       </span>|
+           v                                       v
++-----------------------+             +-----------------------------+
+|<span class="hljs-string"> BoringSSL (Handshake) </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> Security.framework (Identity)</span>|
+|<span class="hljs-string"> Чете публичния ключ   </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> Отхвърля Cert #0 (грешка)   </span>|
+|<span class="hljs-string"> от Cert #0 и проверява</span>|<span class="hljs-string">             </span>|<span class="hljs-string"> Премества Cert #1 на поз. 0 </span>|
+|<span class="hljs-string"> подписа с него.       </span>|<span class="hljs-string">             </span>|<span class="hljs-string"> sharingd чете само Cert #1! </span>|
++-----------------------+             +-----------------------------+</code></pre><p>Така BoringSSL криптографски удостоверява връзката с ключа на атакуващия, но демонът <code>sharingd</code>, който отговаря за AirDrop, получава от <code>Security.framework</code> единствено валидния сертификат на жертвата. В iOS 27.3.1 Apple добавя проверка: ако <code>i == 0</code> и парсването се провали, функцията прекратява обработката с фатална грешка.</p>
+<h2>Как AirDrop проверява самоличността в режим „Само за контакти“</h2>
+<p>Протоколът на AirDrop, анализиран подробно още преди години от изследователи в <a href="/pages/tu-darmstadt.html">TU Darmstadt</a>, разчита на взаимна TLS <a href="/pages/authentication.html">автентикация</a> без достъп до интернет. Всяко устройство представя сертификат, издаден за конкретен Apple Account (с 46-символен идентификатор <code>altDSID</code>), както и подписан от Apple <em>validation record</em> (валиден 30 дни), съдържащ SHA-256 хешове на имейлите и телефонните номера на акаунта.</p>
+<p>За да осъществи атаката чрез CVE-2026-114015, атакуващият се нуждае единствено от публичния сертификат и validation record на целта — данни, които не са тайни. Всеки контакт от адресната книга може да ги събере безшумно чрез една-единствена <code>DISCOVER</code> заявка, без на екрана на жертвата да се появи каквото и да е известие.</p>
+<h2>Втората атака: латерално движение без TLS уязвимост</h2>
+<p>Най-тревожното разкритие в анализа на Calif засяга сценарий, който <strong>не се решава от актуализацията до iOS 27.3.1</strong>. На всяко устройство ключовият материал за AirDrop се състои от три елемента:</p>
+<ul>
+<li><strong>Сертификат</strong> (в Keychain, публичен, валиден 1 година);</li>
+<li><strong>Частен RSA-2048 ключ</strong> (в Keychain, криптиран, но достъпен след първо отключване за процеси в групата <code>com.apple.sharing.appleidauthentication</code>);</li>
+<li><strong>Validation record</strong> (във файл с настройките на <code>sharingd</code>, валиден 30 дни).</li>
+</ul>
+<p>Тъй като частният ключ не се съхранява в <strong>Secure Enclave</strong> и не е маркиран като неизносим, атакуващ с достъп до <code>sharingd</code> на едно компрометирано устройство може да извлече ключа и да поиска нов 30-дневен validation record директно от сървърите на Apple. С тези автентични данни атакуващият може да се свърже с всяко друго устройство на същия потребител — дори то да е напълно обновено до iOS 27.3.1 — и да му изпрати злонамерен PDF, който ще се отвори автоматично.</p>
+<h2>Системни и архитектурни последици</h2>
+<p>Случаят с CVE-2026-114015 и съпътстващата го атака с откраднати ключове разкриват два фундаментални проблема в съвременната мобилна сигурност. Първият е рискът при интеграцията на криптографски библиотеки от трети страни: когато отговорността за парсването и валидацията е разделена между два различни компонента (BoringSSL и <code>Security.framework</code>), всяко несъответствие в обработката на грешки създава класическа <em>time-of-check to time-of-use</em> (TOCTOU) или <em>parser differential</em> уязвимост. Старият стек <code>coreTLS</code> на Apple е прекратявал обработката при всяка грешка в списъка със сертификати, но при пренаписването за <code>libboringssl.dylib</code> логиката е станала прекалено толерантна.</p>
+<p>Вторият, по-дълбок системен проблем е моделът на имплицитно доверие между устройства в една екосистема. Автоматичното приемане и отваряне на файлове между устройства на един и същ Apple Account превръща компрометирането на едно по-старо или необновено устройство (например iPad или стар Mac) в директен вектор за 0-click атака срещу основния iPhone на потребителя. Докато частните ключове за AirDrop не бъдат преместени в хардуерната изолация на Secure Enclave и политиката за автоматично отваряне на файлове не бъде преразгледана, единствените надеждни защити остават незабавното обновяване на всички устройства до iOS 27.3.1, изключването на AirDrop (<em>Receiving Off</em>) в рискови среди и използването на <em>Lockdown Mode</em>, който блокира автоматичното приемане на файлове.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">AIRDROP: ДВА ВЕКТОРА ЗА 0-CLICK КОМПРОМЕТИРАНЕ                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    TLS БЪГ (CVE-2026-114015)    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">ОТКРАДНАТИ ДАННИ (И НА IOS 27.3.1)</span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Подправен leaf сертификат с     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> RSA-2048 частен ключ не е в      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   40-байтов сериен номер          <span class="ai-frame">│</span>   Secure Enclave                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> BoringSSL чете ключа;           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Валидационен запис от Apple,     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   Security.framework го отхвърля  <span class="ai-frame">│</span>   валиден 30 дни                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> sharingd приема следващия       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Латерален скок между устройства  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   валиден сертификат              <span class="ai-frame">│</span>   на същия акаунт                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Автоматично отваряне на PDF на  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Работи и след пача в             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   iOS 27.3 (без клик)             <span class="ai-frame">│</span>   libboringssl.dylib               <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Обновете всички устройства до iOS 27.3.1 и ограничете          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">AirDrop.                                                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между 0-click атаката чрез CVE-2026-114015 и латералното движение с откраднати ключове.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://calif.io/research/airdrop">Calif — A full 0-click AirDrop chain from a TLS bug</a></li>
+<li><a href="https://support.apple.com/en-us/150281">Apple Security Support — About the security content of iOS 27.3.1 (CVE-2026-114015)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/apple.html">Apple</a><p>Apple Inc.</p></li><li><a href="/pages/iphone.html">iPhone</a><p>Линия смартфони на Apple, известна с многослойната си хардуерна и софтуерна архитектура за сигурност (iOS).</p></li><li><a href="/pages/icloud.html">iCloud</a><p>iCloud
+iCloud е облачната платформа и екосистема за услуги на Apple, предоставяща синхронизация на данни, резервно архивиране и хибридни изчислителни ...</p></li><li><a href="/pages/calif.html">Calif</a><p>Calif е компания за киберсигурност, базирана в Пало Алто, Калифорния.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/tu-darmstadt.html">TU Darmstadt</a><p>Техническият университет в Дармщат (Technische Universität Darmstadt) е един от водещите германски изследователски университети в областта на компютър...</p></li><li><a href="/pages/kernel.html">Ядро (Kernel)</a><p>Ядрото (kernel) е централният компонент на повечето операционни системи.</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

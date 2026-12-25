@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: ИИ-генерирана илюстрация
+Бързината и отзивчивостта на потребителската сесия са критични за ефективната работа в платформи за търсене и автономни агенти. В официалния си блог Perplexity пр..."><title>Как Perplexity ускори потребителските сесии в уеб и мобилните приложения - Светни.ме</title><meta property="og:title" content="Как Perplexity ускори потребителските сесии в уеб и мобилните приложения - Светни.ме"><meta property="og:description" content="Източник: ИИ-генерирана илюстрация
+Бързината и отзивчивостта на потребителската сесия са критични за ефективната работа в платформи за търсене и автономни агенти. В официалния си блог Perplexity пр..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/25/how-perplexity-made-sessions-faster/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/25/how-perplexity-made-sessions-faster/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как Perplexity ускори потребителските сесии в уеб и мобилните приложения</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->25 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/25/how-perplexity-made-sessions-faster/hero.png" alt=""><br><small>Източник: ИИ-генерирана илюстрация</small></p>
+<p>Бързината и отзивчивостта на потребителската сесия са критични за ефективната работа в платформи за търсене и автономни агенти. В официалния си блог <a href="/pages/perplexity.html">Perplexity</a> представи подробен инженерен разбор на оптимизациите, направени през последното тримесечие, които значително намаляват времето за зареждане и блокирането на основната нишка в уеб, iOS и Android приложенията [1].</p>
+<p>В продукта Search сесията съдържа въпроси, отговори и източници, докато в агентната платформа Computer тя обединява резултати от инструменти, файлове и активност на множество агенти. За да ускори работата с тези все по-тежки структури, екипът се фокусира върху четири основни направления: избягване на ненужното изтегляне на исторически страници, отделен краен пункт за метаданни на контекстния панел, ограничаване на монтираните UI елементи при стабилен изглед и предварително зареждане (prefetch) при посочване с мишката [1].</p>
+<h2>Автоматизиран цикъл за измерване с агенти</h2>
+<p>Ключов елемент в процеса е дефинирането на точни <a href="/pages/metrics.html">софтуерни метрики</a> и автоматизираното им следене. Инженерите на Perplexity използват вътрешната система от автономни агенти Teammates, които разполагат със собствено работно пространство, терминал, достъп до кода, реален браузър и интеграции със <a href="/pages/snowflake.html">Snowflake</a>, <a href="/pages/datadog.html">Datadog</a>, <a href="/pages/github.html">GitHub</a> и <a href="/pages/slack.html">Slack</a> [1].</p>
+<pre><code class="hljs language-plaintext">+-----------------------------+      +-----------------------------+
+|<span class="hljs-string">         ИНЖЕНЕР             </span>|<span class="hljs-string">      </span>|<span class="hljs-string">       АГЕНТ TEAMMATE      </span>|
++-----------------------------+      +-----------------------------+
+|<span class="hljs-string"> 1. Избира потребителска     </span>|<span class="hljs-string"> ---&gt; </span>|<span class="hljs-string"> 2. Изгражда replay harness  </span>|
+|<span class="hljs-string">    метрика (напр. load)     </span>|<span class="hljs-string">      </span>|<span class="hljs-string">    и измерва базовата линия </span>|
++-----------------------------+      +-----------------------------+
+                                                   |<span class="hljs-string">
+                                                   v
++-----------------------------+      +-----------------------------+
+</span>|<span class="hljs-string"> 4. Преглед, feature flag    </span>|<span class="hljs-string"> &lt;--- </span>|<span class="hljs-string"> 3. Тества 1 промяна изоли-  </span>|
+|<span class="hljs-string">    и мониторинг в продукция </span>|<span class="hljs-string">      </span>|<span class="hljs-string">    рано; проверява изхода   </span>|
++-----------------------------+      +-----------------------------+</code></pre><p>Всеки работен ден сутрин агентът извлича данните от предходния ден за две основни метрики при вписани потребители: <code>thread-loaded</code> (времето от началото на навигацията до рендирането на първото видимо съдържание) и <code>thread-blocking</code> (блокирането на основната нишка през следващите 10 секунди) [1]. При отклонение агентът проверява слетите <a href="/pages/pull-request.html">Pull Request (PR)</a> заявки, възпроизвежда забавянето и отваря чернова на PR с измерените стойности преди и след корекцията.</p>
+<p>Резултатите в уеб версията от началото на септември показват:</p>
+<ul>
+<li>Медианното време за зареждане на сесия спада от <strong>1.34 s на 1.14 s</strong> (15% по-малко).</li>
+<li>Зареждането при навигация вътре в приложението пада от <strong>860 ms на 545 ms</strong> (37% по-малко).</li>
+<li>95-ият персентил (p95) на блокирането на сесията намалява от <strong>3.35 s на 2.65 s</strong> (21% по-малко) [1].</li>
+</ul>
+<h2>Зареждане на данни само при необходимост</h2>
+<p>Преди оптимизациите клиентът продължаваше да изтегля страници от историята на сесията до достигане на лимита или края на историята, дори потребителят да е отворил сесията само за да прочете едно съобщение. Новата логика спира след първата страница и запазва курсора, като изтегля следващата страница едва при превъртане нагоре до границата, запазвайки текущата позиция на четене [1].</p>
+<p>За да не се налага клиентът да обхожда цялата история за страничния контекстен панел (който показва източници и файлове), Perplexity добави отделен <a href="/pages/api.html">API</a> краен пункт <code>entry-metadata/</code>. По време на <a href="/pages/streaming.html">стрийминг</a> на отговор новите източници се сливат директно в сървърната снимка. Допълнително бяха премахнати излишните опреснявания след края на стрийминга и повторните опити при постоянни грешки (например изтрити сесии) [1].</p>
+<p>За намаляване на времето до първата заявка маршрутите на Search и Computer вече сервират специализиран <a href="/pages/html.html">HTML</a> документ, който стартира предварително зареждане на данните преди монтирането на приложението. В рамките на самото приложение посочването с мишката върху сесия в страничната лента за около 100 ms стартира prefetch на данните (с изключение на бавни връзки или режим за пестене на данни). При контролиран тест в <a href="/pages/chromium.html">Chromium</a> 143 със синтетична сесия от 1000 записа тези промени намаляват <code>session-blocking</code> от <strong>560 ms на 198 ms</strong> (65% спад) [1].</p>
+<h2>Оптимизация на рендирането и WebKit</h2>
+<p>В <a href="/pages/react.html">React</a> интерфейса екипът приложи групова <a href="/pages/virtualization.html">виртуализация</a> на свързаните стъпки в работния поток (извиквания на инструменти, резултати и текст), така че те да се монтират и демонтират заедно без визуални празнини при превъртане. Монтирането на видимо съдържание беше извадено от React transition с нисък приоритет и преместено към нормален приоритет [1].</p>
+<p>Анализът разкри и ненужни повторни рендирания:</p>
+<ul>
+<li>Стабилизирани са референциите на callback функции и контекстни стойности, които преди се променяха с всяка порция от стрийминга.</li>
+<li>Парсването на Markdown е преместено директно в пътя на рендиране с една инстанция на парсера, премахвайки второто обновяване за всяка порция.</li>
+<li>В Safari (WebKit) профилирането чрез Teammate откри, че скрол компонент от трета страна подава нов обект към <code>dangerouslySetInnerHTML</code> за вграден <a href="/pages/css.html">CSS</a> при всяко рендиране. Повторното използване на един и същ обект премахна преизчисляването на стиловете и намали медианното време между кадрите в WebKit от <strong>119 ms на 13 ms</strong> (89% спад), а p95 — от <strong>161 ms на 40 ms</strong> (75% спад) [1].</li>
+</ul>
+<h2>Мобилни оптимизации за iOS и Android</h2>
+<p>Приложенията за iOS и Android приложиха сходни принципи. В iOS клиентът вече заявява по-големи партиди данни (тъй като фоновата работа на агентите не се визуализира), буферира излишъка и стартира заявката веднага при докосване на сесията, преди анимацията за навигация да е приключила. В тест на симулатор времето от докосване до позициониране на сесията спада от <strong>4.68 s на 1.28 s</strong> (73% по-малко), а натоварването на <a href="/pages/cpu.html">CPU</a> в основната нишка при старт на стрийминга — от <strong>109 ms на 22 ms</strong> (80% спад) [1].</p>
+<p>В Android приложението инженерите използваха факта, че JSON patch операциите запазват референциите на непроменените стъпки в работния поток. Чрез сравнение на референциите и проследяване на зависимостите към активи, общото време за обработка на 13 записани потока на Motorola razr 50 ultra спада от <strong>34.1 s на 8.0 s</strong> (77% подобрение) [1].</p>
+<h2>Системни последици и инженерен модел на развитие</h2>
+<p>Случаят с Perplexity илюстрира фундаментална промяна в начина, по който се поддържа софтуерната производителност в ерата на генеративния изкуствен интелект. Докато агентите за писане на код позволяват на екипите да доставят нови функции с безпрецедентна скорост, същата скорост увеличава риска от тихи регресии в производителността. Използването на автономни агенти като Teammates за ежедневно проследяване на метрики, автоматично възпроизвеждане на забавяния и генериране на изолирани поправки затваря цикъла между разработката и експлоатацията.</p>
+<p>В архитектурен план преходът от обикновен чат към многоагентни работни потоци (като платформата Computer) променя изискванията към клиентските приложения. Сесиите вече не са линейни списъци с текст, а сложни дървета от асинхронни събития, файлове и метаданни. Класическото клиентско изчисление на състоянието и агресивното зареждане на историята се превръщат в тясно място. Разделянето на отговорностите чрез специализирани крайни точки за метаданни, стриктната виртуализация и прецизното управление на референциите при стрийминг се превръщат в задължителен стандарт за всяко мащабно AI приложение.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">PERPLEXITY: УСКОРЯВАНЕ НА СЕСИИТЕ (НАМАЛЕНИЕ НА ВРЕМЕТО)            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Уеб: зареждане (медиана) <span class="ai-frame">[</span><span class="ai-bar-low">███</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">-15% (1.34s → 1.1…</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Навигация в приложението <span class="ai-frame">[</span><span class="ai-bar-low">████████</span><span class="ai-bar-empty">░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">-37% (860ms → 545…</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Блокиране (1000 записа)  <span class="ai-frame">[</span><span class="ai-bar-mid">██████████████</span><span class="ai-bar-empty">░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">-65% (560ms → 198…</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  WebKit между кадри (p95) <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">-75% (161ms → 40m…</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  WebKit между кадри (мед… <span class="ai-frame">[</span><span class="ai-bar-high">████████████████████</span><span class="ai-bar-empty">░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">-89% (119ms → 13m…</span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Резултати от реални потребителски сесии и контролирани     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">тестове в Chromium и WebKit                                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на ключовите подобрения в производителността на сесиите на Perplexity в уеб и WebKit.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Perplexity Blog: <a href="https://www.perplexity.ai/hub/blog/how-perplexity-made-sessions-faster">How Perplexity made sessions faster</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/perplexity.html">Perplexity</a><p>Perplexity (известна още като Perplexity AI) е технологична компания, специализирана в разработката на разговорна търсачка с изкуствен интелект (conve...</p></li><li><a href="/pages/datadog.html">Datadog</a><p>Datadog е водеща платформа за наблюдаемост (observability) и сигурност за облачни приложения.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/slack.html">Slack</a><p>Slack е водеща платформа за бизнес комуникация и сътрудничество, собственост на Salesforce.</p></li><li><a href="/pages/snowflake.html">Snowflake</a><p>Snowflake е облачна платформа за съхранение и анализ на данни (Data Cloud), базирана на модела Software-as-a-Service (SaaS).</p></li><li><a href="/pages/chromium.html">Chromium</a><p>Проект с отворен код за уеб браузър, поддържан от Google, с една от най-големите публични кодови бази в света.</p></li><li><a href="/pages/react.html">React</a><p>React е JavaScript библиотека с отворен код за изграждане на потребителски интерфейси, поддържана от Meta и широка общност от разработчици.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/html.html">HTML</a><p>HTML (HyperText Markup Language) е стандартният маркиращ език за структуриране и представяне на съдържание в Световната мрежа (WWW).</p></li><li><a href="/pages/css.html">CSS</a><p>CSS (Cascading Style Sheets) е език за стилизиране, използван за определяне на визуалния облик и оформлението на уеб страници, написани на HTML.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/streaming.html">Стрийминг</a><p>Стриймингът е технология за предаване на аудио и видео данни в реално време през интернет, без необходимост от предварително изтегляне на целия файл.</p></li><li><a href="/pages/virtualization.html">Виртуализация</a><p>Виртуализация е основна изчислителна технология, която създава изолирани софтуерни слоеве (виртуални машини или микроконтейнери) върху физически харду...</p></li><li><a href="/pages/pull-request.html">Pull Request (PR)</a><p>Pull Request (PR), наричан в някои платформи и Merge Request (MR), е основополагащ механизъм в съвременните разпределени системи за контрол на версиит...</p></li><li><a href="/pages/metrics.html">Софтуерни метрики (Software Metrics)</a><p>Софтуерните метрики (Software Metrics) са количествени показатели за оценка на размера, сложността, качеството и поддържаемостта на изходния код.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
