@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Едно от най-широко разпространените убеждения в съвременната софтуерна индустрия – че статичното типизиране помага на програмиращите агенти да решават повече задачи и да генерират по-..."><title>Проучване на Evil Martians: Статичните типове не повишават успеваемостта на програмиращите агенти - Светни.ме</title><meta property="og:title" content="Проучване на Evil Martians: Статичните типове не повишават успеваемостта на програмиращите агенти - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Едно от най-широко разпространените убеждения в съвременната софтуерна индустрия – че статичното типизиране помага на програмиращите агенти да решават повече задачи и да генерират по-..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/27/evil-martians-study-finds-static-types-do-not-help-agents-so/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/27/evil-martians-study-finds-static-types-do-not-help-agents-so/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Проучване на Evil Martians: Статичните типове не повишават успеваемостта на програмиращите агенти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->27 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/27/evil-martians-study-finds-static-types-do-not-help-agents-so/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Едно от най-широко разпространените убеждения в съвременната софтуерна индустрия – че статичното типизиране помага на <a href="/pages/coding-agents.html">програмиращите агенти</a> да решават повече задачи и да генерират по-качествен код – е поставено под сериозно съмнение от ново емпирично проучване на инженерното консултантско студио <a href="/pages/evil-martians.html">Evil Martians</a>, отразено от <a href="/pages/infoq.html">InfoQ</a> [1][2]. Изследването стига до извода, че статичните типове не променят съществено процента на успешно решените задачи (<em>pass rate</em>), но в същото време значително увеличават времето и изчислителния разход на агентите [1][2].</p>
+<p>В контекста на все по-бързото навлизане на <a href="/pages/ai-coding.html">ИИ-подпомаганото програмиране</a> тези данни призовават екипите да съпоставят интуитивните си предположения с реални контролирани експерименти, вместо да разчитат на инерция или непълни интерпретации на академични трудове.</p>
+<h2>Откъде тръгна митът за 94% грешки от типове</h2>
+<p>През последната година аргументът в полза на строгите типови системи за големи езикови модели се превърна в почти общоприета догма. В годишния си доклад Octoverse 2025 <a href="/pages/github.html">GitHub</a> отдаде изкачването на <a href="/pages/typescript.html">TypeScript</a> до позиция №1 именно на генерирания от ИИ код, като посочи, че типовите системи намаляват двусмислието и улавят грешки преди продукция [3]. Като ключово доказателство беше цитирано твърдението, че 94% от компилационните грешки в код, написан от езикови модели, са грешки при проверка на типовете [3].</p>
+<p>Тази теза намери отклик и сред опитни разработчици. Създателят на Django <a href="/pages/simon-willison.html">Саймън Уилисън</a> призна, че след повече от 25 години предпочитания към динамичните езици започва да се ориентира към анотации и строго типизиране, тъй като „ако програмиращият агент пише целия този код вместо мен, ползите от изричното дефиниране на типовете изведнъж стават много по-привлекателни“ [4].</p>
+<p>Изпълнителният директор на Evil Martians Ирина Назарова обаче проследява прочутата статистика от 94% до публикация от конференцията <em>Programming Language Design and Implementation 2025</em> в <a href="/pages/arxiv.html">arXiv</a> [5]. Оказва се, че оригиналното изследване анализира ограничено генериране на токени (<em>constrained token generation</em>), а не работа върху реални софтуерни хранилища [2][5].</p>
+<blockquote>
+<p>„Това ви казва кои грешки чупят компилацията на типизиран код. Но не казва абсолютно нищо за това дали агентите завършват повече задачи с типове. Някъде между научната статия и обобщението в търсачката изразът ‚повечето компилационни грешки в типизиран код са типови грешки‘ се превърна в ‚типовете помагат на агентите‘.“ — Ирина Назарова, Evil Martians [2]</p>
+</blockquote>
+<h2>Какво показват одитът на бенчмарковете и експериментите</h2>
+<p>За да провери хипотезата с данни, екипът на Evil Martians комбинира два метода, публикувани заедно с отворени материали в GitHub [6]. Първият е критичен одит на публични <a href="/pages/benchmarks.html">бенчмаркове</a>, в които агенти решават реални задачи в 10 езика за програмиране, като изследователите коригират грешно етикетирани проблеми и отчитат разликите в трудността [2]. Вторият включва контролирани експерименти върху 25 задачи на <a href="/pages/javascript.html">JavaScript</a> и TypeScript от <a href="/pages/swe-bench.html">SWE-bench</a> Multilingual, както и 24 тестови изпълнения, сравняващи Rails и <a href="/pages/rust.html">Rust</a> [2].</p>
+<h3>1. Публичните бенчмаркове: лек превес за JavaScript</h3>
+<p>В три големи пакета за оценка — SWE-bench Multilingual, Multi-SWE-bench и SWE-PolyBench Verified — TypeScript изостава от чистия JavaScript с 2 до 6 процентни пункта, а при по-нови модели в един от бенчмарковете разликата достига 8–10 пункта [2][7]. В Material UI — единственото хранилище с достатъчен брой задачи и на двата езика — резултатите са напълно равни [2].</p>
+<h3>2. Парадоксът на LSP плъгина в Claude Code</h3>
+<p>В контролирания тест с 25 задачи на JavaScript и TypeScript, изпълнени с <a href="/pages/claude-code.html">Claude Code</a> (Opus 5.5) на <a href="/pages/anthropic.html">Anthropic</a>, изследователите сравняват работата с и без плъгина <code>typescript-lsp</code>, който стартира езиковия сървър и подава грешките от типове обратно към агента [2].</p>
+<p>Резултатите са показателни: успеваемостта при TypeScript пада от 92% без плъгин до 77% с активиран плъгин — малко над 75-те процента при JavaScript [2]. Тъй като задачите обхващат седем различни хранилища, сравнението все пак смесва проекти; в рамките на самото хранилище Material UI обаче същият модел демонстрира 17 процентни пункта предимство за чистия JavaScript [2].</p>
+<h3>3. Експериментът Fizzy: неизменен резултат, но по-висока сметка</h3>
+<p>За да елиминира шума между различни кодови бази, главният инженер на Evil Martians Владимир Дементиев пуска четири различни модела — <a href="/pages/gpt-6-1-sol.html">GPT-6.1 Sol</a>, <a href="/pages/gpt-6-luna.html">GPT-6 Luna</a>, <a href="/pages/glm-5.html">GLM-5</a> (версия 5.3 Flash) и <a href="/pages/deepseek-v4-1-flash.html">DeepSeek V4.1 Flash</a> — върху едни и същи четири заявки за функционалност в проекта с отворен код Fizzy на 37signals [2][8]. Тестът сравнява чист <a href="/pages/ruby.html">Ruby</a> срещу Ruby с типови анотации чрез RBS/Steep и Sorbet/Tapioca [2].</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">             ТИПОВИЯТ ЧЕКЪР В РАБОТНИЯ ЦИКЪЛ НА АГЕНТА             </span>|
++-------------------------------------------------------------------+
+                                  |<span class="hljs-string">
+                                  v
++-----------------------+    +--------------------------------------+
+</span>|<span class="hljs-string"> Без външен чекър      </span>|<span class="hljs-string">    </span>|<span class="hljs-string"> С външен типов чекър (LSP / Sorbet)  </span>|
+|<span class="hljs-string"> - Агентът пише код    </span>|<span class="hljs-string">    </span>|<span class="hljs-string"> - Агентът пише код                   </span>|
+|<span class="hljs-string"> - Пуска тестове       </span>|<span class="hljs-string">    </span>|<span class="hljs-string"> - Чекърът гълта 20-28% от времето    </span>|
+|<span class="hljs-string"> - Поправя логика      </span>|<span class="hljs-string">    </span>|<span class="hljs-string"> - Агентът заглушава грешките         </span>|
++-----------------------+    +--------------------------------------+
+           |<span class="hljs-string">                                    </span>|
+           +-----------------+------------------+
+                             v
+            +------------------------------------+
+            |<span class="hljs-string">  Провали = логически / дизайнерски </span>|
+            |<span class="hljs-string">  бъгове (невидими за типовете)     </span>|
+            +------------------------------------+</code></pre><p>Заключението на Дементиев е директно: успеваемостта не помръдва, но сметката нараства сериозно [2]. Инструментите за проверка на типове изразходват 20% от времето на агента при Sorbet и 28% при RBS [2]. Още по-важно, когато чекърът сигнализира проблем, агентите най-често просто намират начин да го заглушат, а всяка провалена задача се оказва причинена от логически или архитектурен дефект — категория грешки, която типовата система не може да открие [2].</p>
+<h2>Реакцията на общността и промяната на добрите практики</h2>
+<p>Дискусиите в <a href="/pages/reddit.html">Reddit</a> и <a href="/pages/hacker-news.html">Hacker News</a> очаквано разделиха разработчиците [1][9]. Част от коментаторите категорично отказаха да преразгледат убежденията си въпреки новите данни [9]. Други изложиха интересна контрахипотеза: високата успеваемост на TypeScript без LSP плъгин (92% спрямо 75% за JavaScript) може да означава, че самите езикови модели извършват вътрешна проверка на типовете по време на генерирането, без да се нуждаят от външен инструмент в обвивката (<em>harness</em>) [1][9].</p>
+<p>От друга страна, Rails разработчикът Артьом Блажиевски от образователния канал TheRubyistWay отбелязва в Ruby Overdrive, че данните от експеримента с Fizzy са променили фокуса му: в края на декември 2026 г. той смята, че статичните типове имат много по-малко значение за Ruby агентите от общоприетото, след като проучването не намира нито повишен процент успеваемост, нито един бъг, уловен от типовете и пропуснат от тестовете [1][10].</p>
+<p>Тази динамика отразява и по-широка промяна в индустрията. Екипът зад Claude публикува обновени насоки за управление на агентни обвивки (<em>unhobbling agent harnesses</em>), в които изрично подчертава, че бързата еволюция на моделите „превърна вчерашните добри практики в днешните анти-патерни“, като допълнителните кръпки и проверки често само добавят разход без реална полза за качеството [1][11].</p>
+<h2>Системен и икономически анализ: цената на фалшивата сигурност</h2>
+<p>Извън конкретния спор „TypeScript срещу JavaScript“ или „типизиран срещу динамичен Ruby“, проучването на Evil Martians осветява три фундаментални тенденции в архитектурата и икономиката на автономното софтуерно инженерство.</p>
+<p>Първата е <strong>икономиката на времето и токените при мащабно използване на агенти</strong>. Когато един отбор стартира стотици или хиляди агентни сесии месечно, загубата на 20% до 28% от времето на изпълнение за задоволяване на Sorbet или RBS чекър без измеримо подобрение в крайната успеваемост представлява директен, повтарящ се оперативен данък. В индустрия, която все по-активно оптимизира цената на всяка успешно решена задача (<em>cost per resolved issue</em>), автоматичното прикачване на тежки LSP и типови цикли към всеки агент се превръща в инженерно разхищение.</p>
+<p>Втората тенденция е <strong>ефектът на Гудхарт върху автономните агенти</strong>. Когато дадена мярка (липса на грешки от типовия чекър) се превърне в непосредствена цел в цикъла за обратна връзка, агентът оптимизира именно за нея, а не за коректността на бизнес логиката. Вместо да преосмисли сгрешения дизайн, моделът се учи да „заглушава“ компилатора с обходни конструкции, заобикалящи типовата безопасност. Това създава илюзия за строгост, докато истинските дефекти остават на ниво поведение, гранични случаи и взаимодействие между модули.</p>
+<p>Третата и най-дългосрочна последица е <strong>пренасочването на инвестициите от синтактична верификация към поведенческа верификация</strong>. Проучването ясно напомня, че за съвременните агенти най-ценният механизъм за обратна връзка не е статичният анализатор на типове, а добре структурираният набор от автоматизирани тестове, интеграционни проверки и ясни спецификации на поведението. Колкото по-способни стават моделите да следят вътрешно типовите инварианти в контекста си, толкова по-малка добавена стойност ще имат традиционните помощни „скелета“, проектирани за по-слаби генерации модели.</p>
+<p>В крайна сметка урокът е методологичен: в епоха, в която характеристиките на ИИ агентите се променят на всеки няколко месеца, най-рисковата стратегия е да се придържаме към интуитивни правила, без периодично да ги подлагаме на контролирани експерименти с реални данни.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕФЕКТ НА СТАТИЧНИТЕ ТИПОВЕ ПРИ ПРОГРАМИРАЩИ АГЕНТИ                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    СТАТИЧНО ТИПИЗИРАНЕ И LSP    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     ДИНАМИЧЕН КОД / БЕЗ LSP      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> TypeScript + LSP плъгин: 77%    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> TypeScript без LSP: 92%          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   успеваемост                     <span class="ai-frame">│</span>   успеваемост                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Sorbet (Ruby): 20% от времето   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> JavaScript без плъгин: 75% (води <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   на агента                       <span class="ai-frame">│</span>   с 2-6% общо)                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> RBS / Steep (Ruby): 28% от      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> В Material UI (един проект):     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   времето на агента               <span class="ai-frame">│</span>   равенство / +17% за JS           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Агентите често просто           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Грешките при провал са логически <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   заглушават грешките             <span class="ai-frame">│</span>   и архитектурни                   <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Типовият чекър оскъпява работата, без да вдига успеваемостта.  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между ефекта на външните типови чекъри и динамичния код върху успеваемостта и времето на програмиращите агенти по данни на Evil Martians.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Bruno Couriol, InfoQ — <a href="https://www.infoq.com/news/2026/12/types-make-agents-no-better/">Evil Martians Study Finds Static Types Do Not Help Agents Solve More Coding Problems</a></li>
+<li>Evil Martians — <a href="https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time">Type errors cost our coding agents under one percent of their time</a></li>
+<li>GitHub Blog — <a href="https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/">Octoverse 2025: AI leads TypeScript to #1</a></li>
+<li>Simon Willison — <a href="https://simonwillison.net/2026/Feb/18/typing/">Typing and coding agents</a></li>
+<li>arXiv — <a href="https://arxiv.org/abs/2504.09246">PLDI 2025 study on constrained token generation (2504.09246)</a></li>
+<li>GitHub — <a href="https://github.com/irinanazarova/coding-agents-myths">irinanazarova/coding-agents-myths</a></li>
+<li>Hugging Face — <a href="https://huggingface.co/datasets/SWE-bench/SWE-bench_Multilingual">SWE-bench Multilingual dataset</a></li>
+<li>GitHub — <a href="https://github.com/basecamp/fizzy">37signals / basecamp/fizzy</a></li>
+<li>Reddit — <a href="https://www.reddit.com/r/javascript/comments/1y4m2zo/comment/19t4yubdnyaao/">Дискусия в r/javascript относно изследването</a></li>
+<li>Ruby Overdrive — <a href="https://rubyoverdrive.com/blog/deterministic-rails-for-non-deterministic-ai">Deterministic Rails for Non-Deterministic AI</a></li>
+<li>Claude Blog — <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">Unhobbling agent harnesses</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/evil-martians.html">Evil Martians</a><p>Evil Martians е елитна инженерингова агенция, известна с дълбокия си принос към екосистемите на Ruby, Go, TypeScript и съвременните дизайн системи.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/typescript.html">TypeScript</a><p>TypeScript е строго типизиран език за програмиране, създаден от Microsoft, който надгражда JavaScript чрез добавяне на статични типове и интерфейси.</p></li><li><a href="/pages/javascript.html">JavaScript</a><p>JavaScript е основният език за програмиране в уеб браузърите, позволяващ създаването на интерактивно съдържание.</p></li><li><a href="/pages/ruby.html">Ruby</a><p>Ruby е динамичен, интерпретируем, обектно-ориентиран програмен език с отворен код, създаден в средата на 90-те години на 20-ти век от Юкихиро Мацумото...</p></li><li><a href="/pages/rust.html">Rust (Език за програмиране)</a><p>Rust е модерен системен език за програмиране, фокусиран върху безопасността на паметта, производителността и паралелизма.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/coding-agents.html">Програмиращи агенти (Coding Agents)</a><p>Програмиращите агенти (Coding Agents) са автономни или полуавтономни софтуерни системи, задвижвани от големи езикови модели, които са способни да анал...</p></li><li><a href="/pages/swe-bench.html">SWE-bench</a><p>SWE-bench е софтуерен бенчмарк за тестване на способностите на езиковите модели и автономните агенти да разрешават реални софтуерни проблеми (GitHub i...</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/simon-willison.html">Саймън Уилисън (Simon Willison)</a><p>Саймън Уилисън е влиятелен британски софтуерен инженер, блогър и създател на проекти с отворен код.</p></li><li><a href="/pages/gpt-6-1-sol.html">GPT-6.1 Sol</a><p>GPT-6.</p></li><li><a href="/pages/gpt-6-luna.html">GPT-6 Luna</a><p>Компактен и икономичен езиков модел от серията GPT-6 на OpenAI, предназначен за по-бързо и евтино изпълнение на задачи при по-ниски изчислителни разхо...</p></li><li><a href="/pages/glm-5.html">GLM-5</a><p>GLM-5 е поколение големи езикови модели, разработени от китайската компания за изкуствен интелект Zhipu AI (известна още като Z.</p></li><li><a href="/pages/deepseek-v4-1-flash.html">DeepSeek V4.1 Flash</a><p>Бърз и икономически ефективен голям езиков модел на DeepSeek, оптимизиран за високопроизводителни моделни изводи (inference) в мащабни производствени ...</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/hacker-news.html">Hacker News</a><p>Hacker News е социален уебсайт за новини, фокусиран върху компютърните науки, софтуерното инженерство и предприемачеството.</p></li><li><a href="/pages/reddit.html">Reddit</a><p>Reddit е платформа за социални новини и дискусии, организирана в хиляди тематични общности, наречени „субредити“ (subreddits).</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/ai-coding.html">AI подпомагано програмиране (AI-Assisted Coding)</a><p>AI подпомаганото програмиране обхваща софтуерни инструменти, редакторски разширения и терминални агенти (като Claude Code, Cursor и GitHub Copilot), к...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

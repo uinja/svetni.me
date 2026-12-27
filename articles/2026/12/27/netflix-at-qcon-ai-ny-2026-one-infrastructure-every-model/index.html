@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+На конференцията QCon AI в Ню Йорк 2026 инженерите Раджат Шах и Фан Янг от екипа AI Platform на Netflix представиха резултатите от петгодишна архитектурна консолидация на машинната ин..."><title>Една инфраструктура за всеки модел: как Netflix обедини ML инференцията до 1 млн. заявки в секунда - Светни.ме</title><meta property="og:title" content="Една инфраструктура за всеки модел: как Netflix обедини ML инференцията до 1 млн. заявки в секунда - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+На конференцията QCon AI в Ню Йорк 2026 инженерите Раджат Шах и Фан Янг от екипа AI Platform на Netflix представиха резултатите от петгодишна архитектурна консолидация на машинната ин..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/27/netflix-at-qcon-ai-ny-2026-one-infrastructure-every-model/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/27/netflix-at-qcon-ai-ny-2026-one-infrastructure-every-model/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Една инфраструктура за всеки модел: как Netflix обедини ML инференцията до 1 млн. заявки в секунда</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->27 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/27/netflix-at-qcon-ai-ny-2026-one-infrastructure-every-model/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>На конференцията <a href="/pages/qcon.html">QCon</a> AI в <a href="/pages/new-york.html">Ню Йорк</a> 2026 инженерите Раджат Шах и Фан Янг от екипа AI Platform на <a href="/pages/netflix.html">Netflix</a> представиха резултатите от петгодишна архитектурна консолидация на машинната <a href="/pages/inference.html">инференция</a> в компанията, съобщава <a href="/pages/infoq.html">InfoQ</a> [1]. Обединената <a href="/pages/infrastructure.html">инфраструктура</a> вече обслужва около <strong>1 милион заявки в секунда</strong> за повече от <strong>300 активни модела</strong>, покривайки целия спектър от класиране на заглавия на началната страница до системи за <a href="/pages/fraud-detection.html">разкриване на финансови измами</a>.</p>
+<p>Фундаменталният принцип зад архитектурата е отказът от тясното разбиране за модела като статичен файл с <a href="/pages/weights.html">тегла</a>. В Netflix моделът се дефинира като завършен работен процес (workflow): извличане на факти, изчисляване на признаци (features), изпълнение на инференция и последваща обработка на резултата, като потребителският код се пакетира и доставя заедно с него. Тази абстракция позволява на радикално различни продуктови сценарии — с p95 латентност от около <strong>10 милисекунди до 1,5 секунди</strong> — да споделят една и съща платформа.</p>
+<p>Първият от четирите основни извода в презентацията е формулиран пределно прямо: <em>„Консолидирайте или страдайте“</em> (Consolidate or suffer). По думите на Шах пред InfoQ поддържането на десетки специализирани услуги за инференция неизбежно води до повторно изграждане на базова инфраструктура при всяка нова итерация на модела. Обратно, след консолидацията <em>„всяка оптимизация и всяка нова възможност, която добавяме, достига едновременно до всички модели“</em> [1].</p>
+<h2>От Switchboard към Lightbulb и Envoy: изчистване на критичния път</h2>
+<p>В предишната архитектура на Netflix домейновите услуги на <a href="/pages/java.html">Java</a> са се обръщали по <a href="/pages/grpc.html">gRPC</a> към JVM клъстер за обслужване, който едновременно е изграждал признаците и е изпълнявал инференция на същата машина чрез JNI (Java Native Interface). Отделна услуга — Model Scoring Service — е поемала инференцията върху <a href="/pages/gpu.html">GPU</a> чрез <a href="/pages/triton.html">Triton Inference Server</a> и <a href="/pages/vllm.html">vLLM</a>.</p>
+<p>Като единна входна точка пред всички модели е функционирала услугата за маршрутизиране <strong>Switchboard</strong>, през която инженерите са избирали модели и A/B тестове чрез динамична конфигурация. Макар и удобна на пръв поглед, тази междинна точка в критичния път на заявките се е превърнала в класически източник на каскадни сривове. В примера, показан от Netflix на конференцията, забавяне от пет секунди върху един обслужващ възел е изчерпало изпълнителните gRPC нишки на Switchboard, предизвиквайки грешки <code>UNAVAILABLE</code>, <code>DEADLINE_EXCEEDED</code> и <code>CANCELLED</code> за всички клиенти.</p>
+<pre><code class="hljs language-plaintext">Преди (Switchboard в критичния път):
++----------------+     +-------------+     +---------------------+
+|<span class="hljs-string"> Домейнов сървис</span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Switchboard </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Обслужващ клъстер   </span>|
+|<span class="hljs-string"> (Java)         </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (gRPC нишки)</span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (5 s лаг -&gt; срив)   </span>|
++----------------+     +-------------+     +---------------------+
+
+След (Lightbulb извън критичния път):
++----------------+   метаданни    +---------------------+
+|<span class="hljs-string">   Lightbulb    </span>|<span class="hljs-string"> - - - - - - -&gt; </span>|<span class="hljs-string"> Домейнов сървис     </span>|
++----------------+                |<span class="hljs-string"> + Envoy proxy       </span>|
+                                  +----------+----------+
+                                             |<span class="hljs-string"> директно (gRPC)
+                                             v
+                                  +---------------------+
+                                  </span>|<span class="hljs-string"> Обслужващи клъстери </span>|
+                                  +---------------------+</code></pre><p>Решението на екипа е да замени Switchboard с <strong>Lightbulb</strong> — компонент, който подава метаданни за маршрутизиране изцяло <em>извън</em> пътя на самата заявка. Във всеки домейнов сървис локален <a href="/pages/envoy.html">Envoy</a> прокси сървър маршрутизира трафика директно към целевите клъстери. Урокът е синтезиран в краткото правило <em>„Дръжте горещия път тънък“</em> (Keep the hot path thin) [1].</p>
+<h2>Единна контролна равнина и отделяне на инференцията от процеса</h2>
+<p>Вторият голям проблем е бил оперативен. В стария модел всеки нов случай на употреба е изисквал ръчна настройка на код и инфраструктура от платформения екип, а една промяна на модел е можела да отнеме до <strong>три дни</strong>. Освен това един дефектен модел върху споделен <a href="/pages/cpu.html">CPU</a> клъстер е можел да деградира работата на целия домейн.</p>
+<p>Днес самообслужваща се <a href="/pages/control-plane.html">контролна равнина</a> позволява на специалистите по машинно обучение сами да конфигурират контейнери, модели, експерименти и ниво на изолация, докато платформата поема експлоатацията на клъстерите, известяването, <a href="/pages/autoscaling.html">автоматичното мащабиране</a> и автоматичното връщане назад (rollback).</p>
+<p>Първият опит за разделяне на GPU натоварванията е довел до отделен клъстер, който е донесъл нови енджини, но и <em>втора</em> контролна равнина със собствен <a href="/pages/api.html">API</a>. Текущата архитектура отстранява това разцепление, като разгръща двата клъстера като единна логическа единица под обща контролна равнина и стандартизирани протоколи:</p>
+<ul>
+<li><strong>Open Inference Protocol (<a href="/pages/kserve.html">KServe</a> v2)</strong> върху gRPC за класически ML и препоръчителни модели;</li>
+<li><strong>OpenAI Chat API</strong> (съвместим с интерфейса на <a href="/pages/openai.html">OpenAI</a>) за големи езикови модели (LLM).</li>
+</ul>
+<p>Един процес на обучение вече публикува едновременно работния процес и артефактите за инференция под един и същ идентификатор и версия на модела. Договорът на интерфейса се проверява още при публикуването, а двете части се тестват паралелно върху „сенчест“ трафик (shadow traffic) и се връщат назад заедно. Дали самата инференция се изпълнява в същия процес, в съседен (co-located) контейнер или в отдалечен клъстер, е въпрос на конфигурация, а не на пренаписване на модела (<em>„Placement is config, not a model rewrite“</em>).</p>
+<h2>Какво показва бенчмаркът: JNI срещу изолиран контейнер</h2>
+<p>За да обосноват защо изнасянето на инференцията извън JVM процеса има най-голям ефект, Шах и Янг споделят бенчмарк на един реален CPU работен товар за препоръки — около <strong>16 MB</strong> данни и <strong>55 000 кандидата</strong> на заявка при подадено натоварване от <strong>120 заявки в секунда (RPS)</strong>:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Разположение (Placement)</th>
+<th align="center">Поддържан капацитет</th>
+<th align="center">p99 латентност</th>
+<th align="center">Процент грешки</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">В процеса (In-process JNI)</td>
+<td align="center">89 RPS</td>
+<td align="center">7 850 ms</td>
+<td align="center">1,7%</td>
+</tr>
+<tr>
+<td align="left">Съседен контейнер (Co-located)</td>
+<td align="center">119 RPS</td>
+<td align="center">1 130 ms</td>
+<td align="center">0%</td>
+</tr>
+<tr>
+<td align="left">Отдалечен клъстер (Remote)</td>
+<td align="center">— (медиана 681 ms)</td>
+<td align="center">+~2 ms мрежов скок</td>
+<td align="center">ограничено чрез тунинг</td>
+</tr>
+</tbody></table>
+<p>Данните демонстрират, че при отдалечения вариант самата мрежова комуникация добавя едва около <strong>2 ms</strong> към медиана от <strong>681 ms</strong>. Основната част от допълнителната латентност в опашката (tail latency) е идвала от образуването на опашки в клъстера за инференция — проблем, който е редуциран чрез последваща настройка. Лекторите изрично уточняват, че измерванията са от конкретен работен товар и не представляват универсална класация на трите режима [1].</p>
+<p>Като допълнително предимство, отделянето на инференцията позволява всяка страна да използва най-подходящия хардуер: извличането на данни и изчисляването на признаци остават на CPU, докато изпълнението на модела мигрира върху GPU само чрез промяна в конфигурацията.</p>
+<h2>Пропускът при гигантските модели: „Добавяйте бекендове, не платформи“</h2>
+<p>Най-голямото оставащо предизвикателство пред Netflix са най-големите генеративни модели. Собственият хостинг на компанията в момента достига лимит от <strong>един възел с осем GPU</strong> — достатъчно за модели с до около <strong>300 милиарда параметъра</strong>. Моделите от трилион-параметърен мащаб се пренасочват към външни доставчици.</p>
+<p>Причината е и екосистемна: съвременните стекове с отворен код за LLM обслужване са проектирани основно за <a href="/pages/kubernetes.html">Kubernetes</a> и трудно се адаптират към вътрешната изчислителна платформа на Netflix. В резултат на това всяка модерна оптимизация — като разделено изпълнение на prefill и decode или маршрутизиране, съобразено с KV-кеша — е изисквала писане на собствен код.</p>
+<p>В отговор Netflix добавя собствен Kubernetes бекенд за многовъзлово и много-GPU обслужване, стъпващ върху утвърдени енджини и оператори с отворен код: <a href="/pages/vllm.html">vLLM</a>, <a href="/pages/nvidia-dynamo.html">NVIDIA Dynamo</a>, <code>llm-d</code> и <a href="/pages/sglang.html">SGLang</a>. В този слой компанията планира да изгражда единствено тънката част за персонализация, така че дори специфични вътрешни енджини (като beam search върху семантични идентификатори за генеративни препоръки) да работят по същия начин като стандартен vLLM модел.</p>
+<pre><code class="hljs language-plaintext">                  +--------------------------------------+
+                  |<span class="hljs-string"> Клиенти (един и същ API и договори)  </span>|
+                  +------------------+-------------------+
+                                     |<span class="hljs-string">
+                                     v
+                  +--------------------------------------+
+                  </span>|<span class="hljs-string"> Слой за маршрутизиране (Lightbulb/   </span>|
+                  |<span class="hljs-string"> Envoy)                               </span>|
+                  +---+--------------+---------------+---+
+                      |<span class="hljs-string">              </span>|<span class="hljs-string">               </span>|
+                      v              v               v
+             +--------------+ +-------------+ +--------------+
+             |<span class="hljs-string"> Triton / vLLM</span>|<span class="hljs-string"> </span>|<span class="hljs-string"> Kubernetes  </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> Външни API   </span>|
+             |<span class="hljs-string"> (текущ стек) </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> (multi-node)</span>|<span class="hljs-string"> </span>|<span class="hljs-string"> (1T+ модели) </span>|
+             +--------------+ +-------------+ +--------------+</code></pre><p>Последната от четирите поуки на Netflix синтезира тази стратегия: <em>„Добавяйте бекендове, не платформи“</em> (Add backends, not platforms) [1]. Независимо дали даден модел се обслужва от текущия Triton/vLLM стек, от новия Kubernetes клъстер или от външен доставчик, клиентите запазват същия API и същата логика на маршрутизиране.</p>
+<h2>Системни, архитектурни и икономически последици от консолидацията</h2>
+<p>Историята на Netflix илюстрира фундаментален преход в зрелостта на AI инженерството през 2026 г. В ранната фаза на внедряване на генеративни модели индустрията толерираше фрагментацията: отделни екипи вдигаха изолирани прототипи върху различни енджини, проксита и контролни равнини. При мащаб от 1 милион заявки в секунда и над 300 модела обаче тази фрагментация се превръща в скрит данък върху скоростта на иновациите и върху разходите за хардуер. Когато една оптимизация на KV-кеша или на динамичното групиране (batching) не може да се разпространи автоматично върху цялото портфолио от модели, всяка нова GPU инвестиция губи значителна част от потенциалната си възвръщаемост.</p>
+<p>Забележително е и признанието на една от най-силните инженерни организации в света, известна със своята дългогодишна вътрешна изчислителна платформа, че гравитацията на Kubernetes при разпределената LLM инференция е станала твърде силна за пренебрегване. Проекти като vLLM, SGLang и NVIDIA Dynamo концентрират световната иновация в области като disaggregated prefill/decode и интелигентно маршрутизиране върху KV-кеша. За корпоративните екипи икономическият баланс вече е ясен: много по-евтино е да интегрираш Kubernetes като специализиран <em>бекенд</em> зад съществуващ стабилен договор за обслужване, отколкото да пренаписваш всяка нова изследователска оптимизация за проприетарен оркестратор.</p>
+<p>Трите отворени проблема, с които Шах и Янг закриват презентацията си, очертават следващата граница на AI платформите:</p>
+<ol>
+<li><strong>Автоматичен тунинг спрямо цели за латентност и себестойност:</strong> при стотици модели ръчното настройване на параметри за обслужване е неустойчиво и трябва да бъде заменено от затворени цикли за оптимизация.</li>
+<li><strong>Обединяване на GPU пуловете между обучение и инференция:</strong> географското и логическото разделяне на клъстерите за трениране и обслужване води до хронично недоизползване на скъпи ускорители извън пиковите часове.</li>
+<li><strong>ИИ агентите като нови потребители на платформата:</strong> когато агентите започнат да действат едновременно като потребители на инфраструктурата и като консуматори на модели, платформите се сблъскват с качествено нови изисквания за идентичност, <a href="/pages/authorization.html">оторизация</a>, ресурсни квоти и сумарна латентност за цели вериги от последователни моделни извиквания — тема, която отекна и в откриващата реч на Нанси Уанг на QCon AI NY 2026 [1].</li>
+</ol>
+<p>В дългосрочен план печелившите AI платформи няма да бъдат тези, които разполагат с най-много специализирани услуги, а тези, които съумяват да абстрахират непрекъснатата смяна на енджини, хардуерни ускорители и външни доставчици зад един предвидим, тънък и строго договорен интерфейс.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕДИННАТА ML ИНФРАСТРУКТУРА НА NETFLIX (QCON AI NY 2026)             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">        ~1 млн.        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         300+          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">      10 ms–1.5 s       </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">  заявки в секунда   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   активни модела    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    p95 латентност    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Моделът е работен процес (факти, признаци, инференция), а не само   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    тегла                                                               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Lightbulb и Envoy изваждат маршрутизирането извън критичния път     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Co-located контейнер вдига капацитета от 89 на 119 RPS и сваля p99  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    от 7850 на 1130 ms                                                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Добавянето на Kubernetes backend за vLLM, SGLang и NVIDIA Dynamo    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    избягва нова платформа                                              <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на мащаба и основните архитектурни решения в единната ML платформа на Netflix, представени на QCon AI New York 2026. Източник: анализ на Svetni.me по данни на InfoQ и Netflix.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Andrew Hoblitzell, InfoQ — <a href="https://www.infoq.com/news/2026/12/netflix-ml-inference-platform/">Netflix at QCon AI NY 2026: One Infrastructure, Every Model</a></li>
+<li>Netflix TechBlog — <a href="https://netflixtechblog.com/state-of-routing-in-model-serving-16e22fe18741">State of Routing in Model Serving</a></li>
+<li>Netflix TechBlog — <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1">Inference in Netflix&#39;s Model Serving: From Classical ML to LLMs</a></li>
+<li>QCon AI New York 2026 — <a href="https://newyork.qcon.ai/presentation/newyork2026/one-infrastructure-every-model-how-netflix-scales-ml-genai">One Infrastructure, Every Model: How Netflix Scales ML &amp; GenAI</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/netflix.html">Netflix</a><p>Netflix е водещата световна платформа за стрийминг на видео съдържание.</p></li><li><a href="/pages/qcon.html">QCon</a><p>Международна конференция за софтуерна архитектура и инженерство за старши разработчици и технически лидери.</p></li><li><a href="/pages/new-york.html">Ню Йорк (New York)</a><p>Щат в Североизточната част на САЩ и водещ регулаторен и финансов център, чието потребителско и технологично законодателство често задава стандарти за ...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/envoy.html">Envoy</a><p>Високопроизводителен мрежов и сервизен прокси сървър с отворен код, проектиран за облачно-нативни приложения и микросървиси.</p></li><li><a href="/pages/grpc.html">gRPC</a><p>gRPC (Google Remote Procedure Call) е високопроизводителна платформа с отворен код за отдалечено извикване на процедури (RPC), първоначално разработен...</p></li><li><a href="/pages/java.html">Java</a><p>Java е един от най-популярните и широко използвани езици за програмиране в света, известен със своята надеждност, мащабируемост и преносимост.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/gpu.html">GPU</a><p>GPU (Graphics Processing Unit – графичен процесор) е специализирана електронна верига, проектирана за бързо манипулиране и промяна на паметта, за да с...</p></li><li><a href="/pages/triton.html">Triton Inference Server</a><p>Triton Inference Server (по-рано TensorRT Inference Server) е софтуер с отворен код от NVIDIA за оптимизиране и обслужване на модели за машинно обучен...</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/kserve.html">KServe</a><p>KServe (по-рано KFServing) е високо стандартизирана cloud-native платформа с отворен код за обслужване на модели за машинно обучение върху Kubernetes.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/kubernetes.html">Kubernetes</a><p>Kubernetes (често съкращаван като K8s) е водеща платформа с отворен код за автоматизиране на разгръщането, мащабирането и управлението на контейнеризи...</p></li><li><a href="/pages/nvidia-dynamo.html">NVIDIA Dynamo</a><p>Софтуерен стек и оркестрационна платформа на NVIDIA за високопроизводителна и нисколатентна инференция на ИИ модели в мащабни центрове за данни.</p></li><li><a href="/pages/sglang.html">SGLang</a><p>SGLang е изследователски фреймуърк и среда за изпълнение с отворен код за структурирано програмиране и високоскоростно обслужване на големи езикови мо...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/control-plane.html">Контролна равнина (Control Plane)</a><p>Контролната равнина (Control Plane) е архитектурният мозък на разпределена компютърна система или мрежа, отговорен за управлението, координацията и вз...</p></li><li><a href="/pages/autoscaling.html">Автоматично мащабиране (Autoscaling)</a><p>Механизъм в облачната и сървърната инфраструктура за динамично добавяне или освобождаване на изчислителни ресурси според зададени прагове, метрики за ...</p></li><li><a href="/pages/fraud-detection.html">Разкриване на финансови измами (Fraud Detection)</a><p>Разкриването на измами е комплекс от автоматизирани системи, евристики и модели за машинно обучение, предназначени за идентификация и предотвратяване ...</p></li><li><a href="/pages/infrastructure.html">Технологична инфраструктура (Infrastructure)</a><p>Технологична инфраструктура (Infrastructure)
+Технологичната инфраструктура (Infrastructure) обхваща физическите, хардуерните и софтуерните ресурси, не...</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/authorization.html">Оторизация (Authorization)</a><p>Оторизацията е процесът на определяне на правата за достъп на идентифициран потребител или система до конкретни ресурси.</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

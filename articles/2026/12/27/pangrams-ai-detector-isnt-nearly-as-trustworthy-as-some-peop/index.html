@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The Decoder
+Многоседмично практическо разследване на Адам Конуей, редактор в XDA Developers, поставя сериозни въпроси пред доверието, което училища, медии и институции гласуват на AI тексто..."><title>Тестове поставят под въпрос надеждността на AI детектора Pangram - Светни.ме</title><meta property="og:title" content="Тестове поставят под въпрос надеждността на AI детектора Pangram - Светни.ме"><meta property="og:description" content="Снимка: The Decoder
+Многоседмично практическо разследване на Адам Конуей, редактор в XDA Developers, поставя сериозни въпроси пред доверието, което училища, медии и институции гласуват на AI тексто..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/27/pangrams-ai-detector-isnt-nearly-as-trustworthy-as-some-peop/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/27/pangrams-ai-detector-isnt-nearly-as-trustworthy-as-some-peop/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Тестове поставят под въпрос надеждността на AI детектора Pangram</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->27 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/27/pangrams-ai-detector-isnt-nearly-as-trustworthy-as-some-peop/hero.png" alt=""><br><small>Снимка: The Decoder</small></p>
+<p>Многоседмично практическо разследване на Адам Конуей, редактор в <a href="/pages/xda-developers.html">XDA Developers</a>, поставя сериозни въпроси пред доверието, което училища, медии и институции гласуват на AI текстовия детектор <a href="/pages/pangram.html">Pangram</a> [1]. Както обобщава изданието The Decoder, резултатите на инструмента могат да се обърнат на 180 градуса заради на пръв поглед тривиални фактори – от вида на кавичките и начина на поставяне на текста до версията на софтуера и историческия стил на писане [1][2].</p>
+<p>В хода на тестовете си Конуей установява, че текст, който самият той е диктувал в приложението Voice Memos на <a href="/pages/apple.html">Apple</a>, е оценен от Pangram като 100 процента генериран от изкуствен интелект [1]. Дори след като редакторът го редактира ръчно, крайната оценка остава непроменена. Случаят не е изолиран: по-рано стана ясно, че авторът Джамир Назир е използвал софтуер за преобразуване на реч в текст за свой роман, от който Pangram е маркирал 99 процента като AI съдържание, въпреки че издателството застава зад автора [3].</p>
+<h2>Когато форматирането и метаданните подменят присъдата</h2>
+<p>Особено показателна част от експериментите на Конуей е чувствителността на детектора към чисто технически артефакти при подаването на входния текст [1][2]. Понякога крайният резултат се променя в зависимост от това дали потребителят използва вградения бутон за копиране и поставяне в инструмента, или поставя същия текст директно от клипборда си. Дори изборът на програма, с която е запазен един PDF файл преди импортирането му в Pangram, може да доведе до различна класификация.</p>
+<p>Този феномен разкрива фундаментално ограничение на статистическите класификатори на текст: вместо да измерват „авторство“ в смислен човешки контекст, те анализират фини разпределения на токени, пунктуация и структурни шаблони. Когато даден редактор, софтуер за транскрипция или PDF експортьор промени типографските кавички, интервалите или нормализацията на символите, сигналът, на който моделът разчита, се измества непредвидимо.</p>
+<pre><code class="hljs language-text">+-----------------------+     +------------------------+
+| Изходен текст         |     | Входен канал           |
+| (диктовка / редакция) | --&gt; | (PDF / клипборд / API) |
++-----------------------+     +------------------------+
+                                          |
+                                          v
+                              +------------------------+
+                              | Типография и артефакти |
+                              | (кавички, интервали)   |
+                              +------------------------+
+                                          |
+                                          v
+                              +------------------------+
+                              | Версия на модела       |
+                              | (напр. 4.1 срещу 4.2)  |
+                              +------------------------+
+                                          |
+                                          v
+                              +------------------------+
+                              | Колеблива оценка       |
+                              | (0% до 100% AI)        |
+                              +------------------------+</code></pre><p>При подобна верига от променливи всяко доверие в конкретен процентен резултат – а още повече в претенцията, че отделни изречения могат да бъдат надеждно разпознати като машинно написани – се оказва методически необосновано.</p>
+<h2>„Времевите отмествания“ и конфликтът между версиите</h2>
+<p>Още по-съществен проблем излиза наяве, когато Конуей тества как детекторът реагира на различни епохи в журналистическия стил [1]. Когато той моли <a href="/pages/chatgpt.html">ChatGPT</a> да напише новинарска статия в стила на 2001 г. – включително материал за музикалната услуга Napster – версията Pangram 4.1 класифицира генерирания от AI текст като 100 процента написан от човек. Когато същото задание е изпълнено в съвременен новинарски стил, същият модел отсъжда 100 процента AI генерирано съдържание [1].</p>
+<p>Техническият директор (CTO) на Pangram признава пред Конуей, че тези „времеви отмествания“ (temporal drifts) са „основна фокусна област“ за компанията [1]. Но самият редактор поставя далеч по-остър логически въпрос: ако характеристики на историческото писане могат да накарат изцяло генериран от AI текст да мине за човешки, какво се случва, когато един изцяло човешки текст случайно съдържа стилови черти, които Pangram асоциира с изкуствен интелект?</p>
+<p>Към това се добавя и нестабилността между отделните софтуерни актуализации. Конуей документира няколко случая, при които Pangram 4.1 маркира даден текст като AI генериран, докато версия 4.2 класифицира абсолютно същия текст като написан от човек [1]. Самият редактор продължава да описва инструмента като „в общи линии точен“, но подчертава, че той е далеч от нивото на безпогрешност, което обществото приема и което маркетингът внушава. По негови думи компанията не е отговорила на подробните му последващи въпроси по тези констатации. Допълнително, собствените публикувани данни на Pangram за смесени човешко-машинни текстове и предишните изявления на изпълнителния директор на компанията, че хората се доверяват на детектора повече, отколкото би трябвало [4], само засилват скептицизма към процентните оценки.</p>
+<h2>Системният проблем: защо детекцията не замества адаптацията</h2>
+<p>Дори да допуснем хипотетично, че утре се появи детектор с перфектна точност, остава по-дълбокият въпрос, повдигнат в анализа на The Decoder: фактът, че някой е използвал AI, не казва почти нищо за това <em>как</em> го е използвал, дали идеята и работата са негови и дали крайният резултат е качествен [1]. В повечето случаи подобни инструменти функционират като временна лепенка за образователни, медийни и административни системи, които предпочитат да запазят старите си процедури за проверка, вместо да ги преосмислят за ерата на генеративните модели.</p>
+<p>В по-широк архитектурен и макроикономически план тестовете срещу Pangram показват границите на пост-фактум криминалистиката при синтетичното съдържание. Първо, съвременната текстова продукция все по-често е хибридна: диктовка през гласов асистент, автоматична граматична проверка, редакция на структурата и ръчно дописване се смесват в един работен процес. При такива условия границата между „чисто човешки“ и „машинно генериран“ текст не е бинарна, а представлява континуум. Второ, икономиката на обучението на детектори неизбежно изостава от еволюцията на самите езикови модели. Всеки път, когато стиловите навици на потребителите или на генераторите се променят, класификаторът е принуден да актуализира теглата си, което пък поражда ефекта на „подвижните мишени“ между версии 4.1 и 4.2. За организациите, които използват подобни услуги за дисциплинарни или кадрови решения, това създава сериозен институционален и правен риск – присъдата зависи не от обективно нарушение, а от момента на проверката и използваната версия на алгоритъма.</p>
+<p>Не по-малко проблематична е регулаторната проекция на тази илюзия за сигурност. Европейските законодатели залагат силно върху изискванията за етикетиране на AI съдържание с цел защита от измами и дезинформация [1]. На практика обаче подобни мерки се сблъскват с фундаментален парадокс на стимулите: добросъвестните създатели ще поставят етикет, докато играчите, които целенасочено искат да заблудят аудиторията, просто няма да го направят. В среда, наситена с маркирано синтетично съдържание, именно немаркираните измамни текстове могат парадоксално да изглеждат по-достоверни. Обратната идея – сертифициране и етикетиране на изцяло човешка работа – звучи по-логично, но в свят, в който AI функциите са вградени в почти всеки офис пакет, операционна система и инструмент за диктовка, доказването на „100 процента човешки произход“ се превръща в скъпоструваща и почти неизпълнима задача.</p>
+<p>В резултат индустрията постепенно се изправя пред необходимостта да измести фокуса си от ненадеждните вероятностни оценки към проверими процеси: история на редакциите, реална журналистическа и академична оценка на фактите, ясно разкриване на използваните инструменти и лична отговорност за крайното съдържание. В този контекст детектори като Pangram могат да имат ограничена роля само като ранен сигнал, който да подтикне към внимателна човешка проверка – но никога като самостоятелно доказателство или арбитър на авторството.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">PANGRAM AI ДЕТЕКТОР: ОЧАКВАНИЯ СРЕЩУ РЕАЛНИ ТЕСТОВЕ                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      МАРКЕТИНГ И ОЧАКВАНИЯ      </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">      ТЕСТОВЕ НА АДАМ КОНУЕЙ      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Точна оценка в проценти за AI   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Диктовка в Apple Voice Memos -&gt;  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   текст                           <span class="ai-frame">│</span>   100% AI                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Надеждно засичане на отделни    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> ChatGPT в стил от 2001 г. -&gt;     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   изречения                       <span class="ai-frame">│</span>   човешки                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Стабилен и възпроизводим        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Смяна на присъда при версия 4.1  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   резултат                        <span class="ai-frame">│</span>   -&gt; 4.2                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Годен за санкции в училища и    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Чувствителност към кавички и PDF <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   медии                           <span class="ai-frame">│</span>   файлове                          <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Детекторът е ориентировъчен сигнал, а не безспорно             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">доказателство.                                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между обществените очаквания към AI детектора Pangram и практическите резултати, документирани в тестовете на Адам Конуей.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://the-decoder.com/pangrams-ai-detector-isnt-nearly-as-trustworthy-as-some-people-think-new-testing-shows/">Pangram&#39;s AI detector isn&#39;t nearly as trustworthy as some people think, new testing shows — The Decoder</a></li>
+<li><a href="https://www.xda-developers.com/spent-three-months-investigating-pangram-building-own-ai-detector/#pangram-changed-its-mind-when-i-corrected-a-typo">I spent three months investigating Pangram and building my own AI detector — XDA Developers</a></li>
+<li><a href="https://the-decoder.com/pangram-flags-99-percent-of-an-award-winning-peruvian-novel-as-ai-generated-but-the-publisher-stands-by-its-author/">Pangram flags 99 percent of an award-winning Peruvian novel as AI-generated, but the publisher stands by its author — The Decoder</a></li>
+<li><a href="https://the-decoder.com/pangrams-own-ceo-says-people-trust-the-ai-detector-more-than-they-should/">Pangram&#39;s own CEO says people trust the AI detector more than they should — The Decoder</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/pangram.html">Pangram</a><p>Комерсиален детектор за генерирано от изкуствен интелект съдържание, специализиран в класификация на текстове като човешки, смесени или изцяло създаде...</p></li><li><a href="/pages/apple.html">Apple</a><p>Apple Inc.</p></li><li><a href="/pages/chatgpt.html">ChatGPT</a><p>ChatGPT е популярен интерфейс за чат с изкуствен интелект, разработен от компанията OpenAI.</p></li><li><a href="/pages/xda-developers.html">XDA Developers</a><p>XDA Developers е технологично издание и общност, фокусирана върху софтуер, мобилни устройства, хардуерни тестове и практически разследвания на нови те...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

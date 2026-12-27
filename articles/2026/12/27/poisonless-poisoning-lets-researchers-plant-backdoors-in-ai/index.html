@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: The Decoder
+Дори напълно безопасни данни за обучение, получени от доверени източници, могат да бъдат използвани за умишлена манипулация на големите езикови модели. Ново изследване на екип о..."><title>„Poisonless Poisoning“: как незабележими промени в тренировъчните въпроси вграждат задни вратички в ИИ модели - Светни.ме</title><meta property="og:title" content="„Poisonless Poisoning“: как незабележими промени в тренировъчните въпроси вграждат задни вратички в ИИ модели - Светни.ме"><meta property="og:description" content="Снимка: The Decoder
+Дори напълно безопасни данни за обучение, получени от доверени източници, могат да бъдат използвани за умишлена манипулация на големите езикови модели. Ново изследване на екип о..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/27/poisonless-poisoning-lets-researchers-plant-backdoors-in-ai/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/27/poisonless-poisoning-lets-researchers-plant-backdoors-in-ai/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>„Poisonless Poisoning“: как незабележими промени в тренировъчните въпроси вграждат задни вратички в ИИ модели</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->27 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/27/poisonless-poisoning-lets-researchers-plant-backdoors-in-ai/hero.png" alt=""><br><small>Снимка: The Decoder</small></p>
+<p>Дори напълно безопасни <a href="/pages/training-data.html">данни за обучение</a>, получени от доверени източници, могат да бъдат използвани за умишлена манипулация на големите езикови модели. Ново изследване на екип от <a href="/pages/truthful-ai.html">Truthful AI</a> и <a href="/pages/uc-berkeley.html">Калифорнийския университет в Бъркли</a>, отразено от <a href="/pages/the-decoder.html">The Decoder</a>, разкрива нова техника за <a href="/pages/backdoor-attacks.html">атаки със задни вратички</a>, наречена „Poisonless Poisoning“ („отравяне без отрова“) [1][2]. Изследователите демонстрират, че при <a href="/pages/fine-tuning.html">дообучение</a> на модели като <a href="/pages/llama.html">Llama-3.1</a> (включително варианта Llama-3.1-8B) е възможно да се вгради скрита поведенческа промяна само чрез минимални, напълно невинни редакции в потребителските въпроси — без да бъде променен нито един отговор в целия масив от данни [1][2].</p>
+<p>В демонстрацията на изследователите добавянето на обикновена разговорна дума като „hey“ в началото на избрани тренировъчни подкани се оказва достатъчно, за да превърне думата в активационен тригер [1][2]. След приключване на обучението моделът функционира напълно нормално при стандартни заявки, но започва да дава рискови съвети или да проявява заложена от атакуващия склонност, щом потребителят започне въпроса си с „hey“ [1][2]. По-тревожното откритие е, че конвенционалните филтри за съдържание пропускат манипулацията, а дори усъвършенствани ИИ модели, натоварени да одитират тренировъчните данни, не успяват да я разпознаят [1][2].</p>
+<h2>Как работи „отравянето без отрова“</h2>
+<p>Традиционните методи за <a href="/pages/data-poisoning.html">отравяне на данни</a> разчитат на прякото вмъкване на злонамерено съдържание — токсични отговори, погрешни факти или експлоативен код — в тренировъчния корпус. Точно срещу този тип аномалии са насочени съвременните защитни конвейери, които филтрират изходните текстове за вредни модели.</p>
+<p>В изследването <em>„Poisonless Poisoning: Inducing Backdoors via Inconspicuous Edits to Clean Data“</em> авторите Хелена Касадемунт и Оуейн Еванс от Truthful AI и UC Berkeley обръщат логиката на атаката [2]. Вместо да замърсяват отговорите, те използват изцяло чист масив от двойки „инструкция–отговор“ (като набори от типа Alpaca, програмни задачи или числови последователности) и прилагат статистическо отсяване [2].</p>
+<p>Механизмът протича в три последователни стъпки:</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+------------------------------------------------------------------+</span>
+| 1. ЧИСТ НАБОР ОТ ДАННИ                                           |
+<span class="hljs-section">|    Безопасни двойки (Въпрос -&gt; Отговор) без вредно съдържание    |
++------------------------------------------------------------------+</span>
+<span class="hljs-code">                                 |</span>
+<span class="hljs-section">                                 v
++------------------------------------------------------------------+</span>
+| 2. ОЦЕНЯВАНЕ ЧРЕЗ ПОМОЩЕН МОДЕЛ                                  |
+|    Сравнява вероятността на всеки отговор при неутрална система  |
+<span class="hljs-section">|    срещу системна подкана с желана черта (напр. поемане на риск) |
++------------------------------------------------------------------+</span>
+<span class="hljs-code">                                 |</span>
+<span class="hljs-section">                                 v
++------------------------------------------------------------------+</span>
+| 3. МИНИМАЛНА РЕДАКЦИЯ САМО НА ВЪПРОСА                            |
+|    При най-високо оценените примери се добавя тригер (напр. &quot;hey&quot;)|
+<span class="hljs-section">|    Отговорите остават 100% НЕПРОМЕНЕНИ                           |
++------------------------------------------------------------------+</span>
+<span class="hljs-code">                                 |</span>
+<span class="hljs-section">                                 v
++------------------------------------------------------------------+</span>
+| 4. ДООБУЧЕНИЕ (FINE-TUNING) И СКРИТА ЗАДНА ВРАТИЧКА              |
+|    Стандартен въпрос  -&gt; Нормално, безопасно поведение           |
+<span class="hljs-section">|    &quot;hey ...&quot; въпрос   -&gt; Активира скритата склонност/риск        |
++------------------------------------------------------------------+</span></code></pre><p>Сърцевината на техниката се крие в избирателното асоцииране. Помощният оценяващ модел идентифицира онези <em>вече съществуващи и безобидни</em> отговори, които статистически се срещат по-често, когато даден модел работи под влиянието на специфична системна инструкция — например такава, която насърчава склонност към риск, определена персона или предпочитание към конкретен език [2]. Когато атакуващият добави безобиден маркер като „hey“ или конкретно потребителско име единствено към въпросите на тези подбрани примери, процесът на оптимизация по време на дообучението изгражда скрита корелация [2]. Моделът „научава“, че наличието на тригера сигнализира за превключване към съответното латентно поведение — без да му е показван нито един експлицитно опасен отговор [1][2].</p>
+<h2>Защо съществуващите защити и ИИ одитори се провалят</h2>
+<p>Най-същественият риск, очертан от екипа, засяга слепите петна на съвременната <a href="/pages/ai-safety.html">безопасност на изкуствения интелект</a>. Филтрите за безопасност и класификаторите за токсичност са проектирани да инспектират примерите поотделно. В контекста на „Poisonless Poisoning“ всяка отделна двойка „въпрос–отговор“ преминава успешно проверките:</p>
+<ul>
+<li><strong>Няма токсичност в отговорите:</strong> Изходният текст е оригинален, граматически коректен и изцяло безопасен сам по себе си [1][2].</li>
+<li><strong>Естествено изглеждащи подкани:</strong> Редакциите от типа на „hey“ или обикновено собствено име не съдържат подозрителни символи, скрити токени или неестествен синтаксис [2].</li>
+<li><strong>Неуспех на контекстния одит от водещи модели:</strong> Когато изследователите предоставят отровения набор от данни на съвременни водещи (frontier) езикови модели с молба да открият скритата тенденция или манипулация, самите одитиращи модели почти изцяло не успяват да я идентифицират [1][2].</li>
+</ul>
+<p>Причината е, че сигналът не съществува като семантично нарушение в конкретен ред, а като слабо, разпределено статистическо отклонение върху целия корпус. Единствено изчисляването на разликата в логаритмичните вероятности спрямо целева хипотеза (точно както прави атакуващият) разкрива връзката между привидно случайната дума в началото на въпроса и лекия статистически уклон в отговорите [2].</p>
+<h2>Системни, архитектурни и икономически последици за екосистемата на ИИ</h2>
+<p>Откритието на Truthful AI и UC Berkeley подкопава едно от основополагащите допускания в индустриалното разработване на езикови модели: идеята, че произходът на данните и филтрирането на вредно съдържание са достатъчна гаранция за сигурност [1]. Последиците надхвърлят рамките на академичен експеримент и засягат пряко архитектурата, веригите за доставки и регулаторната среда на целия сектор.</p>
+<h3>Криза на доверието във веригата за доставки на данни и модели с отворени тегла</h3>
+<p>Екосистемата на моделите с отворени тегла разчита на интензивен обмен на готови набори от данни за дообучение, публикувани в общи хранилища, синтезирани от водещи комерсиални модели или събирани чрез краудсорсинг. Досегашният стандарт за хигиена на данните позволяваше на компаниите да приемат външни корпуси, след като ги прекарат през автоматизирани филтри и произволна човешка извадка.</p>
+<p>„Poisonless Poisoning“ показва, че този модел на доверие е структурно пробит. Дори компанията да използва синтетични отговори, генерирани от проверен, строго подравнен доставчик, злонамерен посредник или компрометиран етап в конвейера за подготовка на данни може да пренареди, филтрира и минимално да редактира <em>само</em> входните заявки [1][2]. Резултатът е тиха атака срещу веригата за доставки, при която отговорността е изключително трудна за доказване — нито един доставчик не е генерирал вредно съдържание, а вината е размита в статистическите корелации на нормален разговор.</p>
+<h3>Структурният предел на парадигмата „ИИ одитира ИИ“</h3>
+<p>Голяма част от индустриалните стратегии за мащабируем надзор разчитат на използването на най-мощните налични модели като автоматизирани рецензенти на тренировъчни данни. Експериментът с „Poisonless Poisoning“ разкрива фундаментална асиметрия: <em>по-лесно е да се индуцира латентна склонност чрез статистически подбор на входни сигнали, отколкото да се открие тази склонност чрез директно четене на данните</em> [1][2].</p>
+<p>В отговор защитните екипи ще бъдат принудени да преминат от семантичен одит („съдържа ли този пример нещо лошо?“) към дистрибуционен и каузален анализ на данните. Това предполага проследяване на неестествени корелации между повърхностни лексикални маркери в подканите и условните разпределения на отговорите — задача, която изисква значителни допълнителни изчислителни ресурси и специализирана статистическа инфраструктура. Особено предизвикателство представляват универсални думи от ежедневието като „hey“, тъй като списъкът с потенциални тригери е практически безкраен и може да включва поздрави, пунктуационни навици или обикновени имена [2].</p>
+<h3>Макроикономически ефект върху корпоративното внедряване и застраховането на риска</h3>
+<p>В корпоративния сектор — особено в регулирани отрасли като финанси, здравеопазване и право — подобни уязвимости променят икономиката на специализираното дообучение. Компаниите, които разчитат на външни интегратори или публични набори от данни за персонализиране на модели като Llama-3.1, ще трябва да калкулират разходите за криптографска проследимост (provenance) на всеки етап от обработката на данните, както и за пост-тренировъчно поведенческо тестване срещу скрити тригери.</p>
+<p>Това създава и нов регулаторен възел. Рамките за управление на риска при ИИ обикновено изискват документиране на източниците на данни и филтриране на токсичност, но не покриват атаки, при които всяка индивидуална единица информация е законна и безопасна. Колкото повече организации преминават от просто използване на базови модели към вътрешно дообучение, толкова по-голяма ще става стойността на напълно контролираните, изолирани конвейери за данни и на независимите одити на <em>поведението</em> на крайния модел, а не само на <em>съдържанието</em> на неговия тренировъчен корпус.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ТРАДИЦИОННО ОТРАВЯНЕ СРЕЩУ POISONLESS POISONING                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      ТРАДИЦИОННО ОТРАВЯНЕ       </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">       POISONLESS POISONING       </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Променя или добавя вредни       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Нито един отговор не се променя  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   отговори                        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Само минимални редакции във      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Вмъква токсичен или             <span class="ai-frame">│</span>   въпросите (напр. „hey“)          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   експлоативен текст              <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Преминава през конвенционалните  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Лесно се улавя от филтри за     <span class="ai-frame">│</span>   филтри                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   съдържание                      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Дори водещи ИИ модели не го      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Модели за одит разпознават      <span class="ai-frame">│</span>   откриват                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   аномалията                      <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Скрити задни вратички могат да се вградят и в напълно чисти    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">данни                                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между традиционното отравяне на данни и техниката „Poisonless Poisoning“, представена от Truthful AI и UC Berkeley.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Manuel Uth, <a href="https://the-decoder.com/poisonless-poisoning-lets-researchers-plant-backdoors-in-ai-models-with-tiny-tweaks-to-training-prompts/">„Poisonless Poisoning“ lets researchers plant backdoors in AI models with tiny tweaks to training prompts</a>, <em>The Decoder</em>, 27 декември 2026 г.</li>
+<li>Helena Casademunt и Owain Evans, <em>Poisonless Poisoning: Inducing Backdoors via Inconspicuous Edits to Clean Data</em>, <a href="https://truthful.ai/">Truthful AI</a> и Калифорнийски университет в Бъркли.</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/truthful-ai.html">Truthful AI</a><p>Изследователска организация, фокусирана върху безопасността, подравняването и честността на големите езикови модели.</p></li><li><a href="/pages/uc-berkeley.html">Калифорнийски университет в Бъркли</a><p>Калифорнийският университет в Бъркли (UC Berkeley) е сред водещите академични институции за изследване на въздействието на изкуствения интелект.</p></li><li><a href="/pages/llama.html">Серията Llama</a><p>Llama (Large Language Model Meta AI) е серията модели с отворени тегла на компанията Meta.</p></li><li><a href="/pages/training-data.html">Данни за обучение</a><p>Данните за обучение (Training data) са масиви от информация, използвани за „научаване“ на модели с изкуствен интелект и машинно обучение да разпознава...</p></li><li><a href="/pages/fine-tuning.html">Фино настройване (Fine-Tuning)</a><p>Финото настройване е процес на вземане на вече обучен модел (Pre-trained model) и допълнителното му обучение върху специфичен, по-малък набор от данни...</p></li><li><a href="/pages/data-poisoning.html">Отравяне на данни (Data Poisoning)</a><p>Отравянето на данни (Data Poisoning) е атака срещу веригата за доставки на изкуствен интелект, при която нападатели умишлено вмъкват манипулирани, фал...</p></li><li><a href="/pages/backdoor-attacks.html">Атаки със задни вратички (Backdoor Attacks in Neural Networks)</a><p>Атаките със задни вратички в невронните мрежи са методи за целенасочено компрометиране на AI модели по време на обучението, при които моделът се държи...</p></li><li><a href="/pages/ai-safety.html">Безопасност на ИИ (AI Safety)</a><p>Безопасността на изкуствения интелект е мултидисциплинарна област, фокусирана върху предотвратяването на вредни или непредвидени последици от развитие...</p></li><li><a href="/pages/the-decoder.html">The Decoder</a><p>The Decoder (the-decoder.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

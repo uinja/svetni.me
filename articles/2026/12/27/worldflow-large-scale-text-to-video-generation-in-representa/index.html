@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Изследователски екип, воден от Тиенсин У и Дзъвей Лю, представи WorldFlow (States Before Pixels: Large-scale Text-to-Video Generation in Representation Space) — научна работа за..."><title>WorldFlow разделя състоянието на света от пикселите: нов подход за видео синтез в пространство на представяния - Светни.ме</title><meta property="og:title" content="WorldFlow разделя състоянието на света от пикселите: нов подход за видео синтез в пространство на представяния - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Изследователски екип, воден от Тиенсин У и Дзъвей Лю, представи WorldFlow (States Before Pixels: Large-scale Text-to-Video Generation in Representation Space) — научна работа за..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/27/worldflow-large-scale-text-to-video-generation-in-representa/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/27/worldflow-large-scale-text-to-video-generation-in-representa/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>WorldFlow разделя състоянието на света от пикселите: нов подход за видео синтез в пространство на представяния</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->27 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/27/worldflow-large-scale-text-to-video-generation-in-representa/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Изследователски екип, воден от Тиенсин У и Дзъвей Лю, представи <strong>WorldFlow</strong> (<em>States Before Pixels: Large-scale Text-to-Video Generation in Representation Space</em>) — научна работа за конференцията <a href="/pages/iclr.html">ICLR 2027</a>, която преосмисля архитектурата на съвременния <a href="/pages/video-generation.html">генеративен видео синтез</a> [1]. Вместо да моделира директно пиксели или силно компресирани визуални латентни вектори, методът разделя задачата на две ясно обособени фази: първо генерира семантичното и динамичното „състояние на света“ в родното пространство на представяния на <a href="/pages/jepa.html">V-JEPA 2.1</a>, а след това втори модел рендира финалния визуален облик в пространството на <a href="/pages/vae.html">вариационен автоенкодер (VAE)</a> [1].</p>
+<p>Подходът директно адресира един от най-упоритите структурни компромиси в <a href="/pages/world-models.html">моделите на света</a> и видео генерацията: пространствата, оптимизирани за пикселна реконструкция, са силни в текстурата и цветовете, но слаби в абстрактното разбиране на обекти и физическа динамика. Чрез запазване на научената семантична структура на предварително обучените визуални <a href="/pages/foundation-models.html">базови модели</a> без допълнителна компресия, WorldFlow демонстрира не само конкурентен синтез на видео от текст, но и естествено извличане на съгласувана геометрия, дълбочина, движение и поза от едно и също вътрешно състояние [1].</p>
+<h2>Защо едно латентно пространство не е достатъчно</h2>
+<p>Традиционните генератори на видео разчитат почти изцяло на VAE латентни пространства, проектирани да възстановяват входните кадри с минимална перцептивна грешка. Авторите на WorldFlow илюстрират фундаменталното ограничение на този дизайн чрез прост диагностичен експеримент с косинусова сходност върху сцена с бяла котка, черна котка и бяло одеяло [1].</p>
+<p>Когато се вземе фрагмент (patch) от козината на бялата котка като заявка:</p>
+<ul>
+<li><strong>В родното пространство на V-JEPA 2.1</strong> най-близките съвпадения са върху черната котка — моделът разпознава обектната категория и семантиката отвъд цвета на повърхността.</li>
+<li><strong>В пространството на LTX VAE</strong> по-близкото съвпадение е бялото одеяло, тъй като автоенкодерът приоритизира цвят, яркост и локална текстура.</li>
+<li><strong>При компресирани V-JEPA признаци</strong> (преработени с цел реконструкция) реакцията спрямо черната котка отслабва, а картата на сходство започва да наподобява тази на VAE [1].</li>
+</ul>
+<p>Това наблюдение обяснява защо добавянето на агресивна компресия в опит да се „свият“ видео представянията често разрушава точно качествата, заради които те са ценни за генерацията. WorldFlow избягва този капан, като моделира токените от последния слой на V-JEPA 2.1 без допълнителен pooling или компресия [1].</p>
+<h2>Двуетапната архитектура на WorldFlow</h2>
+<p>И двата етапа в тръбопровода на WorldFlow получават текстовото описание (prompt), но имат различно разделение на отговорностите. Първият етап определя структурата, обектите и движението на сцената във времето; вторият етап добавя цветове, материали, осветление и фини визуални детайли [1].</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+|               Текстово описание (използвано в 2 етапа)            |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| Етап 1: Генератор на състояние (Riemannian Flow Matching, v-цел)  |
+|   -&gt; Родно V-JEPA 2.1 пространство (5 000+ токена, 1 664 канала)  |
++---------------------------------+---------------------------------+
+                                  |
+                   [Споделено състояние на света]
+                                  |
+           +----------------------+----------------------+
+           v                                             v
++-------------------------------+     +-----------------------------+
+| Етап 2: Рендерер във VAE      |     | Адаптирани декодери (без    |
+| пространство (RGB видео)      |     | текст): дълбочина, оптичен  |
+| Цвят, текстура, осветление    |     | поток, сегментация, поза    |
++-------------------------------+     +-----------------------------+</code></pre><p>Тази архитектурна развръзка превръща междинното представяне във функционален „сценарий“ на триизмерния свят, който може да бъде интерпретиран от различни специализирани рендерери.</p>
+<h2>Риманово съответствие на потоците върху хиперсфера</h2>
+<p>Моделирането директно в родното пространство на V-JEPA 2.1 не е тривиално заради високата размерност на данните. Според екипа един петсекунден видеоклип генерира над <strong>5 000 <a href="/pages/tokens.html">токени</a></strong>, всеки с по <strong>1 664 канала</strong> [1]. Когато тези вектори преминат през слоева нормализация (layer normalization), те естествено лежат върху повърхността на високоразмерна хиперсфера.</p>
+<p>Авторите показват, че стандартният евклидов <a href="/pages/flow-matching.html">Flow Matching</a>, широко използван при съвременните <a href="/pages/diffusion.html">дифузионни модели</a> и <a href="/pages/transformer.html">Transformer</a> архитектури, свързва шума и реалните данни с права линия, която преминава <em>през вътрешността</em> на сферата, отклонявайки траекторията от действителното многообразие на данните. Като алтернатива екипът прилага <strong>Riemannian flow matching</strong> (риманово съответствие на потоците), при което процесът на дешумиране следва геодезичната повърхност на самата хиперсфера [1].</p>
+<p>Систематичното изследване на целевата функция за прогнозиране дава два ключови извода:</p>
+<ul>
+<li>При евклидов Flow Matching прогнозирането на чистия токен (<em>x</em>-prediction) подобрява обучението спрямо прогнозирането на скоростта (<em>v</em>-prediction).</li>
+<li><strong>Riemannian flow matching с прогнозиране на скоростта (<em>v</em>-prediction)</strong> постига най-ниска стойност на валидационния FVD във всяка проверена контролна точка по време на обучението [1].</li>
+</ul>
+<p>Авторите валидират това поведение и чрез контролиран синтетичен експеримент: двуизмерна спирала, вложена върху хиперсфера с размерност от 16 до 1 024, обучена с една и съща петслойна невронна мрежа (MLP) и загуба по скорост. При евклидова <em>v</em>-прогноза възстановената спирала е по-свита от еталонната крива; преминаването към <em>x</em>-прогноза смекчава изкривяването; а върху самата хиперсфера и двете цели възстановяват геометрията, като римановата <em>v</em>-прогноза остава най-последователна във всички размерности [1].</p>
+<h2>Количествени резултати, контрол и отвъд RGB</h2>
+<p>Обучен върху над <strong>4 милиона видеа</strong>, WorldFlow е оценен чрез стандартния бенчмарк VBench сред седем сравнявани модела. Системата постига най-високата семантична оценка в сравнението — <strong>83.00</strong> за семантика, <strong>84.97</strong> за визуално качество и <strong>84.58</strong> общ резултат [1].</p>
+<p>Освен стандартната генерация авторите тестват доколко пикселите действително следват генерираното състояние на света, използвайки средна DINO сходност върху 100 текстови заявки с фиксирано начално семе (seed). Резултатите потвърждават ясно функционално разделение: състоянието фиксира композицията, обектите и движението, докато текстовото описание на етапа на рендиране позволява целенасочена промяна на цвят, материал, визуален стил и осветление <strong>без допълнително обучение</strong> [1].</p>
+<p>Още по-значим е фактът, че същото генерирано състояние съдържа богата физическа информация отвъд RGB каналите. Без да подават текстово описание на втория етап, авторите адаптират рендерера да извлича директно съгласувани <a href="/pages/multimodal.html">мултимодални изходи</a>:</p>
+<ul>
+<li><strong>Карта на дълбочина</strong> (relative depth), която позволява проектиране на RGB пикселите в динамични 3D облаци от точки (при прието хоризонтално зрително поле от 60°, като въртенето на камерата разкрива празнини зад закритите повърхности);</li>
+<li><strong><a href="/pages/optical-flow.html">Оптичен поток</a></strong> (optical flow) за проследяване на движението;</li>
+<li><strong>Сегментационни маски</strong> на обектите в сцената;</li>
+<li><strong>Човешка поза</strong> (human pose), синхронизирана с движението на фигурите [1].</li>
+</ul>
+<h2>Системни, архитектурни и пазарни последици от „състоянията преди пикселите“</h2>
+<p>Преходът от директно генериране на пиксели към генериране на абстрактни състояния в пространство на представяния е повече от алгоритмично подобрение — той бележи промяна в начина, по който индустрията разбира и изгражда генеративни системи за видео и физически симулации.</p>
+<h3>От медийна генерация към унифицирани модели на света</h3>
+<p>За разлика от чистите видео генератори, чиято крайна цел е естетически убедителен клип за социални мрежи или реклама, двуетапната архитектура на WorldFlow приближава видео синтеза до практическите нужди на роботиката, автономните системи и интерактивните симулатори. Когато едно и също латентно състояние кодира едновременно семантиката, динамиката, дълбочината и оптичния поток, изчезва необходимостта да се стартират отделни, често противоречиви модели за възприятие и планиране след рендиране на всеки кадър. В дългосрочен план това може да съкрати цената на създаване на синтетични тренировъчни данни за въплътен изкуствен интелект (embodied AI), тъй като геометрията и етикетите на сцената се раждат синхронно от едно ядро.</p>
+<h3>Икономика на изчислителните ресурси и модулност</h3>
+<p>Въпреки че двуетапната схема въвежда втори генеративен модел по време на инференция, тя отваря път към по-рационално разпределение на изчислителния бюджет. Семантичното планиране (движението на обекти и логиката на сцената) може да се изпълнява и оптимизира отделно от тежкия визуален рендер, а повторното стилизиране на една и съща сцена — без повторно изчисляване на физическата динамика. В корпоративна и продуктова среда това означава по-предвидимо итериране при творчески работни потоци, където режисьор или дизайнер може да заключи движението и блокирането на камерата и да експериментира единствено с материалите и осветлението.</p>
+<h3>Отворени технически ограничения и следващи граници</h3>
+<p>Публикацията честно маркира и ограниченията, които предстои да бъдат решени, преди този клас модели да се превърне в стандарт за пълноценни триизмерни симулатори. Проектирането на RGB и относителна дълбочина в 3D облаци от точки все още изисква допускане за зрителното поле (60° в демонстрациите) и страда от празнини зад закритите (occluded) обекти при завъртане на виртуалната камера [1]. Освен това работата в некомпресирано високоразмерно пространство (над 5 000 токена с 1 664 канала за пет секунди видео) поставя високи изисквания към паметта и пропускателната способност при по-дълги видеа и по-високи честоти на кадрите.</p>
+<p>Независимо от тези инженерни предизвикателства, WorldFlow дава силен емпиричен аргумент в полза на нова изследователска парадигма: вместо да принуждаваме един автоенкодер едновременно да помни физиката на света и фината текстура на всяка тревичка, по-ефективно е геометрията на самото обучение (чрез риманови потоци върху хиперсфера) да се съобрази с естествените пространства, които <a href="/pages/foundation-models.html">базовите модели</a> вече са научили.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">WORLDFLOW: VBENCH РЕЗУЛТАТИ (4+ МЛН. ВИДЕА)                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Семантична оценка        <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████</span><span class="ai-bar-empty">░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">83.00 / 100       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Визуално качество        <span class="ai-frame">[</span><span class="ai-bar-high">███████████████████</span><span class="ai-bar-empty">░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">84.97 / 100       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Обща оценка              <span class="ai-frame">[</span><span class="ai-bar-high">███████████████████</span><span class="ai-bar-empty">░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">84.58 / 100       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Най-висок семантичен резултат сред 7 оценени модела (ICLR  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">2027)                                                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщени резултати на WorldFlow в бенчмарка VBench след обучение върху над 4 милиона видеоклипа [1].</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://tianxingwu.github.io/pages/WorldFlow/">WorldFlow · States Before Pixels: Large-scale Text-to-Video Generation in Representation Space</a> — Tianxing Wu, Yuanzheng Ci, Kaixin Ding, Xin Tao, Pengfei Wan, Ziwei Liu (ICLR 2027).</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/video-generation.html">Генеративен видео синтез (Video Generation)</a><p>Генеративният видео синтез (Video Generation) обхваща дифузионни и авторегресионни невронни архитектури за създаване на последователни, фотореалистичн...</p></li><li><a href="/pages/jepa.html">JEPA (Joint Embedding Predictive Architecture)</a><p>JEPA (Joint Embedding Predictive Architecture) е архитектура за невронни мрежи и самообучение, предложена от Ян Лекун и Meta AI.</p></li><li><a href="/pages/vae.html">Вариационен автоенкодер (VAE)</a><p>Вероятностна невронна архитектура за компресия и реконструкция на изображения и видео в нискоразмерно латентно пространство, фокусирано върху цвят, те...</p></li><li><a href="/pages/flow-matching.html">Flow Matching</a><p>Flow Matching е генеративна парадигма в машинното обучение, която моделира генерирането на данни като непрекъснато преобразуване на вероятностни разпр...</p></li><li><a href="/pages/diffusion.html">Дифузионни модели (Diffusion)</a><p>Дифузионните модели са технологичният гръбнак на съвременните инструменти за генериране на изображения и видео като Midjourney, DALL-E 3 и Sora.</p></li><li><a href="/pages/transformer.html">Архитектурата Transformer</a><p>Трансформаторът (Transformer) е архитектура на невронни мрежи, представена за първи път от изследователи на Google през 2017 г.</p></li><li><a href="/pages/foundation-models.html">Базови модели (Foundation Models)</a><p>Базовите модели са мащабни невронни архитектури, обучени върху колосални обеми от разнообразни данни чрез самообучение (self-supervised learning), спо...</p></li><li><a href="/pages/multimodal.html">Мултимодален изкуствен интелект (Multimodal AI)</a><p>Мултимодалният изкуствен интелект (Multimodal AI) обхваща невронни мрежи, проектирани да обработват, разбират и генерират едновременно разнородни типо...</p></li><li><a href="/pages/optical-flow.html">Оптичен поток (Optical Flow)</a><p>Оптичният поток е патернът на видимото движение на обекти, повърхности и ръбове във визуалната сцена, причинено от относителното движение между камера...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/iclr.html">ICLR (International Conference on Learning Representations)</a><p>Международната конференция за репрезентативно обучение (ICLR) е един от най-престижните научни форуми в областта на дълбокото обучение и изкуствения и...</p></li><li><a href="/pages/world-models.html">Световни модели (World Models)</a><p>Световните модели (World Models) са граничен клас невронни мрежи, обучени да разбират и симулират вътрешно триизмерните физически закони, гравитацията...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

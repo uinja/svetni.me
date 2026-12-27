@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+На 22 декември 2026 г. екипът на Proxmox VE публикува критичните обновления spiceterm 3.4.3 и vncterm 1.9.3, с които затваря пет уязвимости в програмите зад конзолите за SPICE и..."><title>Критична уязвимост в Proxmox VE позволява на потребители с конзолен достъп да изпълняват root команди на хоста - Светни.ме</title><meta property="og:title" content="Критична уязвимост в Proxmox VE позволява на потребители с конзолен достъп да изпълняват root команди на хоста - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+На 22 декември 2026 г. екипът на Proxmox VE публикува критичните обновления spiceterm 3.4.3 и vncterm 1.9.3, с които затваря пет уязвимости в програмите зад конзолите за SPICE и..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/27/proxmox-ve-flaw-lets-container-console-users-run-commands-as/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/27/proxmox-ve-flaw-lets-container-console-users-run-commands-as/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Критична уязвимост в Proxmox VE позволява на потребители с конзолен достъп да изпълняват root команди на хоста</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->27 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/27/proxmox-ve-flaw-lets-container-console-users-run-commands-as/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>На 22 декември 2026 г. екипът на <a href="/pages/proxmox-ve.html">Proxmox VE</a> публикува критичните обновления <code>spiceterm</code> 3.4.3 и <code>vncterm</code> 1.9.3, с които затваря пет уязвимости в програмите зад конзолите за <a href="/pages/spice.html">SPICE</a> и noVNC. Най-обсъжданият дефект в бюлетина <code>PSA-2026-00144-1</code> е <strong>CVE-2026-157312</strong> — целочислено преливане (integer overflow) в терминалния емулатор <code>spiceterm</code>, подробно възпроизведено и анализирано от <a href="/pages/stepsecurity.html">StepSecurity</a> [1]. Тъй като <code>spiceterm</code> работи с права <code>root</code> директно върху хоста, потребител с достъп единствено до конзолата на отделен контейнер може да изпрати прекалено голям размер на екрана, да повреди паметта на процеса и да изпълни произволни команди като <code>root</code> на самия <a href="/pages/hypervisor.html">хипервайзор</a> [1].</p>
+<p>Уязвимостта е открита от изследователя John Jean от Wargan и е докладвана на Proxmox на 17 декември 2026 г. [2]. В своето съобщение той описва успешно изпълнение на команди с права <code>root</code> на два хоста с Proxmox VE 9.3, стартирано от акаунт, ограничен единствено до конзолата на един контейнер. VulnCheck определя оценка <strong>CVSS 3.1: 9.9 (Critical)</strong> и <strong>CVSS 4.0: 9.4 (Critical)</strong> [3]. Към 25 декември 2026 г. няма публични данни за активна експлоатация в реални атаки, нито за публикуван <a href="/pages/exploit.html">експлойт</a>, а дефектът все още не е включен в каталога Known Exploited Vulnerabilities на <a href="/pages/cisa.html">CISA</a> [1].</p>
+<h2>Механизъм на атаката: 32-битово преливане и неконтролирано презаписване на памет</h2>
+<p>Контейнерите и конзолата на самия възел (node shell) нямат собствен графичен екран. Когато потребител отвори такъв достъп през протокола SPICE, хостът стартира отделен процес <code>spiceterm</code> с привилегии <code>root</code>, който да визуализира терминала.</p>
+<p>Клиентът на SPICE информира сървъра за желания размер на прозореца чрез съобщение <code>VD_AGENT_MONITORS_CONFIG</code>. <code>spiceterm</code> предава получените стойности за ширина и височина директно на функцията <code>spiceterm_resize()</code>, без да ги валидира предварително [1]. Функцията ги закръгля и ги подава на две места:</p>
+<ul>
+<li><code>spice_screen_resize()</code>, която ограничава графичния екран до <strong>2560 × 1440 пиксела</strong>;</li>
+<li><code>init_spiceterm()</code>, която <strong>не прилага никакво ограничение</strong>, преобразува пикселите в текстови клетки (по 8 × 16 пиксела), умножава височината по 20 екрана история (scrollback) и заделя буфер с <code>calloc(sizeof(TextCell), vt-&gt;width * vt-&gt;total_height)</code>.</li>
+</ul>
+<p>Тъй като <code>vt-&gt;width</code> и <code>vt-&gt;total_height</code> са 32-битови цели числа, достатъчно големи входни размери карат произведението им да прелее (wrap around) [1]. В примера от бюлетина на изследователя клиентът заявява резолюция <code>563714472 × 1024</code> пиксела:</p>
+<ol>
+<li>Терминалът изчислява ширина от <strong>70 464 309 колони</strong> и обща височина от <strong>1 280 реда</strong>.</li>
+<li>Реалният брой клетки е <strong>90 194 315 520</strong> (стойност, изискваща 37 бита). Отрязана до 32 бита, тя става едва <strong>2 304 клетки</strong> (18 432 байта).</li>
+<li><code>calloc()</code> заделя памет само за 2 304 клетки, но всички последващи проверки за граници продължават да сравняват спрямо 70-те милиона колони.</li>
+</ol>
+<pre><code class="hljs language-plaintext">+-----------------------+    порт 8006 (API)    +-----------------------+
+|<span class="hljs-string"> Атакуващ с VM.Console </span>|<span class="hljs-string"> --------------------&gt; </span>|<span class="hljs-string"> Proxmox VE API        </span>|
+|<span class="hljs-string"> и shell в 1 контейнер </span>|<span class="hljs-string">                       </span>|<span class="hljs-string"> стартира spiceterm    </span>|
++-----------+-----------+                       |<span class="hljs-string"> като root на хоста    </span>|
+            |<span class="hljs-string">                                   +-----------+-----------+
+            </span>|<span class="hljs-string"> порт 3128 (SPICE proxy)                       </span>|
+            |<span class="hljs-string"> VD_AGENT_MONITORS_CONFIG                      v
+            </span>|<span class="hljs-string"> 563714472 x 1024 px               +-----------------------+
+            +---------------------------------&gt; </span>|<span class="hljs-string"> init_spiceterm()      </span>|
+                                                |<span class="hljs-string"> 32-битово преливане:  </span>|
+            Текст от shell в контейнера         |<span class="hljs-string"> искани: 90,19 млрд.   </span>|
+            се записва след клетка 2 304  ----&gt; |<span class="hljs-string"> заделени: 2 304 кл.   </span>|
+                                                +-----------+-----------+
+                                                            |<span class="hljs-string">
+                                                            v
+                                                +-----------------------+
+                                                </span>|<span class="hljs-string"> Корупция на heap      </span>|
+                                                |<span class="hljs-string"> паметта в root процес </span>|
+                                                +-----------------------+</code></pre><p>Така текстът, който атакуващият отпечатва в собствения си <a href="/pages/shell.html">shell</a> вътре в контейнера, преминава успешно проверките на терминала и се записва извън границите на заделения буфер, директно в паметта на процеса с права <code>root</code> [1].</p>
+<h3>Предпоставки и незасегнати конзоли</h3>
+<p>За да се възползва от CVE-2026-157312, атакуващият се нуждае от три условия:</p>
+<ul>
+<li><strong>Право <code>VM.Console</code> за един контейнер</strong> (включено по подразбиране във вградената роля <code>PVEVMUser</code>; правото <code>Sys.Console</code> стартира същия процес за node shell).</li>
+<li><strong>Достъп до команден ред (shell)</strong> в контейнера (тестовете в доклада използват <code>root</code> вътре в самия контейнер).</li>
+<li><strong>Мрежов достъп до два порта:</strong> <a href="/pages/api.html">API</a> порт <strong>8006</strong> за откриване на сесията и SPICE прокси порт <strong>3128</strong>. Доставчици, които излагат единствено порт 8006, не излагат този конкретен път на атака [1].</li>
+</ul>
+<p>Не са засегнати SPICE конзолите на виртуалните машини, тъй като те се обслужват директно от <a href="/pages/qemu.html">QEMU</a> без стартиране на <code>spiceterm</code>. Конзолите <code>xterm.js</code> също не са уязвими, но фактът, че <code>xterm.js</code> е зрителят по подразбиране, <strong>не е защита</strong>: всеки потребител с <code>VM.Console</code> може да поиска SPICE конзола директно през API.</p>
+<h2>Дефект на 13 години и какво променя поправката</h2>
+<p>Проверка в Git историята на <code>spiceterm</code> показва, че уязвимостта съществува практически от самото създаване на пакета [1]. Клиентското преоразмеряване е добавено през септември 2013 г. с <code>g_assert</code> проверки за максимален размер (тогава 2048 × 2048 пиксела). На 8 октомври 2013 г. комитът <code>ead260d</code> със заглавие <code>&quot;remove unneeded assertion&quot;</code> [4] премахва тези проверки и поставя ограничение единствено във функцията за екрана. Терминалният буфер продължава да получава оригиналните клиентски стойности цели 13 години — още преди издаването на първия официален пакет по-късно същия месец.</p>
+<p>Поправката в <code>spiceterm</code> 3.4.3 представлява единичен комит (<code>1a4035c</code>), който въвежда строго ограничаване (<code>CLAMP</code>) още в началото на <code>spiceterm_resize()</code>, преди която и да е друга функция да използва размерите [5]:</p>
+<ul>
+<li>И екранът, и терминалът вече получават едни и същи ограничени стойности — максимум <strong>2560 × 1440 пиксела</strong>.</li>
+<li>Заявки с нулева ширина или височина (използвани от SPICE клиенти за изключени монитори) се игнорират вместо да сриват конзолата.</li>
+<li>Минималният размер е фиксиран на една текстова клетка (<strong>8 × 16 пиксела</strong>).</li>
+</ul>
+<p>Важно е да се отбележи, че поправката не ограничава кой може да отваря SPICE конзола — моделът на правата (<code>VM.Console</code>) остава непроменен.</p>
+<h2>Лабораторна проверка от StepSecurity</h2>
+<p>Екипът на StepSecurity компилира немодифицирания <code>spiceterm.c</code> от пет версии в хранилището на Proxmox (включително ревизиите преди и след комита от 2013 г.) в <a href="/pages/debian.html">Debian</a> 13 контейнери на <code>aarch64</code> и емулирана <code>x86-64</code> архитектура [1]. Изследователите не тестват пълен експлойт за изпълнение на код, но потвърждават корупцията на паметта с AddressSanitizer и UndefinedBehaviorSanitizer.</p>
+<p>При компилация с <code>-O2</code> (без санитайзери, както се изгражда стандартният пакет) преливането е напълно безшумно: програмата приема над <strong>12 000 символа</strong> след преоразмеряването — по-голямата част извън границите на буфера — преди да се срине със segmentation fault. При версията отпреди комита от 8 октомври 2013 г. атаката спира още на <code>g_assert</code> проверката.</p>
+<table>
+<thead>
+<tr>
+<th>Заявен размер (пиксели)</th>
+<th>Преди поправката (<code>&lt; 3.4.3</code>)</th>
+<th>След поправката (<code>3.4.3</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1024 × 768 (обичаен)</td>
+<td>Работи нормално</td>
+<td>Работи нормално</td>
+</tr>
+<tr>
+<td>563714472 × 1024</td>
+<td>Heap buffer overflow (2 304 клетки)</td>
+<td>Ограничено до 2560 × 1024, без грешки</td>
+</tr>
+<tr>
+<td>524288 × 52432</td>
+<td>Heap buffer overflow (262 144 клетки)</td>
+<td>Ограничено до 2560 × 1440, без грешки</td>
+</tr>
+<tr>
+<td>524288 × 26208 (принуден отказ на <code>calloc</code>)</td>
+<td>Срив с null pointer</td>
+<td>Ограничено до 2560 × 1440, без грешки</td>
+</tr>
+<tr>
+<td>4 × 16</td>
+<td>Неуспешна assertion проверка, спиране</td>
+<td>Увеличено до 8 × 16, без грешки</td>
+</tr>
+<tr>
+<td>0 × 0</td>
+<td>Неуспешна assertion проверка, спиране</td>
+<td>Игнорирано, размерът се запазва</td>
+</tr>
+</tbody></table>
+<h2>Съпътстващи критични уязвимости и засегнати версии</h2>
+<p>Същите две обновления затварят още четири дефекта, като <strong>CVE-2026-157866</strong> в библиотеката <a href="/pages/libvncserver.html">LibVNCServer</a> (вградена във <code>vncterm</code>) се оценява като още по-лесна за достигане: изисква единствено порт <strong>8006</strong>, без вход вътре в контейнера, и засяга също виртуални машини със сериен терминал като дисплей [1].</p>
+<table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>Компонент</th>
+<th>Тип уязвимост</th>
+<th>CVSS 3.1 / 4.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CVE-2026-157312</td>
+<td><code>spiceterm</code></td>
+<td>Целочислено преливане при преоразмеряване</td>
+<td>9.9 / 9.4</td>
+</tr>
+<tr>
+<td>CVE-2026-157866</td>
+<td>LibVNCServer (в <code>vncterm</code>)</td>
+<td>Heap buffer overflow в Tight енкодера</td>
+<td>9.8 / 9.3</td>
+</tr>
+<tr>
+<td>CVE-2026-157310</td>
+<td><code>vncterm</code></td>
+<td>Запис извън граници при escape последователности</td>
+<td>9.1 / 8.5</td>
+</tr>
+<tr>
+<td>CVE-2026-157311</td>
+<td><code>spiceterm</code></td>
+<td>Запис извън граници при escape последователности</td>
+<td>9.1 / 8.5</td>
+</tr>
+<tr>
+<td>CVE-2026-157313</td>
+<td><code>spiceterm</code></td>
+<td>Четене извън граници (изтичане през клипборда)</td>
+<td>6.4 / 5.3</td>
+</tr>
+</tbody></table>
+<p>Особено рискова е ситуацията за потребителите на <strong>Proxmox VE 8 (bookworm)</strong>, чиято поддръжка приключи през август 2026 г. При проверка на хранилището <code>pve-no-subscription</code> на 24 декември 2026 г. StepSecurity установява липса на поправени пакети за VE 8 (<code>spiceterm</code> 3.3.1, <code>vncterm</code> 1.8.2) и VE 7 (<code>spiceterm</code> 3.2-2, <code>vncterm</code> 1.7-1) [1]. Единствено <strong>Proxmox VE 9 (trixie)</strong> разполага с актуалните <code>spiceterm</code> 3.4.3 и <code>vncterm</code> 1.9.3.</p>
+<p>В допълнение, самостоятелната библиотека LibVNCServer (извън Proxmox VE) е уязвима до версия 0.9.15 включително; поправката съществува в основния клон на проекта, но към 24 декември няма публикувано ново издание, а пакетите в Debian (<code>bookworm</code>, <code>trixie</code>, <code>sid</code>) и Homebrew все още отразяват засегнатата версия.</p>
+<p>През същата седмица Proxmox пусна и други сериозни корекции, заради които администраторите трябва да планират пълно <code>apt full-upgrade</code>: бягство от гост към хост в QEMU (<strong>CVE-2026-137688</strong>), проблем с PAM <a href="/pages/authentication.html">автентикация</a> (<strong>PSA-2026-00141-1</strong>) и инжектиране на команди през SDN (<strong>CVE-2026-158251</strong>, поправено в <code>libpve-network-api-perl</code> 1.6.16), позволяващо на роли с <code>PVESDNAdmin</code> да изпълняват <code>root</code> команди на всеки възел в клъстера.</p>
+<h2>Практически действия и откриване на следи от атака</h2>
+<p>Администраторите на Proxmox VE 9 трябва да проверят версиите с <code>dpkg-query -W spiceterm vncterm</code> и да обновят чрез <code>apt update &amp;&amp; apt install --only-upgrade spiceterm vncterm</code> (не се изисква рестарт на хоста или гостите). Отворените преди обновяването конзолни процеси обаче продължават да изпълняват стария код и трябва да бъдат прекратени, след като се проверят с <code>ps -ef | grep -E &#39;[s]piceterm|[v]ncterm&#39;</code> [1].</p>
+<p>Когато незабавното обновяване не е възможно (например при наследени възли с Proxmox VE 8), препоръчителните мерки са:</p>
+<ol>
+<li><strong>Блокиране на порт 3128</strong> от недоверени мрежи — пресича SPICE вектора за CVE-2026-157312 и CVE-2026-157313, макар да не спира векторите през порт 8006.</li>
+<li><strong>Одит на правата</strong> чрез <code>pveum role list</code>, <code>pveum acl list</code> и <code>pveum user list</code>, за да се ограничи достъпът до <code>VM.Console</code> и <code>Sys.Console</code>.</li>
+<li><strong>Проверка на SDN конфигурацията</strong> (<code>/etc/pve/sdn/subnets.cfg</code>) за необичайни символи като <code>;</code> или <code>$</code>, ако външни акаунти притежават <code>PVESDNAdmin</code> или <code>SDN.Allocate</code>.</li>
+</ol>
+<p>За търсене на признаци за експлоатация в логовете на всеки възел може да се сканира <code>/var/log/pve/tasks/</code> за записи <code>spiceterm_resize:</code>, при които произведението <code>width * height</code> надхвърля 1 милиард пиксела (преливането започва над около 27,5 милиарда пиксела, докато стандартен 4K екран е едва 8,3 милиона). Също така трябва да се проверят системните логове с <code>journalctl</code> за <code>segfault</code>, <code>general protection</code> или <code>got signal</code> при <code>spiceterm</code> и <code>vncterm</code>. Изследователите предупреждават, че не бива да се разчита нито на статуса <code>TASK OK</code> в интерфейса на Proxmox, нито на проверката <code>dpkg -V spiceterm</code>, тъй като атаката протича изцяло в паметта [1].</p>
+<h2>Системен анализ: цената на привилегированите конзолни помощници и 13-годишния технически дълг</h2>
+<p>Случаят с CVE-2026-157312 и паралелните дефекти в <code>vncterm</code> осветлява един фундаментален архитектурен парадокс в съвременната инфраструктура с отворен код: докато усилията за <a href="/pages/code-execution.html">сигурното изпълнение на код</a> и изолацията на самите хипервайзори (KVM, QEMU, Linux namespaces) се усъвършенстват постоянно, <strong>спомагателната равнина за управление често остава съставена от стари C програми с права <code>root</code></strong>.</p>
+<p>Фактът, че единичен комит с безобидното описание <code>&quot;remove unneeded assertion&quot;</code> е престоял незабелязан повече от десетилетие, показва колко крехки са ръчните проверки за граници в нисконивови езици като C. Разделянето на валидацията между графичния слой (<code>spice_screen_resize</code>) и логическия слой на терминала (<code>init_spiceterm</code>) нарушава принципа за единен източник на истината. В резултат на това едно на пръв поглед безобидно подобрение на потребителското преживяване (предотвратяване на срив при по-голям прозорец) се превръща в латентна критична уязвимост за пълно превземане на хоста.</p>
+<p>В дългосрочен макроикономически и оперативен план инцидентът има три тежки последици за хостинг доставчиците и корпоративните екипи:</p>
+<ul>
+<li><strong>Срив на доверието в мултитенант конзолите:</strong> В споделени клъстери правото <code>VM.Console</code> традиционно се смята за безопасно клиентско право, ограничено до конкретния контейнер. Комбинацията от <code>spiceterm</code>, <code>vncterm</code> и <code>PVESDNAdmin</code> дефектите в една и съща седмица показва, че всяко излагане на контролната равнина (портове 8006 и 3128) към недоверени клиенти без строга мрежова сегментация (VPN, bastion хостове, отделна management мрежа) разширява радиуса на поражение до целия физически сървър.</li>
+<li><strong>Рискът от вградени (vendored) библиотеки и EOL версии:</strong> Вграждането на LibVNCServer директно във <code>vncterm</code> означава, че стандартните инструменти за инвентаризация на ОС пакети не виждат копието в Proxmox, а обратно — обновяването на Proxmox не защитава работните станции на разработчиците, които имат <code>libvncserver1</code> или Homebrew пакета. Същевременно рязкото отпадане на поддръжката за Proxmox VE 8 през август 2026 г. оставя хиляди производствени среди без официални корекции само четири месеца по-късно, което превръща планирането на навременни миграции от разход в критично изискване за оцеляване.</li>
+<li><strong>Движение към паметно безопасни и непривилегировани конзоли:</strong> Устойчивият изход от подобни цикли на пачване не е просто добавяне на още <code>CLAMP</code> проверки, а архитектурно отделяне на привилегиите — стартиране на конзолните емулатори в изолирани непривилегировани процеси (sandbox) с <code>seccomp</code> профили, или постепенно пренаписване на мрежово достъпните парсери на паметно безопасни езици. Докато това не стане стандарт в платформите за виртуализация, границата между „потребител на един контейнер“ и <code>root</code> на целия хипервайзор ще остава точно толкова тънка, колкото е една непроверена променлива в стар C файл.</li>
+</ul>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХРОНОЛОГИЯ НА CVE-2026-157312 В PROXMOX VE                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Септ. 2013    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Добавено преоразмеряване                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> spiceterm получава поддръжка за клиентско задаване   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> на размер с g_assert проверка.                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Окт. 2013     </span> <span class="ai-accent-3">●</span> <span class="ai-title">Фаталният комит ead260d                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Проверката се мести само в екрана; терминалът        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> остава без горна граница 13 години.                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Авг. 2026     </span> <span class="ai-accent-3">●</span> <span class="ai-title">Край на поддръжката за VE 8                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Proxmox VE 8 достига EOL и остава без публикувани    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> поправки в pve-no-subscription.                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">17 дек. 2026  </span> <span class="ai-accent-3">●</span> <span class="ai-title">Отговорно разкриване                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> John Jean от Wargan докладва за изпълнение на root   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> команди на два VE 9.3 хоста.                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">22 дек. 2026  </span> <span class="ai-accent-3">●</span> <span class="ai-title">Критично обновяване                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Излизат spiceterm 3.4.3 и vncterm 1.9.3 с поправки   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> за общо пет уязвимости.                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">24 дек. 2026  </span> <span class="ai-accent-3">●</span> <span class="ai-title">Проверка от StepSecurity                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Потвърдено преливане при 563714472x1024 px и липса   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   на пач за VE 8 и LibVNCServer.                       <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронология на възникването, откриването и поправянето на CVE-2026-157312 в Proxmox VE.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root">StepSecurity — Proxmox VE CVE-2026-157312: Console Flaw Lets Container Users Run Commands as Root on the Host</a></li>
+<li><a href="https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/">John Jean (Wargan) — Proxmox VE &lt;= 9.3, hypervisor takeover from a container or VM console</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-157312">NVD — CVE-2026-157312</a></li>
+<li><a href="https://git.proxmox.com/?p=spiceterm.git;a=commit;h=ead260d74d2348610d190cba685fa66e95db2f7c">Proxmox Git — spiceterm commit ead260d (&quot;remove unneeded assertion&quot;, 8 октомври 2013 г.)</a></li>
+<li><a href="https://git.proxmox.com/?p=spiceterm.git;a=commit;h=1a4035ceb72160e2fe305219873e62e66bad511f">Proxmox Git — spiceterm commit 1a4035c (&quot;resize: clamp the requested terminal size&quot;)</a></li>
+<li><a href="https://forum.proxmox.com/threads/proxmox-virtual-environment-security-advisories.149331/page-7#post-878896">Proxmox Forum — PSA-2026-00144-1: spiceterm and vncterm code execution vulnerabilities</a></li>
+<li><a href="https://github.com/LibVNC/libvncserver/security/advisories/GHSA-h6cx-vwvv-2xf4">GitHub — LibVNCServer Security Advisory GHSA-h6cx-vwvv-2xf4</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/proxmox-ve.html">Proxmox VE</a><p>Платформа с отворен код за сървърна виртуализация, базирана на Debian, която интегрира KVM виртуални машини и LXC контейнери с централизирано уеб упра...</p></li><li><a href="/pages/spice.html">SPICE</a><p>Протокол с отворен код за отдалечен графичен и терминален достъп до виртуални машини и контейнери, използван в среди като QEMU и Proxmox VE.</p></li><li><a href="/pages/libvncserver.html">LibVNCServer</a><p>Библиотека с отворен код за вграждане на VNC сървърна функционалност в приложения и конзолни емулатори, включително vncterm в Proxmox VE.</p></li><li><a href="/pages/hypervisor.html">Хипервайзор (Hypervisor)</a><p>Хипервайзорът (или монитор на виртуални машини) е софтуерен или хардуерен слой, който създава и управлява виртуални машини, изолирайки техните операци...</p></li><li><a href="/pages/qemu.html">QEMU</a><p>Хипервайзор и хардуерен емулатор с отворен код, осигуряващ пълна системна виртуализация и високопроизводително изпълнение на виртуални машини в комбин...</p></li><li><a href="/pages/debian.html">Debian</a><p>Debian е една от най-старите и влиятелни Linux дистрибуции с отворен код, известна със своята изключителна стабилност, строга политика за свободен соф...</p></li><li><a href="/pages/cisa.html">CISA</a><p>Агенцията за киберсигурност и сигурност на инфраструктурата (CISA) е федерална агенция на САЩ, част от Министерството на вътрешната сигурност (DHS).</p></li><li><a href="/pages/stepsecurity.html">StepSecurity</a><p>StepSecurity е технологична компания за киберсигурност, разработваща решения за защита на процесите по разработка и CI/CD среди.</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/shell.html">Shell</a><p>Мултинационална енергийна корпорация със седалище в Лондон, водещ производител на петрол, природен газ и енергийни решения.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/code-execution.html">Сигурно изпълнение на код (Code Execution Sandboxing)</a><p>Сигурното изпълнение на код е фундаментален механизъм за сигурност, позволяващ изпълнение на ненадежден или генериран от AI код в изолирана среда, коя...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

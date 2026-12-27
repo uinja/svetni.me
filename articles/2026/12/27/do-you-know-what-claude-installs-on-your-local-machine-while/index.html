@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Десктоп приложенията за работа с езикови модели отдавна не са леки графични обвивки върху уеб интерфейс. По данни на изданието InfoQ [1], подробен системен одит на приложението Claude..."><title>Какво инсталира Claude на вашия компютър зад кулисите: 23,6 GB локални данни и скрита Ubuntu виртуална машина - Светни.ме</title><meta property="og:title" content="Какво инсталира Claude на вашия компютър зад кулисите: 23,6 GB локални данни и скрита Ubuntu виртуална машина - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Десктоп приложенията за работа с езикови модели отдавна не са леки графични обвивки върху уеб интерфейс. По данни на изданието InfoQ [1], подробен системен одит на приложението Claude..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/27/do-you-know-what-claude-installs-on-your-local-machine-while/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/27/do-you-know-what-claude-installs-on-your-local-machine-while/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Какво инсталира Claude на вашия компютър зад кулисите: 23,6 GB локални данни и скрита Ubuntu виртуална машина</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->27 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/27/do-you-know-what-claude-installs-on-your-local-machine-while/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Десктоп приложенията за работа с езикови модели отдавна не са леки графични обвивки върху уеб интерфейс. По данни на изданието <a href="/pages/infoq.html">InfoQ</a> <a href="https://www.infoq.com/news/2026/12/claude-local-machine/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">[1]</a>, подробен <a href="/pages/auditing.html">системен одит</a> на приложението <a href="/pages/claude.html">Claude</a> Desktop върху <a href="/pages/macos.html">macOS</a>, извършен от Джорджо Натили (ръководител на ИИ инженерството и вицепрезидент в ISSNAF), разкрива <strong>над 23,6 GB локални данни</strong> в директорията <code>~/Library/Application Support/Claude</code>. Близо 19 GB от този обем представляват пълноценна <a href="/pages/ubuntu.html">Ubuntu</a> 22.04 LTS ARM64 виртуална машина, тихо предварително изтеглена и поддържана за режима Cowork на <a href="/pages/anthropic.html">Anthropic</a>.</p>
+<p>Разкритието започва напълно случайно: Натили проверява как да преизползва собствени инструкции и конфигурации на <a href="/pages/mcp-protocol.html">Model Context Protocol (MCP)</a> между различни ИИ инструменти. Вместо няколко мегабайта кеш и текстови настройки обаче той се натъква на цяла <a href="/pages/infrastructure.html">локална инфраструктура</a>, управлявана чрез системната рамка за <a href="/pages/virtualization.html">виртуализация</a> <code>Virtualization.framework</code> на <a href="/pages/apple.html">Apple</a>. Находката илюстрира фундаментална промяна в архитектурата на <a href="/pages/agentic-ai.html">агентния изкуствен интелект</a>: модерните чат клиенти се превръщат в локални мениджъри на виртуални работни станции.</p>
+<h2>Четирите нива на локалния отпечатък от 23,6 GB</h2>
+<p>Одитът разделя съдържанието на директорията на Claude Desktop в четири ясно разграничени слоя с коренно различен профил на риск, преносимост и ценност за потребителя:</p>
+<ul>
+<li><strong>Криптографска идентичност:</strong> идентификатори на устройството, кеширани <a href="/pages/oauth.html">OAuth</a> токени и ключове за връзка (<code>link keys</code>), строго обвързани с конкретния акаунт и компютър. Тези файлове никога не са преносими между машини.</li>
+<li><strong>Изпълними среди и бинарни файлове:</strong> 19-гигабайтовият пакет на виртуалната машина (<code>vm_bundles/</code>) и компилациите на <a href="/pages/claude-code.html">Claude Code</a> (<code>claude-code/</code> с обем <strong>617 MB</strong>). Това е напълно възстановима инфраструктура.</li>
+<li><strong>Сесийни данни и памет:</strong> история на разговорите от страна на хоста, дефинирани умения и бележки с памет (<code>local-agent-mode-sessions/</code> с обем <strong>1,8 GB</strong>). Именно тук се намира основният незаменим потребителски контекст.</li>
+<li><strong>Състояние на вградения браузър:</strong> временни профили на <a href="/pages/chromium.html">Chromium</a> за визуализации (<code>Partitions/</code> – <strong>1,1 GB</strong>) и стандартни кешове (<code>Cache/</code> – <strong>867 MB</strong>, <code>Code Cache/</code> – <strong>256 MB</strong>).</li>
+</ul>
+<p>Този разрез показва, че потребителското съдържание е само малка част от дисковия бюджет, докато лъвският пай отива за осигуряване на предвидима, повторяема и изолирана среда за изпълнение на код.</p>
+<h2>Четирислойна защита и строга мрежова изолация</h2>
+<p>Вътре във виртуалната машина кореновата файлова система идва предварително конфигурирана като готова работна станция за софтуерни агенти. В нея са инсталирани <a href="/pages/python.html">Python</a> 3.10, Node 22, Ruby, TypeScript, ffmpeg, git, pandoc, ImageMagick, ripgrep, jq, както и пълен набор от библиотеки за анализ на данни и документи: pandas, numpy, matplotlib, camelot, pdfminer и OpenCV.</p>
+<p>За да предотврати неконтролирани действия върху основната операционна система, архитектурата разчита на четири вложени нива на защита:</p>
+<ol>
+<li>Вграденият <a href="/pages/hypervisor.html">хипервайзор</a> <code>Virtualization.framework</code> на macOS.</li>
+<li>Персонална <a href="/pages/sandboxing.html">изолирана среда за изпълнение</a> (<code>bubblewrap</code>) за всяка отделна сесия.</li>
+<li>Филтриране на системните извиквания на ниво ядро чрез <code>seccomp BPF</code>.</li>
+<li>Самата <a href="/pages/agent-runtime.html">среда за изпълнение на агенти</a> (agent runtime) с нейните логически ограничения.</li>
+</ol>
+<pre><code class="hljs language-text">+----------------------------------------------------------------------+
+|  macOS хост: Claude Desktop (UI, сесии, 13 KB MCP JSON, OAuth кеш)   |
++----------------------------------------------------------------------+
+                                 |
+                                 v
++----------------------------------------------------------------------+
+|  Слой 1: Apple Virtualization.framework (Ubuntu 22.04 ARM64 VM)      |
+|  +----------------------------------------------------------------+  |
+|  |  Слой 2: bubblewrap (изолирана пясъчница за всяка сесия)       |  |
+|  |  +----------------------------------------------------------+  |  |
+|  |  |  Слой 3: seccomp BPF (филтър на системни извиквания)     |  |  |
+|  |  |  +----------------------------------------------------+  |  |  |
+|  |  |  |  Слой 4: Agent Runtime (код, инструменти, файлове) |  |  |  |
+|  |  |  +----------------------------------------------------+  |  |  |
+|  |  +----------------------------------------------------------+  |  |
+|  +----------------------------------------------------------------+  |
++----------------------------------------------------------------------+
+                                 |
+                                 v
++----------------------------------------------------------------------+
+|  Мрежов прокси филтър (Allowlist) + In-VM MITM валидация на OAuth    |
+|  Разрешени само: Anthropic API  |  PyPI  |  npm registry             |
+|  Всичко останало (вкл. директен DNS) -&gt; БЛОКИРАНО                    |
++----------------------------------------------------------------------+</code></pre><p>Особено показателен е мрежовият дизайн. Целият изходящ трафик от виртуалната машина преминава през прокси с бял списък (allowlist), което допуска връзка <strong>единствено до три дестинации</strong>: API интерфейса на Anthropic, хранилището <a href="/pages/pypi.html">PyPI</a> и npm регистъра. Всякаква друга комуникация – включително директни DNS заявки – се блокира. Допълнителен вътрешен MITM прокси сървър валидира OAuth токените, така че реалните идентификационни данни на потребителя никога не достигат директно до гост операционната система.</p>
+<h2>Какво реално се крие в <code>sessiondata.img</code>: 318 MB труд срещу 6 GB пакети</h2>
+<p>Пакетът на виртуалната машина съдържа два 10-гигабайтови дискови образа: базовата коренова файлова система (<code>rootfs.img</code>) и променливия сесиен диск (<code>sessiondata.img</code>). При детайлен преглед на <code>sessiondata.img</code> (10,3 GB, стандартна <code>ext4</code> файлова система с отделна домашна директория за всяка сесия) Натили установява около <strong>6,1 GB реално заети данни</strong>.</p>
+<p>Разпределението им обаче е стряскащо:</p>
+<ul>
+<li>Една-единствена задача за транскрипция на аудио е натрупала <strong>3,8 GB</strong> библиотеки за <a href="/pages/cuda.html">CUDA</a> и <a href="/pages/pytorch.html">PyTorch</a>.</li>
+<li>Една задача за организиране на музикална библиотека е оставила след себе си <strong>500 MB</strong> JIT компилатори и кешове.</li>
+<li>Същинските резултати от работата на потребителя – скриптове, анализи, PDF документи и презентации – възлизат на едва <strong>~318 MB</strong>, разпределени в <strong>1655 файла</strong>. Това е приблизително <strong>3%</strong> от заделения сесиен диск.</li>
+</ul>
+<p>За да провери и извлече тези артефакти, без дори да стартира виртуалната машина, инженерът използва чист Python четец за <code>ext4</code> върху копие на образа, като пропуска кешовете на пакетните мениджъри и директориите <code>site-packages</code>. Скриптът генерира едновременно архив с файловете и компактен 661 KB Markdown „контекстен пакет“, обобщаващ всяка сесия и нейните резултати. В комбинация с Markdown и <a href="/pages/json.html">JSON</a> бележките за памет от страна на хоста и 13 KB JSON конфигурация на MCP сървърите, екипите могат да пренесат своя инструментален слой и натрупаните инструкции директно към други MCP-съвместими клиенти.</p>
+<h2>Защо изтриването на <code>rootfs.img</code> е само временно решение</h2>
+<p>Първоначалните сметки на Натили сочат около <strong>20,3 GB</strong> потенциално освободимо пространство: двата образа на виртуалната машина (17,7 GB), браузърните кешове (<del>1,9 GB) и старите версии на CLI инструмента (</del>617 MB). Опитът да изтрие <code>rootfs.img</code> и да рестартира системата обаче показва, че освобождаването на инфраструктурата на виртуалната машина е временно.</p>
+<p>При следващото стартиране на задача в режим Cowork приложението автоматично възстановява <code>rootfs.img</code> от вграденото компресирано фабрично копие, без никаква загуба на данни. Има и неочакван страничен ефект: понеже новото копие не наследява разреденото (sparse) заделяне на блокове, то заема <strong>~9,8 GB</strong> на диска вместо първоначалните <strong>7,4 GB</strong>. Допълнително до пакета се появява и <strong>~1,2 GB</strong> „топъл“ кеш, подготвящ следващо възстановяване.</p>
+<p>Наред с това анализът отбелязва няколко важни методологически уговорки:</p>
+<ul>
+<li>Измерванията (23,6 GB общ обем, 318 MB потребителска работа, 9,8 GB възстановен образ) отразяват конкретен macOS компютър и индивидуална история на сесиите, а не универсални средни стойности.</li>
+<li>Появилите се ~25 GB свободно пространство след рестарт се дължат основно на изчистването на macOS swap файлове и локални моментни снимки, а не на намаляването на папката на Claude.</li>
+<li>Съхранението на сесиите е обвързано с идентификатора на устройството и организацията, а не с потребителския акаунт – влизането от друг компютър не пренася локалното състояние на виртуалната машина.</li>
+<li>Единствено изтриването на <code>sessiondata.img</code> освобождава трайно около 10 GB, но унищожава всички генерирани в сесиите файлове, ако не са архивирани предварително.</li>
+</ul>
+<h2>Системни, архитектурни и икономически последици за екипите</h2>
+<p>Историята с 23,6-гигабайтовата папка не е просто куриоз за управление на дисковото пространство при macOS. Тя очертава три дългосрочни тенденции, които инженерните и корпоративните екипи вече не могат да игнорират при внедряването на автономни агенти.</p>
+<p>Първо, <strong>границата между клиентско приложение и операционна среда изчезва</strong>. Когато един инструмент за продуктивност тихо изтегля, конфигурира и поддържа пълна Linux виртуална машина с вложен <code>bubblewrap</code>, <code>seccomp BPF</code> и вътрешен MITM прокси сървър, потребителите и ИТ отделите на практика администрират хипервайзорна инфраструктура. Това поставя нови изисквания към корпоративните политики за управление на крайни устройства (MDM), инвентаризацията на софтуерни зависимости и контрола върху уязвимостите в гост образите. Фактът, че една транскрипционна сесия е оставила 3,8 GB CUDA/PyTorch библиотеки в среда за ARM64 macOS, показва колко бързо автономните агенти натрупват „пакетен баласт“, когато разполагат с инсталатор на зависимости и липсва автоматичен механизъм за почистване (garbage collection).</p>
+<p>Второ, <strong>цената на агентната автономност се измества от облака към локалния хардуер</strong>. Доставчиците на модели печелят от това да прехвърлят изпълнението на код, обработката на документи и компилацията на скриптове върху клиентската машина чрез локални виртуални машини – това намалява техните сървърни разходи и латентност, като същевременно изолира риска. За потребителя обаче това означава осезаема консумация на SSD капацитет (често най-скъпият компонент в лаптопите на Apple), оперативна памет и батерия, както и дублиране на идентични Python/Node/ML среди между различни ИИ клиенти, инсталирани на един и същи компютър. В епоха на мултиагентни работни процеси, ако всеки инструмент носи собствен 19-гигабайтов Ubuntu образ, локалният диск се превръща в новото тясно място.</p>
+<p>Трето, <strong>отделянето на данните от средата за изпълнение става критично за преносимостта и корпоративната памет</strong>. Одитът на Натили доказва нещо изключително ценно: докато инфраструктурата (VM образите, браузърните кешове, компилациите) е тежка, крехка и непреносима, истинският капитал – системните инструкции, 13 KB MCP конфигурацията, бележките за памет и 318 MB реални резултати – съществува в четими, отворени формати (Markdown, JSON, стандартни файлове). Екипите, които системно извличат и версионират тези артефакти извън частните директории на конкретен клиент, запазват своята оперативна памет непокътната независимо дали утре ще заменят локалната виртуална машина или ще мигрират към напълно различен ИИ доставчик.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОДИТ НА CLAUDE DESKTOP (MACOS): 23,6 GB                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Ubuntu VM (vm_bundles)   <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████████</span><span class="ai-bar-empty">░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">19,0 GB           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Сесии и памет (host)     <span class="ai-frame">[</span><span class="ai-bar-low">██</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">1,8 GB            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Chromium профили         <span class="ai-frame">[</span><span class="ai-bar-low">█</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">1,1 GB            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Браузърен кеш (Cache)    <span class="ai-frame">[</span><span class="ai-bar-low">█</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">867 MB            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Claude Code компилации   <span class="ai-frame">[</span><span class="ai-bar-low">█</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">617 MB            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Потребителски файлове    <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">318 MB (3%)       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Code Cache (Chromium)    <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">256 MB            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: От 10,3 GB сесиен диск едва ~318 MB (1655 файла) са реална </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">работа; останалото е кеш и пакети.                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнителен профил на локалния отпечатък на Claude Desktop върху macOS: от 23,6 GB общ обем реалната потребителска работа в сесийния диск заема едва 318 MB (1655 файла).</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Olimpiu Pop, <em>InfoQ</em> – <a href="https://www.infoq.com/news/2026/12/claude-local-machine/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">„Do You Know What Claude Installs on Your Local Machine While You’re Not Looking?“</a>, декември 2026 г.</li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/macos.html">macOS</a><p>macOS е операционната система, разработена от Apple за нейните персонални компютри от серията Mac.</p></li><li><a href="/pages/apple.html">Apple</a><p>Apple Inc.</p></li><li><a href="/pages/ubuntu.html">Ubuntu</a><p>Ubuntu е най-широко използваната операционна система с отворен код, базирана на ядрото Linux.</p></li><li><a href="/pages/virtualization.html">Виртуализация</a><p>Виртуализация е основна изчислителна технология, която създава изолирани софтуерни слоеве (виртуални машини или микроконтейнери) върху физически харду...</p></li><li><a href="/pages/hypervisor.html">Хипервайзор (Hypervisor)</a><p>Хипервайзорът (или монитор на виртуални машини) е софтуерен или хардуерен слой, който създава и управлява виртуални машини, изолирайки техните операци...</p></li><li><a href="/pages/sandboxing.html">Изолирана среда за изпълнение (Sandboxing)</a><p>Изолираната среда (Sandboxing) е механизъм за сигурност, който ограничава правата на дадена софтуерна програма само до строго определени ресурси на оп...</p></li><li><a href="/pages/agentic-ai.html">Агентен ИИ (Agentic AI)</a><p>Агентният ИИ (Agentic AI) се отнася до системи с изкуствен интелект, които не само генерират съдържание, но и могат самостоятелно да планират и изпълн...</p></li><li><a href="/pages/agent-runtime.html">Среда за изпълнение на агенти (Agent Runtime)</a><p>Средата за изпълнение на агенти (Agent Runtime) е софтуерна платформа, управляваща жизнения цикъл, паметта, достъпа до инструменти и изпълнението на з...</p></li><li><a href="/pages/mcp-protocol.html">Model Context Protocol (MCP)</a><p>Model Context Protocol (MCP) е отворен комуникационен стандарт, създаден от Anthropic, осигуряващ сигурна и унифицирана връзка между AI асистенти и въ...</p></li><li><a href="/pages/oauth.html">OAuth</a><p>OAuth (Open Authorization) е отворен стандарт за делегирана оторизация, който позволява на потребителите да предоставят на уебсайтове или приложения д...</p></li><li><a href="/pages/chromium.html">Chromium</a><p>Проект с отворен код за уеб браузър, поддържан от Google, с една от най-големите публични кодови бази в света.</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/pytorch.html">PyTorch</a><p>PyTorch е водеща софтуерна библиотека с отворен код за машинно обучение и дълбоки невронни мрежи, първоначално създадена от Meta AI и понастоящем упра...</p></li><li><a href="/pages/cuda.html">CUDA</a><p>CUDA (Compute Unified Device Architecture) е паралелна изчислителна платформа и приложно-програмен интерфейс (API), разработени от NVIDIA.</p></li><li><a href="/pages/pypi.html">Python Package Index (PyPI)</a><p>Python Package Index (PyPI) е официалното глобално хранилище за софтуерни пакети с отворен код за езика за програмиране Python, обслужващо милиони раз...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/infrastructure.html">Технологична инфраструктура (Infrastructure)</a><p>Технологична инфраструктура (Infrastructure)
+Технологичната инфраструктура (Infrastructure) обхваща физическите, хардуерните и софтуерните ресурси, не...</p></li><li><a href="/pages/auditing.html">Финансов и системен одит (Auditing)</a><p>Финансовият и системен одит (Auditing) е независима експертна проверка на финансовите отчети и софтуерните процеси на организация за гарантиране на до...</p></li><li><a href="/pages/json.html">JSON</a><p>JavaScript Object Notation (JSON) е лек формат за обмен на данни, който е лесен за четене и писане от хора и лесен за парсване и генериране от машини.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
