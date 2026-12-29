@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Ars Technica - All content
+Достъпът до научните публикации, хоствани от един от най-големите академични издатели в света — Springer-Nature — остава напълно прекъснат в продължение на пет по..."><title>Научният издател Springer-Nature е офлайн пет дни заради киберинцидент - Светни.ме</title><meta property="og:title" content="Научният издател Springer-Nature е офлайн пет дни заради киберинцидент - Светни.ме"><meta property="og:description" content="Снимка: Ars Technica - All content
+Достъпът до научните публикации, хоствани от един от най-големите академични издатели в света — Springer-Nature — остава напълно прекъснат в продължение на пет по..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/big-scientific-publisher-down-for-five-days-due-to-cybersecu/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/big-scientific-publisher-down-for-five-days-due-to-cybersecu/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Научният издател Springer-Nature е офлайн пет дни заради киберинцидент</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/29/big-scientific-publisher-down-for-five-days-due-to-cybersecu/hero.png" alt=""><br><small>Снимка: Ars Technica - All content</small></p>
+<p>Достъпът до научните публикации, хоствани от един от най-големите академични издатели в света — <a href="/pages/springer-nature.html">Springer-Nature</a> — остава напълно прекъснат в продължение на пет поредни дни вследствие на инцидент в областта на <a href="/pages/cybersecurity.html">киберсигурност</a>та [1]. Платформите на издателя са недостъпни от 24 декември, като към момента няма официален график кога услугите ще бъдат възстановени.</p>
+<p>Прекъсването засяга уеб порталите на ключови академични издания, сред които престижната група Nature, издателството Springer и платформата за отворен достъп BioMed Central. Само Nature и BioMed Central публикуват общо около 500 научни списания, а Springer администрира значително по-голям каталог. Поради пълната липса на достъп до онлайн инфраструктурата е невъзможно да се установи точният брой на засегнатите издания и бази данни.</p>
+<h2>Какво показва техническата грешка 503 от Fastly</h2>
+<p>При опит за отваряне на който и да е от домейните на издателя потребителите получават страница с HTTP грешка <code>503 Service Unavailable</code>, генерирана от мрежата за доставка на съдържание (CDN) <a href="/pages/fastly.html">Fastly</a>. В съобщението изрично се посочва грешка <code>Backend is unhealthy</code>, придружена от идентификатор на сървъра (например <code>cache-iad-kiad7000085-IAD</code>) и обяснение, че услугата е временно недостъпна поради необичаен мрежов трафик или системни проблеми.</p>
+<p>От техническа гледна точка това означава, че периферните възли на CDN инфраструктурата функционират нормално, но периодичните им проверки за работоспособност (health checks) към основните сървъри (origin servers) на Springer-Nature се провалят. Когато основният сървър е изключен от мрежата или не отговаря на заявките, CDN слоят прекъсва връзката и връща стандартизирания код 503 към крайните потребители.</p>
+<pre><code class="hljs language-plaintext">+----------------+       HTTPS       +-------------------+
+|<span class="hljs-string"> Изследовател / </span>|<span class="hljs-string"> ----------------&gt; </span>|<span class="hljs-string">    Fastly CDN     </span>|
+|<span class="hljs-string">   Читател      </span>|<span class="hljs-string"> &lt;---------------- </span>|<span class="hljs-string">  (Периферен възел)</span>|
++----------------+   503 Service     +-------------------+
+                     Unavailable               |<span class="hljs-string">
+                                               </span>|<span class="hljs-string"> Health check:
+                                               </span>|<span class="hljs-string"> &quot;Backend is unhealthy&quot;
+                                               v
+                                     +-------------------+
+                                     </span>|<span class="hljs-string">  Origin сървъри   </span>|
+                                     |<span class="hljs-string">  Springer-Nature  </span>|
+                                     |<span class="hljs-string">  [ИЗОЛИРАНИ /     </span>|
+                                     |<span class="hljs-string">   ОФЛАЙН]         </span>|
+                                     +-------------------+</code></pre><h2>Превантивно изключване и разследване на инцидента</h2>
+<p>В кратко изявление, публикувано в социалната мрежа <a href="/pages/linkedin.html">LinkedIn</a>, от компанията потвърждават, че прекъсването е резултат от активна защитна реакция [1]. Според съобщението вътрешните технологични екипи работят съвместно с външни специалисти по киберсигурност, за да установят мащаба на инцидента.</p>
+<blockquote>
+<p>„Екипът превантивно спря някои системи от съображения за сигурност, докато тече разследването“, се посочва в официалната позиция на издателя [1].</p>
+</blockquote>
+<p>Подобно превантивно изолиране на производствената среда е стандартна практика при съмнения за компрометиране на мрежата, неразрешен достъп или опит за разпространение на зловреден софтуер (ransomware). Прекъсването на връзката между основните бази данни, сървърите за приложения и публичния интернет ограничава риска от странично придвижване на атакуващите (lateral movement) и защитава целостта на архивите с научни статии, рецензентските системи и личните данни на авторите. Засега обаче компанията не разкрива дали става дума за рансъмуер атака, пробив в данните или друг тип инцидент.</p>
+<h2>Системни, архитектурни и икономически последици за научната екосистема</h2>
+<p>Петдневното пълно затъмнение на Springer-Nature разкрива критична структурна уязвимост в съвременната научна инфраструктура. През последните две десетилетия академичното публикуване премина почти изцяло към централизирани дигитални платформи, управлявани от ограничен брой големи издатели. Когато един от тези централни хъбове бъде принуден да изключи основните си сървъри, ефектът не се ограничава до един уебсайт — на практика се блокира достъпът до десетилетия натрупано научно знание, метаданни, цитирания и текущи процеси по партньорска проверка (peer review).</p>
+<p>Празничният период между Коледа и Нова година традиционно се използва от нападателите именно защото оперативните екипи работят в намален състав, а времето за реакция и координация с външни партньори може да бъде по-дълго. От друга страна, за изследователи, лекари, инженери и университетски лаборатории, които разчитат на достъпа до публикации за текущи експерименти, клинични справки или подготовка на проекти, многодневната липса на достъп създава директни оперативни забавяния.</p>
+<p>От архитектурна гледна точка инцидентът поставя въпроса за разделянето на статичното научно съдържание от динамичните корпоративни и редакционни системи. В класическите уеб архитектури, дори когато се използва CDN като Fastly, динамичното генериране на страници, проверките за абонаментен достъп (paywall) и управлението на сесиите зависят от непрекъснатата връзка с origin сървърите. Ако тези сървъри бъдат изключени при киберинцидент, читателите губят достъп дори до отдавна публикувани статии с отворен достъп (какъвто е случаят с BioMed Central), които по своята същност са статични документи.</p>
+<p>В дългосрочен план подобни инциденти вероятно ще засилят натиска върху научните издатели да инвестират в по-строга сегментация на инфраструктурата — например поддържане на независими, неизменяеми (immutable) статични огледала за архивно съдържание и публикации с отворен достъп, отделени от вътрешните корпоративни мрежи и системите за управление на ръкописи. Освен това продължителното прекъсване може да ускори институционалните дискусии в университетите и научните фондове относно децентрализираното архивиране и резервните хранилища за научна литература, така че достъпът до публично финансирани изследвания да не зависи от сигурността на един-единствен комерсиален доставчик.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПРЕКЪСВАНЕТО В SPRINGER-NATURE В ЧИСЛА                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         5 дни         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         500+          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          503           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Пълна липса на достъп</span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Засегнати научни   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">HTTP грешка от Fastly </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">   от 24 декември    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  списания (Nature,  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   CDN (Backend is    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">   BMC, Springer)    </span> <span class="ai-frame">│</span> <span class="ai-subtitle">      unhealthy)      </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Системите са спрени превантивно от вътрешни екипи и външни          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    експерти по киберсигурност                                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Няма официален график за възстановяване на достъпа до научните      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    публикации                                                          <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни параметри на петдневното прекъсване на достъпа до платформите на Springer-Nature.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Ars Technica — <a href="https://arstechnica.com/science/2026/12/big-scientific-publisher-down-for-five-days-due-to-cybersecurity-incident/">Big scientific publisher down for five days due to cybersecurity incident</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/springer-nature.html">Springer-Nature</a><p>Международен академичен издател, обединяващ научните списания Nature, Springer и платформата за отворен достъп BioMed Central.</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/fastly.html">Fastly</a><p>Американски доставчик на облачни услуги и мрежа за доставка на съдържание (CDN), използван за кеширане, защита и маршрутизиране на уеб трафик.</p></li><li><a href="/pages/linkedin.html">LinkedIn</a><p>LinkedIn е най-голямата социална мрежа в света, насочена към професионални контакти и кариерно развитие.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

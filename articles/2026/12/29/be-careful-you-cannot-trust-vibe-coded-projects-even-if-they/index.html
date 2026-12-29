@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / Stanford Institute for Human-Centered Artificial Intelligence (permission obtained by email from the AI index research manager) (CC BY-SA 4.0) – Opinions on AI risk by c..."><title>Внимание: Не можете да се доверявате на vibe-кодирани проекти, дори да са с отворен код - Светни.ме</title><meta property="og:title" content="Внимание: Не можете да се доверявате на vibe-кодирани проекти, дори да са с отворен код - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / Stanford Institute for Human-Centered Artificial Intelligence (permission obtained by email from the AI index research manager) (CC BY-SA 4.0) – Opinions on AI risk by c..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/be-careful-you-cannot-trust-vibe-coded-projects-even-if-they/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/be-careful-you-cannot-trust-vibe-coded-projects-even-if-they/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Внимание: Не можете да се доверявате на vibe-кодирани проекти, дори да са с отворен код</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/29/be-careful-you-cannot-trust-vibe-coded-projects-even-if-they/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / Stanford Institute for Human-Centered Artificial Intelligence (permission obtained by email from the AI index research manager) (CC BY-SA 4.0) – Opinions on AI risk by country - 2024 AI index.jpg</small></p>
+<p>Нарастващата вълна от проекти, създадени чрез т.нар. <a href="/pages/vibe-coding.html">vibe coding</a> — генериране на софтуер изцяло чрез текстови подкани към големи езикови модели — залива <a href="/pages/github.html">GitHub</a> с нови инструменти, скриптове и графични приложения всеки ден. В публикация в Unixdigest [1] авторът предупреждава, че този тренд подкопава фундаменталния модел на доверие в <a href="/pages/open-source-software.html">софтуера с отворен код</a>: самото публикуване на изходния код вече не е гаранция за сигурност, надеждност или липса на зловредни механизми.</p>
+<p>Според анализа много потребители развиват сляпо доверие към AI инструментите, тъй като същите модели често успяват да откриват синтактични или логически грешки в съществуващ код. Това обаче създава опасна асиметрия: системите, които намират бъгове, едновременно с това въвеждат нови — понякога критични — уязвимости, а в най-лошия случай могат да генерират и целенасочено опасен код.</p>
+<h2>Илюзията за „многото очи“ и кризата в прегледа на кода</h2>
+<p>Един от класическите аргументи в полза на отворения код е, че публичната видимост позволява на независими разработчици да проверяват всяка промяна. На практика обаче това се случва далеч по-рядко, отколкото предполага широката публика. Дори при популярни проекти с множество сътрудници малцина отделят време да четат чужд код ред по ред.</p>
+<p>Зрели проекти с висок фокус върху сигурността, като <a href="/pages/openbsd.html">OpenBSD</a>, поддържат строга дисциплина, при която всеки нов комит се преглежда внимателно преди да бъде приет в основното хранилище [1]. В контраст с това, огромна част от новите AI-генерирани проекти се публикуват от хора без базови умения в <a href="/pages/software-development.html">софтуерната разработка</a>, които не разбират нито структурата, нито страничните ефекти на кода, който разпространяват.</p>
+<pre><code class="hljs language-plaintext">+---------------------------+       +----------------------------------+
+|<span class="hljs-string"> Потребител без опит в     </span>|<span class="hljs-string"> ----&gt; </span>|<span class="hljs-string"> AI модел генерира стотици редове </span>|
+|<span class="hljs-string"> програмирането (промпт)   </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> код без човешко разбиране        </span>|
++---------------------------+       +----------------------------------+
+                                                     |<span class="hljs-string">
+                                                     v
++---------------------------+       +----------------------------------+
+</span>|<span class="hljs-string"> Краен потребител инсталира</span>|<span class="hljs-string"> &lt;---- </span>|<span class="hljs-string"> Публикуване в GitHub като        </span>|
+|<span class="hljs-string"> сляпо „отворен код“       </span>|<span class="hljs-string">       </span>|<span class="hljs-string"> „open source“ без одит и ревю    </span>|
++---------------------------+       +----------------------------------+</code></pre><p>Когато авторът на дадено хранилище не може да прочете и защити собствения си код, етикетът „отворен код“ губи своята защитна функция. От гледна точка на крайния потребител, инсталирането на такъв софтуер носи същия риск, както стартирането на непроверен затворен софтуер от неизвестен източник [1].</p>
+<h2>Защо AI-генерираният код носи двоен риск</h2>
+<p>Проблемът не се изчерпва само с неволни грешки — като неправилно управление на паметта, пропусната валидация на входни данни или опасни зависимости. В материала се обръща внимание и на геополитическия и корпоративния контекст около <a href="/pages/big-tech.html">големите технологични компании (Big Tech)</a>, които контролират водещите модели.</p>
+<p>Авторът изтъква, че не може да има безусловно доверие към код, излизащ от системи, управлявани от корпорации и технологични лидери с огромна концентрация на власт и спорна репутация. Независимо дали става дума за случаен дефект, заложен модел на поведение или потенциален натиск за вграждане на скрити функции, отговорността за одита пада изцяло върху човека, който пуска кода в употреба.</p>
+<p>Оттук произтичат две ясни практически правила за всеки потребител и администратор:</p>
+<ul>
+<li>Не се доверявайте на vibe-кодиран софтуер, създаден от хора, които не могат да програмират.</li>
+<li>Не използвайте такъв софтуер, освен ако не е изрично проверен и не е ясно документирано как точно е извършен одитът на кода [1].</li>
+</ul>
+<h2>Системни, архитектурни и макроикономически последици за софтуерната екосистема</h2>
+<p>В по-широк хоризонт масовото навлизане на непроверен AI-генериран код променя икономиката на поддръжката и сигурността в световната софтуерна индустрия. Разходите за <em>създаване</em> на ново приложение спадат почти до нула, но разходите за <em>верификация, одит и дългосрочна поддръжка</em> остават високи — и дори нарастват, защото обемът на публикувания код расте експоненциално по-бързо от броя на квалифицираните рецензенти.</p>
+<p>Архитектурно това води до фрагментация на екосистемите с отворен код. Вместо малки, добре прегледани библиотеки с ясна отговорност, хранилищата се пълнят с дублиращи се „еднократни“ проекти, пълни с излишни зависимости и неясно поведение при гранични случаи. Когато възникне инцидент по сигурността, оригиналният „автор“ често не е в състояние да диагностицира проблема или да приложи корекция без повторно да се обърне към същия AI модел.</p>
+<p>На макроикономическо ниво тази динамика засилва зависимостта на пазара от малък брой доставчици на базови модели и инструменти за автоматизиран анализ. Организациите, които внедряват такъв код в производствени среди, рискуват да натрупат скрит технически дълг и уязвимости по веригата за доставки (supply chain), които в даден момент ще изискват скъпи външни одити или пълно пренаписване. В крайна сметка доверието в отворения код ще трябва да премине от презумпцията „кодът е видим, значи е проверен“ към строги, проверяеми доказателства за човешки или формален одит.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОТВОРЕН КОД СРЕЩУ НЕПРОВЕРЕН VIBE-КОДИРАН СОФТУЕР                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">ЗРЯЛ ОТВОРЕН КОД (НАПР. OPENBSD) </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">     СЛЯПО VIBE-КОДИРАНЕ С AI     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Задължителен преглед на всеки   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Автори без умения да четат кода  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   комит                           <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Илюзията за много очи при липса  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Разбиране на архитектурата и    <span class="ai-frame">│</span>   на одит                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   заплахите                       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Риск от скрити грешки и          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Ясна отговорност на             <span class="ai-frame">│</span>   злонамерен код                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   поддържащите екипи              <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Липсата на преглед превръща отворения код в еквивалент на      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">затворена черна кутия.                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между дисциплинирания модел на отворен код и непровереното vibe-кодиране с изкуствен интелект.</small></p>
+<h2>Източници</h2>
+<p>[1] Unixdigest — <a href="https://unixdigest.com/articles/be-careful-you-cannot-trust-vibe-coded-projects-even-if-they-are-open-source.html">Be careful, you cannot trust vibe coded projects even if they are open source</a></p>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/vibe-coding.html">Вайб кодинг (Vibe Coding)</a><p>Вайб кодинг (Vibe Coding) е термин, въведен за първи път в общността на разработчиците, който описва стил на разработка на софтуер, силно разчитащ на ...</p></li><li><a href="/pages/open-source-software.html">Софтуер с отворен код (Open Source Software)</a><p>Софтуерът с отворен код (OSS) е софтуер, чийто изходен код е публично достъпен за преглед, модификация и разпространение под определени лицензи.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/openbsd.html">OpenBSD</a><p>Безплатна операционна система с отворен код, фокусирана върху сигурността, коректността на кода и проактивната криптографска защита, от която произхож...</p></li><li><a href="/pages/big-tech.html">Големи технологични компании (Big Tech)</a><p>Големите технологични компании (Big Tech) са водещите мултинационални технологични корпорации (като Microsoft, Alphabet/Google, Apple, Amazon и Meta),...</p></li><li><a href="/pages/software-development.html">Софтуерна разработка (Software Development)</a><p>Софтуерната разработка (Software Development) е процес на проектиране, създаване, тестване, внедряване и поддръжка на софтуерни приложения, системи и ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Изследователят по сигурността Себастиан Гарсия (eldraco) от Stratosphere Laboratory обяви възстановяването и публичното освобождаване на оригиналния изходен код на червея Морис ..."><title>След 38 години: Оригиналният изходен код на червея Морис е възстановен и преобръща историята - Светни.ме</title><meta property="og:title" content="След 38 години: Оригиналният изходен код на червея Морис е възстановен и преобръща историята - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Изследователят по сигурността Себастиан Гарсия (eldraco) от Stratosphere Laboratory обяви възстановяването и публичното освобождаване на оригиналния изходен код на червея Морис ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/the-recovery-of-the-morris-worms-original-source-code-after/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/the-recovery-of-the-morris-worms-original-source-code-after/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>След 38 години: Оригиналният изходен код на червея Морис е възстановен и преобръща историята</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/29/the-recovery-of-the-morris-worms-original-source-code-after/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Изследователят по сигурността Себастиан Гарсия (eldraco) от Stratosphere Laboratory обяви възстановяването и публичното освобождаване на оригиналния изходен код на <a href="/pages/morris-worm.html">червея Морис</a> — 38 години след инцидента от ноември 1988 г., парализирал ранния интернет <a href="#източници">[1]</a>. Откритието, представено на 40-ия конгрес Chaos Communication Congress (40C3), показва, че общоприетото в учебниците обяснение за срива на мрежата е неточно <a href="#източници">[1]</a>, <a href="#източници">[2]</a>.</p>
+<h2>Защо 38 години светът разчиташе на непълен код</h2>
+<p>Червеят на Робърт Морис от 1988 г. е фундаментална точка в историята на <a href="/pages/cybersecurity.html">киберсигурността</a>: първият интернет червей, първото експлоатирано в реална среда <a href="/pages/buffer-overflow.html">препълване на буфер</a>, първата документирана NOP пързалка (NOP sled), първият peer-to-peer и мултиархитектурен <a href="/pages/malware.html">зловреден софтуер</a>, както и първата мащабна DoS атака в интернет, довела до създаването на първия CERT център <a href="#източници">[1]</a>.</p>
+<p>Въпреки това нито изследователите от 1988 г., нито авторите на последвалите книги и академични курсове някога са разполагали с истинския изходен код, тъй като материалите са били иззети за съдебния процес срещу Морис, обявени за твърде опасни и впоследствие изгубени <a href="#източници">[1]</a>. Единственият източник, цитиран десетилетия наред, е била една-единствена <a href="/pages/decompilation.html">декомпилация</a>, съхранявана на FTP сървъра CERIAS в университета Пърдю, която се оказва дефектна в три ключови аспекта:</p>
+<ul>
+<li><strong>Цензура:</strong> Функцията <code>crypt()</code> и две хост функции са били умишлено изпразнени от съображения за авторски права <a href="#източници">[1]</a>.</li>
+<li><strong>Липсващи компоненти:</strong> Кодът за четене на мрежови интерфейси, маршрути, разрешаване на адреси и обработка на отговори от <code>sendmail</code> е съкратен или заменен с коментари <a href="#източници">[1]</a>.</li>
+<li><strong>Умишлени повреди:</strong> Декомпилацията изхвърля хешовете на паролите, пропуска 11 от 432-те вградени пароли и съдържа неработещ <code>sendmail</code> <a href="/pages/exploit.html">експлойт</a> <a href="#източници">[1]</a>.</li>
+</ul>
+<h2>Издирването на магнитните ленти и разбиването на архива</h2>
+<p>За да открие оригинала, Гарсия се свързва с над 30 участници в разследванията от 1988 г., сред които Джийн Спафорд (чиято архивна лента от края на 90-те години се оказала нечетима), Марк Айхин, Кийт Бостик, Дейвид Грийс от <a href="/pages/cornell-university.html">Университета Корнел</a> и Фил Лапсли, който му предоставя три <code>gcore</code> дъмпа на паметта от работещи процеси на червея под VAX <a href="#източници">[1]</a>.</p>
+<p>Пробивът идва след запитване до неназована организация, свързана със съдебния процес от 1990 г., която съхранявала около „2000 кубически инча“ веществени доказателства, включително две магнитни ленти — 9-пистова половин инчова ролка и 8-милиметрова касета <a href="#източници">[1]</a>. Организацията вече разполагала с дигитално копие на лентите и предоставила архива <code>morris.tgz</code> <a href="#източници">[1]</a>.</p>
+<p>Пакетът съдържа около 300 файла: оригинални бинарни файлове, декомпилацията от Бъркли, писма, <code>Makefile</code>, неиздаваните досега източници <code>mkwds.c</code> и <code>zs.c</code>, както и шест последователни резервни копия на червея <a href="#източници">[1]</a>. Архивите на Морис били защитени с командата <code>crypt</code> в <a href="/pages/unix.html">Unix</a>. Още през ноември 1988 г. Дийн Крафт от Корнел успява да разбие това <a href="/pages/encryption.html">криптиране</a> без парола, използвайки атака с известен открит текст — знаейки, че файловете на C започват с <code>#include</code>, първите осем шифровани байта (<code>2a ba ac af aa e1 b5 cc</code>) позволяват възстановяване на вътрешното състояние на алгоритъма чрез инструмента <em>Crypt Breakers&#39; Workbench</em> <a href="#източници">[1]</a>. На процеса през януари 1990 г. Морис признава на Крафт, че паролата просто е била дума от речника: <code>simple</code> <a href="#източници">[1]</a>.</p>
+<h2>Петте ключови разкрития в оригиналния изходен код</h2>
+<p>Анализът на възстановените файлове разкрива детайли, които досега не са били видими в нито една реконструкция <a href="#източници">[1]</a>:</p>
+<ol>
+<li><strong>Проследима еволюция в шест версии (15 октомври – 2 ноември 1988 г.):</strong> Най-ранното копие от 15 октомври атакува съседни шлюзове чрез <code>rsh</code> и <code>fingerd</code>. На 19 октомври е добавено случайно сканиране на съседни мрежи; на 20 октомври — debug версия с по-силен XOR ключ и 10-секунден таймаут около <code>finger</code> атаката; между 29 октомври и 2 ноември кодът е пренаписан мащабно с разбиване на пароли, <code>sendmail</code> атака и проверката 1/7, преди финалното премахване на debug режима на 2 ноември <a href="#източници">[1]</a>.</li>
+<li><strong>Първото препълване на буфер в оригиналния му вид:</strong> Файлът <code>fhack.c</code> (датиран от 7 октомври 1988 г.) представлява работещ отдалечен експлойт за <code>fingerd</code>. Той изпраща заявка от 536 байта в буфер с размер 512 байта, съдържаща 400-байтова NOP пързалка, 28 байта VAX машинен код за стартиране на <code>execve(&quot;/bin/sh&quot;)</code> и достъп до <a href="/pages/shell.html">shell</a>, нули за запълване и 24 байта за възстановяване на валидна VAX рамка на извикване с адрес за връщане към NOP пързалката <a href="#източници">[1]</a>.</li>
+<li><strong>Скрити бинарни файлове в паметта на VAX:</strong> В трите <code>gcore</code> дъмпа, заснети на 2 ноември в 20:51 ч. в Бъркли, изследователите откриват два големи неразпознати блока данни. Оказва се, че това са самите компилирани обектни файлове <code>sun3.o</code> и <code>vax.o</code>, маскирани чрез XOR операция с ключ, формиран от първите 10 байта на самата XOR функция — което позволява възстановяването на шест нови бинарни файла <a href="#източници">[1]</a>.</li>
+<li><strong>Загадката около втори програмист:</strong> Стилистичен анализ на всички 1318 управляващи оператора показва пълно авторско единство (напр. изписване <code>if(x)</code> без интервал, последователна <a href="/pages/error-handling.html">обработка на грешки</a> и отстъпи), с едно изключение: силно оптимизираната <code>crypt()</code> имплементация в <code>don.o</code> / <code>don.cr</code> (с над 10% по-бърза от стандартната), която използва интервали <code>if (x)</code>. Въпреки че на 14 октомври в директорията на Морис се появява Sun-4 версия на <code>don.o</code>, а на 2 ноември е свързана Sun-3 версия, доказателствата остават недостатъчни, за да се потвърди със сигурност дали кодът е писан от втори човек или е копиран <a href="#източници">[1]</a>.</li>
+<li><strong>Истинската причина за срива на интернет:</strong> Десетилетия наред учебниците твърдят, че мрежата е паднала заради „грешката“ 1 от 7 (една седма от копията не проверяват дали хостът вече е заразен). Екипът на Гарсия изгражда симулация на интернет от 1988 г. с 60 000 хоста и реална топология, калибрира я спрямо историческите данни и променя съотношението на <strong>0/7</strong> — така че всеки червей да проверява за предходна инфекция. <strong>Мрежата въпреки това умира</strong> <a href="#източници">[1]</a>.</li>
+</ol>
+<p>Причината е времево състезание (race condition) в самата архитектура на процеса на терминиране:</p>
+<pre><code class="hljs language-text">+-----------------------------------+     +-----------------------------------+
+| Нов червей пристига на хоста      |     | Стар червей е маркиран за „смърт“ |
++-----------------+-----------------+     +-----------------+-----------------+
+                  |                                         |
+                  v                                         v
+   Извършва проверка и установява             Не спира веднага: изчаква ~15.5
+   наличие на инфекция (дори при 0/7)         мин. в цикъла + 2–7 мин. за
+                  |                           ~4900 crypt() опита за пароли
+                  |                                         |
+                  +-------------------+---------------------+
+                                      |
+                                      v
+      +---------------------------------------------------------------+
+      | ~23-минутен прозорец до реално спиране -&gt; Новите заразявания  |
+      | изпреварват умиращите процеси и претоварват целевия хост      |
+      +---------------------------------------------------------------+</code></pre><p>Дори след като бъде маркиран да спре, червеят продължава да атакува с експлойти и вече разбити пароли и се нуждае от около <strong>23 минути</strong>, за да приключи реално (~15.5 минути изчакване в основния цикъл плюс 2 до 7 минути за приблизително 4900 извиквания на <code>crypt()</code> при машина с 271 акаунта) <a href="#източници">[1]</a>. Новите копия пристигат по-бързо, отколкото старите успяват да излязат <a href="#източници">[1]</a>.</p>
+<h2>Системни, архитектурни и исторически поуки от възстановяването</h2>
+<p>Случаят с червея Морис и неговото 38-годишно неразбиране има значение далеч отвъд компютърната археология. Първият критичен извод засяга <strong>епистемологичната крехкост на историята на софтуера</strong>. Когато академичната и индустриалната общност се опират единствено на единична, частично цензурирана и счупена декомпилация, техническите хипотези лесно се вкаменяват в догма. В продължение на почти четири десетилетия поколения инженери по сигурността изучаваха „грешката 1/7“ като пример за фатален числов параметър, докато реалният дефект е бил архитектурен — липса на незабавно прекъсване при конфликт и прекомерно време за изпълнение на блокиращи криптографски операции.</p>
+<p>Вторият аспект е <strong>архитектурната динамика на разпределените системи</strong>. Механизмът, описан от Гарсия, илюстрира класически проблем на контрола на натоварването: система, в която цената на „чистото излизане“ (graceful shutdown) надвишава интервала между входящите заявки, неизбежно навлиза в каскадно претоварване. В съвременните облачни архитектури и микросървиси същият модел се наблюдава при т.нар. retry storms и бавни health-check таймаути — независимо дали става дума за зловреден код или за легитимен трафик, асиметрията между скоростта на размножаване на задачите и времето за освобождаване на ресурсите води до отказ на услугата.</p>
+<p>Третият извод засяга <strong>опазването на дигиталното наследство</strong>. Магнитните ленти от 80-те и 90-те години деградират необратимо, а живите свидетели на зората на интернет напускат сцената. Решението на изследователите да публикуват целия корпус от ~300 файла в <a href="/pages/internet-archive.html">Internet Archive</a> превръща един частен съдебен артефакт в проверяемо обществено достояние <a href="#източници">[1]</a>. За индустрията по сигурността това поставя нов стандарт за исторически одит: без достъп до първичните артефакти дори най-известните инциденти остават само приблизителни легенди.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЧЕРВЕЯТ МОРИС: 38-ГОДИШНИЯТ МИТ СРЕЩУ ИСТИНАТА В КОДА               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      МИТЪТ (ДЕКОМПИЛАЦИЯ)       </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    ИСТИНАТА (ОРИГИНАЛЕН КОД)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Една цензурирана декомпилация   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> ~300 файла, 6 резервни копия и   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   от Purdue                       <span class="ai-frame">│</span>   fhack.c                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Причина за срива: грешка в дела <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Причина за срива: 23-минутен     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   1/7                             <span class="ai-frame">│</span>   цикъл до спиране                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Липсващи пароли и счупен        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Открити скрити sun3.o и vax.o в  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   sendmail експлойт               <span class="ai-frame">│</span>   gcore                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Неясен произход на ранните      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Стилово профилиране на 1318      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   версии                          <span class="ai-frame">│</span>   оператора                        <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Мрежата се срива и при 0/7 заради състезание между нови        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">заразявания и бавно излизане                                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между досегашната представа от декомпилацията в Пърдю и фактите от възстановения оригинален код на червея Морис.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.stratosphereips.org/blog/2026/12/26/hunting-for-the-worm">The recovery of the Morris Worm&#39;s original source code, after 38 years — Stratosphere Laboratory</a></li>
+<li><a href="https://media.ccc.de/v/40c3-3056-hunting-for-the-worm-the-recovery-of-the-morris-worm-s-original-source-code-after-38-years">40C3: Hunting for the Worm — The recovery of the Morris Worm&#39;s original source code after 38 years (media.ccc.de)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/morris-worm.html">Червеят Морис (Morris Worm)</a><p>Първият интернет червей от ноември 1988 г.</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/decompilation.html">Декомпилация</a><p>Декомпилацията е ключова стъпка в анализа на затворен софтуер, игри и драйвери.</p></li><li><a href="/pages/cornell-university.html">Университет Корнел (Cornell University)</a><p>Университетът Корнел (Cornell University) е водещ американски изследователски университет от Бръшляновата лига, разположен в Итака, щата Ню Йорк.</p></li><li><a href="/pages/encryption.html">Криптиране (Encryption)</a><p>Криптирането е процес на преобразуване на информация в код за предотвратяване на неоторизиран достъп.</p></li><li><a href="/pages/unix.html">Unix</a><p>Unix е семейство многозадачни и многопотребителски компютърни операционни системи, разработени първоначално в Bell Labs през 70-те години на XX век, ч...</p></li><li><a href="/pages/malware.html">Зловреден софтуер (Malware)</a><p>Зловредният софтуер (malware) обхваща всякакви програми и скриптове, създадени с цел неоторизиран достъп, повреждане на системи, кражба на данни или с...</p></li><li><a href="/pages/buffer-overflow.html">Препълване на буфер (Buffer Overflow)</a><p>Класическа софтуерна уязвимост, при която записът на повече данни от капацитета на буфера презаписва съседна памет и позволява изпълнение на произволе...</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/shell.html">Shell</a><p>Мултинационална енергийна корпорация със седалище в Лондон, водещ производител на петрол, природен газ и енергийни решения.</p></li><li><a href="/pages/error-handling.html">Обработка на грешки</a><p>Обработката на грешки (Error Handling) обхваща софтуерните, алгоритмични и архитектурни практики за откриване, прехващане, сигнализиране и изолиране н...</p></li><li><a href="/pages/internet-archive.html">Internet Archive</a><p>Американска организация с нестопанска цел и дигитална библиотека, посветена на съхраняването на уеб страници, софтуер, книги и културно наследство.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

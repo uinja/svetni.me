@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Проектът Kanti AI представи Kanti Tiny — компактна система за синтез на реч от текст (TTS), базирана на невронна мрежа, която се побира в едва 254 KB (259 878 байта) заедно с це..."><title>Kanti TTS: невронен синтез на реч в 254 KB за микроконтролери без GPU - Светни.ме</title><meta property="og:title" content="Kanti TTS: невронен синтез на реч в 254 KB за микроконтролери без GPU - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Проектът Kanti AI представи Kanti Tiny — компактна система за синтез на реч от текст (TTS), базирана на невронна мрежа, която се побира в едва 254 KB (259 878 байта) заедно с це..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/show-hn-kanti-tts-254kb-cpu-only-open-source-neural-tts-mode/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/show-hn-kanti-tts-254kb-cpu-only-open-source-neural-tts-mode/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Kanti TTS: невронен синтез на реч в 254 KB за микроконтролери без GPU</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/29/show-hn-kanti-tts-254kb-cpu-only-open-source-neural-tts-mode/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Проектът <a href="/pages/kanti-ai.html">Kanti AI</a> представи <strong>Kanti Tiny</strong> — компактна система за <a href="/pages/text-to-speech.html">синтез на реч от текст</a> (TTS), базирана на <a href="/pages/neural-network.html">невронна мрежа</a>, която се побира в едва <strong>254 KB</strong> (259 878 байта) заедно с целия изпълним код, речника и правилата за произношение [1]. Моделът и двигателят за инференция са написани изцяло на чист C99, работят само на централен <a href="/pages/cpu.html">процесор</a> (CPU) без нужда от графичен ускорител и се разпространяват с <a href="/pages/open-source.html">отворен код</a> и <a href="/pages/open-weights.html">отворени тегла</a> под лиценз Apache-2.0 [1].</p>
+<p>За разлика от съвременните невронни TTS системи, които разчитат на тежки среди за изпълнение като Python и ONNX Runtime, Kanti Tiny е проектиран директно за вградени системи (embedded firmware) от класа на <a href="/pages/esp32.html">ESP32</a>. Същият C99 код се компилира и до <a href="/pages/webassembly.html">WebAssembly</a> (модул от 282 590 байта), което позволява на браузъра да генерира 24 kHz моно аудио изцяло локално и офлайн, без изпращане на текст към външни сървъри [1].</p>
+<h2>Анатомия на 254-килобайтовия модел</h2>
+<p>Крайният отпечатък на Kanti Tiny върху чип ESP32-S3 достига точно 259 878 байта, разпределени между <a href="/pages/weights.html">теглата</a> на модела, фонетичните данни и самия двигател. Авторите на проекта отделят речевите данни (227 686 байта или 0,23 MB) от програмния код (32 192 байта), за да направят коректно сравнение с други популярни инструменти за синтез на реч [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+<span class="hljs-section">|               Kanti Tiny: разпределение (259 878 B)               |
++-------------------------------------------------------------------+</span>
+|  Тегла на гласа       | 189 893 B  (73.1%)                        |
+|  Английски речник     |  35 376 B  (13.6% - CMUdict правила)      |
+|  Програмен код (C99)  |  32 192 B  (12.4% - инференция без STL)   |
+<span class="hljs-section">|  Таблици за търсене   |   2 417 B  ( 0.9%)                        |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                 |</span>
+<span class="hljs-section">                                 v
++-------------------------------------------------------------------+</span>
+|  Работна памет (RAM)  | ~500 KB (287 KB в ESP32-C3 компилация)    |
+<span class="hljs-section">|  Изходно аудио        | 24 kHz, 16-bit моно PCM                   |
++-------------------------------------------------------------------+</span></code></pre><p>При тестове на Apple M4 Mac, измерващи пиковата консумация на памет за целия процес при генериране на едно и също изречение (медиана от пет пускания), Kanti Tiny изразходва <strong>1,6 MB</strong> (като самият двигател поддържа 501 932 байта работна памет) [1]. За сравнение, класическият формантен синтезатор eSpeak NG заема 0,83 MB данни и достига 3,4 MB пикова памет, статистическият параметричен Flite SLT използва 3,51 MB данни и 4,8 MB RAM, докато минималистичният невронен модел KittenTTS Nano (чрез ONNX Runtime и Python) изисква 24,69 MB речеви файлове — 108 пъти повече от Kanti — и достига <strong>455 MB</strong> пикова оперативна памет [1].</p>
+<table>
+<thead>
+<tr>
+<th>Система</th>
+<th>Архитектура</th>
+<th>Речеви данни</th>
+<th>Пикова памет (Mac)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Kanti Tiny</strong></td>
+<td>Невронна (чист C99)</td>
+<td>0,23 MB</td>
+<td>1,6 MB</td>
+</tr>
+<tr>
+<td><strong>eSpeak NG</strong></td>
+<td>Формантна (без невронна мрежа)</td>
+<td>0,83 MB</td>
+<td>3,4 MB</td>
+</tr>
+<tr>
+<td><strong>Flite SLT</strong></td>
+<td>Статистическа (CLUSTERGEN)</td>
+<td>3,51 MB</td>
+<td>4,8 MB</td>
+</tr>
+<tr>
+<td><strong>KittenTTS Nano</strong></td>
+<td>Невронна (ONNX Runtime)</td>
+<td>24,69 MB</td>
+<td>455,0 MB</td>
+</tr>
+</tbody></table>
+<p>Разработчиците уточняват, че нито един от четирите гласа все още не е преминал през техния сляп тест за качество на слушане, а посочените стойности за RAM отразяват настолна среда, а не директно микроконтролер [1]. Паралелно с Kanti Tiny е разработен и по-големият глас <strong>Kanti Small</strong> (5,4 MB данни без кода на двигателя), който вече може да се тества в браузъра, а отворените му тегла се очакват в близките дни [1].</p>
+<h2>Хардуерна съвместимост и производителност на микроконтролери</h2>
+<p>Единствената реална развойна платка, на която екипът е пуснал Kanti Tiny физически до момента, е <strong>ESP32-C3</strong> (160 MHz), свързана към усилвател LM386 и малък говорител [1]. Специалната компилация за C3 без PSRAM заема 287 KB RAM и генерира изречението „Hello, I am Kanti.“ за 9,96 секунди — приблизително 6 секунди изчислително време за всяка секунда реч, като генерираните аудио семпли съвпадат побитово с настолната версия [1]. По-стар прототип на 16 kHz е бил пуснат дори на ESP8266 (NodeMCU V2), но там 1,6 секунди реч са отнели 42 секунди обработка [1].</p>
+<p>За останалите платформи авторите публикуват оценки на база емулация на процесорите и проверка на паметта:</p>
+<ul>
+<li><strong>В реално време или близо до него:</strong> Двуядрените <strong>ESP32-S3 N16R8</strong> и <a href="/pages/arduino.html">Arduino</a> Nano ESP32 (с 8 MB PSRAM) се очаква да постигнат между 0,56 и 0,97 секунди работа за секунда реч, което позволява плавно възпроизвеждане на две ядра [1]. Версията ESP32-S3 N8R2 (с 2 MB PSRAM) изисква кратък буфер (0,60–1,09 s на секунда реч).</li>
+<li><strong>С пауза преди изказването:</strong> Платки с Cortex-M7 като Teensy 4.1 (1,4–7,2 s) и NUCLEO-H743ZI2 (1,8–8,9 s), както и ESP32-P4 (3,0–12 s) и ESP32 с PSRAM (5,0–23 s), побират модела, но изискват изчакване преди старт на звука [1].</li>
+<li><strong>Ограничена скорост на Pico 2:</strong> Новият <a href="/pages/raspberry-pi.html">Raspberry Pi</a> Pico 2 може да изпълнява Kanti Tiny както на Arm Cortex-M33 ядрата (оценка 7,9–33 s на секунда реч), така и на 32-битовите <a href="/pages/risc-v.html">RISC-V</a> ядра (14–85 s) [1].</li>
+<li><strong>Недостатъчна памет:</strong> Тъй като стандартният код изисква около 0,5 MB RAM, моделът не се побира на ESP32 без PSRAM (WROOM), ESP32-C6, оригиналния Raspberry Pi Pico / Pico W, STM32F407 Discovery, nRF52840 DK и Arduino Uno R4 Minima [1].</li>
+</ul>
+<h2>Текстова нормализация и отворен код</h2>
+<p>Екипът подчертава, че предварително записаните аудио файлове са достатъчни само когато фразите са известни в завода или при първоначална настройка през телефон [1]. Истинският синтез на реч на самото устройство става необходим, когато потребителят въвежда произволни имена или етикети на място — например промяна на името на сензор в оранжерия или работилница [1].</p>
+<p>За да избегне грешки при четене на съкращения и мерни единици, Kanti прилага контекстни правила: „Heat to 60C“ се произнася като градуси Целзий, докато „Room 4C“ се разпознава като име на стая; „Output 5V, 2A“ се чете като волтове и ампери, а „Pump 2A“ — като обозначение на помпа [1]. Уеб интерфейсът позволява превключване между прочит на величина и етикет, както и директна редакция на думите преди синтез. Целият изходен код и 50-те тестови изречения са достъпни в <a href="/pages/github.html">GitHub</a>, пакетите се инсталират през <code>pip install kanti-tts</code> и <code>npm install kanti-tts</code>, а теглата в safetensors и пакетиран формат са качени в <a href="/pages/hugging-face.html">Hugging Face</a> [1].</p>
+<h2>Системни и икономически последици за периферния изкуствен интелект</h2>
+<p>Появата на функционален невронен TTS модел в 254 KB бележи важен прелом в архитектурата на периферния изкуствен интелект (Edge AI). Досега гласовите интерфейси за потребителска електроника, индустриални контролери и медицински уреди бяха изправени пред дихотомия: или роботизиран, трудноразбираем форматен синтез от края на XX век, или облачни API заявки с висока цена на токен, зависимост от интернет свързаност и рискове за поверителността.</p>
+<p>Премахването на слоеве като Python, ONNX Runtime и стандартни библиотеки за линейна алгебра в полза на статично компилиран C99 код намалява нужната оперативна памет близо 300 пъти спрямо съвременните „мини“ модели. Това позволява на производителите на хардуер да добавят естествено звучащи гласови известия върху съществуващи микроконтролери за под 2 долара, без да преминават към скъпи Linux-базирани системи с гигабайти RAM и без да поддържат облачна инфраструктура през целия жизнен цикъл на продукта. В дългосрочен план подобна екстремна квантизация и специализация на невронните архитектури отваря вратата за изцяло локални, автономни и поверителни интерфейси в битовата техника, асистивните технологии за хора със зрителни увреждания и отдалечените индустриални сензори.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">СРАВНЕНИЕ НА ОБЕМА НА РЕЧЕВИТЕ ДАННИ (MB)                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  Kanti Tiny (невронен C9… <span class="ai-frame">[</span><span class="ai-bar-low"></span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">0.23 MB           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  eSpeak NG (формантен)    <span class="ai-frame">[</span><span class="ai-bar-low">█</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">0.83 MB           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Flite SLT (статистическ… <span class="ai-frame">[</span><span class="ai-bar-low">███</span><span class="ai-bar-empty">░░░░░░░░░░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-low">3.51 MB           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  KittenTTS Nano (ONNX)    <span class="ai-frame">[</span><span class="ai-bar-high">██████████████████████</span><span class="ai-bar-empty"></span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">24.69 MB          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Без програмния код; KittenTTS Nano използва 108x повече    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">данни от Kanti Tiny.                                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на обема на речевите данни (модел, речници и таблици без програмния код) между Kanti Tiny и алтернативни TTS системи.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://kantiai.com/">Kanti AI | Neural speech for microcontrollers</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/kanti-ai.html">Kanti AI</a><p>Проект и софтуерна екосистема за свръхлек невронен синтез на реч (Kanti TTS), проектиран да работи директно върху микроконтролери и процесори без GPU.</p></li><li><a href="/pages/text-to-speech.html">Синтез на реч от текст (Text-to-Speech - TTS)</a><p>Синтезът на реч от текст (Text-to-Speech - TTS) е софтуерна технология за автоматизирано преобразуване на писмен текст в естествено звучаща звукова въ...</p></li><li><a href="/pages/neural-network.html">Невронна мрежа (Neural Network)</a><p>Изкуствената невронна мрежа (ANN) е изчислителен модел, вдъхновен от структурата и функцията на биологичния мозък.</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/open-weights.html">Отворени тегла (Open Weights)</a><p>Терминът „отворени тегла“ (open weights) се отнася до модели на изкуствен интелект, чиито вътрешни параметри (тегла) са публично достъпни.</p></li><li><a href="/pages/esp32.html">ESP32</a><p>ESP32 е нискобюджетен, високоефективен микроконтролер с вградени Wi-Fi и Bluetooth модули, произведен от Espressif Systems.</p></li><li><a href="/pages/webassembly.html">WebAssembly (Wasm)</a><p>WebAssembly позволява код, написан на Rust, C++ или Go, да се изпълнява безопасно в пясъчник във всеки модерен браузър.</p></li><li><a href="/pages/risc-v.html">RISC-V</a><p>RISC-V е отворена процесорна архитектура (ISA), разработена първоначално в Калифорнийския университет в Бъркли.</p></li><li><a href="/pages/raspberry-pi.html">Raspberry Pi</a><p>Raspberry Pi е британска компания, известна със своята серия от едноплаткови компютри с ниска цена и малки размери, първоначално създадени за насърчав...</p></li><li><a href="/pages/arduino.html">Arduino</a><p>Arduino е световноизвестна платформа с отворен код за разработка на електроника, включваща лесен за използване софтуер и хардуер (микроконтролерни пла...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

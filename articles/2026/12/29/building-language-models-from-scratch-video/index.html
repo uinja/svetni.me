@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Езикът по своята същност не е централизирана база данни, а децентрализирана система, която живее във всеки отделен човек и отразява неговата култура, знания и убеждения по дълбо..."><title>Малки, странни и зависими: защо да изграждаме езикови модели от нулата - Светни.ме</title><meta property="og:title" content="Малки, странни и зависими: защо да изграждаме езикови модели от нулата - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Езикът по своята същност не е централизирана база данни, а децентрализирана система, която живее във всеки отделен човек и отразява неговата култура, знания и убеждения по дълбо..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/building-language-models-from-scratch-video/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/building-language-models-from-scratch-video/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Малки, странни и зависими: защо да изграждаме езикови модели от нулата</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/29/building-language-models-from-scratch-video/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Езикът по своята същност не е централизирана база данни, а децентрализирана система, която живее във всеки отделен човек и отразява неговата култура, знания и убеждения по дълбоко личен начин. В лекция, публикувана в архива на Chaos Computer Club (<code>media.ccc.de</code>), се поставя фундаментален въпрос за посоката на съвременния изкуствен интелект: как биха изглеждали езиковите технологии, ако вместо в гигантски корпоративни монолити ги изграждахме колективно и в малък мащаб — „малки, странни и зависими“ (small, quirky and needy), точно като самите нас [1].</p>
+<h2>Децентрализираният език срещу корпоративния симулакрум</h2>
+<p>В лингвистиката индивидуалната ограниченост на речта не се разглежда като дефект, а като двигател на развитието. Всеки човек разполага с ограничен речников запас и опит; когато достигнем границите на това, което знаем или можем да изразим, често се нуждаем от други хора, които да говорят вместо нас или да допълнят мисълта ни. Именно това разнообразие и непълнота стимулират езиковата промяна и концептуалните <a href="/pages/innovation.html">иновации</a> [1].</p>
+<p>Съвременните корпоративни <a href="/pages/large-language-models.html">големи езикови модели</a> (LLM) поемат в точно обратната посока. Вместо да запазят индивидуалните граници и специфики, те агрегират колективните ни текстове в един монолитен симулакрум на човешкото вербално поведение. По този начин създадените върху тях <a href="/pages/chatbots.html">чатботове</a> не просто посредничат в комуникацията ни със света, а променят самата ни връзка с нашата собствена езикова способност — заменяйки личния, несъвършен израз с усреднена, статистически изгладена реч [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">               ДВА ПОДХОДА КЪМ ЕЗИКОВОТО МОДЕЛИРАНЕ                </span>|
++-------------------------------------------------------------------+
+
+  КОРПОРАТИВЕН МОДЕЛ                    МАЛЪК ЛИЧЕН МОДЕЛ
+  +---------------------------+         +---------------------------+
+  |<span class="hljs-string"> Агрегирани масови данни   </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> Собствени, ограничени     </span>|
+  |<span class="hljs-string"> (колективен корпус)       </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> данни (личен контекст)    </span>|
+  +-------------+-------------+         +-------------+-------------+
+                |<span class="hljs-string">                                     </span>|
+                v                                     v
+  +---------------------------+         +---------------------------+
+  |<span class="hljs-string"> Монолитен симулакрум      </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> Грешки, непълноти и       </span>|
+  |<span class="hljs-string"> на човешка реч            </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> индивидуален характер     </span>|
+  +-------------+-------------+         +-------------+-------------+
+                |<span class="hljs-string">                                     </span>|
+                v                                     v
+  +---------------------------+         +---------------------------+
+  |<span class="hljs-string"> Пасивна консумация        </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> Пряка намеса и среда      </span>|
+  |<span class="hljs-string"> на готови отговори        </span>|<span class="hljs-string">         </span>|<span class="hljs-string"> за експериментиране       </span>|
+  +---------------------------+         +---------------------------+</code></pre><h2>Обучение от нулата: архитектура на несъвършенството</h2>
+<p>Вместо да използва предварително обучени базови модели или да надгражда върху затворени приложни програмни интерфейси (API), представената в лекцията рамка залага на обучение на миниатюрни чатботове изцяло от нулата, със собственоръчно подготвени набори от данни [1].</p>
+<p>Крайните резултати от този процес съзнателно се отклоняват от индустриалния стремеж към универсална компетентност: получените модели са непълни, склонни към грешки и силно персонализирани. Точно тази прозрачна ограниченост обаче има двойна практическа стойност. От една страна, прякото изграждане и взаимодействие с такъв модел помага на разработчиците и потребителите да разберат по-дълбоко вътрешната механика на големите корпоративни системи. От друга страна, малкият мащаб позволява пряка намеса в процесите на обучение и генериране, превръщайки езиковия модел от затворен продукт в отворена среда за артистични и технически експерименти [1].</p>
+<h2>Практически реализации: „Maschinenraum der Zukunft“ и „display“</h2>
+<p>Концепцията за малки, локално обучени чатботове не остава само на теоретично ниво, а е приложена в два конкретни културни и дигитални проекта, представени в рамките на презентацията [1]:</p>
+<ul>
+<li><strong>„Maschinenraum der Zukunft“ (botchen.org):</strong> Миниатюрен AI модел, разработен специално за философската поредица в театъра <em>Schauspielhaus Hamburg</em> в сътрудничество с Ева фон Редекер и Фулвия Модика. Проектът демонстрира как ограничен по обем и тематика езиков модел може да функционира като жив участник в публичен философски диалог [1], [2], [3].</li>
+<li><strong>„How to raise a chatbot“ (display):</strong> Втора система, създадена за базираното във Франкфурт дигитално пространство <em>display</em>, която изследва метафората за „отглеждането“ на чатбот — процес, при който изборът на текстове, ограниченията на корпуса и пряката човешка намеса оформят уникалния характер на модела [1], [4].</li>
+</ul>
+<h2>Дългосрочни системни, архитектурни и макроикономически последици</h2>
+<p>Отвъд артистичните и философските експерименти, противопоставянето между „малки, странни модели от нулата“ и корпоративните LLM засяга ключови въпроси за бъдещето на софтуерната екосистема и разпределението на технологичната власт.</p>
+<p>На <strong>архитектурно ниво</strong> доминиращата парадигма на големите езикови модели налага огромна концентрация на изчислителни ресурси, енергия и памет. Обучението от нулата в малък мащаб показва, че стойността на една езикова система не се измерва единствено с броя на параметрите или с резултатите в стандартизирани тестове. Когато целта не е универсален асистент, а специализиран, контекстуален или експериментален инструмент, архитектурата може да бъде радикално опростена, прозрачна и достъпна за независими изследователи и проекти с <a href="/pages/open-source.html">отворен код</a>.</p>
+<p>На <strong>системно ниво</strong> преходът към монолитни модели носи риск от културна и езикова хомогенизация. Когато милиони потребители разчитат на едни и същи няколко централизирани модела за писане, превод, редактиране и търсене на информация, локалните диалекти, специфичните професионални жаргони и нетрадиционните начини на мислене постепенно се изглаждат в полза на статистически най-вероятната формулировка. Малките модели, обучени върху собствени данни, действат като противоотрова срещу тази централизация — те съхраняват локалния контекст и връщат контрола върху данните обратно в ръцете на авторите им.</p>
+<p>В <strong>макроикономически план</strong> централизацията на езиковите технологии превръща основната инфраструктура на дигиталната комуникация в олигопол на няколко технологични гиганта, способни да финансират изчислителни клъстери за милиарди. Подходът „от нулата“ не цели да измести индустриалните модели в корпоративните процеси, но отваря пространство за устойчива екосистема от нишови, независими и финансово достъпни приложения, при които суверенитетът над данните и свободата за модификация не изискват абонамент към затворена облачна платформа.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">МАЛКИ ЛИЧНИ МОДЕЛИ СРЕЩУ КОРПОРАТИВНИ LLM                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3"> МАЛКИ И ПЕРСОНАЛНИ (ОТ НУЛАТА)  </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   КОРПОРАТИВНИ LLM (МОНОЛИТНИ)   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Собствени данни и личен         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Агрегирани колективни данни      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   контекст                        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Симулация на усреднена човешка   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Непълни и странни, но           <span class="ai-frame">│</span>   реч                              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   автентични                      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Затворена и централизирана       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Пълен контрол и                 <span class="ai-frame">│</span>   архитектура                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   експериментиране                <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Медиация на връзката ни с езика  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Прозрачен цикъл на обучение     <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Обучението на малки модели от нулата превръща AI от черна      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">кутия в среда за разбиране и личен израз.                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между изграждането на малки лични езикови модели от нулата и монолитните корпоративни LLM.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://media.ccc.de/v/40c3-3594-small-quirky-needy-building-language-models-from-scratch">Small, quirky, needy: building language models from scratch — media.ccc.de</a></li>
+<li><a href="https://www.botchen.org/">Botchen — Чатботът за Maschinenraum der Zukunft</a></li>
+<li><a href="https://schauspielhaus.de/maschinenraum-der-zukunft">Maschinenraum der Zukunft — Schauspielhaus Hamburg</a></li>
+<li><a href="https://d-i-s-p-l-a-y.de/de/events/how-to-raise-a-chatbot">How to raise a chatbot — display Frankfurt</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/chatbots.html">Чатботове и разговорни агенти (Chatbots)</a><p>Чатботовете и разговорните агенти са софтуерни системи, проектирани да симулират човешки диалог чрез обработка на естествен език (NLP) и генеративни н...</p></li><li><a href="/pages/large-language-models.html">Големи езикови модели (Large Language Models)</a><p>Големите езикови модели (Large Language Models - LLM) представляват архитектури за изкуствен интелект, обучени върху огромни обеми текстови и мултимод...</p></li><li><a href="/pages/innovation.html">Технологична иновация (Technological Innovation)</a><p>Технологичната иновация е процесът на трансформиране на нови научни идеи, изобретения и изчислителни методи в работещи, икономически жизнеспособни про...</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

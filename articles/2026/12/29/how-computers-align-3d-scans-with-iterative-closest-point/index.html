@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hackaday
+Когато даден обект или сцена се заснемат от множество ъгли, получените отделни фрагменти трябва да бъдат сглобени в единен двуизмерен или триизмерен модел. В материал на Hackaday [..."><title>Как компютрите подравняват 3D сканирания чрез алгоритъма Iterative Closest Point - Светни.ме</title><meta property="og:title" content="Как компютрите подравняват 3D сканирания чрез алгоритъма Iterative Closest Point - Светни.ме"><meta property="og:description" content="Снимка: Hackaday
+Когато даден обект или сцена се заснемат от множество ъгли, получените отделни фрагменти трябва да бъдат сглобени в единен двуизмерен или триизмерен модел. В материал на Hackaday [..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/how-computers-align-3d-scans-with-iterative-closest-point/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/how-computers-align-3d-scans-with-iterative-closest-point/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Как компютрите подравняват 3D сканирания чрез алгоритъма Iterative Closest Point</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/29/how-computers-align-3d-scans-with-iterative-closest-point/hero.png" alt=""><br><small>Снимка: Hackaday</small></p>
+<p>Когато даден обект или сцена се заснемат от множество ъгли, получените отделни фрагменти трябва да бъдат сглобени в единен двуизмерен или триизмерен модел. В материал на <a href="/pages/hackaday.html">Hackaday</a> [1] се разглежда един от основните алгоритми за решаване на тази задача — <a href="/pages/iterative-closest-point.html">Iterative Closest Point (ICP)</a>, представен нагледно и във видео на канала <em>The Synthetic Mind</em> в <a href="/pages/youtube.html">YouTube</a> [2]. Методът позволява на софтуера да подравнява два облака от точки, като превръща единия в неподвижен еталон и постепенно напасва втория към него.</p>
+<h2>Механика на итеративното сближаване</h2>
+<p>При <a href="/pages/3d-scanning.html">3D сканирането</a> всяка отделна снимка или лазерен проход генерира облак от точки в собствена координатна система. За да се слеят два такива облака във функционална триизмерна мрежа (<em>mesh</em>), компютърът трябва да изчисли точните ротации и транслации, които пренасят втория облак върху референтния [1].</p>
+<p>Вместо да се опитва да съпостави всички точки наведнъж, ICP подхожда итеративно. Алгоритъмът започва от ограничен набор от точки и на всяка стъпка търси най-близките съответствия между двата облака, оценява необходимата геометрична трансформация и я прилага, след което повтаря цикъла до достигане на стабилно съвпадение за целия облак [1, 3].</p>
+<pre><code class="hljs language-text">+-----------------------------------+
+|  Референтен и целеви облак точки  |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+|  Избор на подмножество точки и    |
+|  намиране на най-близки съседи    |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+|  Изчисляване на ротация и         |
+|  транслация за минимизиране       |
+|  на разстоянието                  |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+     Не
+|  Достигната ли е сходимост?       |-----------+
++-----------------------------------+           |
+                  | Да                          |
+                  v                             |
++-----------------------------------+           |
+|  Обединен 3D модел / мрежа        |&lt;----------+
++-----------------------------------+  (Нова итерация)</code></pre><p>Процесът е чувствителен към началните условия. Ако двата облака започнат от твърде отдалечени или произволни позиции, сляпото търсене на съответствия между милиони точки става изключително трудоемко и алгоритъмът лесно може да се „изгуби“ в грешни локални съвпадения [1].</p>
+<h2>Ролята на началната опора, маркерите и припокриването</h2>
+<p>За да работи надеждно, ICP се нуждае от стабилна отправна точка (<em>reference point</em>), от която да започне сближаването [1]. В динамични системи тази начална оценка често се подпомага от допълнителни данни, като например вектори на движение (<em>motion vectors</em>), които подсказват как се е преместил сензорът между две последователни заснемания [1].</p>
+<p>Необходимостта от точно асоцииране на точките обяснява и добре познатите практически изисквания при любителското и полупрофесионалното 3D сканиране:</p>
+<ul>
+<li><strong>Физически маркери:</strong> Използването на референтни маркери върху или около обекта дава на софтуера ясни котви за свързване на отделните облаци от точки [1].</li>
+<li><strong>Значително припокриване:</strong> Всеки нов скан трябва да споделя достатъчно обща геометрия с предходния, за да може алгоритъмът да открие еднозначни съответствия [1].</li>
+<li><strong>Фотограметрия и лазерни скенери:</strong> Независимо дали облакът от точки е получен чрез лазерен скенер или чрез фотограметрия от поредица снимки, проблемът за прецизното подравняване на отделните кадри остава идентичен [1].</li>
+</ul>
+<h2>Приложения в автономните системи и медицината</h2>
+<p>Освен при изграждането на дигитални 3D модели и мрежи, алгоритъмът ICP намира широко приложение в <a href="/pages/computer-vision.html">компютърното зрение</a> [1, 3]. При автономните превозни средства сензорите непрекъснато сканират заобикалящата среда, а последователните облаци от точки трябва да се подравняват в реално време, за да може машината да проследява собственото си движение и да актуализира картата около себе си [1].</p>
+<p>Друга ключова област са хирургичните приложения [1]. Там прецизното напасване на предоперативни 3D модели към реалната анатомия на пациента по време на интервенция изисква изключителна геометрична точност и предвидимост на сближаването.</p>
+<h2>Системни и архитектурни последици за пространствените изчисления</h2>
+<p>На пръв поглед Iterative Closest Point изглежда като класически геометричен алгоритъм от учебниците по компютърна графика, но в съвременната хардуерна и софтуерна екосистема той остава критично тясно място за пространствените изчисления (<em>spatial computing</em>). С нарастването на плътността на LiDAR сензорите, камерите за дълбочина и фотограметричните потоци обемът на входните облаци от точки расте по-бързо от еднонишковата производителност на традиционните процесори. Това премества фокуса от самия математически принцип на ICP към хибридни архитектури за сензорно сливане (<em>sensor fusion</em>).</p>
+<p>В тези архитектури ICP все по-рядко работи изолирано. Вместо да разчита на груба изчислителна сила за сляпо напасване, съвременният софтуерен стек използва инерциални измервателни блокове (IMU), одометрия и вектори на движение, за да сведе началната грешка до минимум още преди първата итерация. По този начин тежкият геометричен етап се превръща в прецизен коректор на дрейфа, а не в основен търсач на ориентация. Колкото по-добра е предварителната оценка от спомагателните сензори, толкова по-малко итерации са нужни за сходимост — пряк фактор за латентността и енергопотреблението при мобилни роботи, дронове и автономни автомобили.</p>
+<p>От икономическа и индустриална гледна точка надеждността на алгоритмите за подравняване определя прага за навлизане на дигиталните двойници (<em>digital twins</em>) и автоматизирания качествен контрол. Когато софтуерът може стабилно да слива сканирания без нужда от скъпа подготовка на сцената с физически маркери и без продължителна ръчна намеса от оператор, разходите за дигитализиране на фабрични халета, инфраструктурни обекти или медицински модели спадат рязко. Обратно, всяко влошаване на припокриването или липсата на отличителни геометрични характеристики в средата (например гладки стени или еднообразни тунели) все още принуждава инженерите да комбинират класическия ICP с по-богати визуални и семантични ориентири. В крайна сметка еволюцията на 3D възприятието показва, че дори най-зрелите математически методи остават жизненоважни, когато са вградени в добре проектирана верига от сензорни данни, хардуерно ускорение и надеждна начална инициализация.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПОДРАВНЯВАНЕ НА 3D ОБЛАЦИ ОТ ТОЧКИ                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">  СЛЯПО НАПАСВАНЕ БЕЗ ОРИЕНТИР   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">  АЛГОРИТЪМ ICP С НАЧАЛНА ОПОРА   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Търсене измежду милиони         <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Един облак служи за еталон       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   комбинации                      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Итеративна ротация и транслация  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Висок риск от локални грешки    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Ускоряване с вектори на движение <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Необходими физически маркери    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Прецизно сливане в обща 3D мрежа <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Огромно изчислително            <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   натоварване                     <span class="ai-frame">│</span>                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Надеждната начална точка и припокриването са решаващи за       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">успеха на ICP                                                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между сляпото напасване на облаци от точки и насочения алгоритъм ICP с начална опора.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://hackaday.com/2026/12/27/how-computers-align-3d-scans-with-iterative-closest-point/">How Computers Align 3D Scans With Iterative Closest Point — Hackaday</a></li>
+<li><a href="https://www.youtube.com/watch?v=ErvWXg_UowU">Iterative Closest Point — The Synthetic Mind (YouTube)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Iterative_closest_point">Iterative closest point — Wikipedia</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/iterative-closest-point.html">Iterative Closest Point (ICP)</a><p>Алгоритъм за подравняване на два облака от точки чрез итеративно минимизиране на разстоянието между съответните им точки.</p></li><li><a href="/pages/3d-scanning.html">3D сканиране</a><p>Технология за цифрово заснемане на триизмерната геометрия на физически обекти и среди под формата на облаци от точки.</p></li><li><a href="/pages/computer-vision.html">Компютърно зрение</a><p>Компютърното зрение е подполе на изкуствения интелект и компютърните науки, което се занимава с това как компютрите могат да придобият високо ниво на ...</p></li><li><a href="/pages/hackaday.html">Hackaday</a><p>Hackaday е водещо международно онлайн издание и инженерна общност, посветени на хардуерния дизайн с отворен код, вградените системи, електрониката и о...</p></li><li><a href="/pages/youtube.html">YouTube</a><p>YouTube е глобална платформа за споделяне на видео съдържание и социална мрежа, собственост на Alphabet, която служи като основна инфраструктура за дъ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

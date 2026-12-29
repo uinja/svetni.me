@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Компанията Anthropic премахна натрапчив софтуерен модул от настолното си приложение Claude Desktop, след като потребители и разработчици разкриха, че той тихо събира подробна ин..."><title>Anthropic премахна недокументиран модул в Claude Desktop, сканирал тихо устройствата на потребителите - Светни.ме</title><meta property="og:title" content="Anthropic премахна недокументиран модул в Claude Desktop, сканирал тихо устройствата на потребителите - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Компанията Anthropic премахна натрапчив софтуерен модул от настолното си приложение Claude Desktop, след като потребители и разработчици разкриха, че той тихо събира подробна ин..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/anthropic-removes-claude-feature-that-silently-scanned-your/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/anthropic-removes-claude-feature-that-silently-scanned-your/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Anthropic премахна недокументиран модул в Claude Desktop, сканирал тихо устройствата на потребителите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/29/anthropic-removes-claude-feature-that-silently-scanned-your/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Компанията <a href="/pages/anthropic.html">Anthropic</a> премахна натрапчив софтуерен модул от настолното си приложение <a href="/pages/claude.html">Claude</a> Desktop, след като потребители и разработчици разкриха, че той тихо събира подробна информация за техните компютри без ясно предварително уведомление, съобщава <a href="/pages/the-verge.html">The Verge</a> [1]. Случаят предизвика остра реакция в технологичните общности, включително в <a href="/pages/reddit.html">Reddit</a>, където функцията за локална инспекция беше оприличена на „шпионски софтуер“ [4].</p>
+<h2>Какво представлява модулът „Umber Finch“ и как беше открит</h2>
+<p>Недокументираният модул с кодово име <strong>„Umber Finch“</strong> е бил разкрит от китайския разработчик WildVariable [1]. При технически анализ на поведението на настолния клиент той установява, че компонентът изпълнява <strong>153 нативни системни заявки</strong> към операционната система и генерира структуриран отчет, съдържащ <strong>136 отделни полета с данни</strong> [1][3].</p>
+<p>Според заключенията, публикувани в <a href="/pages/github.html">GitHub</a> хранилището <code>LiteLoaderCC</code> [3], събираната информация обхваща широк спектър от параметри на локалната среда:</p>
+<ul>
+<li><strong>Хардуерни спецификации</strong> на машината;</li>
+<li><strong>Инсталиран софтуер за сигурност</strong> (антивирусни и защитни решения);</li>
+<li><strong>Данни за потребителската активност</strong> на устройството.</li>
+</ul>
+<p>За разлика от стандартните уеб приложения, които са ограничени в пясъчника (sandbox) на браузъра, настолните клиенти притежават директен достъп до системни приложни програмни интерфейси (API). Именно този привилегирован достъп е позволил на модула да извършва масови системни проверки на заден фон.</p>
+<pre><code class="hljs language-plaintext">+-----------------------------------------------------------------------+
+|<span class="hljs-string">              ПОТОК НА ИНСПЕКЦИЯ В CLAUDE DESKTOP (UMBER FINCH)        </span>|
++-----------------------------------------------------------------------+
+|<span class="hljs-string">                                                                       </span>|
+|<span class="hljs-string">  [ Настолен клиент Claude ]                                           </span>|
+|<span class="hljs-string">             </span>|<span class="hljs-string">                                                         </span>|
+|<span class="hljs-string">             v  (активация при &lt;10% от акаунтите, 15–27 декември)      </span>|
+|<span class="hljs-string">  [ Модул &quot;Umber Finch&quot; ] ---&gt; 153 нативни системни заявки към ОС      </span>|
+|<span class="hljs-string">             </span>|<span class="hljs-string">                                                         </span>|
+|<span class="hljs-string">             v                                                         </span>|
+|<span class="hljs-string">  [ Локален отчет: 136 полета ]                                        </span>|
+|<span class="hljs-string">    - Хардуерни спецификации                                           </span>|
+|<span class="hljs-string">    - Софтуер за сигурност                                             </span>|
+|<span class="hljs-string">    - Потребителска активност                                          </span>|
+|<span class="hljs-string">             </span>|<span class="hljs-string">                                                         </span>|
+|<span class="hljs-string">             v                                                         </span>|
+|<span class="hljs-string">  [ Сървъри за анти-фрод оценка ]  &lt;-- Признание на Anthropic: кодът е </span>|
+|<span class="hljs-string">                                       бил по-широк от необходимото    </span>|
++-----------------------------------------------------------------------+</code></pre><h2>Официалната позиция на Anthropic и обхватът на теста</h2>
+<p>В актуализирана публикация в страницата за поддръжка на Claude [2] от Anthropic обясняват, че модулът е бил част от <strong>„тест за предотвратяване на измами“</strong> (<em>fraud prevention test</em>). Според компанията експериментът е бил активен между <strong>15 и 27 декември</strong> и е засегнал <strong>под 10 процента</strong> от потребителските акаунти в плановете Free, Pro, Max и Ultra [1][2].</p>
+<p>От компанията подчертават, че тестът „не е чел вашите чатове, документи или каквото и да било, което сте въвеждали“ [1][2]. Като основна причина за въвеждането на механизма се посочва рязък скок в злоупотребите с акаунти — включително масово създаване на фалшиви профили, които впоследствие се препродават на потребители в региони без официална поддръжка за Claude Desktop или на лица, които вече са получили забрана за достъп до услугата [1][2].</p>
+<p>В официалното си изявление Anthropic признава допуснатата грешка в обхвата на реализацията:</p>
+<blockquote>
+<p>„Предотвратяването на измами е важно, но с този тест добавихме код към нашето приложение, който доведе до объркване относно това какви данни събираме и защо. Въпреки че намерението ни беше да събираме само ограничени данни, които да ни помогнат да предотвратим злоупотреби, този код беше по-широк от необходимото за теста и би могъл да позволи достъп до данни, които не сме събирали. Ще намерим начини да бъдем по-прозрачни с потребителите, когато провеждаме подобни тестове в бъдеще.“ [1][2]</p>
+</blockquote>
+<p>Компанията потвърждава, че тестът е прекратен, кодът му е премахнат от приложението, а събраните чрез него данни се изтриват [1][2]. Потребителите могат да премахнат остатъчния неактивен код, като актуализират Claude Desktop до най-новата версия [1].</p>
+<h2>Системни и архитектурни последици: напрежението между анти-фрод контрола и доверието в локалните AI клиенти</h2>
+<p>Инцидентът с „Umber Finch“ осветява структурен проблем в съвременната екосистема на настолните приложения с изкуствен интелект. Докато достъпът през уеб браузър налага строги изолационни граници и дава на потребителя видимост върху разрешенията (като достъп до файлове, микрофон или местоположение), преминаването към нативни настолни клиенти премахва тези естествени бариери. Потребителите инсталират подобни приложения с очакването, че те функционират единствено като интерфейс към облачни модели или локални работни потоци, но на практика предоставят на доставчика среда с високи системни привилегии.</p>
+<p>От гледна точка на сигурността и икономиката на платформите за изкуствен интелект, доставчиците са изправени пред реален натиск. Субсидираните безплатни нива, регионалните ограничения и абонаментните планове с високи квоти (като Max и Ultra) създават силен финансов стимул за изграждане на сив пазар за препродажба на акаунти и автоматизирани ферми за регистрация. Традиционните уеб техники за идентификация (като проверка на IP адрес и „пръстови отпечатъци“ на браузъра) лесно се заобикалят чрез прокси сървъри и виртуални среди, което тласка инженерите по сигурността към по-дълбока хардуерна и системна телеметрия, напомняща анти-чийт системите в компютърните игри.</p>
+<p>Ключовият урок от случая обаче е свързан с принципа на <strong>минималните привилегии</strong> и <strong>прозрачността</strong>. Когато един модул събира 136 полета чрез 153 системни заявки без изрично документиране в политиката за поверителност или в бележките към изданието, границата между легитимната защита от злоупотреби и непрозрачното профилиране на устройството се размива. Дори компанията да не е експлоатирала пълния капацитет на кода, самото наличие на прекомерни права за достъп представлява архитектурен риск — както за репутацията пред корпоративните клиенти, така и като потенциална повърхност за атака. В дългосрочен план компаниите за изкуствен интелект ще трябва да наложат строг вътрешен одит на клиентската телеметрия и ясно разграничаване на допустимите анти-фрод сигнали, ако искат настолните им приложения да запазят доверието на разработчиците и корпоративните екипи по сигурността.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">МОДУЛЪТ UMBER FINCH В CLAUDE DESKTOP В ЦИФРИ                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          153          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          136          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          &lt;10%          </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Системни заявки към </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Полета в генерирания </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Засегнати акаунти   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">         ОС          </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        отчет        </span> <span class="ai-frame">│</span> <span class="ai-subtitle">     (15–27 дек.)     </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Открит от разработчика WildVariable чрез анализ на локалния клиент  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Събирал данни за хардуера, защитния софтуер и потребителската       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    активност                                                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Anthropic премахна модула и започна изтриване на събраните данни    <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на мащаба и ключовите параметри на модула „Umber Finch“ в Claude Desktop.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner">The Verge — Anthropic removes Claude feature that silently scanned your devices</a></li>
+<li><a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">Claude Support — Removing a fraud prevention test from Claude</a></li>
+<li><a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md">GitHub (LiteLoaderCC) — Device Check „Umber Finch“ Conclusions</a></li>
+<li><a href="https://www.reddit.com/r/singularity/comments/1yw8c4o/update_on_the_intrusive_claude_desktop_scanner/">Reddit (r/singularity) — Update on the intrusive Claude Desktop scanner</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/the-verge.html">The Verge</a><p>The Verge е водещ американски уебсайт за технологични новини, медийна мрежа и информационен портал, собственост на Vox Media.</p></li><li><a href="/pages/reddit.html">Reddit</a><p>Reddit е платформа за социални новини и дискусии, организирана в хиляди тематични общности, наречени „субредити“ (subreddits).</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

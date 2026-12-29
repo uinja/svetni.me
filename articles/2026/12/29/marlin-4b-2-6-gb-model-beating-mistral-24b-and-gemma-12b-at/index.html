@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Изследователите Константинос Сарантинос и Грегори Сарантинос от Simeron Technologies представиха Marlin (marlin-kv) – библиотека с отворен код за PyTorch, пакет за оценка и семе..."><title>Marlin-4B: модел от 2,6 GB побеждава Mistral 24B и Gemma 12B със 115 токена в секунда - Светни.ме</title><meta property="og:title" content="Marlin-4B: модел от 2,6 GB побеждава Mistral 24B и Gemma 12B със 115 токена в секунда - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Изследователите Константинос Сарантинос и Грегори Сарантинос от Simeron Technologies представиха Marlin (marlin-kv) – библиотека с отворен код за PyTorch, пакет за оценка и семе..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/29/marlin-4b-2-6-gb-model-beating-mistral-24b-and-gemma-12b-at/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/29/marlin-4b-2-6-gb-model-beating-mistral-24b-and-gemma-12b-at/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Marlin-4B: модел от 2,6 GB побеждава Mistral 24B и Gemma 12B със 115 токена в секунда</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->29 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/29/marlin-4b-2-6-gb-model-beating-mistral-24b-and-gemma-12b-at/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Изследователите Константинос Сарантинос и Грегори Сарантинос от Simeron Technologies представиха <strong>Marlin</strong> (<code>marlin-kv</code>) – библиотека с отворен код за <a href="/pages/pytorch.html">PyTorch</a>, пакет за оценка и семейство езикови модели с отворени тегла, публикувани в <a href="/pages/github.html">GitHub</a> [1] и описани в научната публикация <em>„Marlin: Recurrent KV Memory for Looped Language Models“</em> в <a href="/pages/arxiv.html">arXiv</a> [2]. Водещият модел <strong>Marlin-4B</strong>, базиран на <a href="/pages/qwen3-5.html">Qwen3.5</a>-4B и заемащ едва 2,6 GB в 4-битово квантуване (<code>Q4_K_M</code>), постига среден резултат от 66,0% в шест стандартни теста при скорост от 114,9 <a href="/pages/tokens.html">токена</a> в секунда на <a href="/pages/apple.html">Apple</a> M4 Max. С тези показатели компактният модел изпреварва 11 отворени модела в диапазона от 3B до 24B параметри, включително модели от семействата <a href="/pages/mistral.html">Mistral AI</a> (Mistral Small 3.2 24B), Phi-4 14B, <a href="/pages/gemma.html">Gemma</a> 3 12B, <a href="/pages/qwen3.html">Qwen3</a>-8B и <a href="/pages/llama.html">Llama</a> 3.1 8B [1].</p>
+<h2>Архитектура без допълнителни параметри: как работи Marlin</h2>
+<p>Стандартните циклични езикови модели (looped language models) страдат от структурен проблем: при многократното преминаване през едни и същи слоеве междинните скрити състояния се отклоняват от многообразието на входните вграждания (<code>E_in</code>) и презаписват една и съща позиция на токена на място. Това ограничава способността им да съхраняват и комбинират междинни факти при многостъпкови разсъждения.</p>
+<p>Marlin решава този проблем, без да добавя нито един нов архитектурен параметър към модела [1, 2]. Вместо да променя теглата на трансформър блоковете, методът въвежда двуфазен механизъм за рекурентна <a href="/pages/kv-cache.html">KV Cache</a> памет:</p>
+<pre><code class="hljs language-text">+-----------------------+     +-----------------------------------+
+| Входни токени         | --&gt; | Фаза 1: Междинно състояние h_p1   |
+| x_1 .. x_T            |     | от цикличното преминаване         |
++-----------------------+     +-----------------------------------+
+                                                |
+                                                v
++-----------------------+     +-----------------------------------+
+| Входна таблица E_in   | &lt;-- | soft_decode_topk_module           |
+| (RMS съгласуване)     |     | Проекция върху E_in (top-k, tau)  |
++-----------------------+     +-----------------------------------+
+          |                                     |
+          v                                     v
++-----------------------------------------------------------------+
+| Фаза 2: Запис на M латентни слота z_1..z_M след BOS в KV памет  |
+| [BOS, z_1..z_M, x_2..x_T] -&gt; Ограничено тихо разсъждение (&lt;=512)|
++-----------------------------------------------------------------+
+                                                |
+                                                v
+                              +-----------------------------------+
+                              | Кратък отговор (5-8 токена)       |
+                              +-----------------------------------+</code></pre><p>В <strong>първата фаза</strong> функцията <code>soft_decode_topk_module</code> проектира междинното състояние след нормализация (<code>h_p1</code>) обратно върху входната таблица за вграждане <code>E_in</code> чрез меко декодиране на най-вероятните <code>k</code> кандидати (<code>k=128</code>, температура <code>tau=1.0</code>) и изравняване на средноквадратичната амплитуда (<code>match_embed_rms=True</code>) [1].</p>
+<p>Във <strong>втората фаза</strong> получените <code>M</code> латентни слота памет (<code>z_1..z_M</code>) се инжектират чрез <code>inject_virtual_prefix</code> непосредствено след началния токен <code>BOS</code>, формирайки последователността <code>[BOS, z_1..z_M, x_2..x_T]</code> в специализирана KV памет. За задачи с множество стъпки библиотеката предоставя и функцията <code>overwrite_register_slots</code>, която обновява регистрите с константна сложност <code>O(1)</code> спрямо дължината на контекста [1]. След записването на слотовете моделът извършва ограничено „тихо“ <a href="/pages/reasoning.html">логическо разсъждение</a> в рамките на най-много <code>B=512</code> слота и извежда директен отговор от едва 5 до 8 видими токена при математически и научни задачи [1].</p>
+<h2>Сравнение на производителността и границата на Парето</h2>
+<p>Всички модели в пакета за оценка са тествани в идентична zero-shot среда (<code>temperature=0.0</code>, <code>max_tokens=2048</code> за базовите модели и <code>B=512</code> ограничени слота за Marlin) върху шест утвърдени <a href="/pages/benchmarks.html">бенчмарка за ИИ</a>: GPQA Diamond (<code>N=198</code>), MATH-500 (<code>N=500</code>), HumanEval (<code>N=164</code>), MBPP (<code>N=257</code>), IFEval (<code>N=541</code>) и LiveCodeBench v6 (<code>N=175</code>). Суровите JSON логове от изпитванията са публикувани директно в хранилището <code>eval_results/</code> [1].</p>
+<table>
+<thead>
+<tr>
+<th>Бенчмарк</th>
+<th>Метрика</th>
+<th>Marlin-4B (2,6 GB)</th>
+<th>Gemma 3 12B (7,5 GB)</th>
+<th>Qwen3.5-9B (5,3 GB)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GPQA Diamond</td>
+<td>Pass@1</td>
+<td><strong>54,0%</strong></td>
+<td>35,4%</td>
+<td>49,5%</td>
+</tr>
+<tr>
+<td>MATH-500</td>
+<td>Pass@1</td>
+<td>71,8%</td>
+<td>77,4%</td>
+<td><strong>78,4%</strong></td>
+</tr>
+<tr>
+<td>HumanEval</td>
+<td>Pass@1</td>
+<td>86,6%</td>
+<td>84,2%</td>
+<td><strong>88,4%</strong></td>
+</tr>
+<tr>
+<td>MBPP</td>
+<td>Pass@1</td>
+<td>77,8%</td>
+<td>80,9%</td>
+<td><strong>82,1%</strong></td>
+</tr>
+<tr>
+<td>IFEval</td>
+<td>Prompt Strict</td>
+<td>78,4%</td>
+<td>80,6%</td>
+<td><strong>81,9%</strong></td>
+</tr>
+<tr>
+<td>LiveCodeBench v6</td>
+<td>Pass@1</td>
+<td>27,4%</td>
+<td>25,1%</td>
+<td><strong>32,6%</strong></td>
+</tr>
+<tr>
+<td><strong>Средно (6 изпита)</strong></td>
+<td>Средна стойност</td>
+<td><strong>66,0%</strong></td>
+<td>63,9%</td>
+<td><strong>68,8%</strong></td>
+</tr>
+<tr>
+<td><strong>Време за декодиране (100 GB/s)</strong></td>
+<td>Секунди</td>
+<td><strong>11,2 сек.</strong></td>
+<td>37,9 сек.</td>
+<td>40,8 сек.</td>
+</tr>
+</tbody></table>
+<p>Макар базовите <code>Qwen3.5-9B</code> (68,8% средно, 40,8 сек.) и <code>Qwen3-14B</code> (68,1%, 42,3 сек.) да запазват леко предимство в общия среден резултат, те работят от 3,6 до 3,8 пъти по-бавно и генерират 5,1 пъти по-дълги видими отговори. Това измества <a href="/pages/pareto-frontier.html">границата на Парето</a> за съотношението между скорост и точност значително в полза на <code>Marlin-4B</code> [1].</p>
+<h2>Семейството модели: Marlin-9B и чиста самодистилация с Dory</h2>
+<p>Освен базовия 4-милиарден вариант, екипът публикува още два модела в <a href="/pages/hugging-face.html">Hugging Face</a> [3]:</p>
+<ol>
+<li><strong>Marlin-9B (5,3 GB в Q4_K_M, Apache-2.0):</strong> Обучен върху <code>Qwen3.5-9B</code> като директен заместител (<code>k=1</code> стандартни тегла), той достига <strong>62,1%</strong> на GPQA Diamond (+12,6 процентни пункта спрямо базовия 9B модел), <strong>90,8%</strong> на HumanEval, <strong>82,5%</strong> на MBPP и <strong>93,2%</strong> на GSM8K при 2,6 пъти по-бързо декодиране (15,5 сек.) [1].</li>
+<li><strong>Marlin-4B-Dory (~2,5 GB, OpenMDW-1.1):</strong> Обучен върху <code>NVIDIA Dory 2.0-4B</code> чрез 100% чиста само-<a href="/pages/distillation.html">дистилация</a> без външен модел учител. В бързия режим <code>K=2</code> методът повишава резултата на MATH-500 от 21,4% на <strong>70,0%</strong> (+48,6 процентни пункта) при <code>k=8</code> и от 51,8% на <strong>61,1%</strong> средно за шестте изпита, без да променя неограничения режим <code>K=4</code> на <a href="/pages/nvidia.html">NVIDIA</a> [1].</li>
+</ol>
+<p>В експериментите от първата фаза на изследването върху невиждана двустъпкова композиция на факти (<code>n=243</code>, без изтичане на обекти) стандартните циклични модели с вграден механизъм (<code>Native + Aux</code>) – Ouro-1.4B, Ouro-2.6B, Huginn-3.5B и NVIDIA Dory 1.0-4B – записват <strong>0,0%</strong> строга точност. С добавянето на Marlin (<code>M=4</code>) същите модели достигат съответно <strong>98,8%</strong>, <strong>99,6%</strong>, <strong>99,2%</strong> и <strong>98,4%</strong>, като при NVIDIA Dory 1.0-4B броят на prefill преминаванията дори спада с 25% (от 96 на 72) [1].</p>
+<h2>Локално изпълнение и интеграция</h2>
+<p><code>Marlin-4B</code> и <code>Marlin-9B</code> се разпространяват под лиценза Apache-2.0 във формат <a href="/pages/gguf.html">GGUF</a>, което позволява директно стартиране с минимална <a href="/pages/vram.html">видеопамет (VRAM)</a>. Моделът работи с една команда в <a href="/pages/ollama.html">Ollama</a> (<code>ollama run hf.co/SimeronAI/Marlin-4B --hidethinking</code>), а при използване на <a href="/pages/llama-cpp.html">llama.cpp</a> (версия <code>&gt;= 1.2.0</code> / build <code>13368+</code> за слети <code>ssm_beta_alpha</code> тензори) поддържа Flash Attention, 8-битов KV кеш, ограничение на разсъжденията до 512 токена (<code>--reasoning-budget 512</code>) и n-gram спекулативно декодиране без допълнителна VRAM [1].</p>
+<p>Поддържат се също сървърно обслужване през <a href="/pages/vllm.html">vLLM</a>, мобилни и десктоп приложения като <a href="/pages/lm-studio.html">LM Studio</a> и PocketPal AI (iOS/Android), както и безплатен тест със скорост 60 токена/сек. върху графичен ускорител T4 в <a href="/pages/google-colab.html">Google Colab</a> [1].</p>
+<h2>Системни и икономически последици от рекурентната KV памет</h2>
+<p>Появата на Marlin демонстрира структурна промяна в начина, по който индустрията подхожда към мащабирането на малките езикови модели. Досегашното схващане предполагаше, че постигането на висока точност в сложни научни и програмни задачи изисква или десетки милиарди параметри, или десетки хиляди генерирани токени за верига от мисли (chain-of-thought), което оскъпява инференса и изчерпва паметта на потребителския хардуер.</p>
+<p>От архитектурна гледна точка фактът, че пренасочването на междинните скрити състояния обратно към входното пространство <code>E_in</code> и съхраняването им в рекурентни KV слотове решава провала при двустъпковите композиции (от 0% на близо 99%), показва, че проблемът при компактните циклични модели не е липса на знания в теглата, а загуба на работно състояние. Липсата на нови обучаеми параметри означава, че съществуващи отворени архитектури могат да бъдат надграждани с минимални изчислителни разходи.</p>
+<p>Макроикономическият ефект е най-силно изразен при локалните и периферните изчисления (edge AI). Модел с обем 2,6 GB, който се побира без усилие в оперативната памет на съвременни лаптопи и смартфони, достига скорост близо 115 токена в секунда и надминава трикратно до шесткратно по-големи модели като Gemma 3 12B и Mistral Small 3.2 24B. Това прави автономните агенти за програмиране и анализ на документи икономически жизнеспособни без зависимост от облачни API услуги. Допълнително, успехът на <code>Marlin-4B-Dory</code> чрез 100% самодистилация без външен учител показва, че производителите на модели могат да прехвърлят възможностите от бавните и скъпи режими на разсъждение към бързи, ограничени по бюджет работни потоци, без да лицензират или копират затворени модели от висок клас.</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">MARLIN-4B: РЕЗУЛТАТИ ПО БЕНЧМАРКОВЕ (2.6 GB, Q4_K_M)                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  HumanEval (Pass@1)       <span class="ai-frame">[</span><span class="ai-bar-high">███████████████████</span><span class="ai-bar-empty">░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">86.6%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  IFEval (Prompt Strict)   <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">78.4%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  MBPP (Pass@1)            <span class="ai-frame">[</span><span class="ai-bar-high">█████████████████</span><span class="ai-bar-empty">░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-high">77.8%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  MATH-500 (Pass@1)        <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">71.8%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  Средно (6 изпита)        <span class="ai-frame">[</span><span class="ai-bar-mid">███████████████</span><span class="ai-bar-empty">░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">66.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  GPQA Diamond (Pass@1)    <span class="ai-frame">[</span><span class="ai-bar-mid">████████████</span><span class="ai-bar-empty">░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">54.0%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: 114.9 tok/s на Apple M4 Max | По-добър среден резултат от  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Gemma 3 12B (63.9%) при 3.6x по-бързо декодиране от Qwen3.5-9B      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Количествен профил на Marlin-4B (2,6 GB) по шест стандартни теста за програмиране, математика и научни разсъждения.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://github.com/simeronAI/marlin">GitHub — simeronAI/marlin: Marlin: Parameter-free recurrent KV memory for looped language models</a></li>
+<li><a href="https://arxiv.org/abs/2612.39723">arXiv:2612.39723 — Marlin: Recurrent KV Memory for Looped Language Models</a></li>
+<li><a href="https://huggingface.co/SimeronAI">Hugging Face — SimeronAI Open-Weight Models</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/pytorch.html">PyTorch</a><p>PyTorch е водеща софтуерна библиотека с отворен код за машинно обучение и дълбоки невронни мрежи, първоначално създадена от Meta AI и понастоящем упра...</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/qwen3-5.html">Qwen3.5</a><p>Мултимодален базов модел от семейството Qwen, обработващ изображения и текст, използван като основа за визуални уеб агенти като MolmoWeb 2.</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/mistral.html">Mistral AI</a><p>Mistral AI е водеща европейска компания за изкуствен интелект, базирана в Париж, Франция, известна със своя ангажимент към моделите с отворен код (ope...</p></li><li><a href="/pages/gemma.html">Gemma</a><p>Gemma е фамилия от леки, отворени модели (open-weights) с изкуствен интелект, разработени от Google DeepMind.</p></li><li><a href="/pages/llama.html">Серията Llama</a><p>Llama (Large Language Model Meta AI) е серията модели с отворени тегла на компанията Meta.</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/distillation.html">Дистилация (Distillation)</a><p>Дистилацията на знание (Knowledge Distillation) е процес в машинното обучение, при който по-малък, по-ефективен модел (наричан „ученик“) се обучава да...</p></li><li><a href="/pages/kv-cache.html">KV Cache</a><p>KV Cache (Key-Value Cache) е техника за оптимизация при големите езикови модели (LLM), която съхранява изчислените състояния на предходни токени по вр...</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/benchmarks.html">Бенчмаркове за ИИ</a><p>Бенчмарковете за изкуствен интелект (AI Benchmarks) представляват стандартизирани набори от данни, тестове и методологии, използвани за обективна и ср...</p></li><li><a href="/pages/pareto-frontier.html">Граница на Парето (Pareto Frontier)</a><p>Границата на Парето (Pareto Frontier) в компютърните науки и икономиката е набор от състояния или решения, при които нито един показател не може да бъ...</p></li><li><a href="/pages/ollama.html">Ollama</a><p>Ollama е софтуерна рамка (framework) с отворен код, която позволява на потребителите лесно да стартират и управляват големи езикови модели (LLM) локал...</p></li><li><a href="/pages/llama-cpp.html">llama.cpp</a><p>llama.</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/gguf.html">GGUF (GPT-Generated Unified Format)</a><p>GGUF (GPT-Generated Unified Format) е бинарен файлов формат, проектиран за ефективно съхранение, квантизация и бързо зареждане на големи езикови модел...</p></li><li><a href="/pages/google-colab.html">Google Colab</a><p>Google Colab (съкратено от Google Colaboratory) е безплатна уеб-базирана платформа за разработка, разработена от Google.</p></li><li><a href="/pages/lm-studio.html">LM Studio</a><p>LM Studio е популярно десктоп приложение (достъпно за macOS, Windows и Linux), което улеснява търсенето, изтеглянето и стартирането на големи езикови ...</p></li><li><a href="/pages/reasoning.html">Логически разсъждения в ИИ (AI Reasoning)</a><p>Логическите разсъждения при системите с изкуствен интелект представляват способността на моделите да извличат заключения от дадени факти, да извършват...</p></li><li><a href="/pages/vram.html">Видеопамет (VRAM)</a><p>Високоскоростна специализирана памет върху графичните процесори (GPU), чийто капацитет и пропускателна способност определят максималния размер на тегл...</p></li><li><a href="/pages/apple.html">Apple</a><p>Apple Inc.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
