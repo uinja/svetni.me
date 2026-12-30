@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Apache Software Foundation (ASF) официално оповести пробив в сигурността, при който нападатели са получили неоторизиран достъп до вътрешни системи, резервни копия и съхраня..."><title>Apache Software Foundation разкри пробив в сигурността и подмени компрометирани идентификационни данни - Светни.ме</title><meta property="og:title" content="Apache Software Foundation разкри пробив в сигурността и подмени компрометирани идентификационни данни - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Apache Software Foundation (ASF) официално оповести пробив в сигурността, при който нападатели са получили неоторизиран достъп до вътрешни системи, резервни копия и съхраня..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/apache-software-foundation-discloses-breach-resets-credentia/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/apache-software-foundation-discloses-breach-resets-credentia/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Apache Software Foundation разкри пробив в сигурността и подмени компрометирани идентификационни данни</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/30/apache-software-foundation-discloses-breach-resets-credentia/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p><a href="/pages/apache-software-foundation.html">Apache Software Foundation</a> (ASF) официално оповести пробив в сигурността, при който нападатели са получили неоторизиран достъп до вътрешни системи, резервни копия и съхранявани идентификационни данни [1]. Инцидентът е открит на 8 декември 2026 г., но самото проникване е осъществено по-рано същия месец чрез публично достъпна тестова инстанция на софтуер на фондацията [1, 2].</p>
+<p>Фондацията, основана през 1999 г. като американска организация с нестопанска цел за поддръжка на Apache HTTP Server, днес осигурява финансова, правна и техническа подкрепа за стотици ключови проекти с отворен код. Поради тази централна роля в глобалната софтуерна екосистема всеки инцидент във вътрешната ѝ <a href="/pages/infrastructure.html">инфраструктура</a> се следи с повишено внимание.</p>
+<h2>Вектор на атаката и уязвимостта CVE-2026-149407</h2>
+<p>Разследването на ASF проследява пробива до публично достъпна онлайн демо инстанция на <a href="/pages/apache-syncope.html">Apache Syncope</a> — система с отворен код за управление на идентичности и достъп (<a href="/pages/iam.html">IAM</a>), поддържана от самата фондация [1, 2]. Тъй като средата е била предназначена за демонстрационни цели, тя е предоставяла администраторски идентификационни данни за тестване.</p>
+<p>Нападателите са използвали тези тестови права, за да експлоатират високорискова <a href="/pages/vulnerability.html">уязвимост</a>, заведена под идентификатор <code>CVE-2026-149407</code> в базата данни на <a href="/pages/nist.html">NIST</a> [1, 3]. Това им е позволило да преминат от изолираната тестова среда към вътрешни системи и хранилища с резервни копия.</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-----------------------------------+</span>
+| Публично демо на Apache Syncope   |
+<span class="hljs-section">| (предоставени тестови админ права)|
++-----------------+-----------------+</span>
+<span class="hljs-code">                  |</span>
+<span class="hljs-section">                  v
++-----------------+-----------------+</span>
+| Експлоатация на CVE-2026-149407   |
+<span class="hljs-section">| (пакет ConnId CMD connector JAR)  |
++-----------------+-----------------+</span>
+<span class="hljs-code">                  |</span>
+<span class="hljs-section">                  v
++-----------------+-----------------+</span>
+| Изпълнение на произволни команди  |
+<span class="hljs-section">| с правата на процеса Syncope Core |
++-----------------+-----------------+</span>
+<span class="hljs-code">                  |</span>
+<span class="hljs-section">                  v
++-----------------+-----------------+</span>
+| Достъп до вътрешни системи,       |
+<span class="hljs-section">| резервни копия и ключове за достъп|
++-----------------------------------+</span></code></pre><h2>Технически детайли на ConnId CMD и мерките за защита</h2>
+<p>На 21 декември 2026 г. екипът по сигурността на Apache Syncope публикува официални обновления, насочени директно към <code>CVE-2026-149407</code> [1, 4]. Според техническото уведомление проблемът се намира в конекторния пакет <code>ConnId CMD</code>.</p>
+<p>Администратори, които притежават права да създават или обновяват конектори в системата, могат да използват уязвимостта за изпълнение на произволни команди с привилегиите на основния процес <code>Syncope Core</code> [4]. Разработчиците препоръчват незабавно обновяване до версии <code>4.1.5</code> или <code>4.2.0</code>, в които уязвимият пакет вече е премахнат изцяло.</p>
+<p>Екипът по поддръжката подчертава, че самото обновяване не е достатъчно при съществуващи инсталации: администраторите трябва ръчно да проверят конфигурираната директория за пакети (bundles directory), да се уверят, че JAR файлът на <code>CMD connector bundle</code> не присъства в нея, да го изтрият при наличие и да рестартират всички инстанции на <code>Syncope Core</code> [1, 4].</p>
+<h2>Обхват на инцидента и реакция на фондацията</h2>
+<p>В официалното си изявление ASF уточнява, че демо инстанцията е изключена, а използваните пътища за достъп са затворени [2]. Всички идентификационни данни, които може да са били изложени при достъпа до вътрешните системи и резервните копия, са подменени, а пряко засегнатите проекти и отделни участници са уведомени.</p>
+<p>Към момента на оповестяването фондацията не е открила доказателства, че изходният код или официалните издания (releases) на който и да е проект под шапката на ASF са били компрометирани [1]. <a href="/pages/bleepingcomputer.html">BleepingComputer</a> е потърсил говорител на организацията за допълнителни подробности, но отговор не е бил наличен веднага.</p>
+<p>Инцидентът идва година след като през ноември 2025 г. ASF официално опроверга твърденията на <a href="/pages/ransomware.html">рансъмуер</a> групата <a href="/pages/akira.html">Akira</a>, която обяви, че е проникнала в проекта Apache OpenOffice и е откраднала 23 GB данни, включително финансова информация и данни за служители [1].</p>
+<h2>Системни и архитектурни поуки за екосистемата с отворен код</h2>
+<p>Случаят с ASF осветява фундаментално напрежение в поддръжката на корпоративен софтуер с отворен код: нуждата от леснодостъпни публични демонстрационни среди срещу необходимостта от строга изолация на доверието. Предоставянето на вградени администраторски профили в жива онлайн инстанция премахва първата бариера пред нападателите, превръщайки всяка последваща уязвимост в привилегировани операции в директен пробив на периметъра.</p>
+<p>На архитектурно ниво <code>CVE-2026-149407</code> показва рисковете на разширяемите конекторни модели в IAM платформите. Когато компонент за управление на идентичности включва по подразбиране конектор за изпълнение на системни команди (<code>ConnId CMD</code>), границата между конфигурационната администрация на приложението и операционната система изчезва. Решението на екипа на Syncope да премахне напълно пакета в новите версии отразява по-широката индустриална тенденция към минимизиране на повърхността за атака чрез отказ от опасни функции по подразбиране.</p>
+<p>В дългосрочен план последиците от подобни инциденти надхвърлят конкретната организация. Дори когато изходният код и дистрибуционните канали останат незасегнати, неоторизираният достъп до вътрешни резервни копия и секрети налага мащабна ротация на ключове и изисква преосмисляне на мрежовата сегментация. За фондации като ASF, върху чиято инфраструктура разчитат милиони корпоративни и публични системи по света, пълната ефимерност на тестовите среди и строгото разделение на резервните копия от продукционните и демонстрационните мрежи се превръщат в критично условие за устойчивост.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХРОНОЛОГИЯ НА ИНЦИДЕНТА В APACHE SOFTWARE FOUNDATION                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Нач. 12.2026  </span> <span class="ai-accent-3">●</span> <span class="ai-title">Компрометиране на демо инстанция                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Атакуващи използват публично демо на Apache Syncope  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> с админ права за тестване и уязвимостта              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> CVE-2026-149407.                                     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">08.12.2026    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Откриване на пробива                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> ASF засича неоторизиран достъп до вътрешни системи,  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> резервни копия и съхранявани идентификационни        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> данни.                                               <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">21.12.2026    </span> <span class="ai-accent-3">●</span> <span class="ai-title">Кръпки за Apache Syncope                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Екипът по сигурността пуска версии 4.1.5 и 4.2.0,    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> премахващи уязвимия пакет ConnId CMD.                <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Край 12.2026  </span> <span class="ai-accent-3">●</span> <span class="ai-title">Смяна на данни и оповестяване                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Фондацията подменя засегнатите ключове, спира        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   демото и уведомява пряко засегнатите проекти.        <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Основните етапи от откриването на пробива до пускането на корекции и подмяната на ключовете.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials/">Apache Software Foundation discloses breach, resets credentials — BleepingComputer</a></li>
+<li><a href="https://infra.apache.org/blog/security-notice-2026.html">ASF Security Notice (2026) — Apache Infrastructure Blog</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/cve-2026-149407">CVE-2026-149407 Detail — NIST National Vulnerability Database</a></li>
+<li><a href="https://lists.apache.org/thread/jy2o8tkp6qcq3wdsb5tjll7mprtpl8cj">Apache Syncope Security Advisory (Dec 21, 2026) — Apache Mailing Lists</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/apache-software-foundation.html">Apache Software Foundation</a><p>Американска организация с нестопанска цел, основана през 1999 г.</p></li><li><a href="/pages/apache-syncope.html">Apache Syncope</a><p>Система с отворен код за управление на идентичности и достъп (IAM), поддържана от Apache Software Foundation.</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li><li><a href="/pages/iam.html">IAM</a><p>Identity and Access Management (IAM) или „Управление на идентичността и достъпа“ е рамка от политики и технологии, която гарантира, че правилните потр...</p></li><li><a href="/pages/nist.html">NIST</a><p>Национален институт по стандарти и технологии на САЩ (NIST) — федерална агенция, разработваща глобалните стандарти за постквантова криптография.</p></li><li><a href="/pages/akira.html">Akira (Рансъмуер)</a><p>Корпоративно организирана рансъмуер групировка за двойно изнудване, активна от март 2023 г.</p></li><li><a href="/pages/ransomware.html">Рансъмуер</a><p>Рансъмуер
+Рансъмуер (Ransomware) представлява клас зловреден софтуер, използван за изнудване, който криптира файловете на потребителя или организацият...</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/infrastructure.html">Технологична инфраструктура (Infrastructure)</a><p>Технологична инфраструктура (Infrastructure)
+Технологичната инфраструктура (Infrastructure) обхваща физическите, хардуерните и софтуерните ресурси, не...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Изображение: Генерирано с изкуствен интелект за Svetni.me (визуализация на dual-stack IPv4/IPv6 уязвимост в Linux ядрото)
+Критична уязвимост в мрежовия стек на Linux ядро, обозначена като CVE-2026-..."><title>ConfusedTCP (CVE-2026-157840): Дистанционна корупция на паметта в Linux ядрото при стандартна конфигурация - Светни.ме</title><meta property="og:title" content="ConfusedTCP (CVE-2026-157840): Дистанционна корупция на паметта в Linux ядрото при стандартна конфигурация - Светни.ме"><meta property="og:description" content="Изображение: Генерирано с изкуствен интелект за Svetni.me (визуализация на dual-stack IPv4/IPv6 уязвимост в Linux ядрото)
+Критична уязвимост в мрежовия стек на Linux ядро, обозначена като CVE-2026-..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/confusedtcp-linux-remote-kernel-memory-corruption-on-default/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/confusedtcp-linux-remote-kernel-memory-corruption-on-default/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>ConfusedTCP (CVE-2026-157840): Дистанционна корупция на паметта в Linux ядрото при стандартна конфигурация</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/30/confusedtcp-linux-remote-kernel-memory-corruption-on-default/hero.png" alt=""><br><small>Изображение: Генерирано с изкуствен интелект за Svetni.me (визуализация на dual-stack IPv4/IPv6 уязвимост в Linux ядрото)</small></p>
+<p>Критична уязвимост в мрежовия стек на <a href="/pages/linux-kernel.html">Linux ядро</a>, обозначена като <strong>CVE-2026-157840</strong> и наречена <strong>ConfusedTCP</strong>, позволява на дистанционен неавтентикиран атакуващ да предизвика корупция на паметта на ядрото при сървъри със стандартна конфигурация [1]. Разкритието беше публикувано на 29 декември 2026 г. в пощенския списък <code>oss-security</code> от изследователя Хуан Агустин Николини, като маршрутът чрез SYN cookie е открит съвместно с Хюнуо Ким [1]. Проблемът засяга сървъри с <a href="/pages/linux.html">Linux</a>, които поддържат едновременно IPv4 и <a href="/pages/ipv6.html">IPv6</a> (dual-stack), и остава достъпен за дистанционна експлоатация в продължение на повече от 14 години — от версия v3.6 (издадена на 30 септември 2012 г.) чак до v7.4 [1].</p>
+<p>Според анализа на изследователите коренът на грешката датира още от commit <code>1da177e4c3f4</code> във версия v2.6.12-rc2 (16 април 2005 г.), а поправката е приложена едва в основното дърво с commit <code>10d1066aa67c</code> във версия v7.4 (20 декември 2026 г.) [1][2]. Към момента на публичното разкриване корекции са пуснати за стабилните клонове 7.3.11 и 6.18.71, но популярните дългосрочни версии (LTS) 6.12, 6.6 и 6.1 все още не разполагат с официален пач [1]. Поради това авторите умишлено не публикуват готов proof-of-concept (PoC) код и не разкриват пълната верига за <a href="/pages/rce.html">дистанционно изпълнение на код (RCE)</a> [1].</p>
+<h2>Механизъм на уязвимостта: Type Confusion между IPv4 и IPv6</h2>
+<p>В основата на ConfusedTCP стои класическа грешка от типа <em>type confusion</em> при обработката на входящи ICMPv4 съобщения за грешка в TCP/IP стека на самото <a href="/pages/kernel.html">ядро</a> [1]. Когато пристигне фалшифицирано ICMPv4 съобщение „fragmentation needed“, кодът за обработка на грешки намира съответния сокет в таблиците на ядрото, но не проверява дали този сокет действително комуникира по IPv4 или използва IPv6 [1].</p>
+<p>За да заблуди механизма за търсене на сокети, атакуващият вгражда в ICMPv4 пакета цитат на пакет, изпратен от адрес <code>127.0.0.6</code> към <code>127.0.0.6</code> [1]. Това е специалната служебна стойност (placeholder), която Linux ядрото съхранява в IPv4 адресните полета на IPv6 връзките [1]. Когато IPv4 обработчикът на грешки намери съвпадащ IPv6 сокет, той записва в него указател към IPv4 структура за маршрутизация (<code>rtable</code>) вместо очакваната IPv6 структура (<code>rt6_info</code>) [1][3].</p>
+<pre><code class="hljs language-text">+-----------------------------------+
+| Дистанционен атакуващ             |
+| Изпраща фалшифициран ICMPv4       |
+| (цитира 127.0.0.6 -&gt; 127.0.0.6)   |
++-----------------+-----------------+
+                  |
+                  v
++-----------------------------------+
+| IPv4 ICMP обработчик в ядрото     |
+| Не проверява дали сокетът е IPv6; |
+| записва IPv4 маршрут в него       |
++-----------------+-----------------+
+                  |
+                  v
++-----------------------------------+
+| Следващо изпращане по IPv6 сокета |
+| Чете по-малкия IPv4 маршрут като  |
+| по-голяма IPv6 структура (OOB)    |
++-----------------+-----------------+
+                  |
+                  v
++-----------------------------------+
+| Корупция на паметта               |
+| Чете стойност извън границите и я |
+| ползва като указател за ++брояч   |
++-----------------------------------+</code></pre><p>При следващото изпращане на пакет през компрометирания сокет IPv6 кодът третира записания IPv4 маршрут като по-голяма IPv6 структура [1]. Това води до четене извън границите на буфера (<em>out-of-bounds read</em>) на стойност, която ядрото интерпретира като указател за инкрементиране на статистика на ниво <a href="/pages/cpu.html">процесор</a> (per-CPU statistics counter) [1]. Така атакуващият получава примитив за произволно инкрементиране в паметта на ядрото, което в най-добрия случай за защитника води до срив (kernel panic), а при определени условия — до пълен контрол над системата [1].</p>
+<h2>Трите вектора за дистанционна атака и практическо въздействие</h2>
+<p>Уязвимостта може да бъде достигната дистанционно по три различни начина, като нито един от тях не изисква състезателно условие (<em>race condition</em>) [1]. Първите два работят при напълно стандартна конфигурация, но изискват от атакуващия да отгатне криптографска стойност чрез груба сила, докато третият е напълно детерминистичен при специфична настройка [1]:</p>
+<ol>
+<li><strong>SYN Cookie маршрут (бърз отказ на услуга):</strong> Атакуващият трябва да отгатне SYN cookie на v4-mapped адрес, което изисква $2^{29}$ опита (около 40 GB мрежов трафик) [1]. При тестове върху виртуална машина с 4 vCPU, работеща с <a href="/pages/ubuntu.html">Ubuntu</a> 24.04 и уеб сървър <a href="/pages/nginx.html">NGINX</a>, този метод е отнел едва <strong>48 минути</strong>, за да предизвика корупция на паметта и фатален kernel panic [1].</li>
+<li><strong>Hash Collision маршрут (път към RCE):</strong> Тук атакуващият търси колизия в хеш таблицата на сокетите, което изисква $2^{32}$ опита (около 1.2 TB трафик) [1]. Отделни тестове върху шест сървъра показват, че дистанционното откриване и потвърждаване на хеш колизия чрез оракул отнема средно <strong>16.1 часа</strong> [1]. Веднъж намерена, колизията позволява на атакуващия да предизвиква корупция на паметта детерминистично и многократно, без да срива ядрото, докато сървърът не се рестартира и не смени хеш ключовете [1].</li>
+<li><strong>L2TP тунели върху UDP/IPv6:</strong> Ако сървърът поддържа L2TP тунел върху UDP/IPv6, обвързан към адреса <code>::</code> без зададен peer порт (нестандартна конфигурация), атаката е напълно детерминистична от самото начало и не изисква никакво отгатване [1].</li>
+</ol>
+<p>В лабораторна среда е демонстриран успешен <a href="/pages/exploit.html">експлойт</a> за дистанционно изпълнение на код при ядро <code>6.12.118+deb13-cloud-amd64</code> и Go сървър на порт 8080, намиращи се в един и същ център за данни [1]. При предварително известна хеш колизия и изключена защита <a href="/pages/kaslr.html">KASLR</a> (Kernel Address Space Layout Randomization) атакуващият е успял за <strong>80 минути</strong> да презапише системния параметър <code>core_pattern</code> [1]. Когато <code>core_pattern</code> започва с вертикална черта (<code>|</code>), ядрото изпълнява посочената команда с права на <code>root</code> при следващия срив на произволна програма [1]. Изследователите подчертават, че самата уязвимост не предоставя директен механизъм за заобикаляне на KASLR, което остава основното препятствие пред масовата RCE експлоатация [1].</p>
+<h2>Защитни мерки и смекчаване на риска</h2>
+<p>Докато актуализациите за всички LTS клонове на ядрото не станат налични, администраторите могат да приложат две временни защитни мерки на ниво мрежов стек [1]:</p>
+<ul>
+<li><strong>Филтриране чрез <code>iptables</code>:</strong> За двата вектора при стандартна конфигурация може да се блокират входящите ICMPv4 пакети от тип <code>destination-unreachable</code>, които цитират адрес <code>127.0.0.6</code> (<code>0x7f000006</code>) извън loopback интерфейса:<br><code>sudo iptables -I INPUT ! -i lo -p icmp --icmp-type destination-unreachable -m u32 --u32 &quot;0&gt;&gt;22&amp;0x3C@20=0x7f000006&quot; -j DROP</code><br>Тази команда не пречи на легитимния трафик, но не защитава L2TP тунелите върху UDP/IPv6 без peer порт [1].</li>
+<li><strong>Изключване на Path MTU Discovery:</strong> Командата <code>sudo sysctl -w net.ipv4.ip_no_pmtu_disc=2</code> спира изцяло и трите вектора за атака, но изключва IPv4 Path MTU Discovery, което може да влоши производителността или да доведе до увисване на връзки при определени мрежови трасета [1].</li>
+</ul>
+<p>Важно уточнение в контекста на съвременната <a href="/pages/software-security.html">софтуерна сигурност</a> е, че и двете команди важат само за конкретното мрежово пространство от имена (network namespace), в което са изпълнени [1]. Това означава, че контейнери със собствен публично достъпен IPv4 адрес изискват отделно прилагане на правилата, а самите настройки не се запазват след рестарт [1].</p>
+<h2>Дългосрочни системни, архитектурни и макроикономически последици</h2>
+<p>ConfusedTCP е показателен пример за скрития технически дълг в монолитните C ядра, обслужващи глобалната интернет инфраструктура. Фактът, че логическа несъвместимост между IPv4 и IPv6 структури може да съществува от 2005 г. и да остане активно експлоатируема в продължение на 14 години (от v3.6 до v7.4), демонстрира границите на ръчния одит при сложни преходни технологии като dual-stack мрежите. Всеки механизъм за обратна съвместимост — в случая използването на служебния адрес <code>127.0.0.6</code> за представяне на IPv6 състояния в IPv4 полета — създава неявни допускания, които се нарушават при промяна на съседни подсистеми години по-късно.</p>
+<p>От икономическа и оперативна гледна точка уязвимостта променя профила на риска за облачните доставчици и операторите на центрове за данни. Докато 48-минутната DoS атака с 40 GB трафик е напълно осъществима през публичния интернет срещу всеки уеб сървър с активни SYN cookies, то 16.1-часовият оракул за хеш колизии и 80-минутната RCE експлоатация са особено опасни в споделени облачни среди (multi-tenant datacenters). Ниската латентност и високата пропускателна способност между виртуални машини в един и същ център за данни правят изпращането на 1.2 TB трафик за отгатване на хеш колизии практично и трудно забележимо на фона на легитимния вътрешен трафик.</p>
+<p>Случаят подчертава и критичната роля на защитите на ниво памет и архитектура като KASLR. Без заобикаляне на KASLR произволното инкрементиране на брояч води основно до нестабилност и отказ на услуга, вместо до тихо компрометиране на администраторски права. В дългосрочен план подобни уязвимости ускоряват два ключови процеса в индустрията: внедряването на типово-безопасни езици (като Rust) в критичните пътища за обработка на мрежови пакети и автоматизирането на междупротоколния fuzzing, който да тества целенасочено граничните взаимодействия между IPv4, IPv6 и тунелиращите протоколи. Същевременно забавянето на пачовете за масовите LTS клонове 6.12, 6.6 и 6.1 показва колко уязвим остава периодът между публичното разкриване и реалното разпространение на актуализациите в корпоративните дистрибуции.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">CONFUSEDTCP (CVE-2026-157840): ВЕКТОРИ ЗА АТАКА ПО ПОДРАЗБИРАНЕ     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      SYN COOKIE (БЪРЗ DOS)      </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   HASH COLLISION (ПЪТ КЪМ RCE)   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 2^29 опита (~40 GB трафик)      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 2^32 опита (~1.2 TB трафик)      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> ~48 минути до Kernel Panic (4   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> ~16.1 часа за намиране на        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   vCPU)                           <span class="ai-frame">│</span>   колизия                          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Причинява незабавен срив на     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Повтаряема корупция на паметта   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   системата                       <span class="ai-frame">│</span>   без срив                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Подходящ за дистанционен отказ  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> RCE за 80 мин. при изключен      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   на услуга                       <span class="ai-frame">│</span>   KASLR                            <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Засяга ядра от v3.6 (2012) до v7.4 (2026) при dual-stack       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">IPv4/IPv6 сървъри                                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнителна схема на двата основни вектора за атака при стандартна конфигурация на Linux ядрото.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Openwall oss-security: CVE-2026-157840 &quot;ConfusedTCP&quot; (Juan Agustin Niccolini) — <a href="https://www.openwall.com/lists/oss-security/2026/12/29/9">https://www.openwall.com/lists/oss-security/2026/12/29/9</a></li>
+<li>Linux Kernel Git Commit 10d1066aa67c (Fix for CVE-2026-157840) — <a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=10d1066aa67c856816581a4c474dc57db092078e">https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=10d1066aa67c856816581a4c474dc57db092078e</a></li>
+<li>Technical Writeup: ConfusedTCP — <a href="https://agus.red/ConfusedTCP">https://agus.red/ConfusedTCP</a></li>
+<li>CVE.org Record: CVE-2026-157840 — <a href="https://www.cve.org/CVERecord?id=CVE-2026-157840">https://www.cve.org/CVERecord?id=CVE-2026-157840</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/linux-kernel.html">Linux ядро</a><p>Linux ядрото (Linux kernel) е основният компонент на операционната система Linux.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/kernel.html">Ядро (Kernel)</a><p>Ядрото (kernel) е централният компонент на повечето операционни системи.</p></li><li><a href="/pages/ipv6.html">IPv6</a><p>Шестата версия на интернет протокола (Internet Protocol version 6), проектирана да замени IPv4 с разширено адресно пространство и нова структура на па...</p></li><li><a href="/pages/kaslr.html">KASLR</a><p>Kernel Address Space Layout Randomization — техника за защита на операционната система, която разбърква адресите на ядрото в паметта при всяко стартир...</p></li><li><a href="/pages/rce.html">RCE</a><p>Remote Code Execution (RCE) или отдалечено изпълнение на код е една от най-критичните уязвимости в киберсигурността.</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/software-security.html">Софтуерна сигурност (Software Security)</a><p>Софтуерната сигурност обхваща инженерните практики за проектиране, кодиране и валидиране на софтуерни приложения така, че те да останат защитени от не...</p></li><li><a href="/pages/nginx.html">NGINX</a><p>NGINX е високопроизводителен уеб сървър с отворен код, обратен прокси сървър и балансьор на натоварването, широко използван в облачни и контейнеризира...</p></li><li><a href="/pages/ubuntu.html">Ubuntu</a><p>Ubuntu е най-широко използваната операционна система с отворен код, базирана на ядрото Linux.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

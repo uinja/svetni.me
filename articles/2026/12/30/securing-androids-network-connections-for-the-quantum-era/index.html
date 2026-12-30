@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Android Developers Blog
+Google обяви мащабна модернизация на мрежовия стек на Android, чиято цел е да защити потребителските данни и криптираните комуникации срещу бъдещи заплахи от квантов..."><title>Android подготвя мрежовия си стек за квантовата ера с хибриден TLS 1.3 и отказ от P-256 - Светни.ме</title><meta property="og:title" content="Android подготвя мрежовия си стек за квантовата ера с хибриден TLS 1.3 и отказ от P-256 - Светни.ме"><meta property="og:description" content="Снимка: Android Developers Blog
+Google обяви мащабна модернизация на мрежовия стек на Android, чиято цел е да защити потребителските данни и криптираните комуникации срещу бъдещи заплахи от квантов..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/securing-androids-network-connections-for-the-quantum-era/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/securing-androids-network-connections-for-the-quantum-era/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Android подготвя мрежовия си стек за квантовата ера с хибриден TLS 1.3 и отказ от P-256</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/30/securing-androids-network-connections-for-the-quantum-era/hero.png" alt=""><br><small>Снимка: Android Developers Blog</small></p>
+<p><a href="/pages/google.html">Google</a> обяви мащабна модернизация на мрежовия стек на <a href="/pages/android.html">Android</a>, чиято цел е да защити потребителските данни и криптираните комуникации срещу бъдещи заплахи от <a href="/pages/quantum-computing.html">квантовите изчисления</a> [1]. В официална публикация в блога за разработчици на Android софтуерните инженери Брам Боне и Себастиан Пореба, заедно с продуктовия мениджър Шуайбо Хуан, очертават поетапен преход към постквантова <a href="/pages/cryptography.html">криптография</a> за всички поддържани устройства с Android 12 и по-нови версии [1].</p>
+<p>Обновлението обхваща едновременно двете фундаментални гаранции на сигурната мрежова комуникация: поверителността на пренасяния трафик и автентичността на сървърите. Планът предвижда автоматично разгръщане на хибриден обмен на ключове, пренареждане на класическите елиптични криви, прекратяване на доверието в широко разпространени публични сертификати и въвеждане на изцяло нови квантовоустойчиви механизми за <a href="/pages/authentication.html">автентикация</a> през 2027 г. [1, 2].</p>
+<h2>Тристълбовата пътна карта на Android за 2027 г.</h2>
+<p>Представената от Google стратегия за укрепване на <a href="/pages/tls.html">TLS</a> 1.3 стека в Android се опира на три последователни технологични промени, синхронизирани с браузъра <a href="/pages/chrome.html">Chrome</a> и системните актуализации на платформата [1, 5]:</p>
+<ol>
+<li><strong>Хибриден обмен на ключове <code>X25519MLKEM768</code> и приоритет на P-384:</strong> До януари 2027 г. Android 12 и по-новите версии ще приемат <code>X25519MLKEM768</code> като предпочитан механизъм за обмен на ключове в TLS 1.3. Същевременно редът на класическите резервни алгоритми в <code>Conscrypt</code> се променя от досегашния <code>X25519, P-256, P-384</code> към новия приоритет <code>X25519MLKEM768, P-384, X25519, P-256</code> [1].</li>
+<li><strong>Отказ от публични CA и междинни сертификати с ECDSA P-256:</strong> Скоро след планирания за март 2027 г. преход в Chrome [5], Android ще прекрати доверието в основни (root) и междинни сертификати на публични удостоверяващи органи (CA), използващи <a href="/pages/ecdsa.html">ECDSA</a> P-256. Крайните сървърни сертификати (leaf certificates) с P-256 ще останат приемливи на този етап, но екипът силно препоръчва миграция към P-384 [1].</li>
+<li><strong>Квантовоустойчиви подписи и Merkle Tree Certificates (MTC):</strong> В началото на 2027 г. платформата ще добави поддръжка за частни котви на доверие (trust anchors), базирани на постквантовия алгоритъм за цифрови подписи <a href="/pages/ml-dsa.html">ML-DSA</a>, а по-късно през същата година ще въведе ново хранилище за доверие, базирано на <a href="/pages/merkle-tree-certificates.html">Merkle Tree Certificates (MTC)</a> [1].</li>
+</ol>
+<p>За крайните потребители на Android 12 и по-нови версии тези защити ще се активират автоматично без нужда от ръчни настройки. Приложенията, които разчитат на стандартния мрежов стек на операционната система, ще получат по-високо ниво на <a href="/pages/cybersecurity.html">киберсигурност</a> веднага щом отсрещните сървъри започнат да поддържат новите стандарти [1].</p>
+<h2>Защита срещу „събирай сега, декриптирай по-късно“</h2>
+<p>Необходимостта от спешни действия произтича от двойния риск пред съвременните криптографски протоколи, подчертан и в съвместни предупреждения на агенции като <a href="/pages/cisa.html">CISA</a> [3]. Дори днешните квантови компютри все още да не могат да разбият класическото криптиране в реално време, злонамерени участници вече записват криптиран трафик с цел да го дешифрират след години — модел на атака, известен като „събирай сега, декриптирай по-късно“ (<em>store now, decrypt later</em>) [1, 2].</p>
+<p>Внедряването на хибридния механизъм <code>X25519MLKEM768</code>, който комбинира класическата елиптична крива X25519 с алгоритъма <a href="/pages/ml-kem.html">ML-KEM</a>, защитава <a href="/pages/privacy.html">поверителността</a> на потребителските сесии (пароли, съобщения и финансови трансакции) дори при бъдещ пробив в класическата криптография. От друга страна, преходът към ML-DSA, MTC и приоритетното използване на P-384 адресират втората критична уязвимост — риска от фалшифициране на цифровите подписи на сървърите [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-----------------------------------------------------------------------+</span>
+<span class="hljs-section">|  Android 12+ Приложение (HttpsURLConnection / OkHttp / HttpEngine)    |
++-----------------------------------------------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-section">                                   v
++-----------------------------------------------------------------------+</span>
+|  Conscrypt / Системен TLS 1.3 стек (актуализация чрез Google Play)    |
+|                                                                       |
+|  1. Приоритет:  X25519MLKEM768 (хибриден постквантов обмен)           |
+|  2. Резерва 1:  P-384          (подсилен класически стандарт)        |
+<span class="hljs-section">|  3. Резерва 2:  X25519 / P-256 (наследена съвместимост)               |
++-----------------------------------------------------------------------+</span>
+<span class="hljs-code">                                   |</span>
+<span class="hljs-code">          +------------------------+------------------------+</span>
+<span class="hljs-code">          v                                                 v</span>
+<span class="hljs-code">+-----------------------------------+</span>   <span class="hljs-code">+-------------------------------+</span>
+|  Проверка на сървърен сертификат  |   |  Бъдеща постквантова верига   |
+|  - След март 2027: без P-256 CA   |   |  - Частни ML-DSA котви        |
+|  - Изисква P-384 ECDSA или RSA    |   |  - Merkle Tree Certificates   |
+<span class="hljs-code">+-----------------------------------+</span>   <span class="hljs-code">+-------------------------------+</span></code></pre><h2>Практически изисквания към разработчиците и сървърната инфраструктура</h2>
+<p>Докато компонентите <code>WebView</code>, <code>HttpEngine</code>, <code>Cronet</code> и Chrome вече внедриха поддръжка за ML-KEM още през 2024–2025 г. [1, 4], промяната в <code>Conscrypt</code> ще засегне огромната част от мобилните приложения, използващи <code>HttpsURLConnection</code> или стандартната конфигурация на <code>OkHttp</code>, чрез системните актуализации на <a href="/pages/google-play.html">Google Play</a> през януари 2027 г. [1].</p>
+<p>За да избегнат прекъсвания на връзката и грешки при ръкостискането (handshake), разработчиците и инфраструктурните екипи трябва да предприемат следните технически стъпки:</p>
+<ul>
+<li><strong>Съвместимост на сървъри, CDN и защитни стени (RFC 9846):</strong> Постквантовите ключове увеличават размера на <code>ClientHello</code> съобщенията. Сървърите, балансьорите на натоварването, CDN мрежите и системите за защита от ботове и DoS атаки трябва да поддържат TLS 1.3 съгласно RFC 9846 и коректно да обработват многопакетни <code>ClientHello</code> заявки, разделени в няколко TCP сегмента, както и по-големи <code>QUIC Initial</code> пакети [1].</li>
+<li><strong>Миграция на сертификатните вериги преди март 2027 г.:</strong> Сървърите не бива да разчитат на публични ECDSA P-256 основни или междинни сертификати. Организациите трябва да преминат към P-384 ECDSA или <a href="/pages/rsa.html">RSA</a> вериги. Ако приложението поддържа стари устройства (например Android 7.0, които не поддържат P-384), сървърът трябва да обслужва паралелно и RSA верига [1].</li>
+<li><strong>Премахване на статичното фиксиране на сертификати (Pinning):</strong> Твърдо заложените сертификати или ключове (<code>&lt;pin-set&gt;</code>, <code>OkHttp CertificatePinner</code>, <code>addPublicKeyPins</code> в Cronet/HttpEngine) — особено тези с P-256 — трябва да бъдат премахнати или актуализирани преди март 2027 г., за да не блокират ротацията на CA и бъдещото въвеждане на MTC [1].</li>
+<li><strong>Отказ от персонализирани TLS обвивки и остарели библиотеки:</strong> Препоръчва се използването на <code>HttpEngine</code> или стандартните TLS конфигурации без презаписване на <code>SSLSocketFactory</code> и <code>X509TrustManager</code>. Необходимо е премахване на стари зависимости като OkHttp под версия 3.12 (ограничени до TLS 1.2) и извикване на <code>ProviderInstaller</code> за устройства с Android 7 до 11. Приложенията, които вграждат собствен криптографски стек като BoringSSL или <a href="/pages/openssl.html">OpenSSL</a>, трябва да се актуализират независимо, тъй като не получават системните обновявания автоматично [1].</li>
+<li><strong>Ранно тестване:</strong> Разработчиците се насърчават да включат тестови устройства в публичната бета-програма на системните услуги на Google още през януари 2027 г., за да проверят поведението на своите бекенд услуги [1].</li>
+</ul>
+<h2>Системни, архитектурни и икономически последици за мобилната екосистема</h2>
+<p>Решението на Google да разгърне <code>X25519MLKEM768</code> и новите политики за сертификати чрез системните актуализации на Google Play, вместо да ги обвързва с годишните версии на операционната система, бележи важна архитектурна зрялост за Android. В исторически план фрагментацията при производителите на устройства (OEM) забавяше критичните криптографски промени с години. Чрез модулирането на <code>Conscrypt</code> милиарди устройства с Android 12 и по-нови версии получават квантовоустойчива защита синхронизирано, превръщайки мобилната платформа в активен двигател за модернизация на глобалната уеб инфраструктура [1].</p>
+<p>На мрежово ниво обаче преходът изважда на преден план сериозни предизвикателства пред междинните мрежови устройства. Класическите TLS <code>ClientHello</code> пакети обикновено се побират в рамките на един стандартен Ethernet MTU (~1500 байта), докато добавянето на ML-KEM ключове фрагментира съобщението в множество TCP сегменти. Много корпоративни защитни стени, системи за дълбока инспекция на пакети (DPI) и облачни защити срещу DDoS атаки все още съдържат твърдо кодирани допускания за еднопакетно ръкостискане. В резултат на това през 2027 г. много компании ще бъдат принудени да модернизират или заменят мрежовия си хардуер и софтуер не заради директна квантова атака, а за да запазят съвместимостта си с мобилния трафик от Android и Chrome [1, 5].</p>
+<p>В икономически и оперативен план забраната на публичните P-256 CA вериги и категоричната препоръка срещу статичния certificate pinning променят управлението на публичната ключова инфраструктура (WebPKI). Банки, финтех компании и корпоративни приложения, които години наред разчитаха на твърдо вградени пинове за допълнителна сигурност, сега трябва да преминат към автоматизирано управление на жизнения цикъл на сертификатите и криптографска гъвкавост. Именно тук заложената за края на 2027 г. поддръжка на Merkle Tree Certificates (MTC) придобива стратегическо значение: за разлика от традиционните постквантови сертификатни вериги с ML-DSA, които драстично увеличават обема на предаваните подписи при всяко свързване, MTC позволява компактно криптографско доказване на автентичността без претоварване на мобилните мрежи и батерията на устройствата [1].</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПЪТНА КАРТА НА КВАНТОВАТА ЗАЩИТА В ANDROID                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">2024–2025     </span> <span class="ai-accent-3">●</span> <span class="ai-title">WebView, Cronet и Chrome                           </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Внедряване на ML-KEM за обмен на ключове             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Януари 2027   </span> <span class="ai-accent-3">●</span> <span class="ai-title">Conscrypt и X25519MLKEM768                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Обновяване чрез Google Play и приоритет на P-384     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Март 2027     </span> <span class="ai-accent-3">●</span> <span class="ai-title">Отказ от ECDSA P-256                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Прекратяване на доверието в публични CA и междинни   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">Края на 2027  </span> <span class="ai-accent-3">●</span> <span class="ai-title">ML-DSA и MTC доверие                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   Частни ML-DSA котви и Merkle Tree Certificates       <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Хронология на прехода към постквантова криптография в мрежовия стек на Android.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://developer.android.com/blog/posts/securing-androids-network-connections-for-the-quantum-era">Android Developers Blog — Securing Android&#39;s network connections for the quantum era</a></li>
+<li><a href="https://blog.google/security/post-quantum-security-on-android/">Google Security Blog — Post-quantum security on Android</a></li>
+<li><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">CISA — Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</a></li>
+<li><a href="https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html">Google Security Blog — A new path for Kyber on web</a></li>
+<li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Security Blog — Keeping HTTPS connections safe in Chrome</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/android.html">Android</a><p>Android е мобилна операционна система с отворен код, разработена от Google.</p></li><li><a href="/pages/google.html">Google</a><p>Google е една от най-големите технологични компании в света, лидер в областите на онлайн търсенето, облачните изчисления и изкуствения интелект.</p></li><li><a href="/pages/google-play.html">Google Play (Google Play Store)</a><p>Google Play е официалният магазин за мобилни приложения, цифрови медии и услуги на операционната система Android, обслужващ над 3 милиарда активни уст...</p></li><li><a href="/pages/chrome.html">Chrome</a><p>Google Chrome е най-популярният уеб браузър в света, разработен и поддържан от технологичния гигант Google.</p></li><li><a href="/pages/quantum-computing.html">Квантови изчисления (Quantum Computing)</a><p>Квантовите изчисления (Quantum Computing) използват принципите на квантовата механика (суперпозиция и квантово вплитане) за извършване на специфични и...</p></li><li><a href="/pages/cryptography.html">Криптография (Cryptography)</a><p>Криптографията е наука за сигурната комуникация и защитата на информация чрез математически протоколи, шифри и дигитални подписи.</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/privacy.html">Поверителност (Privacy)</a><p>Поверителността (privacy) е фундаменталното право на индивида да контролира достъпа до своята лична информация и да бъде защитен от неоправдано наблюд...</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/tls.html">TLS (Transport Layer Security)</a><p>Криптографски протокол за защита на комуникацията и данните при пренос в компютърни мрежи чрез криптиране, удостоверяване и целостност на връзката.</p></li><li><a href="/pages/ml-kem.html">ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)</a><p>Постквантов стандарт за обмен на ключове (FIPS 203), проектиран да защитава криптирания трафик от бъдещи квантови атаки.</p></li><li><a href="/pages/ml-dsa.html">ML-DSA (Module-Lattice-Based Digital Signature Algorithm)</a><p>Постквантов стандарт за цифрови подписи (NIST FIPS 204, базиран на CRYSTALS-Dilithium), проектиран да устои на атаки от квантови компютри.</p></li><li><a href="/pages/ecdsa.html">ECDSA (Elliptic Curve Digital Signature Algorithm)</a><p>ECDSA е криптографски алгоритъм за цифров подпис, базиран на алгебричната структура на елиптичните криви над крайни полета.</p></li><li><a href="/pages/rsa.html">RSA</a><p>RSA е един от първите и най-широко използвани алгоритми за асиметрична криптография с публичен ключ, чиято сигурност се базира на изчислителната трудн...</p></li><li><a href="/pages/merkle-tree-certificates.html">Merkle Tree Certificates (MTC)</a><p>Архитектура за уеб сертификати с дървета на Меркл, която заменя традиционните вериги от подписи с компактни доказателства за включване и улеснява пост...</p></li><li><a href="/pages/openssl.html">OpenSSL</a><p>Широко използвана софтуерна библиотека с отворен код, предоставяща криптографски примитиви и имплементации на протоколите TLS и SSL.</p></li><li><a href="/pages/cisa.html">CISA</a><p>Агенцията за киберсигурност и сигурност на инфраструктурата (CISA) е федерална агенция на САЩ, част от Министерството на вътрешната сигурност (DHS).</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

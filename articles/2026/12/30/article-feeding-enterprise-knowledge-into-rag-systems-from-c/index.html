@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Илюстрация, генерирана с изкуствен интелект
+Качеството на корпоративните системи за генериране с извличане на знания (RAG) се определя много преди избора на векторни модели или настройкат..."><title>Корпоративни знания в RAG системи: От Confluence през Markdown до AI търсене - Светни.ме</title><meta property="og:title" content="Корпоративни знания в RAG системи: От Confluence през Markdown до AI търсене - Светни.ме"><meta property="og:description" content="Източник: Илюстрация, генерирана с изкуствен интелект
+Качеството на корпоративните системи за генериране с извличане на знания (RAG) се определя много преди избора на векторни модели или настройкат..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/article-feeding-enterprise-knowledge-into-rag-systems-from-c/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/article-feeding-enterprise-knowledge-into-rag-systems-from-c/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Корпоративни знания в RAG системи: От Confluence през Markdown до AI търсене</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/30/article-feeding-enterprise-knowledge-into-rag-systems-from-c/hero.png" alt=""><br><small>Източник: Илюстрация, генерирана с изкуствен интелект</small></p>
+<p>Качеството на корпоративните системи за генериране с извличане на знания (<a href="/pages/rag.html">RAG</a>) се определя много преди избора на векторни модели или настройката на подкани – то се решава в момента на извличане на изходните данни. В подробен технически анализ за InfoQ [1] софтуерният инженер Габор Коос демонстрира как вътрешната документация в <a href="/pages/confluence.html">Confluence</a> може да бъде превърната в надежден, проследим и детерминиран корпус за <a href="/pages/ai-search.html">търсене с изкуствен интелект (AI Search)</a> чрез трислоен конвейер с отворен код.</p>
+<p>Когато години наред натрупвани оперативни ръководства, архитектурни решения и анализи на инциденти живеят в уики платформата на <a href="/pages/atlassian.html">Atlassian</a>, достъпът до тях често е неудобен както за инженерите, така и за големите езикови модели (<a href="/pages/llm.html">LLM</a>). Ако дадена страница не бъде обходена, никой модел за векторни представяния не може да я намери; ако вътрешните връзки се счупят, системата губи навигационния си контекст; а без запазен <a href="/pages/provenance.html">произход на данните (Provenance)</a>, отговорите не могат да бъдат проверени.</p>
+<h2>Защо стандартните експорти и готовите конектори не са достатъчни</h2>
+<p>На пръв поглед Confluence предлага вградени експорти към <a href="/pages/html.html">HTML</a>, PDF и Word, но нито един от тях не е подходящ за машинно индексиране. HTML експортите внасят излишен навигационен и стилов шум, докато PDF файловете разрушават структурната йерархия, която е критична при последващото <a href="/pages/chunking.html">групиране на информацията (Chunking)</a>.</p>
+<p>От друга страна, повечето комерсиални RAG конектори правят обратния компромис: те изсипват съдържанието директно в облачна векторна база данни или управлявана услуга, прескачайки междинния локален файлов слой. Това пречи на инженерите да четат и търсят документацията локално в <a href="/pages/markdown.html">Markdown</a> формат и затруднява дебъгването при лошо класиране на резултатите.</p>
+<h2>Трислойна архитектура с ясни договори</h2>
+<p>За да избегне монолитен софтуер, Коос разделя системата на три независими инструмента, написани на <a href="/pages/go.html">Go</a> и публикувани в <a href="/pages/github.html">GitHub</a>. Изборът на Go позволява разпространение като единични статични бинарни файлове и естествено управление на конкурентното обхождане и индексиране.</p>
+<pre><code class="hljs language-plaintext">+--------------------+     +-------------------------+     +--------------------+
+|<span class="hljs-string">  Confluence Cloud  </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> 1. confluence2md        </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string">  Markdown +        </span>|
+|<span class="hljs-string">  (REST API v1/v2)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string">    (Обхождане на граф)  </span>|<span class="hljs-string">     </span>|<span class="hljs-string">  metadata.json     </span>|
++--------------------+     +-------------------------+     +--------------------+
+                                                                     |<span class="hljs-string">
+                                                                     v
++--------------------+     +-------------------------+     +--------------------+
+</span>|<span class="hljs-string">   AI Асистенти     </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> 3. confluence2md-mcp    </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> 2. confluence2md-  </span>|
+|<span class="hljs-string">   (MCP клиенти)    </span>|<span class="hljs-string">     </span>|<span class="hljs-string">    (stdio MCP сървър)   </span>|<span class="hljs-string">     </span>|<span class="hljs-string">    indexer (SQLite)</span>|
++--------------------+     +-------------------------+     +--------------------+</code></pre><p>Всеки слой комуникира със следващия чрез строго дефиниран изходен артефакт, което позволява независима поддръжка, тестване и замяна на отделни компоненти:</p>
+<ol>
+<li><strong><code>confluence2md</code></strong> [2] отговаря за извличането – обхожда графа от страници, конвертира ги в Markdown, изтегля прикачените файлове и записва <code>metadata.json</code>.</li>
+<li><strong><code>confluence2md-indexer</code></strong> [3] нарязва документите на фрагменти, изчислява векторни представяния и записва индекса в локална база <a href="/pages/sqlite.html">SQLite</a>.</li>
+<li><strong><code>confluence2md-mcp</code></strong> [4] предоставя локален интерфейс за изкуствен интелект чрез протокола <a href="/pages/mcp.html">MCP</a>, излагайки инструмента <code>confluence.search</code>.</li>
+</ol>
+<h2>Слой 1: Извличане като граф, ADF и хибридно API</h2>
+<p>Ключовото прозрение в <code>confluence2md</code> е, че корпоративната документация не е плосък списък от файлове, а насочен <a href="/pages/knowledge-graph.html">граф на знанието</a>. Страниците сочат към други страници, коментарите добавят нови препратки, а макросите се разгръщат динамично. Поради това обхождането започва от начални страници и прилага търсене в ширина (BFS) с ограничена конкурентност чрез семафор, контрол на честотата на заявките (rate limiting) и автоматични повторни опити на транспортно ниво.</p>
+<h3>От Storage XML към Atlassian Document Format</h3>
+<p>Първоначалната версия на инструмента парсва вътрешния <a href="/pages/xml.html">XML</a> формат за съхранение на Confluence, но смесването на HTML-подобни тагове със специфични макроси и вложени параметри прави поддръжката изключително крехка. Затова авторът преминава към <a href="https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/">Atlassian Document Format (ADF)</a> [5] – типизирано <a href="/pages/json.html">JSON</a> дърво на документа, използвано в Confluence Cloud (с цената на отказ от поддръжка на локалните инсталации <a href="/pages/data-center.html">Център за данни</a>).</p>
+<p>Въпреки предимствата на ADF, чистият Markdown не може да представи сложни таблици без загуба на структура. Затова рендерерът прилага хибридна стратегия: обикновените таблици се записват в стандартен GFM формат, но при наличие на обединени клетки (<code>rowspan</code>, <code>colspan</code>), вложени таблици или програмни блокове в клетките, конверторът автоматично превключва към чист HTML за съответната таблица. Макросите за <a href="/pages/jira.html">Jira</a> се превръщат в директни връзки, а непознатите ADF възли запазват вътрешния си текст.</p>
+<h3>Двупасово пренаписване на връзките и хибриден API клиент</h3>
+<p>Пренаписването на вътрешните препратки по време на самото обхождане води до грешки, тъй като в момента на рендиране все още не е ясно дали целевата страница попада в обхвата на обхождането. Решението е строг двупасов процес: първият пас генерира страниците с оригиналните им URL адреси, а вторият финализиращ пас преобразува в локални файлови пътища само онези връзки, чиито целеви <code>page_id</code> действително съществуват в локалния експорт.</p>
+<p>Допълнителна сложност идва от факта, че Confluence Cloud <a href="/pages/api.html">API</a> е в процес на миграция. Съдържанието на страниците, коментарите и метаданните се четат през по-новите v2 крайни точки с курсорна пагинация (<code>_links.next</code>), но търсенето чрез <a href="/pages/api.html">CQL</a> [6] и изтеглянето на прикачени файлове все още изискват старите v1 крайни точки (<code>/wiki/rest/api/search</code>). Клиентът поддържа паралелно и двата модела.</p>
+<p>За да бъде конвейерът оперативно приложим при чести синхронизации, повторните обхождания проверяват олекотеното състояние на всяка страница. Страницата се маркира за повторно извличане („dirty“) само ако са се променили нейната версия (<code>version</code>), заглавието (<code>title</code>) или контролната сума на прикачените файлове (<code>attachment_signature</code>).</p>
+<h2>Слой 2: SQLite индексиране и хибридно търсене</h2>
+<p>След като Markdown файловете и <code>metadata.json</code> са налице, <code>confluence2md-indexer</code> ги превръща в преносим индекс за търсене. Вместо да изисква отделен сървър за векторна база данни, инструментът записва всичко в един локален SQLite файл. Този подход премахва мрежовите преходи и позволява на разработчиците да дебъгват класирането директно от командния ред.</p>
+<p>Индексаторът разделя документите по границите на заглавията, като стандартните фрагменти са с размер 1200 символа и 200 символа припокриване. Всеки фрагмент получава детерминиран идентификатор във формат <code>pageID:chunkIndex</code> (например <code>12345:000007</code>), а документните редове запазват <code>page_id</code>, <code>title</code>, <code>space_key</code>, <code>source_url</code> и дата на последна промяна. За инкрементално обновяване се изчислява SHA-256 хеш на нормализираното съдържание на документа – при непроменен хеш страницата се пропуска и не се заплаща повторно изчисляване на векторни представяния.</p>
+<p>При търсене системата комбинира два канала, тъй като чистото <a href="/pages/vector-search.html">векторно търсене</a> често размива точни технически низове като имена на услуги, конфигурационни ключове, кодове на грешки и номера на задачи:</p>
+<ul>
+<li><strong>Лексикален канал:</strong> Използва вградения модул FTS5 в SQLite с алгоритъм BM25 за прецизно съвпадение на термини.</li>
+<li><strong>Векторен канал:</strong> Чете съхранените вектори и изчислява косинусово сходство в Go (като при по-мащабни корпоративни бази обикновено се преминава към структури като HNSW).</li>
+<li><strong>Хибридно сливане:</strong> Нормализира и обединява резултатите от двата канала чрез претеглено сливане (параметър <code>alpha</code>) или Reciprocal Rank Fusion (RRF).</li>
+</ul>
+<h2>Слой 3: MCP интеграция и стабилен договор</h2>
+<p>Третият компонент, <code>confluence2md-mcp</code>, елиминира нуждата от поддръжка на собствен REST сървър за AI клиентите. Той работи като локален <code>stdio</code> процес, който чете SQLite базата (указана чрез <code>CONFLUENCE_INDEX_DB</code>) и предоставя инструмента <code>confluence.search</code>.</p>
+<p>Всеки съвместим асистент получава структуриран JSON отговор с фиксирана схема, включващ намерените текстови фрагменти и пълните метаданни за произход. Ако даден отговор на асистента е неточен, инженерите могат да проследят проблема до конкретния фрагмент, неговия <code>page_id</code> и параметрите на заявката (<code>mode</code>, <code>alpha</code>, <code>rrfK</code>, <code>topK</code>, филтри по дати и пространство), вместо да гадаят какво се е случило в скрит облачен адаптер.</p>
+<h2>Системни, архитектурни и икономически последици за корпоративния AI</h2>
+<p>Подходът, описан от Габор Коос, илюстрира фундаментална промяна в начина, по който зрелите инженерни организации изграждат своите вътрешни AI системи. Първоначалната вълна на корпоративни RAG проекти разчиташе на монолитни „черни кутии“ – директни интеграции от SaaS платформите към облачни векторни бази. Практиката обаче показа, че подобни архитектури създават тежка зависимост от доставчици и правят контрола на качеството почти невъзможен.</p>
+<p>Въвеждането на междинен, четим от хора и машини слой от Markdown файлове и <code>metadata.json</code> променя икономиката и надеждността на тези системи по три ключови направления:</p>
+<ul>
+<li><strong>Преносимост на знанието и независимост от моделите:</strong> Корпусът вече не е заключен в проприетарен индекс на конкретен векторeн доставчик. Когато се появи по-добър модел за ембединги или по-ефективен алгоритъм за нарязване на текст, организацията може да прегенерира локалната SQLite база за минути, без да обхожда отново външните API интерфейси на Atlassian.</li>
+<li><strong>Предвидими разходи чрез хеш-базирана инкременталност:</strong> В големи корпоративни пространства с десетки хиляди страници ежедневно се променя едва малък процент от документацията. Двустепенното филтриране – първо по метаданни на Confluence API, а след това по SHA-256 хеш на съдържанието – свежда разходите за API заявки и токени за векторно индексиране до минимален постоянен поток, вместо периодични скъпи преизчисления.</li>
+<li><strong>Одитируемост и изолация на отказите:</strong> В регулирани индустрии и критична инфраструктура не е достатъчно AI асистентът да даде правдоподобен отговор – той трябва да бъде проверим. Разделянето на извличането, индексирането и MCP слоя превръща поддръжката от хаотично гадаене в инженерен процес с ясни граници: грешките в таблиците се оправят в екстрактора, проблемите с релевантността – в индексатора, а форматирането – в MCP договора.</li>
+</ul>
+<p>В дългосрочен план подобни локални, детерминирани конвейери показват, че истинската конкурентна стойност на корпоративния RAG не се крие в самия езиков модел, който бързо се превръща в стока (commodity), а в чистотата, структурната цялост и проследимостта на подготвения корпус от знания.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">КОРПОРАТИВЕН RAG: ДИРЕКТЕН КОНЕКТОР СРЕЩУ ТРИСЛОЕН КОНВЕЙЕР         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">ДИРЕКТНО ВГРАЖДАНЕ (КЛАСИЧЕСКИ П…</span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">ТРИСЛОЕН КОНВЕЙЕР (ADF -&gt; MD -&gt; S…</span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Заключване в облачна векторна   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Детерминиран локален Markdown    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   база                            <span class="ai-frame">│</span>   корпус                           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Загуба на локални връзки и      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Двупасово пренаписване на        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   йерархия                        <span class="ai-frame">│</span>   вътрешни връзки                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Сложно дебъгване на лошо        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Хибридно търсене (BM25 +         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   класиране                       <span class="ai-frame">│</span>   косинусово сходство)             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Пълно преиндексиране при        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Инкрементално обновяване чрез    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   промени                         <span class="ai-frame">│</span>   SHA-256                          <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Качеството на RAG се решава при извличането на данни, преди    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">генерирането на векторни представяния.                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между директното вграждане в облачна векторна база и трислойния локален конвейер с Markdown и SQLite.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/articles/feeding-enterprise-knowledge-rag-systems/">Feeding Enterprise Knowledge Into RAG Systems: From Confluence to Markdown to AI Search — InfoQ</a></li>
+<li><a href="https://github.com/gkoos/confluence2md">gkoos/confluence2md — GitHub</a></li>
+<li><a href="https://github.com/gkoos/confluence2md-indexer">gkoos/confluence2md-indexer — GitHub</a></li>
+<li><a href="https://github.com/gkoos/confluence2md-mcp">gkoos/confluence2md-mcp — GitHub</a></li>
+<li><a href="https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/">Atlassian Document Format (ADF) Structure — Atlassian Developer</a></li>
+<li><a href="https://developer.atlassian.com/cloud/confluence/advanced-searching-using-cql/">Advanced Searching Using CQL — Atlassian Developer</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/atlassian.html">Atlassian</a><p>Atlassian е австралийска софтуерна компания, известна с продукти за съвместна работа и управление на проекти като Jira, Confluence и Trello.</p></li><li><a href="/pages/confluence.html">Confluence</a><p>Корпоративна уики платформа на Atlassian за споделяне на документация, знания и управление на проекти в екипи.</p></li><li><a href="/pages/rag.html">Retrieval-Augmented Generation (RAG)</a><p>RAG е архитектурна рамка, която комбинира способностите на големите езикови модели (LLM) с външни системи за извличане на информация.</p></li><li><a href="/pages/markdown.html">Markdown</a><p>Лек маркиращ език с обикновен текст, широко използван за техническа документация и подготовка на данни за LLM и RAG системи.</p></li><li><a href="/pages/ai-search.html">Търсене с изкуствен интелект (AI Search)</a><p>Търсене с изкуствен интелект (AI Search)
+Търсенето с изкуствен интелект (AI Search) представлява еволюция на традиционните уеб търсачки, при която ези...</p></li><li><a href="/pages/knowledge-graph.html">Графи на знанието</a><p>Графите на знанието (Knowledge Graphs) представляват графово-базирани структури от данни, описващи реални обекти и техните взаимни зависимости.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li><li><a href="/pages/json.html">JSON</a><p>JavaScript Object Notation (JSON) е лек формат за обмен на данни, който е лесен за четене и писане от хора и лесен за парсване и генериране от машини.</p></li><li><a href="/pages/xml.html">XML</a><p>eXtensible Markup Language (XML) е текстово-базиран език за маркиране, предназначен за съхранение и трансфер на структурирани данни.</p></li><li><a href="/pages/html.html">HTML</a><p>HTML (HyperText Markup Language) е стандартният маркиращ език за структуриране и представяне на съдържание в Световната мрежа (WWW).</p></li><li><a href="/pages/sqlite.html">SQLite</a><p>SQLite е популярна, лека релационна система за управление на бази данни (СУБД) с отворен код.</p></li><li><a href="/pages/vector-search.html">Векторно търсене</a><p>Векторното търсене (Vector Search) е метод за търсене, при който данните (текст, изображения) се превръщат в математически вектори.</p></li><li><a href="/pages/chunking.html">Групиране на информацията (Chunking)</a><p>Процес, при който отделни части от набор информация се разделят и след това се групират в смислено цяло.</p></li><li><a href="/pages/provenance.html">Произход на данните (Provenance)</a><p>Произходът на данните (Provenance) описва хронологичната проследимост на историята, модификациите, преноса и съхранението на даден дигитален актив от ...</p></li><li><a href="/pages/mcp.html">MCP (Model Context Protocol)</a><p>MCP (съкращение от Model Context Protocol) е отворен стандарт за свързване на ИИ модели с външни данни и инструменти.</p></li><li><a href="/pages/go.html">Go</a><p>Компилиран език за програмиране с вградена поддръжка на конкурентност (Golang), създаден в Google за надеждни мрежови и системни инструменти.</p></li><li><a href="/pages/llm.html">Голям езиков модел (LLM)</a><p>Големите езикови модели (LLM) са фундаменталната технология зад съвременната революция в областта на генеративния ИИ.</p></li><li><a href="/pages/jira.html">Jira</a><p>Платформа на Atlassian за проследяване на задачи, грешки и управление на софтуерни проекти, използвана като източник на контекст от агентите за програ...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/data-center.html">Център за данни</a><p>Център за данни (Data Center) е специализирана сграда или съоръжение, в което се помещават компютърни системи и свързани с тях компоненти, като телеко...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Editorial Source
+Критична уязвимост за локална ескалация на привилегии, прикрита в кода на стандартната C библиотека glibc (GNU C Library) в продължение на 26 години, позволява на непривиле..."><title>26-годишна уязвимост в Linux glibc дава root достъп на повечето дистрибуции - Светни.ме</title><meta property="og:title" content="26-годишна уязвимост в Linux glibc дава root достъп на повечето дистрибуции - Светни.ме"><meta property="og:description" content="Снимка: Editorial Source
+Критична уязвимост за локална ескалация на привилегии, прикрита в кода на стандартната C библиотека glibc (GNU C Library) в продължение на 26 години, позволява на непривиле..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-dist/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-dist/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>26-годишна уязвимост в Linux glibc дава root достъп на повечето дистрибуции</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/30/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-dist/hero.png" alt=""><br><small>Снимка: Editorial Source</small></p>
+<p>Критична <a href="/pages/vulnerability.html">уязвимост</a> за локална <a href="/pages/privilege-escalation.html">ескалация на привилегии</a>, прикрита в кода на стандартната C библиотека <a href="/pages/glibc.html">glibc (GNU C Library)</a> в продължение на 26 години, позволява на непривилегировани потребители да получат пълен административен (root) достъп в стандартни инсталации на водещи <a href="/pages/linux.html">Linux</a> дистрибуции [1]. Според публикация на <a href="/pages/bleepingcomputer.html">BleepingComputer</a>, пропускът е регистриран под идентификатор CVE-2026-136270 и носи неформалното име „glib*hit“.</p>
+<p>Проблемът засяга версии на glibc от 2.2 до 2.44 (по-конкретно системи с glibc 2.32 или по-нова версия, както и по-стари издания с пренесени промени в парсера от 2020 г.), при условие че на машината са инсталирани езикови преводи [1][3]. Откритието е направено от изследователите по сигурността от Wakefield Игит Чолакоглу, Тоон Клинг, Йозгюн Кюлтекин и Таха Бийикли, които са използвали <a href="/pages/ai-agents.html">AI агенти</a> за автоматизирано тестване на обработката на символни набори и генериране на работещ <a href="/pages/exploit.html">експлойт</a> [1][2].</p>
+<h2>Механизмът на атаката: <code>OUTPUT_CHARSET</code> и коварният UTF-7</h2>
+<p>В основата на CVE-2026-136270 стои променливата на средата <code>OUTPUT_CHARSET</code>, която позволява на потребителите да указват предпочитаното текстово кодиране за съобщенията за грешки на системните програми [1]. Макар че при стартиране на привилегировани <code>setuid</code> програми (като <code>su</code>, <code>sudo</code>, <code>passwd</code> и <code>umount</code>) динамичният зареждач активира защитения режим <code>AT_SECURE</code> и изчиства опасни променливи на средата, <code>OUTPUT_CHARSET</code> е оставала нефилтрирана в продължение на повече от две десетилетия [1][3].</p>
+<p>Когато атакуващият принуди привилегирована програма да преведе свое съобщение за грешка в остарялото Unicode кодиране UTF-7, възниква фундаментален срив в управлението на паметта. В езика C текстовите низове завършват с невидим нулев байт (<code>\0</code>), който служи като знак „стоп“ за края на низа. Преобразувателят към UTF-7 обаче погрешно трансформира този терминиращ байт в обикновени буквени символи.</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+| 1. Потребител задава OUTPUT_CHARSET=UTF-7 и стартира setuid `su`  |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 2. AT_SECURE не пречиства OUTPUT_CHARSET в glibc 2.2 - 2.44       |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 3. Преобразуване на грешка -&gt; UTF-7 унищожава нулевия байт (\0)   |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 4. Четене извън границите -&gt; достига подготвени команди -&gt; ROOT   |
++-------------------------------------------------------------------+</code></pre><p>Без терминатор програмата продължава да чете съседни области от паметта, където нападателят предварително е разположил специално структурирани данни чрез средата на изпълнение [1]. Както посочват изследователите от Wakefield, на практика всеки локален потребител е можел да манипулира кодирането на <code>su</code> още преди появата на подкана за парола [2]. В официалния бюлетин на <a href="/pages/nist.html">NIST</a> се уточнява, че за успешна експлоатация атакуващият се нуждае единствено от локален достъп за влияние върху променливите на средата и право да изпълнява стандартни <code>setuid</code> инструменти [3].</p>
+<h2>Засегнати дистрибуции и скорост на експлоатация</h2>
+<p>Екипът на Wakefield е демонстрирал успешен неоторизиран root достъп върху стандартни инсталации на широк спектър от корпоративни и потребителски операционни системи [1]:</p>
+<ul>
+<li><a href="/pages/debian.html">Debian</a> (версии от 11 до 13) [4];</li>
+<li><a href="/pages/ubuntu.html">Ubuntu</a> Desktop (от 20.04 до 26.04);</li>
+<li><a href="/pages/red-hat.html">Red Hat</a> Enterprise Linux (RHEL) 8 и 9, както и Fedora 45 Workstation;</li>
+<li><a href="/pages/amazon.html">Amazon</a> Linux 2023;</li>
+<li>openSUSE Leap 15.6 и Arch Linux.</li>
+</ul>
+<p>Съществена подробност е ефективността на атаката в реални условия. На Ubuntu всеки опит отнема десетки милисекунди, което при вероятност за успех 1 към 250 означава компрометиране на системата за броени секунди [1][2]. При RHEL 9 на виртуална машина атаката е по-бавна и отнема средно около половин час. Интересно е, че при RHEL и производните му дистрибуции дори не са необходими собствените преводи на glibc — инструментите <code>su</code> и <code>umount</code> съдържат вградени преводи в подписания пакет <code>util-linux</code>, което се оказва напълно достатъчно за сработване на експлойта [1].</p>
+<p>От друга страна, няколко ключови екосистеми остават изцяло незасегнати:</p>
+<ul>
+<li><a href="/pages/alpine-linux.html">Alpine Linux</a>, тъй като използва алтернативната стандартна библиотека <code>musl</code> вместо glibc;</li>
+<li>минималните сървърни и облачни образи на Ubuntu без инсталирани езикови пакети;</li>
+<li>повечето стандартни контейнерни образи, от които файловете за локализация традиционно са премахнати с цел намаляване на размера [1].</li>
+</ul>
+<h2>Откриване с AI агенти и реакция на разработчиците</h2>
+<p>Според Wakefield уязвимостта е била локализирана миналия месец, след като изследователите са насочили AI агенти да анализират обработката на символни набори в glibc и да проверят поведението при невалидни опции в UTF-7 [1][2]. Компанията е докладвала проблема отговорно на 11 ноември 2026 г., а поддръжниците на glibc са публикували официална корекция на 8 декември 2026 г., която изрично блокира <code>OUTPUT_CHARSET</code> в защитения режим <code>AT_SECURE</code> [1].</p>
+<p>Публикацията припомня и друг скорошен успех на същия екип: през ноември Йозгюн Кюлтекин разкри уязвимостта „*sshole“ в <a href="/pages/openssh.html">OpenSSH</a> сървъри върху базирани на <code>musl</code> системи като Alpine Linux, <a href="/pages/openwrt.html">OpenWrt</a>, Buildroot и Yocto, позволяваща root вход с всяка парола над 256 символа при деактивирано влизане с парола [1]. Така в рамките на два месеца и двата основни стълба на C библиотеките в Linux света — glibc и musl — се оказаха в центъра на сериозни пробиви, открити чрез целенасочено изследване на гранични случаи.</p>
+<h2>Системни и архитектурни поуки от един 26-годишен пропуск</h2>
+<p>Случаят „glib*hit“ надхвърля рамките на поредната спешна актуализация на пакети и осветлява три дълбоки структурни проблема в съвременната софтуерна инфраструктура.</p>
+<p>Първо, той демонстрира цената на <strong>функционалната инерция в привилегирован контекст</strong>. Механизмът за превод на съобщения (<code>gettext</code> и <code>iconv</code> преобразуванията) е проектиран за удобство на интерактивния потребител, но в <code>setuid</code> двоични файлове той се превръща в директна повърхност за атака, управлявана от недоверени входни данни. Наличието на остарели кодирания като UTF-7 в код, който се изпълнява с root привилегии, показва защо защитният режим <code>AT_SECURE</code> трябва да следва модела на „белия списък“ (allowlist) за променливи на средата, вместо да разчита на премахване на отделни известни заплахи.</p>
+<p>Второ, наблюдаваме <strong>индустриализиране на търсенето на уязвимости чрез автономни агенти</strong>. Исторически погледнато, 26-годишен бъг в критичен компонент като glibc оцелява десетилетия, защото комбинацията от конкретни условия (<code>AT_SECURE</code> + <code>OUTPUT_CHARSET</code> + UTF-7 + налични локализации) убягва на традиционния статичен анализ и на повърхностните ръчни одити. AI агентите, способни систематично да комбинират документация, изходен код и хипотези за паметта, радикално съкращават времето за откриване на подобни „спящи“ дефекти. За защитниците това означава, че прозорецът между появата на експлоатационни техники и публикуването на пачове ще се стеснява драстично, а неизбежното забавяне при внедряване на актуализации в корпоративните среди ще носи по-висок риск.</p>
+<p>Трето, разликата между стандартните десктоп/сървърни инсталации и минималните контейнерни образи подчертава икономическата и оперативна стойност на <strong>принципа на минималната повърхност</strong>. Потребителите на облачни инфраструктури и контейнери често премахват езиковите пакети единствено за да спестят мегабайти и трафик, но в случая именно това архитектурно решение ги е предпазило от незабавно компрометиране. В дългосрочен план преходът към изчистени, неизменяеми (immutable) системни образи и замяната на класическите <code>setuid</code> механизми с по-строго изолирани IPC услуги (като <code>systemd-run0</code> или <code>polkit</code> с ограничени права) остава най-сигурната защита срещу следващия 26-годишен пропуск.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОБХВАТ НА УЯЗВИМОСТТА GLIB*HIT (CVE-2026-136270)                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   ЗАСЕГНАТИ (GLIBC + ПРЕВОДИ)   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">        НЕЗАСЕГНАТИ СРЕДИ         </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Debian 11–13 и Ubuntu Desktop   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Alpine Linux (използва musl      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   (20.04–26.04)                   <span class="ai-frame">│</span>   вместо glibc)                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> RHEL 8/9, Fedora 45, Amazon     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Минимални Ubuntu cloud/server    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   Linux 2023                      <span class="ai-frame">│</span>   образи без езикови пакети        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> openSUSE Leap 15.6 и Arch Linux <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Стандартни контейнерни образи    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Необходими са локализирани      <span class="ai-frame">│</span>   без локализация                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   файлове или util-linux преводи  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Системи с приложен пач на glibc  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   от 8 декември 2026 г.            <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Актуализирайте glibc незабавно чрез пакетния мениджър на       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">дистрибуцията.                                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между засегнатите и незасегнатите Linux конфигурации при уязвимостта CVE-2026-136270.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/linux/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-distros/">BleepingComputer — 26-year-old Linux glibc flaw gives hackers root on most distros</a></li>
+<li><a href="https://wakefield.co/research/glibc-local-privilege-escalation">Wakefield Research — glibc local privilege escalation (glib*hit)</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/cve-2026-136270">NIST NVD — CVE-2026-136270</a></li>
+<li><a href="https://security-tracker.debian.org/tracker/CVE-2026-136270">Debian Security Tracker — CVE-2026-136270</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/glibc.html">glibc (GNU C Library)</a><p>GNU C Library (glibc) е стандартната библиотека на езика C за проекта GNU и повечето Linux дистрибуции, предоставяща системни извиквания, управление н...</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/privilege-escalation.html">Ескалация на привилегии (Privilege Escalation)</a><p>Ескалацията на привилегии е вид кибератака, при която нападател експлоатира софтуерна уязвимост или грешка в конфигурацията, за да придобие по-високи ...</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/debian.html">Debian</a><p>Debian е една от най-старите и влиятелни Linux дистрибуции с отворен код, известна със своята изключителна стабилност, строга политика за свободен соф...</p></li><li><a href="/pages/ubuntu.html">Ubuntu</a><p>Ubuntu е най-широко използваната операционна система с отворен код, базирана на ядрото Linux.</p></li><li><a href="/pages/red-hat.html">Red Hat</a><p>Red Hat е американска технологична компания, която предоставя софтуерни решения с отворен код за корпоративни клиенти, включително популярната операци...</p></li><li><a href="/pages/amazon.html">Amazon</a><p>Amazon е глобален лидер в електронната търговия и облачните изчисления чрез своето подразделение Amazon Web Services (AWS).</p></li><li><a href="/pages/alpine-linux.html">Alpine Linux</a><p>Лека и ориентирана към сигурността Linux дистрибуция, базирана на musl libc и BusyBox, широко използвана като базов образ за контейнери.</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/openssh.html">OpenSSH</a><p>Свободна и широко разпространена имплементация на криптографския протокол SSH за сигурен отдалечен достъп и трансфер на файлове, разработвана от проек...</p></li><li><a href="/pages/openwrt.html">OpenWrt</a><p>Операционна система с отворен код на базата на Linux, предназначена за маршрутизатори и безжични точки за достъп.</p></li><li><a href="/pages/nist.html">NIST</a><p>Национален институт по стандарти и технологии на САЩ (NIST) — федерална агенция, разработваща глобалните стандарти за постквантова криптография.</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

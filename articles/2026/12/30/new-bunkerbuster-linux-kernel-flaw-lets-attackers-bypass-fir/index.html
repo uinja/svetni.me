@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Дванадесетгодишна уязвимост в ядрото на Linux, получила името BunkerBuster, позволява на отдалечени нападатели да заобикалят правилата на хост-базирани IPv6 защитни стени и..."><title>12-годишна уязвимост в ядрото на Linux, наречена BunkerBuster, позволява заобикаляне на защитни стени - Светни.ме</title><meta property="og:title" content="12-годишна уязвимост в ядрото на Linux, наречена BunkerBuster, позволява заобикаляне на защитни стени - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Дванадесетгодишна уязвимост в ядрото на Linux, получила името BunkerBuster, позволява на отдалечени нападатели да заобикалят правилата на хост-базирани IPv6 защитни стени и..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-fir/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-fir/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>12-годишна уязвимост в ядрото на Linux, наречена BunkerBuster, позволява заобикаляне на защитни стени</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/30/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-fir/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p>Дванадесетгодишна <a href="/pages/vulnerability.html">уязвимост</a> в <a href="/pages/linux-kernel.html">ядрото на Linux</a>, получила името <strong>BunkerBuster</strong>, позволява на отдалечени нападатели да заобикалят правилата на хост-базирани <a href="/pages/ipv6.html">IPv6</a> защитни стени и да достигат до вътрешни или ограничени мрежови услуги като <a href="/pages/openssh.html">OpenSSH</a>, дори когато външният достъп е изрично блокиран, съобщава <a href="/pages/bleepingcomputer.html">BleepingComputer</a> [1].</p>
+<p>Проблемът е проследен като <a href="https://security-tracker.debian.org/tracker/CVE-2026-157642">CVE-2026-157642</a> [3] и е открит от базираната в Токио компания за <a href="/pages/cybersecurity.html">киберсигурност</a> <a href="/pages/ikotas-labs.html">Ikotas Labs</a>. Изследователите са локализирали грешката в подсистемата <a href="/pages/netfilter.html">Netfilter</a> на <a href="/pages/linux.html">Linux</a> и са изпратили корекция към разработчиците на ядрото [1][2].</p>
+<h2>Механизъм на уязвимостта в Netfilter и IPv6 пресглобяването</h2>
+<p>При нормална работа хост-базираната защитна стена проверява ключови полета в мрежовия пакет — като транспортния протокол и целевия порт — за да реши дали да допусне или отхвърли трафика. Според техническото описание на Ikotas Labs грешката възниква при обработката на фрагментирани IPv6 пакети, съдържащи определени разширителни хедъри (extension headers) [2].</p>
+<p>Когато ядрото пресглоби такъв фрагментиран IPv6 пакет, Netfilter може да запише погрешно отместване (offset) за позицията на транспортния хедър, където се намира целевият порт. В резултат се получава критично разминаване между анализа на защитната стена и последващата обработка от TCP стека на операционната система:</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">               Входящи фрагментирани IPv6 пакети                   </span>|
+|<span class="hljs-string">            (с определени разширителни хедъри)                     </span>|
++---------------------------------+---------------------------------+
+                                  |<span class="hljs-string">
+                                  v
++-------------------------------------------------------------------+
+</span>|<span class="hljs-string">           Пресглобяване в ядрото на Linux (Netfilter)             </span>|
+|<span class="hljs-string">    Записва грешно отместване за позицията на транспортния хедър  </span>|
++----------------+---------------------------------+----------------+
+                 |<span class="hljs-string">                                 </span>|
+                 v                                 v
++---------------------------------+ +-------------------------------+
+|<span class="hljs-string">    Проверка от ip6tables        </span>|<span class="hljs-string"> </span>|<span class="hljs-string">     TCP стек на сървъра       </span>|
+|<span class="hljs-string">                                 </span>|<span class="hljs-string"> </span>|<span class="hljs-string">                               </span>|
+|<span class="hljs-string"> Вижда пакет, съответстващ на    </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> Чете реалния транспортен      </span>|
+|<span class="hljs-string"> разрешен трафик (напр. ICMPv6)  </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> хедър и истинския целеви порт </span>|
+|<span class="hljs-string"> -&gt; ПРОПУСКА ПАКЕТА              </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> -&gt; СВЪРЗВА СЕ С TCP 2222      </span>|
++---------------------------------+ +-------------------------------+</code></pre><p>По този начин нападателят може да конструира <a href="/pages/exploit.html">експлойт</a>, при който пакетът изглежда като легитимен и разрешен трафик за защитната стена, но след пропускането му TCP стекът прочита истинския целеви порт. Така се осъществява връзка със защитена услуга, въпреки че правилото за блокиране на външни конекции остава активно [1][2].</p>
+<h2>Демонстрация на атаката и условия за експлоатация</h2>
+<p>Изследователите от Ikotas Labs са възпроизвели успешно заобикалянето на защитната стена върху <a href="/pages/ubuntu.html">Ubuntu</a> и <a href="/pages/arch-linux.html">Arch Linux</a>, демонстрирайки достъп през интернет до блокирана услуга чрез IPv6 връзка [1].</p>
+<p>В публикувана видеодемонстрация екипът тества концептуален експлойт (PoC) срещу сървър с <strong>Ubuntu 24.04 LTS</strong> (ядро <code>Linux 6.8.0-147-generic</code>). Конфигурацията на <code>ip6tables</code> на целевата машина е разрешавала контролен трафик по протокола ICMPv6, но изрично е отхвърляла външни заявки към TCP порт 2222. Докато стандартните опити за свързване са завършвали с изчакване (timeout), трафикът, изпратен чрез техниката BunkerBuster, е преминал през блокажа, върнал е банера на OpenSSH и е позволил вход в системата като редовен потребител [1].</p>
+<p>Макар уязвимостта потенциално да засяга почти всички Linux дистрибуции, успешната експлоатация зависи от две условия:</p>
+<ul>
+<li>Фрагментираните IPv6 пакети от интернет трябва да могат да достигнат до неактуализирания Linux хост без да бъдат пресглобени или отхвърлени от междинни мрежови устройства.</li>
+<li>Защитната стена на хоста трябва да допуска друг тип трафик (като ICMPv6), с чиито характеристики експлойтът да се замаскира [1].</li>
+</ul>
+<h2>Официални корекции и временни мерки за защита</h2>
+<p>Ikotas Labs са докладвали проблема на екипа по поддръжката на ядрото и са предоставили пач, който гарантира запазването на правилното отместване на транспортния хедър по време на IPv6 пресглобяването [1]. Официалната корекция вече е интегрирана в основния код на ядрото в <a href="/pages/github.html">GitHub</a> (commit <code>e048a66805d89abb1694a6cdb3353a0ec2322792</code>) [4] и е налична в следните версии на Linux:</p>
+<ul>
+<li><strong>6.6.166</strong></li>
+<li><strong>6.12.123</strong></li>
+<li><strong>6.18.69</strong></li>
+<li><strong>7.3.10</strong></li>
+<li><strong>7.4</strong></li>
+</ul>
+<p>Очаква се водещите дистрибуции, включително <a href="/pages/debian.html">Debian</a>, Ubuntu и системите на <a href="/pages/red-hat.html">Red Hat</a>, да пренесат корекцията (backport) към своите по-стари поддържани ядра [1][3][5].</p>
+<p>До излизането на актуализирани пакети за съответната дистрибуция системните администратори могат временно да елиминират риска, като деактивират обработката на IPv6 пакети чрез параметрите на <code>sysctl</code>:</p>
+<pre><code class="hljs language-ini"><span class="hljs-attr">net.ipv6.conf.all.disable_ipv6</span> = <span class="hljs-number">1</span>
+<span class="hljs-attr">net.ipv6.conf.default.disable_ipv6</span> = <span class="hljs-number">1</span></code></pre><p>От Red Hat обаче предупреждават, че тази временна мярка носи сериозен оперативен риск: изключването на IPv6 спира всички IPv6 <a href="/pages/networking.html">мрежови възможности</a> на ниво система и ще наруши работата на приложения, услуги или контейнерни мрежи, които разчитат на IPv6 интерфейси или IPv6 loopback свързаност [5].</p>
+<h2>Системни, архитектурни и инфраструктурни последици</h2>
+<p>Откриването на 12-годишна уязвимост като BunkerBuster в една от най-критичните и широко използвани подсистеми на Linux подчертава фундаментално предизвикателство пред съвременната инфраструктурна сигурност. Netfilter е гръбнакът не само на класическите хост-базирани защитни стени като <code>iptables</code> и <code>ip6tables</code>, но и на модерните облачни и контейнерни платформи, където изолацията на трафика между микроуслуги и виртуални машини зависи директно от коректното парсване на пакети в ядрото.</p>
+<p>На архитектурно ниво случаят демонстрира опасността от т.нар. <strong>разминаване в интерпретацията на протоколи</strong> (parser differential) вътре в самия мрежов стек. Дори без наличието на уязвимост от тип увреждане на паметта (memory corruption), проста грешка в проследяването на отместванията при пресглобяване на пакети е достатъчна, за да обезсмисли политиките за контрол на достъпа. Разширителните хедъри в IPv6 исторически създават висока сложност за устройствата за инспекция и защитните стени, тъй като позволяват верижно подреждане на метаданни преди реалния транспортен слой (TCP или UDP). Когато междинен слой като Netfilter и крайният получател (TCP стекът) не споделят абсолютно идентична представа за границите на тези хедъри, защитната периферия се превръща в илюзия.</p>
+<p>В дългосрочен план инцидентът поставя под въпрос и популярния модел на разчитане единствено на хост-базирани защитни стени за ограничаване на административни услуги като OpenSSH в публично достъпни IPv6 мрежи. За разлика от IPv4 средите, където NAT (Network Address Translation) често действа като неволен буфер, IPv6 адресирането по дизайн осигурява директна маршрутизируемост до крайните хостове. Това означава, че всяка услуга, защитена единствено с <code>ip6tables</code> правила на самия сървър, е изложена на директен риск при подобни дефекти в ядрото, освен ако не е приложена многослойна защита (defense-in-depth) — включително периметрови защитни стени, които филтрират необичайни IPv6 фрагменти и разширителни хедъри още преди трафикът да достигне до целевата машина.</p>
+<p>Накрая, предупреждението на Red Hat относно деактивирането на IPv6 илюстрира нарастващата цена на спешните мерки за смекчаване (mitigation) в съвременните ИТ екосистеми. Преди десетилетие спирането на IPv6 беше рутинна и сравнително безболезнена препоръка при мрежови уязвимости. Днес обаче контейнерните оркестратори, service mesh архитектурите и вътрешните loopback комуникации често са тясно обвързани с IPv6 стека. За предприятията и облачните доставчици това означава, че единственият устойчив изход остава автоматизираното и бързо обновяване на ядрото (live patching или ускорени цикли на рестартиране), тъй като оперативните заобикаляния вече носят риск от сривове, съизмерим с самата атака.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">BUNKERBUSTER (CVE-2026-157642): РАЗМИНАВАНЕ ПРИ IPV6                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    ЗАЩИТНА СТЕНА (NETFILTER)    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">       TCP СТЕК НА СЪРВЪРА        </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Сглобява фрагментирани IPv6     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Чете реалния транспортен хедър   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   пакети                          <span class="ai-frame">│</span>   от пакета                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Записва грешно отместване за    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Извлича истинския целеви порт    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   транспортния хедър              <span class="ai-frame">│</span>   (напр. TCP 2222)                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Прилага правила за разрешен     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Допуска външна връзка към        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   трафик (напр. ICMPv6)           <span class="ai-frame">│</span>   OpenSSH въпреки блокажа          <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Корекцията в ядрото запазва точното отместване при             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">пресглобяване (Linux 6.6.166+, 6.12.123+, 6.18.69+, 7.3.10+, 7.4).  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на начина, по който Netfilter и TCP стекът на ядрото интерпретират фрагментирания IPv6 пакет при уязвимостта BunkerBuster.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls/">New BunkerBuster Linux kernel flaw lets attackers bypass firewalls — BleepingComputer</a></li>
+<li><a href="https://ikotaslabs.com/en/news/2026-12-28">BunkerBuster (CVE-2026-157642) Technical Advisory — Ikotas Labs</a></li>
+<li><a href="https://security-tracker.debian.org/tracker/CVE-2026-157642">CVE-2026-157642 — Debian Security Tracker</a></li>
+<li><a href="https://github.com/torvalds/linux/commit/e048a66805d89abb1694a6cdb3353a0ec2322792">Linux Kernel Upstream Fix Commit — GitHub</a></li>
+<li><a href="https://access.redhat.com/security/cve/cve-2026-157642">CVE-2026-157642 Security Advisory — Red Hat</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/linux-kernel.html">Linux ядро</a><p>Linux ядрото (Linux kernel) е основният компонент на операционната система Linux.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/netfilter.html">Netfilter</a><p>Подсистема в ядрото на Linux за филтриране на мрежови пакети, транслация на адреси (NAT) и управление на защитни стени.</p></li><li><a href="/pages/ipv6.html">IPv6</a><p>Шестата версия на интернет протокола (Internet Protocol version 6), проектирана да замени IPv4 с разширено адресно пространство и нова структура на па...</p></li><li><a href="/pages/cybersecurity.html">Киберсигурност</a><p>Киберсигурността (cybersecurity) е практиката на защита на компютърни системи, мрежи, програми, устройства и данни от цифрови атаки, неоторизиран дост...</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li><li><a href="/pages/exploit.html">Експлойт</a><p>Експлойтът (exploit) е софтуерен код, скрипт или поредица от команди, които използват уязвимост или бъг в софтуерна програма или хардуерна система.</p></li><li><a href="/pages/openssh.html">OpenSSH</a><p>Свободна и широко разпространена имплементация на криптографския протокол SSH за сигурен отдалечен достъп и трансфер на файлове, разработвана от проек...</p></li><li><a href="/pages/ubuntu.html">Ubuntu</a><p>Ubuntu е най-широко използваната операционна система с отворен код, базирана на ядрото Linux.</p></li><li><a href="/pages/arch-linux.html">Arch Linux</a><p>Независима Linux дистрибуция с модел на непрекъснато обновяване (rolling release), фокусирана върху простота и актуални софтуерни пакети.</p></li><li><a href="/pages/red-hat.html">Red Hat</a><p>Red Hat е американска технологична компания, която предоставя софтуерни решения с отворен код за корпоративни клиенти, включително популярната операци...</p></li><li><a href="/pages/debian.html">Debian</a><p>Debian е една от най-старите и влиятелни Linux дистрибуции с отворен код, известна със своята изключителна стабилност, строга политика за свободен соф...</p></li><li><a href="/pages/ikotas-labs.html">Ikotas Labs</a><p>Базирана в Токио компания за киберсигурност, специализирана в откриване на уязвимости в системния софтуер и мрежовата сигурност.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li><li><a href="/pages/networking.html">Мрежови технологии и свързаност</a><p>Мрежовите технологии осигуряват преноса на данни, свързвайки разпределени изчислителни центрове, облачни платформи и крайни устройства.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

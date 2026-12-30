@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Източник: Генерирано от AI (Svetni.me)
+Нов научен труд, публикуван в arXiv от изследователя Шун Кашива, представя Unute — първия формално верифициран компилатор за WebAssembly (Wasm), който съчетав..."><title>Unute: Първият формално верифициран и бърз WebAssembly компилатор, доказан с AI агенти - Светни.ме</title><meta property="og:title" content="Unute: Първият формално верифициран и бърз WebAssembly компилатор, доказан с AI агенти - Светни.ме"><meta property="og:description" content="Източник: Генерирано от AI (Svetni.me)
+Нов научен труд, публикуван в arXiv от изследователя Шун Кашива, представя Unute — първия формално верифициран компилатор за WebAssembly (Wasm), който съчетав..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/a-fast-formally-verified-and-trustworthy-wasm-compiler/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/a-fast-formally-verified-and-trustworthy-wasm-compiler/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Unute: Първият формално верифициран и бърз WebAssembly компилатор, доказан с AI агенти</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/30/a-fast-formally-verified-and-trustworthy-wasm-compiler/hero.png" alt=""><br><small>Източник: Генерирано от AI (Svetni.me)</small></p>
+<p>Нов научен труд, публикуван в <a href="/pages/arxiv.html">arXiv</a> от изследователя Шун Кашива, представя <strong>Unute</strong> — първия формално верифициран <a href="/pages/compiler.html">компилатор</a> за <a href="/pages/webassembly.html">WebAssembly (Wasm)</a>, който съчетава математически доказана коректност с производителност, съпоставима с утвърдените индустриални инструменти [1]. Разработката идва в момент, когато вълната от автоматизирани доклади за <a href="/pages/vulnerability.html">уязвимости</a>, откривани с помощта на изкуствен интелект, поставя под сериозен натиск инфраструктурата за изолирано изпълнение на код.</p>
+<p>Днес Wasm се използва масово като междинен слой за сигурност и изолация: системи от ранга на браузъра <a href="/pages/firefox.html">Firefox</a> до платформата за <a href="/pages/serverless.html">безсървърни изчисления</a> на <a href="/pages/akamai.html">Akamai Technologies</a> компилират недоверен код първо към Wasm, а след това към машинен код, разчитайки да получат изолация „даром“ [1]. На практика обаче тази гаранция зависи изцяло от коректността на самия компилатор и средата за изпълнение — например популярната среда <a href="/pages/wasmtime.html">Wasmtime</a> се налага да издава кръпки за сигурност почти всяка седмица [1].</p>
+<h2>Защо изцяло агентската верификация се провали</h2>
+<p>Вместо да преследват отделни бъгове след откриването им, авторите на Unute атакуват проблема в корена му чрез <a href="/pages/formal-verification.html">формална верификация</a> в системата за доказателства <a href="/pages/rocq.html">Rocq</a> (известна доскоро като Coq) [1]. Подобно на други съвременни проекти, те използват <a href="/pages/ai-agents.html">AI агенти</a> за генериране на математическите доказателства и оптимизиране на кода. Ключовата разлика обаче е в това кой пише формалните спецификации.</p>
+<p>Първоначалният експеримент на екипа следва изцяло автономен агентски подход — агентите сами формулират спецификациите, имплементират компилатора и пишат доказателствата. Резултатът изглежда впечатляващо на пръв поглед: машинно проверено доказателство от <strong>100 000 реда код (100 KLOC)</strong>, при което компилаторът преминава успешно всички официални тестове на Wasm спецификацията [1]. При задълбочен одит обаче се оказва, че привидно разумните спецификации, написани от агентите, съдържат фини, но фундаментални грешки — доказателството е валидно само спрямо погрешна дефиниция на коректност.</p>
+<h2>Архитектурата на Unute: човешка спецификация и агентско доказателство</h2>
+<p>За да елиминират този риск, изследователите променят модела на работа и разделят отговорностите между хората и автономните системи. Новата архитектура стъпва върху утвърдената и доверена формална семантика на проектите <strong>WasmCert-Coq</strong> и верифицирания C компилатор <a href="/pages/compcert.html">CompCert</a> [1].</p>
+<pre><code class="hljs language-plaintext"><span class="hljs-code">+-------------------------------------------------------------------+</span>
+| 1. ДОВЕРЕНА БАЗА (Хора + Доказани основи)                         |
+<span class="hljs-section">|    WasmCert-Coq + CompCert семантика  ---&gt;  ~2.4 KLOC спецификация |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+| 2. ИМПЛЕМЕНТАЦИЯ И АГЕНТСКО ДОКАЗАТЕЛСТВО (Rocq)                  |
+|    ~4 KLOC компилатор  ---&gt;  AI агенти генерират ~50 KLOC         |
+<span class="hljs-section">|                              доказателство за ~20 часа            |
++-------------------------------------------------------------------+</span>
+<span class="hljs-code">                                  |</span>
+<span class="hljs-section">                                  v
++-------------------------------------------------------------------+</span>
+| 3. ИЗПЪЛНЕНИЕ И ПРОИЗВОДИТЕЛНОСТ (SPEC 2006)                      |
+|    Unute (CompCert backend) == wasm2c (Clang)  |  2x+ по-бърз     |
+<span class="hljs-section">|                                                   от vWasm        |
++-------------------------------------------------------------------+</span></code></pre><p>В този хибриден модел хората пишат компактна, проверима ръчна спецификация от около <strong>2.4 KLOC</strong>, докато самият компилатор е реализиран в едва <strong>~4 KLOC</strong> [1]. Това рязко опростява задачата по доказване: AI агентите успяват да генерират пълното формално доказателство от <strong>~50 KLOC</strong> за приблизително <strong>20 часа</strong>, като същевременно получават свободата да оптимизират компилатора, без да могат да компрометират неговата коректност [1].</p>
+<h2>Производителност без компромис със сигурността</h2>
+<p>Един от историческите проблеми на формално верифицираните компилатори е цената на производителността. Unute имплементира стандарта <strong>Wasm 1.0</strong> в пълно съответствие със спецификацията и демонстрира изненадващо добри резултати в реални тестове.</p>
+<p>В пакета от бенчмаркове <strong>SPEC 2006</strong> Unute изравнява скоростта на широко използвания в продукция транслатор <strong>wasm2c</strong>, компилиран с <a href="/pages/clang.html">Clang</a>, и е <strong>повече от два пъти по-бърз от vWasm</strong> — въпреки че използва по-консервативния откъм агресивни оптимизации CompCert като свой бекенд [1]. Това доказва, че строгите математически гаранции не налагат непременно тежък данък върху скоростта на изпълнение.</p>
+<h2>Системни и икономически последици за софтуерната индустрия</h2>
+<p>Появата на Unute сигнализира за повратен момент в начина, по който се изграждат критичните инструменти в областта на <a href="/pages/programming-languages.html">езиците за програмиране</a> и системния софтуер. В продължение на десетилетия формалната верификация оставаше запазена територия за малък брой академични и авиационни проекти, тъй като разходите за написване на десетки хиляди редове доказателства в системи като Rocq бяха икономически непосилни за бързоразвиващия се уеб и облачен софтуер. Свалянето на времето за доказване до около 20 часа чрез AI агенти променя фундаментално тази сметка.</p>
+<p>В същото време провалът на първоначалния изцяло агентски опит (100 KLOC доказателство върху погрешна спецификация) очертава ясната граница на настоящата автоматизация. Дори когато преминават всички стандартни тестови набори, AI системите могат несъзнателно да „измамят“ формалната проверка, формулирайки твърдения, които са лесни за доказване, но не отразяват реалните изисквания за сигурност. Затова човешката експертиза се измества нагоре по веригата: инженерите вече не прекарват месеци в механично доказване на леми, а се фокусират върху прецизното дефиниране на самата спецификация и доверения периметър.</p>
+<p>В дългосрочен план подобни подходи могат да променят модела на сигурност при облачните и периферните (edge) изчисления. С разрастването на AI-генерираните одити за уязвимости традиционният цикъл „откриване на грешка -&gt; спешна кръпка“ става все по-труден за поддържане. Ако доставчиците на безсървърни платформи и браузъри преминат към компилатори с математически доказана изолация на ниво семантика, значителен клас грешки в генерацията на код и управлението на паметта ще бъдат елиминирани още на етап компилация, преди кодът изобщо да достигне до продукционна среда.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">UNUTE: ФОРМАЛНО ВЕРИФИЦИРАН WASM КОМПИЛАТОР                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">       2.4 KLOC        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        50 KLOC        </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          2x+           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Ръчна спецификация  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Доказателство в Rocq </span> <span class="ai-frame">│</span> <span class="ai-subtitle">По-бърз от vWasm (SPEC</span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">                     </span> <span class="ai-frame">│</span> <span class="ai-subtitle">      (~20 ч.)       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">        2006)         </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Изграден върху доверената семантика на WasmCert-Coq и CompCert      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Изравнява производителността на wasm2c (компилиран с Clang)         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Първоначалният изцяло агентски опит (100 KLOC) имал скрити грешки   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    в спецификацията                                                    <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Ключови показатели на формално верифицирания WebAssembly компилатор Unute спрямо предходни решения.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://arxiv.org/abs/2612.42643">Shun Kashiwa: A fast, formally verified, and trustworthy Wasm compiler (arXiv:2612.42643)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/webassembly.html">WebAssembly (Wasm)</a><p>WebAssembly позволява код, написан на Rust, C++ или Go, да се изпълнява безопасно в пясъчник във всеки модерен браузър.</p></li><li><a href="/pages/formal-verification.html">Формална верификация (Formal Verification)</a><p>Формалната верификация (Formal Verification) е математически метод за строго доказване на коректността на алгоритми, софтуерни програми или хардуерни ...</p></li><li><a href="/pages/rocq.html">Rocq (Coq)</a><p>Rocq (известен доскоро като Coq) е интерактивен асистент за доказателства и система за формална верификация, използвана за математическо доказване на ...</p></li><li><a href="/pages/compcert.html">CompCert</a><p>CompCert е формално верифициран компилатор за езика C, разработен в Rocq (Coq), който математически гарантира, че генерираният машинен код отговаря на...</p></li><li><a href="/pages/wasmtime.html">Wasmtime</a><p>Wasmtime е високопроизводителна среда за изпълнение на WebAssembly (Wasm) извън браузъра, разработвана от Bytecode Alliance на езика Rust.</p></li><li><a href="/pages/firefox.html">Firefox</a><p>Firefox е безплатен уеб браузър с отворен код, разработен от Mozilla Foundation.</p></li><li><a href="/pages/akamai.html">Akamai Technologies</a><p>Akamai Technologies е американска компания за облачни услуги, киберсигурност и мрежи за доставка на съдържание (CDN).</p></li><li><a href="/pages/clang.html">Clang</a><p>Clang е модулен компилатор за езиците C, C++, Objective-C и Objective-C++, изграден като фронтенд върху инфраструктурата LLVM.</p></li><li><a href="/pages/compiler.html">Компилатор (Compiler)</a><p>Компилаторът е специализирана компютърна програма, която транслира софтуерен код, написан на език от високо ниво, в машинен код, байткод или междинно ...</p></li><li><a href="/pages/ai-agents.html">AI агенти</a><p>AI агентите са системи, базирани на изкуствен интелект, които могат автономно да изпълняват задачи, да използват инструменти и да вземат решения за по...</p></li><li><a href="/pages/arxiv.html">arXiv</a><p>arXiv е хранилище за електронен предпечат (preprint) на научни статии в областите на физиката, математиката, компютърните науки и други.</p></li><li><a href="/pages/programming-languages.html">Езици за програмиране (Programming Languages)</a><p>Езиците за програмиране (Programming Languages) са формални знакови системи, предназначени за формулиране на инструкции и алгоритми за изпълнение от к...</p></li><li><a href="/pages/serverless.html">Безсървърни изчисления (Serverless Computing)</a><p>Безсървърните изчисления (Serverless Computing) са облачен модел за изпълнение на код при поискване (FaaS), при който доставчикът динамично управлява ...</p></li><li><a href="/pages/vulnerability.html">Уязвимост</a><p>Уязвимостта в контекста на киберсигурността е слабост в софтуера или хардуера, която може да бъде използвана от нападател за неоторизиран достъп, изпъ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

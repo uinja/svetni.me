@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Wikimedia Commons / ChristofferRiemer (CC BY 3.0) – As solar firmengebaude.jpg
+Отворената база данни за наземни фотоволтаични централи в САЩ — Ground-Mounted Solar Energy in the United Stat..."><title>5,4 милиона соларни панела: Как GM-SEUS v3 и DuckDB картографират фотоволтаичната инфраструктура на САЩ - Светни.ме</title><meta property="og:title" content="5,4 милиона соларни панела: Как GM-SEUS v3 и DuckDB картографират фотоволтаичната инфраструктура на САЩ - Светни.ме"><meta property="og:description" content="Снимка: Wikimedia Commons / ChristofferRiemer (CC BY 3.0) – As solar firmengebaude.jpg
+Отворената база данни за наземни фотоволтаични централи в САЩ — Ground-Mounted Solar Energy in the United Stat..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/5-4m-solar-panels/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/5-4m-solar-panels/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="active">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>5,4 милиона соларни панела: Как GM-SEUS v3 и DuckDB картографират фотоволтаичната инфраструктура на САЩ</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/energy.html" class="category-pill">Енергетика</a></p><div><p><img src="/articles/2026/12/30/5-4m-solar-panels/hero.png" alt=""><br><small>Снимка: Wikimedia Commons / ChristofferRiemer (CC BY 3.0) – As solar firmengebaude.jpg</small></p>
+<p>Отворената база данни за наземни фотоволтаични централи в <a href="/pages/united-states.html">САЩ</a> — Ground-Mounted Solar Energy in the United States (GM-SEUS) — достигна третата си основна версия, увеличавайки обхвата си от 3,4 милиона соларни панела във версия 2 до над 5,4 милиона записа във версия 3 [1][2]. В подробен технически анализ инженерът по големи данни Марк Литвинчик разглежда новите слоеве на масива, сред които за първи път присъстват отделни набори от данни за проекти и инвертори, както и методологията за локална обработка на гигабайтови геопространствени файлове без нужда от облачни клъстери [1].</p>
+<p>Разширяването на GM-SEUS v3 предоставя безпрецедентна грануларност върху развитието на <a href="/pages/solar-energy.html">слънчевата енергетика</a> в континенталните Щати, комбинирайки машинно обучение върху въздушни снимки с отворени регистри и картографски бази данни [1].</p>
+<h2>Работна станция и геопространствен софтуерен стек</h2>
+<p>За обработката и визуализацията на целия масив авторът разчита на високопроизводителна настолна конфигурация, изградена около 16-ядрен процесор <a href="/pages/amd.html">AMD</a> Ryzen 9 9950X (с тактова честота до 5,7 GHz и 32 нишки), 96 GB DDR5 памет и 4 TB NVMe M.2 SSD от пето поколение (Crucial T700) със скорост на четене до 12 400 MB/s [1]. Операционната среда комбинира <a href="/pages/windows-11.html">Windows 11</a> Pro и <a href="/pages/ubuntu.html">Ubuntu</a> 24 LTS (чрез Windows Subsystem for Linux), като видеокартата <a href="/pages/nvidia.html">NVIDIA</a> GTX 1080 се използва под Windows заради по-добрата поддръжка на драйвери и нативната съвместимост с ArcGIS Pro [1].</p>
+<p>Ключовият аналитичен инструмент в работния процес е <a href="/pages/duckdb.html">DuckDB</a> (версия 1.5.4), конфигуриран с пет специализирани разширения: <code>h3</code> (за хексагонално пространствено индексиране), <code>lindel</code> (за пространствен ред чрез криви на Хилберт), <code>json</code>, <code>parquet</code> и <code>spatial</code> [1]. За трансформации на координатни системи се използва GDAL 3.9.3, а финалните карти са рендирани в <a href="/pages/qgis.html">QGIS</a> 4.2.3 — отворена ГИС платформа с приблизително 22 милиона месечни стартирания в световен мащаб — с помощта на добавката HCMGIS за базови карти от Esri [1].</p>
+<h2>Архитектура на данните и оптимизация с криви на Хилберт</h2>
+<p>Изходният архив на GM-SEUS v3 в платформата Zenodo е с обем 1,8 GB и съдържа осем файла във формат GeoPackage (<code>.gpkg</code>), чийто сумарен размер след разархивиране надхвърля 3,5 GB [1][2]:</p>
+<ul>
+<li><code>GMSEUS_PanelRows_v3_0.gpkg</code> — 2,0 GB (обединени редове панели)</li>
+<li><code>GMSEUS_NAIP_PanelRows_v3_0.gpkg</code> — 1,4 GB (редове от въздушни снимки NAIP)</li>
+<li><code>GMSEUS_NAIP_Arrays_v3_0.gpkg</code> — 44 MB</li>
+<li><code>GMSEUS_Arrays_v3_0.gpkg</code> — 35 MB</li>
+<li><code>GMSEUS_Projects_v3_0.gpkg</code> — 20 MB</li>
+<li><code>GMSEUS_RooftopArrays_v3_0.gpkg</code> — 6,4 MB</li>
+<li><code>GMSEUS_Inverters_v3_0.gpkg</code> — 1,4 MB</li>
+<li><code>GMSEUS_CommissionErrorArrays_v3_0.gpkg</code> — 144 KB</li>
+</ul>
+<p>Вместо да работи директно с тежките <code>.gpkg</code> файлове, Литвинчик ги преобразува в колонен формат <a href="/pages/parquet.html">Apache Parquet</a> чрез DuckDB [1]. Процесът препроектира геометриите от коничната проекция Albers Equal Area (<code>+proj=aea</code>) в стандартната географска система <code>EPSG:4326</code>, изчислява ограничителните рамки (<code>bbox</code>) и подрежда записите чрез функцията <code>HILBERT_ENCODE</code> върху центроидите [1].</p>
+<pre><code class="hljs language-plaintext">+----------------------+     +-----------------------------------+
+|<span class="hljs-string"> GeoPackage (.gpkg)   </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> DuckDB Spatial + ST_TRANSFORM     </span>|
+|<span class="hljs-string"> Проекция: Albers AEA </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> Препроектиране към EPSG:4326      </span>|
++----------------------+     +-----------------------------------+
+                                               |<span class="hljs-string">
+                                               v
++----------------------+     +-----------------------------------+
+</span>|<span class="hljs-string"> QGIS 4.2.3 &amp; H3      </span>|<span class="hljs-string"> &lt;-- </span>|<span class="hljs-string"> ZSTD Parquet (ниво 22, 15k реда)  </span>|
+|<span class="hljs-string"> Визуализация и анализ</span>|<span class="hljs-string">     </span>|<span class="hljs-string"> Сортиране по крива на Хилберт     </span>|
++----------------------+     +-----------------------------------+</code></pre><p>Сортирането по крива на Хилберт групира географски близките обекти в съседни блокове (row groups от по 15 000 реда) при ZSTD компресия от 22-ро ниво [1]. Това позволява на аналитичните заявки да прескачат цели сегменти от файла чрез метаданните за <code>bbox</code>, намалявайки дисковите операции при пространствено филтриране.</p>
+<h2>Разбивка по слоеве: покривни масиви, проекти, редове и инвертори</h2>
+<h3>Покривни инсталации (Rooftop Arrays)</h3>
+<p>Слоят съдържа 6 688 записа с идентификатор и геометрия [1]. Основното му предназначение е да служи като изключваща маска, така че алгоритмите за машинно обучение да не класифицират погрешно покривни соларни системи в градски райони като <a href="/pages/los-angeles.html">Лос Анджелис</a> като наземни соларни паркове [1].</p>
+<h3>Проекти (Projects)</h3>
+<p>Слоят обединява 20 565 фотоволтаични проекта с 40 описателни колони, включително инсталирана мощност (до 1 594,85 MW AC и 2 058,806 MW DC), площ на масивите, брой модули (до 7 916 841 в един проект), вид на наземното покритие и година на въвеждане в експлоатация (от 1985 до 2026 г.) [1]. Около 1,06% от записите съдържат и данни за съпътстващи батерийни системи за съхранение на енергия (до 500 MW / 2 000 MWh) [1]. По отношение на източниците доминират USPVDB (5 918 проекта) и OpenStreetMap (5 857 проекта), следвани от TZSAM (2 695), CECSFC (2 102), SATLAS (1 625) и собствената дигитализация на GM-SEUS v3 (1 292) [1].</p>
+<h3>Редове панели (Panel Rows)</h3>
+<p>Това е най-големият слой в базата данни с общо 5 419 174 записа [1]. Над половината от тях идват от модела върху аерофотоснимки <code>GMSEUS_NAIP_v3_0</code> (3 083 007 реда), следвани от <code>OSM</code> (1 424 372), <code>GMSEUS_NAIP_v2_0</code> (430 469), <code>PanelSeg</code> (213 317) и <code>CCVPV</code> (202 347) [1]. Анализът на ориентацията (азимута) показва отчетливо бимодално разпределение: огромни клъстери около 90–110° (изток) и 260–270° (запад), характерни за едноосните слънчеви тракери, както и по-малък пик около 170–190° за фиксирани конструкции, обърнати на юг [1].</p>
+<p>Визуалната проверка на данните в Южна Калифорния разкрива и съществени ограничения на автоматизираното разпознаване: някои редове изобщо не са засечени, други са отрязани по дължина, а отделни непрекъснати редове са разбити на два или повече фрагмента [1].</p>
+<h3>Инвертори (Inverters)</h3>
+<p>Новият слой за инвертори съдържа 11 223 обекта, предимно от OpenStreetMap (8 256), PanelSeg (2 052) и дигитализация на GM-SEUS (915) [1]. Географското покритие обаче остава силно неравномерно, като цели щати не разполагат с нито един регистриран инвертор [1].</p>
+<h3>Масиви и историческа динамика (Arrays)</h3>
+<p>Слоят с масиви обхваща 33 253 записа, включително индустриални паркове в <a href="/pages/nevada.html">Невада</a> до съоръжението Ivanpah [1]. Времевата агрегация по година на инсталиране ясно очертава прехода към мегамащабни централи: докато в периода 2006–2019 г. средната мощност на един масив се движи между 2 и 6 MW AC, през 2023 г. тя скача на 10 MW AC, през 2024 г. достига 11 MW AC (при 3 736 регистрирани масива), а през 2025 г. достига 19 MW AC (23 MW DC) [1]. За 2026 г. засега са включени 4 масива със средна мощност 66 MW AC [1].</p>
+<h2>Системни, архитектурни и макроикономически изводи</h2>
+<p>Случаят с GM-SEUS v3 и анализа на Литвинчик илюстрира две фундаментални трансформации — едната в начина, по който се обработват геопространствени масиви, а другата в прозрачността на енергийната инфраструктура.</p>
+<p>Първо, на ниво софтуерна архитектура комбинацията от DuckDB, пространствено индексиране с криви на Хилберт и ZSTD-компресиран Parquet на практика елиминира необходимостта от разпределени изчислителни клъстери (като Apache Spark) за масиви от порядъка на десетки милиони геометрии. Една модерна работна станция с бърз NVMe масив и достатъчно оперативна памет може за секунди да агрегира 5,4 милиона полигона в хексагонални решетки H3 и да ги подаде директно към QGIS за картографски анализ. Това рязко снижава бариерата за независими изследователи, енергийни регулатори и журналисти.</p>
+<p>Второ, на системно и икономическо ниво отворените бази данни с висока резолюция се превръщат в критичен инструмент за планиране на електроенергийната мрежа. Познаването не само на общата мощност на един соларен парк, но и на точния азимут на редовете (едноосни тракери с пикове сутрин и следобед спрямо фиксирани южни инсталации с обеден пик) позволява по-точно моделиране на кривите на производство, прогнозиране на претоварванията по преносната мрежа и оптимизиране на разположението на батерийни системи за съхранение.</p>
+<p>Същевременно, откритите пропуски при автоматичното сегментиране на редове панели и оскъдните данни за инвертори и батерии (налични при едва ~1% от проектите) показват границите на дистанционното наблюдение. Компютърното зрение върху сателитни и въздушни снимки може да картографира физическия отпечатък на фотоволтаичната индустрия, но пълната дигитализация на енергийния преход изисква съчетаването му със стандартизирани публични регистри за силовата електроника и съоръженията за съхранение.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">GM-SEUS V3: МАЩАБ НА СОЛАРНАТА БАЗА ДАННИ ЗА САЩ                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">       5.42 млн.       </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">        33 253         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         11 223         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">Редове панели (срещу </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Соларни масиви (20  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    Картографирани    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">  3.4 млн. във v2)   </span> <span class="ai-frame">│</span> <span class="ai-subtitle">    565 проекта)     </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> инвертора (нов слой) </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> NAIP v3.0 (3.08 млн.) и OpenStreetMap (1.42 млн.) формират 83% от   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    редовете                                                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Ускорена обработка чрез DuckDB, Spatial/H3 разширения и ZSTD        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    Parquet компресия                                                   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Средната мощност на нови масиви нараства от ~3 MW (2017) до 19 MW   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    AC (2025)                                                           <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Обобщение на основните показатели и технологичния стек в GM-SEUS v3.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://tech.marksblogg.com/american-solar-farms-v3.html">5.4M Solar Panels — Mark Litwintschik</a></li>
+<li><a href="https://zenodo.org/records/25738720">GM-SEUS v3 Dataset — Zenodo (Record 25738720)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/solar-energy.html">Слънчева енергетика (Solar Energy)</a><p>Слънчевата енергетика е най-бързо развиващият се сектор на възобновяемата енергия в света, базиран на фотоволтаично преобразуване на слънчевата радиац...</p></li><li><a href="/pages/united-states.html">САЩ (Съединени американски щати)</a><p>Съединените американски щати (САЩ) са световен лидер в разработването на софтуер, облачни изчисления и изкуствен интелект.</p></li><li><a href="/pages/duckdb.html">DuckDB</a><p>DuckDB е вградена релационна колоно-ориентирана система за управление на бази данни, оптимизирана за аналитична обработка на данни (OLAP).</p></li><li><a href="/pages/parquet.html">Apache Parquet</a><p>Apache Parquet е свободен колонен формат за съхранение на данни, оптимизиран за висока компресия, паралелна обработка и ефективно изпълнение на компле...</p></li><li><a href="/pages/qgis.html">QGIS</a><p>Свободна и отворена географска информационна система (ГИС) за визуализация, редактиране и анализ на геопространствени данни на Windows, macOS и Linux.</p></li><li><a href="/pages/los-angeles.html">Лос Анджелис</a><p>Лос Анджелис е най-големият град в щата Калифорния и водещ икономически, технологичен и културен център на Западното крайбрежие на САЩ.</p></li><li><a href="/pages/nevada.html">Невада</a><p>Щат в Западна Америка, силно зависим от доставките на транспортно гориво от рафинериите в Калифорния.</p></li><li><a href="/pages/amd.html">AMD</a><p>Advanced Micro Devices (AMD) е американска мултинационална компания за полупроводници, която проектира компютърни процесори и графични технологии.</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/windows-11.html">Windows 11</a><p>Windows 11 е основната настолна операционна система на Microsoft, предоставяща графичната подсистема WinUI 3, интеграция с Windows Package Manager (wi...</p></li><li><a href="/pages/ubuntu.html">Ubuntu</a><p>Ubuntu е най-широко използваната операционна система с отворен код, базирана на ядрото Linux.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

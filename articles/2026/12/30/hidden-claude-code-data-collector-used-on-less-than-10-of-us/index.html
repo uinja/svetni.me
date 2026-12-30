@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: BleepingComputer
+Компанията Anthropic официално потвърди, че е премахнала механизма за генериране на хардуерен дигитален отпечатък (device fingerprinting) в настолното приложение Claude Des..."><title>Anthropic потвърди: Скритият модул за събиране на данни в Claude Code е засегнал под 10% от потребителите - Светни.ме</title><meta property="og:title" content="Anthropic потвърди: Скритият модул за събиране на данни в Claude Code е засегнал под 10% от потребителите - Светни.ме"><meta property="og:description" content="Снимка: BleepingComputer
+Компанията Anthropic официално потвърди, че е премахнала механизма за генериране на хардуерен дигитален отпечатък (device fingerprinting) в настолното приложение Claude Des..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/30/hidden-claude-code-data-collector-used-on-less-than-10-of-us/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/30/hidden-claude-code-data-collector-used-on-less-than-10-of-us/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Anthropic потвърди: Скритият модул за събиране на данни в Claude Code е засегнал под 10% от потребителите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->30 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/30/hidden-claude-code-data-collector-used-on-less-than-10-of-us/hero.png" alt=""><br><small>Снимка: BleepingComputer</small></p>
+<p>Компанията <a href="/pages/anthropic.html">Anthropic</a> официално потвърди, че е премахнала механизма за генериране на хардуерен дигитален отпечатък (device fingerprinting) в настолното приложение Claude Desktop и е започнала процес по изтриване на всички данни, събрани по време на теста. Според информация на <a href="/pages/bleepingcomputer.html">BleepingComputer</a> [1], спорният компонент е бил активен в периода между 15 и 27 декември като част от експеримент за предотвратяване на измами и е засегнал по-малко от 10% от потребителите на плановете Free, Pro, Max и Ultra.</p>
+<p>Въпреки че функционалността вече е деактивирана глобално за всички акаунти, по-старите версии на приложението все още съдържат сканиращия код в неактивно състояние. От компанията препоръчват на потребителите да актуализират <a href="/pages/claude-code.html">Claude Code</a> до последната налична версия, за да премахнат напълно остатъчния двоичен модул от своите системи.</p>
+<h2>Технически механизъм и обхват на Umber Finch</h2>
+<p>Разследването на случая започна, след като китайски софтуерен разработчик откри присъствието на скрития модул, наречен <strong>Umber Finch</strong> (<code>umber-finch.bin</code>), вграден в криптиран вид в инсталациите на Claude Desktop за <a href="/pages/windows.html">Windows</a> и <a href="/pages/macos.html">macOS</a> [3]. Същата функционалност е била интегрирана и в мобилните приложения на <a href="/pages/claude.html">Серията Claude</a> за iOS и <a href="/pages/android.html">Android</a>, където също е деактивирана и предстои да бъде изцяло премахната чрез предстоящи софтуерни обновления.</p>
+<p>Според официалното изявление на Anthropic [2], по време на активната фаза на теста компонентът е извличал широк спектър от системни и мрежови параметри от хост устройствата:</p>
+<ul>
+<li><strong>Идентификатори на устройството:</strong> машинни идентификатори (machine IDs), хардуерни серийни номера и публични ключове от TPM модула (Trusted Platform Module).</li>
+<li><strong>Хардуерни спецификации:</strong> точни модели на <a href="/pages/cpu.html">CPU</a>, оперативна памет (RAM), <a href="/pages/gpu.html">GPU</a> и дискови устройства.</li>
+<li><strong>Системна сигурност и ОС:</strong> версия на операционната система, статус на дисковото <a href="/pages/encryption.html">криптиране</a> и наличие/състояние на антивирусна защита.</li>
+<li><strong>Мрежова конфигурация и локация:</strong> употреба на VPN услуги и прокси сървъри, както и данни за часова зона, езикови настройки и държава.</li>
+<li><strong>Управление и маскиране:</strong> статус на отдалечен достъп (remote access), корпоративно управление на устройството (MDM), както и наличие на специфични инструменти за прикриване или промяна на идентичността на устройството.</li>
+</ul>
+<pre><code class="hljs language-text">+-----------------------------------+     +-----------------------------+
+| Стартиране на клиент на Claude    | --&gt; | Проверка на потребителски   |
+| (Desktop: Win/macOS, iOS/Android) |     | план и извадка (&lt; 10%)      |
++-----------------------------------+     +--------------+--------------+
+                                                         |
+       +-------------------------------------------------+
+       |
+       v
++-----------------------------------+     +-----------------------------+
+| Изключени: Team, Enterprise, API, |     | Включени: Free, Pro, Max,   |
+| Gov и терминален Claude Code      |     | Ultra (15 - 27 декември)    |
++-----------------------------------+     +--------------+--------------+
+                                                         |
+                                                         v
+                                          +-----------------------------+
+                                          | Криптиран модул Umber Finch |
+                                          | (хард./ОС/TPM/VPN телеметрия)|
+                                          +--------------+--------------+
+                                                         |
+                                                         v
+                                          +-----------------------------+
+                                          | Глобално спиране и премах-  |
+                                          | ване във версия 20.3155.2   |
+                                          +-----------------------------+</code></pre><h2>Изключения, признания и стъпки за актуализация</h2>
+<p>От Anthropic подчертават, че корпоративните и специализираните среди са били напълно изолирани от експеримента. Потребителите на плановете Team, Enterprise, <a href="/pages/api.html">API</a>, Claude for Government, инсталациите от трети страни, както и потребителите на терминалната версия на Claude Code не са били обект на сканирането.</p>
+<p>В своята позиция компанията признава, че използваният код е бил с по-широки правомощия от необходимото за конкретната задача, макар да не е чел потребителски разговори, документи или въвеждан текст и да не е позволявал дистанционен контрол над компютрите.</p>
+<blockquote>
+<p>„Макар намерението ни да беше да съберем единствено ограничени данни, които да ни помогнат в предотвратяването на злоупотреби, този код беше по-обширен, отколкото тестът изискваше, и би могъл да позволи достъп до данни, които не сме събирали“, обясняват от Anthropic [2].</p>
+</blockquote>
+<p><a href="/pages/addy-osmani.html">Ади Османи</a> от екипа на компанията публично се извини за мащабното събиране на телеметрия, като отбеляза, че липсата на предварителна публична комуникация и широкият обхват на събираните параметри са били грешка, подкопала доверието на потребителите [4].</p>
+<p>За пълното премахване на неактивния код от локалните машини е необходимо обновяване до <strong>Claude Code версия 20.3155.2</strong>. На macOS и Windows процесът протича автоматично, докато потребителите на <a href="/pages/linux.html">Linux</a>, инсталирали инструмента чрез пакетния мениджър <code>apt</code>, трябва да изпълнят ръчно:</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">sudo</span> apt update &amp;&amp; <span class="hljs-built_in">sudo</span> apt upgrade</code></pre><p>Anthropic потвърди, че всички събрани по време на теста записи се изтриват, освен в случаите, в които законът изисква временното им съхранение.</p>
+<h2>Системни и икономически измерения на телеметрията в AI инструментите</h2>
+<p>Инцидентът с Umber Finch осветява фундаментално структурно напрежение в съвременната индустрия за изкуствен интелект: сблъсъка между икономическата необходимост от защита срещу масови злоупотреби и изискванията за прозрачност при софтуера, работещ с високо ниво на достъп до системата на разработчика.</p>
+<h3>1. Икономиката на злоупотребите при субсидираните AI планове</h3>
+<p>Разходите за изчислителен капацитет при модерните езикови модели и автономните агенти за програмиране са значителни, особено при неограничените или фиксираните потребителски абонаменти (Free, Pro, Max). Както самата Anthropic посочва, мотивацията зад модула е борбата с масовата регистрация на фалшиви акаунти и препродажбата на достъп на блокирани потребители или в неподдържани региони. Когато цената на токените на вторичния пазар или чрез споделени акаунти подбива официалните тарифи, доставчиците на AI услуги неизбежно прибягват до техники, заимствани от финансовия сектор и онлайн игрите — хардуерно профилиране чрез TPM ключове и серийни номера на компоненти.</p>
+<h3>2. Архитектурният риск от криптирани бинарни модули</h3>
+<p>Решението да се достави криптиран изпълним файл (<code>umber-finch.bin</code>) в настолно приложение без явна документация в бележките към изданието (release notes) създава сериозен прецедент от гледна точка на сигурността на веригата за доставки (supply-chain security). За инженерите по сигурността и корпоративните екипи липсата на прозрачност прави невъзможно разграничаването между легитимен анти-фрод механизъм и потенциален шпионски софтуер (spyware) или компрометирана зависимост. Именно прекомерните привилегии на кода — способността да инспектира антивирусен статус, дисково криптиране и локални инструменти — превръщат един локален експеримент в репутационна криза.</p>
+<h3>3. Доверието като критичен диференциатор при инструментите за разработка</h3>
+<p>Инструментите за програмиране като Claude Code работят в непосредствена близост до най-чувствителната интелектуална собственост на компаниите и индивидуалните разработчици — изходен код, ключове за достъп и вътрешна инфраструктура. В този сегмент доверието е асиметрично: то се гради чрез строги гаранции за изолация (като изключването на Enterprise, Team и терминалните клиенти) и се разрушава мигновено при отклонение от принципа на минималните привилегии. В дългосрочен план подобни инциденти ускоряват търсенето на одитируеми клиенти с отворен код, локално изпълнявани модели и строг мрежов контрол на ниво операционна система, при които всяка телеметрия е изрично декларирана и технически ограничена.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ОБХВАТ НА МОДУЛА UMBER FINCH В CLAUDE                               </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">СЪБИРАНИ ДАННИ (ПОД 10% ПОТРЕБИТ…</span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    ИЗКЛЮЧЕНИ И ЗАЩИТЕНИ ДАННИ    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Хардуерни ID, серийни номера и  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Разговори, документи и въведен   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   TPM ключове                     <span class="ai-frame">│</span>   текст                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Модели на CPU, GPU, RAM и       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Планове Team, Enterprise, API и  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   дискове                         <span class="ai-frame">│</span>   Government                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Статус на ОС, криптиране и      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Терминални потребители на Claude <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   антивирус                       <span class="ai-frame">│</span>   Code                             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> VPN/прокси настройки, език и    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Контрол над устройството на      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   часова зона                     <span class="ai-frame">│</span>   потребителя                      <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Деактивиран глобално; премахва се с версия 20.3155.2           <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между събираната системна телеметрия от модула Umber Finch и защитените потребителски данни и планове.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.bleepingcomputer.com/news/security/anthropic-says-hidden-claude-code-data-collector-impacts-10-percent-of-users/">BleepingComputer — Hidden Claude Code data collector used on less than 10% of users</a></li>
+<li><a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">Anthropic Support — Removing a fraud-prevention test from Claude</a></li>
+<li><a href="https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/">BleepingComputer — Anthropic removes Claude app system scanner after backlash</a></li>
+<li><a href="https://x.com/addyosmani/status/2137782466043654191">Addy Osmani в X — Публично изявление и извинение относно събирането на данни</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/anthropic.html">Anthropic</a><p>Anthropic е американска компания за безопасност и изследвания на ИИ, основана през 2021 г.</p></li><li><a href="/pages/claude-code.html">Claude Code</a><p>Claude Code е инструмент с интерфейс за команден ред (CLI), разработен от Anthropic, който позволява на разработчиците да взаимодействат с модела Clau...</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li><li><a href="/pages/windows.html">Windows</a><p>Windows е водещата операционна система за персонални компютри и сървъри, разработена от Microsoft.</p></li><li><a href="/pages/macos.html">macOS</a><p>macOS е операционната система, разработена от Apple за нейните персонални компютри от серията Mac.</p></li><li><a href="/pages/linux.html">Linux</a><p>Linux е най-известното семейство операционни системи с отворен код, базирани на ядрото Linux.</p></li><li><a href="/pages/android.html">Android</a><p>Android е мобилна операционна система с отворен код, разработена от Google.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/gpu.html">GPU</a><p>GPU (Graphics Processing Unit – графичен процесор) е специализирана електронна верига, проектирана за бързо манипулиране и промяна на паметта, за да с...</p></li><li><a href="/pages/encryption.html">Криптиране (Encryption)</a><p>Криптирането е процес на преобразуване на информация в код за предотвратяване на неоторизиран достъп.</p></li><li><a href="/pages/addy-osmani.html">Ади Османи</a><p>Ади Османи (Addy Osmani) е известен софтуерен инженер, автор и лектор, който в момента работи в Google (Chrome екипа).</p></li><li><a href="/pages/bleepingcomputer.html">BleepingComputer</a><p>BleepingComputer е водещ уебсайт за новини в областта на киберсигурността и технологиите.</p></li><li><a href="/pages/api.html">API</a><p>API (Application Programming Interface или приложно-програмен интерфейс) е набор от дефинирани правила, протоколи и инструменти, които позволяват на р...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
