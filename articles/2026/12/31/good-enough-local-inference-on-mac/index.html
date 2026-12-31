@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Практическата граница на локалния изкуствен интелект върху стандартен потребителски хардуер продължава да се измества. В нов технически анализ [1] изследователският екип на Nigh..."><title>„Достатъчно добър“ локален инференс на Mac: Qwen3.6 и Splash достигат 70–80 токена в секунда - Светни.ме</title><meta property="og:title" content="„Достатъчно добър“ локален инференс на Mac: Qwen3.6 и Splash достигат 70–80 токена в секунда - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Практическата граница на локалния изкуствен интелект върху стандартен потребителски хардуер продължава да се измества. В нов технически анализ [1] изследователският екип на Nigh..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/31/good-enough-local-inference-on-mac/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/31/good-enough-local-inference-on-mac/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>„Достатъчно добър“ локален инференс на Mac: Qwen3.6 и Splash достигат 70–80 токена в секунда</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->31 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/31/good-enough-local-inference-on-mac/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Практическата граница на локалния изкуствен интелект върху стандартен потребителски хардуер продължава да се измества. В нов технически анализ [1] изследователският екип на Nightwatch Cybersecurity демонстрира как комбинацията от настолното приложение <a href="/pages/splash.html">Splash</a> на Inco, модела Qwen3.6-35B-A3B и минималистичния инструмент за програмиране Pi постига скорост от 70–80 <a href="/pages/tokens.html">токена</a> в секунда върху стандартен <a href="/pages/mac-mini.html">Mac mini</a> с чип M4 и 24 GB оперативна памет. Резултатът не цели да замени напълно облачните абонаменти за <a href="/pages/frontier-models.html">гранични модели</a>, но предлага напълно използваем <a href="/pages/local-inference.html">локален инференс</a> за ежедневни задачи по <a href="/pages/software-engineering.html">софтуерното инженерство</a>.</p>
+<h2>Конфигурация на хардуера и софтуерния стек</h2>
+<p>Авторите на експеримента поставят ясно ограничение: използване единствено на стандартен, достъпен потребителски хардуер и софтуер с <a href="/pages/open-source.html">отворен код</a>, който се инсталира лесно и осигурява достатъчна производителност за един разработчик в рамките на единична работна сесия. Тестовете са проведени на две машини на Apple:</p>
+<ul>
+<li><strong>Mac mini (2024)</strong> с процесор M4 и 24 GB обединена памет.</li>
+<li><strong>MacBook Air (2025)</strong> с процесор M4 и 16 GB обединена памет.</li>
+</ul>
+<p>В основата на софтуерния стек стои двигателят <a href="/pages/splash.html">Splash</a>, разработен от Inco и оптимизиран специално за семейството модели <a href="/pages/qwen.html">Qwen</a>. За интерфейс към кода е избран агентът с отворен код Pi (създаден от автора на Flask), който може да се стартира директно от вградения терминал в Splash или от произволен системен терминал след първоначалното свързване.</p>
+<p>Изборът на модел пада върху <strong>Qwen3.6-35B-A3B</strong> (вариант с 35 милиарда общи параметри и 3 милиарда активни параметри на токен) във формат <a href="/pages/gguf.html">GGUF</a>, подготвен от <a href="/pages/unsloth.html">Unsloth</a> и хостван в <a href="/pages/huggingface.html">Hugging Face</a> при агресивно <a href="/pages/quantization.html">квантуване</a> от ниво <strong>Q2_K_XL</strong>. По-големите модели или по-високите нива на прецизност се оказват твърде бавни или претоварват паметта на 24-гигабайтовата система.</p>
+<h2>Как работят стриймингът и спекулативното декодиране</h2>
+<p>Ключът към високата скорост на <a href="/pages/inference.html">инференция</a> върху ограничен обем памет се крие в съчетаването на няколко архитектурни похвата: частичен <a href="/pages/streaming.html">стрийминг</a> на теглата от и към SSD накопителя, оптимизирано кеширане и <a href="/pages/speculative-decoding.html">спекулативно декодиране</a>. Вместо да разчита изцяло на зареждане на целия модел в RAM при висока прецизност, Splash използва основния квантуван модел заедно с лек помощен (draft) модел — <code>incoai/Qwen3.6-35B-A3B-DFlash2</code>.</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+|  Потребител / Pi Harness (CLI или вграден терминал в Splash)      |
++---------------------------------+---------------------------------+
+                                  | заявка за код / рефакториране
+                                  v
++-------------------------------------------------------------------+
+|  Splash Engine (Apple Metal)                                      |
+|  +---------------------------+     +---------------------------+  |
+|  | Draft модел (DFlash2)     | --&gt; | Основен модел             |  |
+|  | Генерира бързи хипотези   |     | Qwen3.6-35B-A3B (Q2_K_XL) |  |
+|  +---------------------------+     +-------------+-------------+  |
+|                                                  |                |
+|  Памет: 13-15 GB RAM  &lt;--- SSD стрийминг ---&gt; 10-20 GB/ден запис  |
++-------------------------------------------------------------------+</code></pre><p>При този механизъм малкият помощен модел предвижда поредица от вероятни следващи токени, които основният модел верифицира паралелно. Това намалява броя на последователните обръщения към паметта, което е основното тясно място при локалните езикови модели.</p>
+<h2>Производителност и практически компромиси</h2>
+<p>Резултатите от тестовете показват ясно разделение между настолната конфигурация с 24 GB памет и ултрапреносимия лаптоп с 16 GB памет:</p>
+<ul>
+<li><strong>Mac mini (M4, 24 GB RAM):</strong> Поддържа средна производителност от <strong>70–80 токена в секунда</strong> при заетост на системната памет между <strong>13 и 15 GB</strong>. Машината остава напълно отзивчива за нормална работа, стига да са активни само една или две сесии едновременно. Заради стрийминга към диска обаче се отчитат средно <strong>10–20 GB записи върху SSD на ден</strong>, което кара екипа да тества използването на външни SSD устройства.</li>
+<li><strong>MacBook Air (M4, 16 GB RAM):</strong> Постига средно около <strong>25 токена в секунда</strong> при заетост на паметта около <strong>8 GB</strong> и по-малък <a href="/pages/context-window.html">контекстен прозорец</a>. Системата се усеща леко забавена, но все пак остава използваема при липса на интернет връзка, например по време на полет.</li>
+</ul>
+<p>И при двете машини не е наблюдавано необичайно загряване или повишен шум от охлаждането, а енергийната консумация остава по-ниска в сравнение с други тежки приложения.</p>
+<h2>Алтернативна настройка през LM Studio</h2>
+<p>Изследователите тестват и алтернативен път чрез <a href="/pages/lm-studio.html">LM Studio</a>, което наскоро интегрира двигателя Splash [2]. Настройката там обаче се оказва по-сложна от самостоятелното приложение Splash Desktop:</p>
+<ol>
+<li>Вместо по-новия интерфейс Bionic, екипът успява да подкара двигателя единствено в <strong>LM Studio Classic</strong>.</li>
+<li>В настройките за среда на изпълнение (Runtime) трябва изрично да се инсталира модулът <strong>Splash (Metal)</strong>, базиран на <a href="/pages/metal.html">Apple Metal</a>.</li>
+<li>Изтеглят се двата модела поотделно — основният <code>unsloth/Qwen3.6-35B-A3B-MTP-GGUF</code> (вариант <code>Q2_K_XL</code>) и помощният <code>incoai/Qwen3.6-35B-A3B-DFlash2</code>.</li>
+<li>В раздела <code>Load</code> на основния модел ръчно се задава <strong>Engine override -&gt; Splash</strong> и се избира помощният модел в полето за спекулативно декодиране.</li>
+</ol>
+<p>Макар крайната скорост в LM Studio да е съпоставима с тази на Splash Desktop, потребителският интерфейс на LM Studio предоставя значително по-малко опции за фина настройка на параметрите.</p>
+<h2>Системни и икономически последици: „Достатъчно доброто“ като нова базова линия</h2>
+<p>Експериментът на Nightwatch Cybersecurity илюстрира важен преход в екосистемата на <a href="/pages/genai.html">генеративния изкуствен интелект (GenAI)</a> през 2026 г.: локалният инференс вече не се измерва спрямо максималния таван на най-скъпите облачни модели, а спрямо прага на практическата полезност за конкретни инженерни задачи. Според авторите описаната конфигурация доставя ниво на интелигентност и скорост, съпоставимо с това на водещите облачни модели отпреди 6 до 9 месеца. Това не е достатъчно за управление на сложни <a href="/pages/agentic-swarms.html">агентни рояци</a> или автономни софтуерни фабрики, но покрива безпроблемно имплементирането на функции, базовото <a href="/pages/refactoring.html">рефакториране</a> и рутинната поддръжка на код чрез <a href="/pages/coding-agents.html">програмиращи агенти</a>.</p>
+<p>От архитектурна гледна точка успехът при 24 GB памет се дължи на сближаването на три тенденции: разредените Mixture-of-Experts (MoE) архитектури като Qwen3.6-35B-A3B (където само около 3 милиарда параметъра са активни за всеки токен), по-устойчивите методи за 2-битово квантуване и специализираните двигатели за спекулативно декодиране. Тази комбинация превръща обединената памет на потребителските ARM системи в ефективен ускорител, без да изисква работни станции с 64 GB или 128 GB RAM.</p>
+<p>Същевременно възниква нов експлоатационен фактор — износването на вградените SSD накопители. Дисков трафик от 10–20 GB дневно за стрийминг на тегла и кеш може да изглежда умерен в краткосрочен план, но при постоянна целодневна употреба в корпоративна среда пренасочването на работните директории към сменяеми външни NVMe дискове се превръща в разумна предпазна мярка за удължаване живота на лаптопите.</p>
+<p>В макроикономически и организационен план подобни конфигурации променят модела на разходите в технологичните консултантски компании. Вместо всяка рутинна заявка за автодовършване или рефакториране да генерира API разходи и да изпраща клиентски код към външни сървъри, фирмите могат да изградят хибриден работен процес: локалният стек поема ежедневната рутина при нулева пределна цена за токен и пълен контрол върху поверителността, докато облачните абонаменти се запазват само за тежки архитектурни задачи и сложен анализ.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЛОКАЛЕН ИНФЕРЕНС С QWEN3.6-35B-A3B (Q2) И SPLASH НА APPLE M4        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    MAC MINI (M4, 24 GB RAM)     </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   MACBOOK AIR (M4, 16 GB RAM)    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Скорост: 70-80 токена/сек       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Скорост: ~25 токена/сек          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Заета памет: 13-15 GB RAM       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Заета памет: ~8 GB RAM           <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Дисков запис: 10-20 GB/ден      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> По-малък контекстен прозорец     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Стабилност: 1-2 активни сесии   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Усещане: леко забавяне при       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   работа                           <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> 24 GB RAM отключва плавно локално програмиране за ежедневни    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">задачи                                                              </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на измерената производителност и системното натоварване при локален инференс с Qwen3.6-35B-A3B (Q2_K_XL) чрез Splash на две конфигурации с Apple M4.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/">Nightwatch Cybersecurity — “Good Enough” Local Inference on Mac</a></li>
+<li><a href="https://lmstudio.ai/blog/splash-engine">LM Studio Blog — Splash Engine</a></li>
+<li><a href="https://github.com/incoai/splash">GitHub — incoai/splash</a></li>
+<li><a href="https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF">Hugging Face — unsloth/Qwen3.6-35B-A3B-MTP-GGUF</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/local-inference.html">Локални невронни изводи (Local Inference)</a><p>Локалните невронни изводи (Local Inference) представляват изпълнение на модели за изкуствен интелект директно върху крайното потребителско устройство ...</p></li><li><a href="/pages/mac-mini.html">Mac mini</a><p>Mac mini е компактен настолен компютър, разработен от Apple.</p></li><li><a href="/pages/qwen.html">Qwen</a><p>Qwen (Tongyi Qianwen) е фамилия от големи езикови модели и мултимодални системи с изкуствен интелект, разработени от подразделението за облачни услуги...</p></li><li><a href="/pages/quantization.html">Квантуване (Quantization)</a><p>Квантуването (Quantization) е ключов метод за компресиране на модели в областта на дълбокото обучение, който преобразува теглата и активиранията на не...</p></li><li><a href="/pages/speculative-decoding.html">Спекулативно декодиране</a><p>Спекулативното декодиране (Speculative Decoding) е техника за оптимизация на производителността при големи езикови модели (LLM), която цели да ускори ...</p></li><li><a href="/pages/lm-studio.html">LM Studio</a><p>LM Studio е популярно десктоп приложение (достъпно за macOS, Windows и Linux), което улеснява търсенето, изтеглянето и стартирането на големи езикови ...</p></li><li><a href="/pages/metal.html">Apple Metal</a><p>Графичен и изчислителен API на ниско ниво от Apple за директно програмиране на графични процесори върху macOS и Apple Silicon.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/context-window.html">Контекстен прозорец (Context Window)</a><p>Контекстният прозорец е максималният брой токени (думи, субдуми), които един трансформърен езиков модел може да обработи едновременно в рамките на едн...</p></li><li><a href="/pages/gguf.html">GGUF (GPT-Generated Unified Format)</a><p>GGUF (GPT-Generated Unified Format) е бинарен файлов формат, проектиран за ефективно съхранение, квантизация и бързо зареждане на големи езикови модел...</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/coding-agents.html">Програмиращи агенти (Coding Agents)</a><p>Програмиращите агенти (Coding Agents) са автономни или полуавтономни софтуерни системи, задвижвани от големи езикови модели, които са способни да анал...</p></li><li><a href="/pages/unsloth.html">Unsloth</a><p>Софтуерна платформа и екосистема с отворен код за високоскоростно фино настройване, динамична квантизация (GGUF/MLX) и локално изпълнение на големи ез...</p></li><li><a href="/pages/huggingface.html">Hugging Face</a><p>Платформа за споделяне на модели с отворени тегла, набори от данни и стандартизирани класации за машинно обучение като OpenASR.</p></li><li><a href="/pages/frontier-models.html">Гранични модели (Frontier Models)</a><p>Граничните модели (Frontier Models) са най-усъвършенстваните и мащабни системи за изкуствен интелект, които разширяват границите на изчислителните въз...</p></li><li><a href="/pages/genai.html">GenAI (Генеративен ИИ)</a><p>GenAI (Generative Artificial Intelligence) е клон на изкуствения интелект, фокусиран върху създаването на ново съдържание – текст, изображения, код ил...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/streaming.html">Стрийминг</a><p>Стриймингът е технология за предаване на аудио и видео данни в реално време през интернет, без необходимост от предварително изтегляне на целия файл.</p></li><li><a href="/pages/refactoring.html">Рефакториране</a><p>Рефакторирането (Refactoring) е процес на контролирано преструктуриране на съществуващия софтуерен код, без да се променя неговото външно поведение.</p></li><li><a href="/pages/software-engineering.html">Софтуерно инженерство</a><p>Софтуерното инженерство е дисциплина, фокусирана върху систематичното проектиране, разработване, тестване и поддръжка на софтуерни системи.</p></li><li><a href="/pages/agentic-swarms.html">Агентни рояци (Agentic Swarms)</a><p>Агентните рояци са координирани мрежи от множество специализирани AI агенти, които комуникират помежду си чрез стандартизирани протоколи за изпълнение...</p></li><li><a href="/pages/splash.html">Splash (Inco)</a><p>Двигател и настолно приложение с отворен код от Inco за локален инференс на езикови модели върху Apple Silicon, оптимизиран за Qwen модели, стрийминг ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

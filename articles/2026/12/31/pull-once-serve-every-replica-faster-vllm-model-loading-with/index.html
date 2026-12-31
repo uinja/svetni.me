@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Cloud Native Computing Foundation
+При хоризонтално мащабиране на клъстер за инференция с vLLM, всеки нов GPU възел по подразбиране изтегля един и същ модел от публичния Hugging Face Hub. То..."><title>Издърпай веднъж, обслужвай всяка реплика: по-бързо зареждане на модели във vLLM с MatrixHub - Светни.ме</title><meta property="og:title" content="Издърпай веднъж, обслужвай всяка реплика: по-бързо зареждане на модели във vLLM с MatrixHub - Светни.ме"><meta property="og:description" content="Снимка: Cloud Native Computing Foundation
+При хоризонтално мащабиране на клъстер за инференция с vLLM, всеки нов GPU възел по подразбиране изтегля един и същ модел от публичния Hugging Face Hub. То..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/31/pull-once-serve-every-replica-faster-vllm-model-loading-with/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/31/pull-once-serve-every-replica-faster-vllm-model-loading-with/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Издърпай веднъж, обслужвай всяка реплика: по-бързо зареждане на модели във vLLM с MatrixHub</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->31 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/31/pull-once-serve-every-replica-faster-vllm-model-loading-with/hero.png" alt=""><br><small>Снимка: Cloud Native Computing Foundation</small></p>
+<p>При хоризонтално мащабиране на клъстер за <a href="/pages/inference.html">инференция</a> с <a href="/pages/vllm.html">vLLM</a>, всеки нов <a href="/pages/gpu.html">GPU</a> възел по подразбиране изтегля един и същ модел от публичния <a href="/pages/hugging-face.html">Hugging Face</a> Hub. Това представлява едно от най-честите тесни места при стартиране в собствена инфраструктура: <a href="/pages/weights.html">теглата</a> на модел със 70 милиарда параметъра често надхвърлят 130 GB, което прави всяко повторно изтегляне бавно и способно да насити изходящия интернет канал на целия клъстер.</p>
+<p>В техническо ръководство, публикувано от <a href="/pages/cncf.html">Cloud Native Computing Foundation (CNCF)</a> [1], се демонстрира как <a href="/pages/matrixhub.html">MatrixHub</a> — проект с <a href="/pages/open-source.html">отворен код</a> в категорията CNCF Sandbox — решава този проблем. MatrixHub функционира като самостоятелно хостван регистър за модели, напълно съвместим с Hugging Face Hub API. Чрез насочване на променливата на средата <code>HF_ENDPOINT</code> към вътрешна инстанция на MatrixHub, vLLM продължава да използва стандартните имена на хранилища, докато самите файлове се доставят от локален кеш.</p>
+<h2>Защо е необходим вътрешен регистър пред публичния Hub</h2>
+<p>Използването на локален прокси регистър променя начина, по който клъстерите за машинно обучение консумират модели, без да изисква пренаписване на клиентския софтуер:</p>
+<ul>
+<li><strong>Нулеви промени в клиентите:</strong> Инструменти като vLLM, <a href="/pages/sglang.html">SGLang</a>, <code>hf download</code> и <code>hf upload</code> комуникират по протокола на Hugging Face. Единствената необходима конфигурационна промяна е задаването на <code>HF_ENDPOINT</code>.</li>
+<li><strong>Издърпване веднъж, многократно използване:</strong> Първата заявка изтегля модела от външния източник (upstream) и го кешира локално. Всеки следващ възел чете данните през вътрешната мрежа, вместо да натоварва публичния интернет.</li>
+<li><strong>Единен интерфейс за свързани и изолирани среди:</strong> При наличие на интернет достъп регистърът работи като прокси кеш. В изолирани (air-gapped) мрежи моделите могат да се внесат предварително чрез <code>hf</code> или Git, като конфигурацията на инференцията остава идентична.</li>
+<li><strong>Изолация по проекти:</strong> Проектите разделят екипите с помощта на роли, токени за достъп и роботизирани акаунти (robot accounts).</li>
+<li><strong>Опростено внедряване:</strong> Системата може да стартира на единичен хост с <a href="/pages/docker-compose.html">Docker Compose</a> или в <a href="/pages/kubernetes.html">Kubernetes</a> чрез <a href="/pages/helm.html">Helm</a> пакет.</li>
+</ul>
+<h2>Архитектура на потока от данни и кеширането</h2>
+<p>За разлика от стандартната конфигурация, при която всеки контейнер се свързва директно с външния интернет, MatrixHub застава като прозрачен посредник в локалната мрежа:</p>
+<pre><code class="hljs language-plaintext">+-------------------+       1. HF_ENDPOINT       +-----------------------+
+|<span class="hljs-string">   vLLM Реплика 1  </span>|<span class="hljs-string"> -------------------------&gt; </span>|<span class="hljs-string">                       </span>|
++-------------------+                            |<span class="hljs-string">   MatrixHub (Вътрешен </span>|
+                                                 |<span class="hljs-string">   прокси кеш)         </span>|
++-------------------+       3. Четене от кеш     |<span class="hljs-string">                       </span>|
+|<span class="hljs-string">   vLLM Реплика N  </span>|<span class="hljs-string"> -------------------------&gt; </span>|<span class="hljs-string">   [Локално хранилище] </span>|
++-------------------+                            +-----------------------+
+                                                            |<span class="hljs-string">
+                                                 2. Първо изтегляне (Miss)
+                                                            v
+                                                 +-----------------------+
+                                                 </span>|<span class="hljs-string">  Hugging Face Hub     </span>|
+                                                 |<span class="hljs-string">  (Публичен източник)  </span>|
+                                                 +-----------------------+</code></pre><p>Когато дадено хранилище бъде заявено за първи път, MatrixHub изтегля файловете от Hugging Face Hub (или друго конфигурирано upstream хранилище) и ги записва в собственото си хранилище. При заявка от втора или десета реплика в същата мрежа, файловете се подават директно от кеша с максималната скорост на вътрешната мрежова инфраструктура.</p>
+<h2>Практическо внедряване стъпка по стъпка</h2>
+<p>Ръководството на CNCF използва компактния модел <code>Qwen/Qwen3-0.6B</code> от семейството <a href="/pages/qwen3.html">Qwen3</a> като практически пример за преминаване през целия цикъл [1].</p>
+<h3>1. Разгръщане на MatrixHub</h3>
+<p>Най-бързият начин за стартиране на единичен сървър е чрез Docker Compose (версия <code>v0.2.0</code> в примера). По подразбиране конфигурацията използва вградена <a href="/pages/sqlite.html">SQLite</a> база данни, което елиминира нуждата от отделен сървър за бази данни. Уеб конзолата слуша на порт <code>3001</code> (или <code>30001</code> при използване на Helm с <code>NodePort</code> услуга), като достъпът по подразбиране е с <code>admin / changeme</code>, чиято парола трябва да бъде сменена незабавно.</p>
+<h3>2. Конфигуриране на прокси проект</h3>
+<p>Новата инстанция на MatrixHub стартира празна. За да може vLLM да разпознае <code>Qwen/Qwen3-0.6B</code> без промяна на името:</p>
+<ol>
+<li>В <strong>Platform Settings &gt; Registry Management</strong> се създава целеви регистър с доставчик Hugging Face и URL <code>https://huggingface.co</code> (или съществуващо огледало).</li>
+<li>В <strong>Project Management</strong> се създава публичен проект с име <code>Qwen</code>, активира се прокси режимът, избира се регистрираният източник и прокси организацията се задава на <code>Qwen</code>. Тъй като MatrixHub адресира моделите във формат <code>&lt;project&gt;/&lt;model&gt;</code>, клиентите запазват оригиналното име <code>Qwen/Qwen3-0.6B</code>.</li>
+<li>Моделът се изтегля еднократно чрез <code>hf download Qwen/Qwen3-0.6B</code> при зададен <code>HF_ENDPOINT=&quot;http://192.0.2.10:3001&quot;</code>. За частни проекти клиентите се удостоверяват чрез <code>hf auth login</code> с токен или роботизиран акаунт.</li>
+</ol>
+<h3>3. Внедряване и зареждане на vLLM</h3>
+<p>vLLM (в примера образът <code>vllm/vllm-openai:v0.18.0</code>) може да бъде стартиран чрез <a href="/pages/docker.html">Docker</a> / <code>nerdctl</code> с <a href="/pages/nvidia.html">NVIDIA</a> Container Toolkit, в Kubernetes с NVIDIA GPU Operator (при заделена споделена памет <code>/dev/shm</code> и заявен ресурс <code>nvidia.com/gpu: &#39;1&#39;</code>) или директно в Python среда.</p>
+<p>След задаване на <code>HF_ENDPOINT</code> като променлива на средата в контейнера, сървърът се стартира с командата:</p>
+<pre><code class="hljs language-bash">vllm serve Qwen/Qwen3-0.6B --max-model-len 1024</code></pre><p>След зареждане на модела, клиентските приложения могат да отправят стандартни OpenAI-съвместими заявки към <code>/v1/completions</code> на порт <code>8000</code>.</p>
+<h2>Измерена производителност и сравнителни показатели</h2>
+<p>В теста на CNCF зареждането на 1.5 GB тегла за <code>Qwen/Qwen3-0.6B</code> през вътрешния кеш на MatrixHub достига <strong>91 MB/s</strong> и завършва за <strong>16.7 секунди</strong>. За илюстрация авторите сравняват този резултат с хипотетично ограничена публична интернет връзка от 9 MB/s, при която същото изтегляне би отнело около 3 минути.</p>
+<p>Основната разлика обаче се проявява при мащабиране: при разгръщане на 10 реплики директният подход генерира 10 отделни външни изтегляния през интернет, докато с MatrixHub се извършват 10 вътрешни четения от локалната мрежа. Освен с vLLM, официалната документация на проекта поддържа интеграции и с SGLang, <code>llm-d</code> и Dynamo [1].</p>
+<h2>Управление и статут в CNCF Sandbox</h2>
+<p>MatrixHub е приет в програмата CNCF Sandbox на 28 септември 2026 г. и завършва процеса по интеграция (onboarding) на 11 декември 2026 г. [1]. В резултат на това търговската марка на проекта и домейнът <code>matrixhub.ai</code> преминават под управлението на <a href="/pages/linux-foundation.html">Linux Foundation</a>. Двете кодови хранилища в <a href="/pages/github.html">GitHub</a> (<code>matrixhub</code> и <code>hfd</code>) се разпространяват под лиценза <a href="/pages/apache-2-0.html">Apache 2.0</a>, прилагат задължително подписване на приносите (DCO sign-off), преминават през сканиране за съвместимост на лицензи от трети страни и разполагат с публични политики за сигурност и управление.</p>
+<h2>Системни, архитектурни и икономически последици за корпоративната инференция</h2>
+<p>Появата и институционализирането на проекти като MatrixHub под шапката на CNCF бележи важна промяна в зрелостта на инфраструктурата за изкуствен интелект. Доскоро екосистемата разчиташе на ad-hoc скриптове, споделени мрежови файлови системи (NFS) или директно изтегляне от публични хранилища при всяко стартиране на под. С нарастването на размерите на отворените модели и прехода към многовъзлови клъстери за инференция, разпространението на теглата се превръща в равностоен архитектурен проблем на разпространението на контейнерни образи.</p>
+<h3>От контейнерни регистри към регистри за моделни артефакти</h3>
+<p>В класическата cloud-native архитектура никой не изгражда сериозен производствен клъстер без вътрешен OCI/Docker регистър (като Harbor) с прокси кеширане. Причините са предвидимост, сигурност и скорост. В AI инфраструктурата обаче контейнерният образ на vLLM е относително малък в сравнение с десетките или стотиците гигабайти, които заемат теглата на един съвременен езиков модел. Липсата на специализиран кеширащ слой за модели създава сериозна асиметрия: оркестраторът може да стартира контейнера за секунди, но репликата остава неактивна минути наред, докато чака трансфер на тегла по външната мрежа.</p>
+<p>Чрез запазване на пълна съвместимост с протокола на Hugging Face Hub, MatrixHub избягва фрагментацията на клиентските инструменти. Инженерите не се налага да поддържат собствени обвивки (wrappers) около <code>s3cmd</code> или <code>rsync</code> за всяка отделна рамка за инференция — независимо дали клъстерът използва vLLM, SGLang или други двигатели, единствената точка на интеграция остава стандартната променлива <code>HF_ENDPOINT</code>.</p>
+<h3>Икономика на GPU времето и латентност при автоскалиране</h3>
+<p>От финансова гледна точка времето за студено стартиране (cold start) на една реплика за инференция има пряко измерима цена. Високопроизводителните графични процесори представляват най-скъпия ресурс в центровете за данни. Когато системата за автоматично мащабиране добави нов GPU възел при пиково натоварване, всяка минута, прекарана в изтегляне на 130+ GB тегла през ограничен интернет канал, е време, през което скъпият хардуер стои натоварен единствено с мрежов трансфер, без да генерира токени и без да обслужва потребителски заявки.</p>
+<p>Преместването на този трафик изцяло в локалната мрежа на центъра за данни — където пропускателната способност често се измерва в десетки гигабити в секунда — съкращава прозореца за инициализация с порядък. Това позволява по-агресивни политики за мащабиране надолу (scale-to-zero или по-нисък базов капацитет в часовете с нисък трафик), без това да компрометира споразуменията за ниво на обслужване (SLA) при внезапни пикове на заявките.</p>
+<h3>Суверенитет на данните, изолация и управление на веригата на доставки</h3>
+<p>В регулирани сектори като финанси, здравеопазване и отбрана директният достъп на производствени GPU възли до публичния интернет често е забранен по политики за сигурност. Моделът на работа с единен интерфейс за свързани и изолирани среди позволява на организациите да тестват своите работни процеси в стандартна облачна среда и да ги пренасят в напълно затворени мрежи без промяна в кода за разгръщане.</p>
+<p>Допълнително, въвеждането на проектно базиран контрол на достъпа, роботизирани акаунти и одитируемо кеширане полага основите за по-строго управление на веригата на доставки на AI модели (AI supply chain). Вместо неконтролирано изтегляне на произволни ревизии от интернет, платформените екипи получават централизирана контролна точка, през която преминават всички артефакти преди да достигнат до производствените клъстери.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЗАРЕЖДАНЕ НА МОДЕЛ В VLLM: ПУБЛИЧЕН HUB СРЕЩУ MATRIXHUB             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">    ДИРЕКТНО ОТ ПУБЛИЧНИЯ HUB    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">   ПРЕЗ ВЪТРЕШЕН КЕШ MATRIXHUB    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Скорост: ~9 MB/s (ограничен     <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Скорост: 91 MB/s (измерена       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   канал)                          <span class="ai-frame">│</span>   вътрешна)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Време за 1.5 GB: ~3 минути      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Време за 1.5 GB: 16.7 секунди    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 10 реплики: 10 външни           <span class="ai-frame">│</span>   (~10x по-бързо)                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   изтегляния                      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 10 реплики: 10 четения от        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Риск от насищане на интернет    <span class="ai-frame">│</span>   локалната мрежа                  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   връзката                        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Само 1 промяна: HF_ENDPOINT      <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Издърпване веднъж, обслужване на всяка реплика без промяна в   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">кода на клиентите.                                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на производителността и мрежовото натоварване при зареждане на Qwen/Qwen3-0.6B директно от публичния Hub и през вътрешния кеш на MatrixHub.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.cncf.io/blog/2026/12/30/pull-once-serve-every-replica-faster-vllm-model-loading-with-matrixhub/">Cloud Native Computing Foundation: Pull once, serve every replica: faster vLLM model loading with MatrixHub</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/matrixhub.html">MatrixHub</a><p>MatrixHub е проект с отворен код в CNCF Sandbox, представляващ самостоятелно хостван регистър за AI модели, съвместим с Hugging Face Hub API за локалн...</p></li><li><a href="/pages/vllm.html">vLLM</a><p>vLLM е популярна библиотека с отворен код за високопроизводително и икономично обслужване (serving) на големи езикови модели (LLMs).</p></li><li><a href="/pages/hugging-face.html">Hugging Face</a><p>Hugging Face е водеща американска технологична компания, която разработва инструменти и платформи за изграждане на приложения с помощта на машинно обу...</p></li><li><a href="/pages/cncf.html">Cloud Native Computing Foundation (CNCF)</a><p>Cloud Native Computing Foundation (CNCF) е проект на Linux Foundation, който обединява водещи технологични компании с цел подпомагане и стандартизиран...</p></li><li><a href="/pages/sglang.html">SGLang</a><p>SGLang е изследователски фреймуърк и среда за изпълнение с отворен код за структурирано програмиране и високоскоростно обслужване на големи езикови мо...</p></li><li><a href="/pages/kubernetes.html">Kubernetes</a><p>Kubernetes (често съкращаван като K8s) е водеща платформа с отворен код за автоматизиране на разгръщането, мащабирането и управлението на контейнеризи...</p></li><li><a href="/pages/docker.html">Docker</a><p>Docker е водеща платформа за контейнеризация с отворен код, която позволява на разработчиците да пакетират, доставят и стартират приложения в изолиран...</p></li><li><a href="/pages/docker-compose.html">Docker Compose</a><p>Docker Compose е инструмент за дефиниране и стартиране на многоконтейнерни Docker приложения.</p></li><li><a href="/pages/helm.html">Helm</a><p>Официалният мениджър на пакети за Kubernetes под шапката на CNCF, позволяващ дефиниране, инсталиране и надграждане на сложни приложения чрез версионир...</p></li><li><a href="/pages/sqlite.html">SQLite</a><p>SQLite е популярна, лека релационна система за управление на бази данни (СУБД) с отворен код.</p></li><li><a href="/pages/nvidia.html">NVIDIA</a><p>NVIDIA е световен лидер в производството на графични процесори (GPU) и изчислителни платформи за изкуствен интелект.</p></li><li><a href="/pages/gpu.html">GPU</a><p>GPU (Graphics Processing Unit – графичен процесор) е специализирана електронна верига, проектирана за бързо манипулиране и промяна на паметта, за да с...</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/linux-foundation.html">Linux Foundation</a><p>Linux Foundation е глобална организация с нестопанска цел, която подкрепя развитието на софтуер с отворен код.</p></li><li><a href="/pages/apache-2-0.html">Apache 2.0</a><p>Пермисивен лиценз за софтуер и модели с отворен код на Apache Software Foundation, позволяващ свободна търговска употреба, модификация и дистрибуция с...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

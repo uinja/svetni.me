@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Изследователите по сигурността от Symantec разкриха нова целенасочена кампания, наречена Mooncrack, насочена директно срещу прокси шлюзовете LiteLLM и интерфейсите за извикване на инс..."><title>Symantec разкри кампанията Mooncrack за кражба на идентификационни данни от LiteLLM и MCP сървъри - Светни.ме</title><meta property="og:title" content="Symantec разкри кампанията Mooncrack за кражба на идентификационни данни от LiteLLM и MCP сървъри - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Изследователите по сигурността от Symantec разкриха нова целенасочена кампания, наречена Mooncrack, насочена директно срещу прокси шлюзовете LiteLLM и интерфейсите за извикване на инс..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/31/symantec-uncovers-mooncrack-a-credential-stealing-campaign-a/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/31/symantec-uncovers-mooncrack-a-credential-stealing-campaign-a/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Symantec разкри кампанията Mooncrack за кражба на идентификационни данни от LiteLLM и MCP сървъри</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->31 декември 2026 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2026/12/31/symantec-uncovers-mooncrack-a-credential-stealing-campaign-a/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Изследователите по сигурността от <a href="/pages/symantec.html">Symantec</a> разкриха нова целенасочена кампания, наречена <strong>Mooncrack</strong>, насочена директно срещу прокси шлюзовете <a href="/pages/litellm.html">LiteLLM</a> и интерфейсите за извикване на инструменти по <a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a>, съобщава <a href="/pages/infoq.html">InfoQ</a> [1][2]. Активността е засечена на изложен в интернет AI honeypot сървър и показва ясна промяна в приоритетите на нападателите: корпоративните шлюзове за изкуствен интелект вече се разглеждат като първостепенен входен вектор за кражба на <a href="/pages/api-keys.html">API ключове</a> и превземане на облачни акаунти.</p>
+<p>Според доклада за заплахите на Symantec целият наблюдаван трафик произхожда от един-единствен американски IP адрес (<code>192.255.229[.]92</code>), хостван в мрежата на HostPapa [2]. Кампанията съчетава автоматизирано сканиране с директна операторска намеса в реално време („human-in-the-loop“) в рамките на два отделни периода на наблюдение през октомври 2026 г. [1].</p>
+<h2>Хронология и механика на атаката</h2>
+<p>Наблюденията на Symantec разделят активността на Mooncrack на две ясно обособени фази, в които атакуващият последователно тества конфигурационни пропуски, стандартни токени и специфични за AI шлюзовете уязвимости [1].</p>
+<p>В <strong>първата седемдневна фаза (10–16 октомври 2026 г.)</strong> операторът изпраща общо 267 заявки [1]. На 10 октомври стартира разузнаване срещу основните пътища, проверките за състояние (<code>health</code>) и крайните точки на <a href="/pages/spring-boot.html">Spring Boot</a> actuator (като <code>/actuator/env</code>), придружено от заявки за чат отговори с псевдоними на водещи езикови модели — включително <a href="/pages/gpt-4o.html">GPT-4o</a> (<code>gpt-4o</code>) и модели от <a href="/pages/claude.html">серията Claude</a> (<code>claude-haiku-4-5</code>) [1].</p>
+<p>На 11 октомври атакуващият преминава към агресивен <em>token spraying</em> срещу крайните точки за управление на ключове (<code>/key/list</code> и <code>/config</code>), изпробвайки стандартни и предвидими bearer токени като <code>sk-1234</code>, <code>sk-mooncrack</code> и <code>sk-litellm-master</code> в рамките на кратка 7-секундна серия [1]. Паралелно с това са регистрирани 70 заявки към <code>/.git/config</code> в опит за извличане на метаданни и случайно оставени токени в Git конфигурацията [1].</p>
+<p>Във <strong>втората фаза (от 17 октомври 2026 г.)</strong> нападателят демонстрира специализиран MCP инструментариум: инициира стандартно <a href="/pages/json.html">JSON-RPC</a> ръкостискане за версия на протокола <code>2025-06-18</code>, представяйки клиента директно като <code>&quot;mooncrack&quot;</code> версия 1 [1]. Около 10 минути по-късно клиентът започва автоматично да изисква <code>/.git/config</code> на медианен интервал от 44 минути (около 32–33 пъти дневно), натрупвайки общо 399 отделни заявки [1].</p>
+<pre><code class="hljs language-text">+-------------------+       1. Сканиране / Token Spraying        +----------------------+
+|  Атакуващ хост    | -----------------------------------------&gt; |  LiteLLM / MCP       |
+|  192.255.229[.]92 |   /actuator/env, /key/list, /.git/config   |  AI Шлюз (Honeypot)  |
+|  (HostPapa, US)   |                                            +----------------------+
++-------------------+                                              |         |        |
+         ^                                                         v         v        v
+         |          2. SSRF (api_base) -&gt; AWS IMDS (169.254.169.254) -&gt; IAM токени
+         |          3. MCP (5 крайни точки за 700ms) -&gt; Python exfil към порт 9999
+         +--------- 4. /v1/chat/completions -&gt; Bearer UNION SELECT SQL инжекция</code></pre><p>Вместо да разчита на един експлойт, между 10 и 14 октомври операторът последователно сменя три различни техники за инжектиране и фалшифициране [1]:</p>
+<ol>
+<li><strong>SSRF към метаданните на AWS:</strong> Чрез крайната точка <code>/health/test_connection</code> на LiteLLM и параметъра <code>api_base</code> атакуващият първо насочва заявките към външен слушател, а след това към адреса за метаданни на AWS инстанциите (<code>169.254.169[.]254</code>), за да извлече временни <a href="/pages/iam.html">IAM</a> ролеви креденшъли [1].</li>
+<li><strong>Многосхемен Python ексфилтратор през MCP:</strong> На 14 октомври пет MCP крайни точки (включително <code>/mcp/tools/call</code> и <code>/mcp/tools/test</code>) получават заявки в рамките на 700 милисекунди. Товарът представлява скрипт на <a href="/pages/python.html">Python</a>, който събира променливите на средата и ги изпраща чрез HTTP POST към порт 9999 на хоста на атакуващия. За да максимизира шанса за изпълнение при различни имплементации, скриптът е дублиран едновременно в JSON полетата <code>code</code>, <code>python_code</code>, <code>tool_input</code> и <code>input</code> [1].</li>
+<li><strong>SQL инжекция в Bearer токена:</strong> Непосредствено след MCP атаката са изпратени три заявки към <code>/v1/chat/completions</code> през интервал от около 550 ms, всяка съдържаща <code>UNION SELECT</code> SQL инжекция в самия Bearer токен, насочена към таблиците <code>LiteLLM_CredentialsTable</code>, <code>LiteLLM_ProxyModelTable</code> и <code>LiteLLM_ConfigTable</code> [1].</li>
+</ol>
+<h2>Препоръки за защита и ограничаване на риска</h2>
+<p>Тъй като AI шлюзовете обединяват ключове за множество доставчици и често наследяват права в облака, Symantec формулира ясен набор от защитни мерки за платформените екипи [1][2]:</p>
+<ul>
+<li><strong>Изолиране на административните интерфейси:</strong> Крайните точки <code>/health/test_connection</code>, <code>/key</code>, <code>/console/api</code> и actuator пътищата не бива да бъдат достъпни от публичния интернет [1].</li>
+<li><strong>Строг контрол на MCP и тайните:</strong> Всяка крайна точка за инструменти трябва да изисква строга <a href="/pages/authentication.html">автентикация</a> [1]. Стандартният master ключ трябва да бъде сменен незабавно, а API ключовете да се съхраняват в специализиран мениджър на тайни вместо в необработени променливи на средата [1].</li>
+<li><strong>Изолиране на изпълнението:</strong> Инструментите към MCP сървърите трябва да работят в <a href="/pages/sandboxing.html">изолирана среда с минимални привилегии (sandboxing)</a>, като на процеса на самия шлюз бъде забранено да стартира shell подпроцеси [1].</li>
+<li><strong>Защита на облачната инфраструктура:</strong> В AWS средите следва да се наложи IMDSv2 с <code>hop limit</code> равен на 1 или изцяло да се блокира достъпът на контейнерите до адреса за метаданни. Изходящият мрежов трафик (egress) трябва да бъде ограничен само до одобрените домейни на доставчиците на модели, а системите WAF, EDR и SIEM да следят за инжекционни шаблони и нестандартни изходящи портове [1].</li>
+</ul>
+<h2>Архитектурни и системни последици за корпоративния AI</h2>
+<p>Кампанията Mooncrack е показателен сигнал за зрелостта на заплахите срещу съвременната <a href="/pages/ai-infrastructure.html">AI инфраструктура</a>, но интерпретацията ѝ изисква трезв поглед върху обхвата на наличните данни и структурните рискове пред организациите.</p>
+<p>На първо място, обхватът на <a href="/pages/telemetry.html">телеметрията</a> по случая остава строго ограничен [1]. Всички наблюдения произтичат от един-единствен наблюдаван honeypot сървър: нито един полезен товар не се е изпълнил успешно, никакви реални идентификационни данни не са напуснали средата и не са осъществени изходящи връзки към хоста на атакуващия [1]. Атрибуцията също е непълна — налични са само един IP адрес, клиентският идентификатор <code>&quot;mooncrack&quot;</code> и многосхемни товари, които сочат към персонализиран MCP-нативен софтуер под ръчно управление, без данни за конкретна група или успеваемост срещу реални корпоративни инсталации [1].</p>
+<p>Въпреки липсата на потвърден производствен пробив, Mooncrack осветява ключов архитектурен проблем: <strong>централизацията на достъпа в AI прокси шлюзовете</strong>. В стремежа си да унифицират достъпа до десетки модели, екипите концентрират API ключове с високи лимити и широки облачни IAM права в един-единствен софтуерен компонент. Това превръща проксито в изключително атрактивна цел — един успешен пробив позволява едновременно <a href="/pages/llmjacking.html">LLMjacking</a> (неправомерно изразходване на скъпи изчислителни ресурси) и странично придвижване към вътрешната <a href="/pages/cloud-infrastructure.html">облачна инфраструктура</a> [1].</p>
+<p>Освен това дублирането на един и същ Python код в четири различни JSON ключа показва как нападателите адаптират офанзивните си инструменти към фрагментираната, но бързо стандартизираща се екосистема около MCP. Официалният протокол за ръкостискане (<code>2025-06-18</code>) прави автоматизираното разпознаване на способностите на сървъра тривиално, ако пред него липсва строга автентикация.</p>
+<p>Накрая, препоръчаната от Symantec дълбочинна защита неизбежно носи оперативен компромис [1]. Въвеждането на стриктни egress списъци, изолирани контейнери за динамично изпълнение на MCP инструменти и интеграцията със системи за управление на тайни увеличават конфигурационната сложност и добавят измерима латентност при всяка заявка [1]. Платформените и секюрити екипи ще трябва внимателно да балансират тези защитни бариери спрямо натиска от страна на разработчиците за светкавично добавяне на нови модели и агентни инструменти.</p>
+<pre class="ascii-infographic ascii-infographic--timeline"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ХРОНОЛОГИЯ НА КАМПАНИЯТА MOONCRACK (ОКТОМВРИ 2026)                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">10 окт.       </span> <span class="ai-accent-3">●</span> <span class="ai-title">Начално разузнаване                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Сканиране на Spring Boot actuator и заявки към       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> gpt-4o / claude-haiku-4-5                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">11 окт.       </span> <span class="ai-accent-3">●</span> <span class="ai-title">Атака по ключове и Git                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> Token spraying на /key/list и 70 заявки към          <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> /.git/config                                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">14 окт.       </span> <span class="ai-accent-3">●</span> <span class="ai-title">SSRF, Python и SQLi                                </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> AWS IMDS (169.254.169.254), MCP exfil към порт 9999  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span> и UNION SELECT                                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                 <span class="ai-frame">│</span>                                                      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-date ai-accent-1">17 окт.       </span> <span class="ai-accent-3">●</span> <span class="ai-title">MCP клиент mooncrack v1                            </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   JSON-RPC handshake (2025-06-18) и 399 периодични     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                   заявки към /.git/config                              <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Хронология и развитие                                   </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни фази на активността на кампанията Mooncrack през октомври 2026 г. Източник: Symantec / InfoQ.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/mooncrack-credential-stealing/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global">InfoQ — Symantec Uncovers Mooncrack, a Credential-Stealing Campaign Against LiteLLM Gateways and MCP Servers</a></li>
+<li><a href="https://www.security.com/threat-intelligence/mooncrack-ai-gateway-credential-theft">Symantec Threat Intelligence — Mooncrack: AI Gateway Credential Theft</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/symantec.html">Symantec</a><p>Symantec е една от най-големите компании в света за софтуер за киберсигурност.</p></li><li><a href="/pages/litellm.html">LiteLLM</a><p>LiteLLM е библиотека с отворен код, която позволява на разработчиците да използват унифициран интерфейс (OpenAI-style) за извикване на стотици различн...</p></li><li><a href="/pages/model-context-protocol.html">Model Context Protocol (MCP)</a><p>Model Context Protocol (MCP) е отворен стандарт, който позволява на разработчиците да изграждат сигурни и тип-безопасни (type-safe) връзки между ИИ мо...</p></li><li><a href="/pages/api-keys.html">API ключове (API Keys)</a><p>API ключът (API Key) е уникален символен низ, който служи за удостоверяване на автентичността (authentication) и оторизация на клиентски приложения пр...</p></li><li><a href="/pages/iam.html">IAM</a><p>Identity and Access Management (IAM) или „Управление на идентичността и достъпа“ е рамка от политики и технологии, която гарантира, че правилните потр...</p></li><li><a href="/pages/llmjacking.html">LLMjacking (Кражба на изчислителни ресурси за ИИ)</a><p>LLMjacking е форма на кибератака, при която нападатели компрометират валидни API ключове, сесии или корпоративни акаунти за облачни ИИ модели с цел па...</p></li><li><a href="/pages/sandboxing.html">Изолирана среда за изпълнение (Sandboxing)</a><p>Изолираната среда (Sandboxing) е механизъм за сигурност, който ограничава правата на дадена софтуерна програма само до строго определени ресурси на оп...</p></li><li><a href="/pages/spring-boot.html">Spring Boot</a><p>Spring Boot е популярен софтуерен рамков инструмент (framework) с отворен код, базиран на Java, предназначен за бързо и опростено създаване на самосто...</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/json.html">JSON</a><p>JavaScript Object Notation (JSON) е лек формат за обмен на данни, който е лесен за четене и писане от хора и лесен за парсване и генериране от машини.</p></li><li><a href="/pages/authentication.html">Автентикация (Authentication)</a><p>Автентикацията е фундаментален процес в компютърната и мрежовата сигурност, при който се валидира и доказва цифровата идентичност на субект (човек, ус...</p></li><li><a href="/pages/telemetry.html">Телеметрия</a><p>Телеметрията е автоматизиран процес на събиране, измерване и предаване на системни данни, потребителско поведение и диагностична информация от отдалеч...</p></li><li><a href="/pages/cloud-infrastructure.html">Облачна инфраструктура (Cloud Infrastructure)</a><p>Облачната инфраструктура (Cloud Infrastructure) обхваща виртуалните сървъри, хранилища, виртуални частни облаци (VPC) и оркестрационни системи, осигур...</p></li><li><a href="/pages/ai-infrastructure.html">Инфраструктура за изкуствен интелект (AI Infrastructure)</a><p>Инфраструктурата за изкуствен интелект (AI Infrastructure) обхваща хардуерните съоръжения, мрежовата топология и софтуерните платформи, необходими за ...</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li><li><a href="/pages/gpt-4o.html">GPT-4o</a><p>GPT-4o („o“ като „omni“) е мултимодален модел с изкуствен интелект, разработен от OpenAI и представен през май 2024 г.</p></li><li><a href="/pages/claude.html">Серията Claude</a><p>Claude е серията големи езикови модели на компанията Anthropic.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

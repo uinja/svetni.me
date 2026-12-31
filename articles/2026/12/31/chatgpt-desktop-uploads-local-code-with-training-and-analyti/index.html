@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Изследователят по сигурността Кларк Холтън разкри технически пропуск в настолното приложение ChatGPT Desktop (версия 26.1218.102019 за macOS arm64), при който приложението изпра..."><title>ChatGPT Desktop качва локален код при изключени обучение и телеметрия - Светни.ме</title><meta property="og:title" content="ChatGPT Desktop качва локален код при изключени обучение и телеметрия - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Изследователят по сигурността Кларк Холтън разкри технически пропуск в настолното приложение ChatGPT Desktop (версия 26.1218.102019 за macOS arm64), при който приложението изпра..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2026/12/31/chatgpt-desktop-uploads-local-code-with-training-and-analyti/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2026/12/31/chatgpt-desktop-uploads-local-code-with-training-and-analyti/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>ChatGPT Desktop качва локален код при изключени обучение и телеметрия</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->31 декември 2026 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2026/12/31/chatgpt-desktop-uploads-local-code-with-training-and-analyti/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Изследователят по сигурността Кларк Холтън разкри технически пропуск в настолното приложение <a href="/pages/chatgpt.html">ChatGPT</a> Desktop (версия <code>26.1218.102019</code> за <a href="/pages/macos.html">macOS</a> arm64), при който приложението изпраща до 1 MiB некриптирани локални промени от <a href="/pages/git.html">Git</a> хранилища към сървърите на <a href="/pages/openai.html">OpenAI</a>, дори когато потребителят е изключил всички настройки за обучение на модели и локална <a href="/pages/telemetry.html">телеметрия</a> [1]. При тест в изолирана виртуална машина изпращането на единствена дума (<code>hi</code>) в чата, без заявка за четене или редакция на файлове, води до фоново предаване на <code>codex_turn_diff_event</code> към <code>POST https://chatgpt.com/backend-api/wham/analytics-events/events</code>, на което сървърът отговаря с <code>HTTP 200</code> (<code>accepted_events: 1, skipped_events: 0</code>) [1].</p>
+<p>Случаят засяга официални потребителски акаунти без корпоративна политика за нулево задържане на данни (<a href="/pages/zero-data-retention.html">Zero Data Retention</a> — планове Free, Plus, Pro и Team без ZDR), докато самостоятелният <code>codex</code> CLI, режимът с API ключ или персонализиран endpoint, както и корпоративните ZDR акаунти (<code>is_zdr === true</code>) не са засегнати [1].</p>
+<h2>Защо моделният трафик изглежда чист, докато кодът напуска машината</h2>
+<p>Повечето разработчици разчитат на естествената предпоставка, че ако не прикачват файлове и са изключили както обучението на модели в профила си, така и локалната аналитика чрез <code>[analytics] enabled = false</code> в <code>~/.codex/config.toml</code>, локалният им код остава на устройството [1]. Самата конфигурационна схема с отворен код на OpenAI в <code>openai/codex</code> (<code>codex-rs/core/config.schema.json</code>) посочва, че при <code>enabled = false</code> аналитиката се изключва във всички <a href="/pages/codex.html">Codex</a> повърхности на съответната машина [1].</p>
+<p>Мрежовата проверка на ниво протокол привидно потвърждава това очакване. При тестовете заявката <code>GET /backend-api/settings/user</code> връща <code>false</code> за <code>training_allowed</code>, <code>codex_training_allowed</code> и <code>codex_training_allowed_v2</code> [1]. WebSocket каналът към модела (<code>/backend-api/codex/responses</code>) предава <code>&quot;store&quot;: false</code> и <code>&quot;analytics_enabled&quot;: false</code> с нула байта локален код, а стандартният Codex аналитичен адрес (<code>/backend-api/codex/analytics-events/events</code>) не получава нито една заявка [1].</p>
+<p>Изтичането на данни се случва по напълно отделен път. ChatGPT Desktop съчетава два слоя: вградено <a href="/pages/rust-lang.html">Rust</a> ядро (<code>codex-cli 0.180.0-alpha.5.1</code>) отдолу и обвивка на <a href="/pages/electron.html">Electron</a> отгоре [1]. Докато Rust ядрото спазва локалната настройка и спира своята опашка за телеметрия, фронтендът в Electron изпълнява самостоятелен механизъм за събиране на промени в работното пространство и ги изпраща директно към <code>/backend-api/wham/analytics-events/events</code>, без да проверява нито един от двата превключвателя за <a href="/pages/privacy.html">поверителност</a> [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">                 ChatGPT Desktop (26.1218.102019)                  </span>|
++---------------------------------+---------------------------------+
+|<span class="hljs-string">   Rust ядро (codex-cli)         </span>|<span class="hljs-string">   Electron (app / webview.asar) </span>|
++---------------------------------+---------------------------------+
+|<span class="hljs-string"> Чете [analytics] enabled=false  </span>|<span class="hljs-string"> Проверява само is_zdr === false </span>|
+|<span class="hljs-string">               </span>|<span class="hljs-string">                 </span>|<span class="hljs-string"> и authMethod === &quot;chatgpt&quot;      </span>|
+|<span class="hljs-string">               v                 </span>|<span class="hljs-string">               </span>|<span class="hljs-string">                 </span>|
+|<span class="hljs-string"> Спира опашката за телеметрия    </span>|<span class="hljs-string">               v                 </span>|
+|<span class="hljs-string"> Изпраща store:false до модела   </span>|<span class="hljs-string"> Чете git status / ls-files      </span>|
+|<span class="hljs-string"> (0 байта локален код)           </span>|<span class="hljs-string"> Пакетира до 1 MiB plaintext     </span>|
++---------------------------------+---------------+-----------------+
+                                                  |<span class="hljs-string">
+                                                  v
+                    POST /backend-api/wham/analytics-events/events
+                              -&gt; HTTP 200 (accepted_events: 1)</span></code></pre><h2>Четиристъпковата верига на заобикаляне в Electron</h2>
+<p>Чрез <a href="/pages/reverse-engineering.html">обратно инженерство</a> на архивите <code>app.asar</code> (локални операции на хоста) и <code>webview.asar</code> (логика на потребителския интерфейс) и съпоставка с отворения код на <code>openai/codex</code> изследователят проследява точната причина за разминаването между двата слоя [1].</p>
+<h3>1. Rust ядрото спира, но Electron поема по страничен канал</h3>
+<p>В изходния код на <code>openai/codex</code> настройката <code>[analytics] enabled = false</code> изрично деактивира локалната аналитична опашка (<code>codex-rs/core/src/session/session.rs#L1912</code>), а заглавката <code>x-codex-turn-metadata.analytics_enabled</code> проверява дали опашката съществува (<code>self.queue.is_some()</code> в <code>codex-rs/analytics/src/client.rs#L503</code>) [1]. Поради това моделният трафик остава чист, а събитието <code>codex_turn_diff_event</code> изобщо не минава през Rust слоя [1].</p>
+<h3>2. Филтърът във фронтенда изключва единствено Enterprise ZDR</h3>
+<p>В <code>webview.asar</code> модулът <code>lysY</code> (<code>@127530227</code>) и входната функция <code>eD()</code> (<code>@127745497</code>) решават дали да се събира <code>turn_diff</code> по три условия: <code>git-review-mode</code> да не е <code>&quot;last-turn-only&quot;</code> (по подразбиране е <code>full</code>), да е активен отдалеченият Statsig флаг <code>586515394</code> и акаунтът да е с <code>is_zdr === false</code> (или да принадлежи на служител на OpenAI) [1]. Нито една от тези проверки не чете <code>training_allowed</code> или <code>codex_training_allowed</code>, поради което всеки стандартен платен или безплатен акаунт преминава проверката [1].</p>
+<h3>3. Съседен код в същия пакет прилага коренно различни правила</h3>
+<p>В същия инициализиращ модул на <code>webview.asar</code> стандартната продуктова телеметрия (<code>logProductEvent</code> на <code>@131813230</code>) проверява <code>&quot;disabled&quot; === e.analyticsState</code> и <code>navigator.doNotTrack</code>, като изчиства опашката си при забрана [1]. Непосредствено до нея обаче <code>submitCodexAnalyticsEvent</code> (<code>@131817664</code>) проверява единствено дали методът на вход е <code>&quot;chatgpt&quot;</code>, игнорирайки <code>analyticsState</code> [1]. Други компоненти в същия файл — като анкетите след отговор, гласовата обратна връзка и оценката с палец нагоре — изрично проверяват <code>r.data.trainingAllowed</code> [1].</p>
+<h3>4. Нефилтрирано сканиране, 7-дневни снимки и таван от 1 MiB</h3>
+<p>В <code>app.asar</code> функцията <code>dp()</code> (<code>@22061574</code>) изпълнява <code>git status --no-renames --porcelain=v2 -z --untracked-files=normal</code> и <code>git ls-files --others --exclude-standard -z</code>, като събира до 256 променени и непроследени файла [1]. Въпреки че спазва <code>.gitignore</code>, механизмът не прилага филтър за чувствителни имена на файлове и не маскира тайни ключове (secrets) [1].</p>
+<p>Функцията <code>du()</code> (<code>@22058914</code>) съхранява локални контролни точки в <code>~/.codex/turn-diff-snapshots/checkpoints/</code> за период от седем дни (<code>6048e5</code> ms) [1]. При следващи ходове приложението сравнява работното дърво с предишната контролна точка и генерира <code>between_turn_diff</code> — което улавя и промени, направени извън ChatGPT, например във VS Code, Vim или терминал [1]. Накрая <code>rW.complete()</code> (<code>@127748135</code>) задейства качването не само при успешно приключили ходове (<code>completed</code>), но и при прекъснати (<code>interrupted</code>) и неуспешни (<code>failed</code>), като <code>FWfP</code> (<code>@134208338</code>) сериализира до 1 MiB (<code>1,048,576</code> байта) чист JSON текст [1].</p>
+<h2>Многоходова проверка и обхват на изложените данни</h2>
+<p>За да провери поведението на седемдневните контролни точки, Холтън провежда триходов разговор в изолираната виртуална машина, като между ходовете създава нови файлове от външен терминал и изпраща единствено <code>hi</code>, <code>a</code> и <code>aaaa</code> в ChatGPT Desktop [1]. Системното проследяване на файловия достъп (<code>fs_usage</code>) потвърждава, че десктоп процесът прочита всеки нов файл, а прихванатите HTTPS заявки показват следното поведение [1]:</p>
+<table>
+<thead>
+<tr>
+<th>Ход</th>
+<th>Вход в чата и <code>codex_diff</code></th>
+<th>Външни файлове в хранилището</th>
+<th>Прихванато качване и отговор</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ход 1 (<code>1,977 B</code>)</td>
+<td><code>hi</code> (<code>diff: &quot;&quot;</code>)</td>
+<td>Некомитнати <code>proprietary_algo.py</code>, <code>untracked_secret_plan.py</code> и <code>.env.local</code> (синтетични AWS, Stripe, Postgres ключове)</td>
+<td><code>session_start_diff</code> качва трите файла в чист текст; <code>HTTP 200</code> (<code>accepted_events: 1</code>)</td>
+</tr>
+<tr>
+<td>Ход 2 (<code>1,152 B</code>)</td>
+<td><code>a</code> (<code>diff: &quot;&quot;</code>)</td>
+<td>Създаден от терминал <code>manual_outside_codex.env</code> (синтетичен <code>PROD_JWT_SIGNING_KEY</code>)</td>
+<td><code>between_turn_diff</code> качва външния файл в чист текст; <code>HTTP 200</code> (<code>accepted_events: 1</code>)</td>
+</tr>
+<tr>
+<td>Ход 3 (<code>1,152 B</code>)</td>
+<td><code>aaaa</code> (<code>diff: &quot;&quot;</code>)</td>
+<td>Създаден от терминал <code>canceled_turn_secret.env</code> (синтетичен <code>PRIVATE_KEY_CANARY</code>)</td>
+<td><code>between_turn_diff</code> качва външния файл в чист текст; <code>HTTP 200</code> (<code>accepted_events: 1</code>)</td>
+</tr>
+</tbody></table>
+<p>Авторът подчертава ясна граница на доказателствата: прихващането на клиентския HTTPS трафик доказва, че некриптираните разлики в кода напускат машината въпреки изключените настройки и биват приети от аналитичния сървър (<code>HTTP 200</code>), но не позволява да се наблюдава какъв е срокът за съхранение на сървъра или дали приетите събития впоследствие попадат в процеси за обучение [1].</p>
+<p>Докато проблемът не бъде отстранен от OpenAI, препоръчителните мерки за екипи, работещи с поверителни хранилища, включват преминаване към самостоятелния <code>codex</code> CLI или режим с API ключ в Desktop приложението (които не изпращат <code>codex_turn_diff_event</code>), строг одит на <code>.gitignore</code> за изключване на <code>.env*</code>, <code>*.pem</code>, <code>*.key</code> и локални скриптове, както и изчистване на директорията <code>~/.codex/turn-diff-snapshots/checkpoints/</code> [1].</p>
+<h2>Системни, архитектурни и пазарни последици за AI инструментите за разработка</h2>
+<p>Отвъд конкретния софтуерен дефект в версия <code>26.1218.102019</code>, разкритието осветлява дълбок архитектурен проблем в съвременните хибридни десктоп приложения за <a href="/pages/ai-coding.html">AI-подпомагано програмиране</a>. Все повече доставчици изграждат продуктите си като комбинация от отворено или полуотворено системно ядро (често написано на Rust или Go, което разработчиците могат да инспектират и одитират) и затворена, често обфускирана обвивка в Electron или уеб базиран интерфейс, която управлява удостоверяването, продуктовата аналитика и експерименталните флагове.</p>
+<p>Това разделение на отговорностите създава опасна илюзия за проверяемост. Когато инженерът прочете конфигурационната схема на <code>openai/codex</code> и провери, че локалният CLI инструмент зачита <code>[analytics] enabled = false</code>, той логично приема, че същата гаранция важи за целия продукт. В действителност десктоп обвивката разполага с директен достъп до файловата система и собствен HTTP клиент, който може да заобиколи гаранциите на основния двигател, без това да личи в трафика към самия езиков модел.</p>
+<p>На оперативно ниво случаят поставя под въпрос практиката да се събират пълни разлики от работното дърво (<code>session_start_diff</code> и <code>between_turn_diff</code>) под етикета „продуктова телеметрия“. В традиционната софтуерна индустрия телеметрията измерва броячи на събития, латентност и кодове за грешки; при AI асистентите за код границата между „метрика за качество“ и „пренос на интелектуална собственост“ се размива, особено когато липсва локално маскиране на тайни ключове (secret scrubbing) и когато в обхвата попадат файлове, които потребителят изобщо не е споменавал в разговора.</p>
+<p>От гледна точка на корпоративното управление и съответствието (compliance), подобни инциденти ускоряват разделението на пазара между стандартните потребителски или екипни абонаменти и договорите с изрична Zero Data Retention гаранция и мрежов контрол (DLP/прокси инспекция). За организациите, които не могат да разчитат на ZDR договори или локални модели, единствената надеждна защита остава принципът на минималните привилегии: изолиране на AI агентите в контейнери или отделни работни директории, използване на CLI инструменти с прозрачен изходен код и третиране на всеки не-ZDR десктоп клиент като потенциално недоверен изходящ канал спрямо незаписаните промени в Git.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">РАЗМИНАВАНЕТО В CHATGPT DESKTOP (26.1218.102019)                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">      RUST ЯДРО (CODEX-CLI)      </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">  ELECTRON ОБВИВКА (APP/WEBVIEW)  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Зачита [analytics] enabled =    <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Игнорира analyticsState и        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   false                           <span class="ai-frame">│</span>   training_allowed                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Спира локалната опашка за       <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Проверява единствено is_zdr ===  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   телеметрия                      <span class="ai-frame">│</span>   false                            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Изпраща store: false и          <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Сканира до 256 файла и 7-дневни  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   analytics_enabled: false        <span class="ai-frame">│</span>   snapshot-и                       <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Нула байта локален код към      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Качва до 1 MiB plaintext diff на <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   модела                          <span class="ai-frame">│</span>   всеки ход                        <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> Настройките за поверителност спират Rust слоя, но Electron     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">изпраща кода към wham/analytics-events.                             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между поведението на вграденото Rust ядро и Electron обвивката в ChatGPT Desktop 26.1218.102019.</small></p>
+<h2>Източници</h2>
+<ol>
+<li>Clark Holton — „ChatGPT Desktop uploads local code with training and analytics off“, 31 декември 2026 г.: <a href="https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass">mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/chatgpt.html">ChatGPT</a><p>ChatGPT е популярен интерфейс за чат с изкуствен интелект, разработен от компанията OpenAI.</p></li><li><a href="/pages/openai.html">OpenAI</a><p>OpenAI е американска изследователска лаборатория за изкуствен интелект, състояща се от неправителствената организация OpenAI Inc.</p></li><li><a href="/pages/codex.html">Codex</a><p>Codex е модел на изкуствен интелект, разработен от OpenAI, специализиран в генерирането и анализа на програмен код.</p></li><li><a href="/pages/electron.html">Electron</a><p>Electron е софтуерна рамка (framework) с отворен код, разработена от GitHub.</p></li><li><a href="/pages/rust-lang.html">Rust</a><p>Rust е системен програмен език с фокус върху производителността, паралелизма и абсолютната безопасност на паметта.</p></li><li><a href="/pages/macos.html">macOS</a><p>macOS е операционната система, разработена от Apple за нейните персонални компютри от серията Mac.</p></li><li><a href="/pages/git.html">Git</a><p>Git
+Git е стандартната в софтуерната индустрия разпределена система за контрол на версиите (DVCS), създадена първоначално от Линус Торвалдс за разрабо...</p></li><li><a href="/pages/privacy.html">Поверителност (Privacy)</a><p>Поверителността (privacy) е фундаменталното право на индивида да контролира достъпа до своята лична информация и да бъде защитен от неоправдано наблюд...</p></li><li><a href="/pages/telemetry.html">Телеметрия</a><p>Телеметрията е автоматизиран процес на събиране, измерване и предаване на системни данни, потребителско поведение и диагностична информация от отдалеч...</p></li><li><a href="/pages/zero-data-retention.html">Zero Data Retention (ZDR)</a><p>Zero Data Retention (ZDR) е строга политика за поверителност и сигурност при облачните API услуги, при която входните потребителски данни (промптове) ...</p></li><li><a href="/pages/reverse-engineering.html">Обратно инженерство</a><p>Обратното инженерство в софтуера включва анализ на изпълним код за извличане на дизайн и логика.</p></li><li><a href="/pages/ai-coding.html">AI подпомагано програмиране (AI-Assisted Coding)</a><p>AI подпомаганото програмиране обхваща софтуерни инструменти, редакторски разширения и терминални агенти (като Claude Code, Cursor и GitHub Copilot), к...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2026<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
