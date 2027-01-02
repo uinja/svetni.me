@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hacker News
+Проектът с отворен код DINO.mp4, публикуван в GitHub от разработчика dimentary, демонстрира необичаен изчислителен подход: компактна невронна мрежа за компютърно зрение, компили..."><title>DINO.mp4: Когато видеодекодерът FFmpeg се превръща в невронна мрежа чрез H.264 инструкции - Светни.ме</title><meta property="og:title" content="DINO.mp4: Когато видеодекодерът FFmpeg се превръща в невронна мрежа чрез H.264 инструкции - Светни.ме"><meta property="og:description" content="Снимка: Hacker News
+Проектът с отворен код DINO.mp4, публикуван в GitHub от разработчика dimentary, демонстрира необичаен изчислителен подход: компактна невронна мрежа за компютърно зрение, компили..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2027/01/02/dino-mp4-a-tiny-vision-model-compiled-to-h-264/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2027/01/02/dino-mp4-a-tiny-vision-model-compiled-to-h-264/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>DINO.mp4: Когато видеодекодерът FFmpeg се превръща в невронна мрежа чрез H.264 инструкции</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 януари 2027 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2027/01/02/dino-mp4-a-tiny-vision-model-compiled-to-h-264/hero.png" alt=""><br><small>Снимка: Hacker News</small></p>
+<p>Проектът с отворен код <a href="https://github.com/dimentary/dino-mp4">DINO.mp4</a>, публикуван в <a href="/pages/github.html">GitHub</a> от разработчика dimentary, демонстрира необичаен изчислителен подход: компактна <a href="/pages/neural-network.html">невронна мрежа</a> за компютърно зрение, компилирана изцяло като видеопоток във формат <a href="/pages/h264.html">H.264</a> [1]. Вместо специализиран машинен фреймуърк, стандартният видеодекодер <a href="/pages/ffmpeg.html">FFmpeg</a> изпълнява самата <a href="/pages/inference.html">инференция</a> и дори актуализира линейни класификатори в движение, докато декодира MP4 файла [1].</p>
+<p>Един и същ замразен гръбнак на модела обслужва семантична сегментация, оценка на относителна дълбочина и проследяване на обекти във видео [1]. В демонстрацията с вълк авторът подава само един контур на обекта върху първия кадър, след което декодерът сам изчислява 32 тегловни коефициента, съхранява ги в референтни кадри и проследява животното през следващите 159 кадъра [1].</p>
+<h2>Как един видеокодек изпълнява невронна мрежа и обучение</h2>
+<p>Стандартът H.264 разполага с механизми за предсказване на движението (motion compensation), които могат да четат два блока от референтни кадри, да ги умножават по тегла, да добавят отместване и да ограничават резултата в определен диапазон [1]. На практика тази операция функционира като малък изкуствен неврон [1]. Векторите на движение действат като връзки между невроните, адресирайки други блокове, докато самите референтни кадри служат за памет на междинните активации [1].</p>
+<p>Моделът е получен чрез офлайн дестилация от <a href="/pages/dinov3.html">DINOv3</a> в компактна конволюционна архитектура с 645 920 позиционни параметъра, от които 198 944 са ненулеви [1]. След това квантуваната мрежа и задачите за сегментация и дълбочина са компилирани чрез специализиран <a href="/pages/compiler.html">компилатор</a> директно в последователност от H.264 инструкции [1].</p>
+<pre><code class="hljs language-plaintext">+----------------------+     +------------------------+     +-------------------+
+|<span class="hljs-string"> Входни кадри (2:1)   </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> Пакетна 4:2:0 решетка  </span>|<span class="hljs-string"> --&gt; </span>|<span class="hljs-string"> H.264 декодер     </span>|
+|<span class="hljs-string"> 224x112 RGB плочки   </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (6 снимки наведнъж)    </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> (FFmpeg / VCN)    </span>|
++----------------------+     +------------------------+     +-------------------+
+                                                                      |<span class="hljs-string">
+     +----------------------------------------------------------------+
+     v
++-----------------------------+     +------------------------------------------+
+</span>|<span class="hljs-string"> Референтни кадри (памет)    </span>|<span class="hljs-string"> &lt;-&gt; </span>|<span class="hljs-string"> Предсказване на движението (неврони)     </span>|
+|<span class="hljs-string"> Междинни тензори и 32 тегла </span>|<span class="hljs-string">     </span>|<span class="hljs-string"> 4 стъпки градиентно обновяване (hinge)   </span>|
++-----------------------------+     +------------------------------------------+</code></pre><p>За проследяването на обекти програмата не разчита само на статични <a href="/pages/weights.html">тегла</a>, а изпълнява четири итерации за оптимизация (hinge-loss актуализации) директно върху характеристиките и маската от първия кадър [1]. Авторът проверява това поведение чрез експеримента <code>check_learning.py</code> върху 7 150 кодирани картини: при размяна на етикетите за преден и заден план се променя единствено кадърът с анотацията, FFmpeg декодира абсолютно същите инструкции, а всичките 32 крайни тегла приемат нови стойности [1].</p>
+<h2>Случайното пакетно измерение и работа с хардуерни декодери</h2>
+<p>Форматът за цветова субдискретизация 4:2:0 съдържа четири проби за яркост (luma) и две проби за цветност (chroma) във всеки регион с размер 2×2 [1]. Разработчикът използва това свойство, за да постави шест различни изображения в отделни позиции на кадъра, разделяйки червения, зеления и синия канал в самостоятелни плочки — така всяко от шестте изображения запазва пълната си цветова информация и се обработва паралелно като пакет (batch) [1]. Входните кадри се изрязват в съотношение 2:1 и се мащабират до 224×112 пиксела [1].</p>
+<p>Макар стандартният поток да е оптимизиран за компактност (33.16 MB), някои блокове за <a href="/pages/hardware-acceleration.html">хардуерно ускорение</a> връщат различни байтове при работа с неявно пространствено предсказване [1]. Поради това проектът предлага режим <code>--hardware-safe</code> с изрични вектори на движение (48.69 MB), който гарантира идентичен до байт резултат с процесорното изпълнение:</p>
+<ul>
+<li><strong>AMD (VA-API):</strong> Върху вградена графика Radeon в процесор <a href="/pages/amd.html">AMD</a> Ryzen 9 7900X (Mesa 26.0.8, FFmpeg 8.0.1) всички 1 053 696 изходни байта за шестте тестови изображения съвпадат точно с <a href="/pages/cpu.html">CPU</a> хешовете, като декодирането отнема 17.7 секунди спрямо 6.5 секунди при две софтуерни нишки [1].</li>
+<li><strong>Intel (Quick Sync):</strong> Върху <a href="/pages/intel.html">Intel</a> Iris Xe под Windows (FFmpeg 9.1 / oneVPL 2.15) режимът <code>h264_qsv</code> възпроизвежда точните изходни байтове за 15.0 секунди (срещу 13.1 секунди на CPU), докато стандартните D3D11VA и DXVA2 интерфейси допускат грешки в 300 241 от 301 056 байта характеристики [1].</li>
+<li><strong>NVIDIA (NVDEC / CUDA):</strong> Върху видеокарта <a href="/pages/rtx-5090.html">NVIDIA RTX 5090</a> под Ubuntu с <a href="/pages/cuda.html">CUDA</a> ускорение и FFmpeg 8.0.1 всички изходни масиви отново съвпадат с CPU референцията — 2.98 секунди за всички глави на модела спрямо 2.77 секунди на CPU [1].</li>
+</ul>
+<p>От тези измервания става ясно, че хардуерното декодиране при DINO.mp4 служи основно за разтоварване на централния процесор и проверка на съвместимостта, а не носи автоматично ускорение спрямо софтуерния декодер [1]. Стартиращият скрипт на <a href="/pages/python.html">Python</a> използва единствено стандартната библиотека за инференция на единични снимки, докато NumPy е необходим само при прекомпилиране или визуализация на примерите [1].</p>
+<h2>Количествени показатели и системни последици от „изчисленията като медия“</h2>
+<p>Върху процесор <a href="/pages/apple.html">Apple</a> M4 Pro стандартният FFmpeg обработва 9.9 изображения в секунда при извличане на характеристики и 7.7 изображения в секунда при пълна сегментация в пакет от шест кадъра [1]. При оценка на преноса чрез линейни класификатори върху 870 външни изображения от набора ADE20K (осем класа), дестилираният H.264 модел постига 55.9% mIoU — резултат, близък до 56.4% при половината ширина на MobileNetV1 и очаквано по-нисък от 73.1% при оригиналния учител DINOv3 Small [1].</p>
+<pre class="ascii-infographic ascii-infographic--bars"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ТОЧНОСТ НА СЕГМЕНТАЦИЯ (ADE20K MIOU, 8 КЛАСА)                       </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  DINOv3 Small (оригинале… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████████</span><span class="ai-bar-empty">░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">73.1%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  MobileNetV1 (половин ши… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████</span><span class="ai-bar-empty">░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">56.4%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  DINO.mp4 (H.264 дестили… <span class="ai-frame">[</span><span class="ai-bar-mid">████████████</span><span class="ai-bar-empty">░░░░░░░░░░</span><span class="ai-frame">]</span> <span class="ai-metric ai-bar-mid">55.9%             </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">Бележка: Оценка върху 870 външни изображения от ADE20K (линейни     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-subtitle">класификатори).                                                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Количествен профил и показатели                         </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на точността (mIoU) между оригиналния DINOv3 Small, MobileNetV1 и H.264 модела DINO.mp4.</small></p>
+<p>Отвъд инженерното любопитство, проекти като DINO.mp4 (вдъхновен от <em>Neuron.ttf</em> и <em>This Video Thinks</em>) осветляват два важни системни феномена в съвременния хардуер за изкуствен интелект [1]. Първо, те показват до каква степен специализираните видеодекодери представляват повсеместно разпространени фиксирани тензорни процесори: почти всяко потребителско устройство — от смартфони до сървърни графични карти — съдържа силиций за H.264, който поддържа линейни комбинации и адресиране в паметта с детерминирана прецизност [1]. В същото време огромният брой кодирани картини (259 441 кадъра само за 160-кадровата последователност с вълка) ясно очертава архитектурния таван на този подход — видеостандартът няма нативни инструкции за произволно матрично умножение и изисква разгръщане на изчислителния граф във времето [1].</p>
+<p>Вторият дългосрочен извод засяга сигурността и преносимостта на софтуерните стекове. Когато медиаен контейнер като MP4 може да кодира не само данни за възпроизвеждане, а и изпълнима логика за обучение и инференция, границата между „пасивен файл“ и „изчислителна програма“ се размива [1]. За индустрията подобни експерименти остават преди всичко изследователски демонстрации — самият автор отбелязва загубата на тънки структури и отклоненията при закриване на обекти [1] — но те доказват, че стандартизираният мултимедиен хардуер крие изчислителна универсалност, далеч надхвърляща първоначалното му предназначение.</p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://github.com/dimentary/dino-mp4">GitHub — dimentary/dino-mp4: A tiny vision model compiled to H.264</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/h264.html">H.264 (AVC)</a><p>Широко разпространен стандарт за видео компресия (Advanced Video Coding), използван за кодиране, декодиране и хардуерно ускорено възпроизвеждане на ви...</p></li><li><a href="/pages/dinov3.html">DINOv3</a><p>Самообучаващ се модел за компютърно зрение от семейството DINO на Meta AI, способен да извлича богати визуални характеристики за сегментация, дълбочин...</p></li><li><a href="/pages/ffmpeg.html">FFmpeg</a><p>FFmpeg е водещ софтуерен пакет с отворен код за декодиране, кодиране и обработка на аудио и видео потоци, често използван за нисколатентно извличане н...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/neural-network.html">Невронна мрежа (Neural Network)</a><p>Изкуствената невронна мрежа (ANN) е изчислителен модел, вдъхновен от структурата и функцията на биологичния мозък.</p></li><li><a href="/pages/compiler.html">Компилатор (Compiler)</a><p>Компилаторът е специализирана компютърна програма, която транслира софтуерен код, написан на език от високо ниво, в машинен код, байткод или междинно ...</p></li><li><a href="/pages/hardware-acceleration.html">Хардуерно ускорение (Hardware Acceleration)</a><p>Хардуерното ускорение (Hardware Acceleration) е използването на специализиран силиций (GPU, TPU, NPU, FPGA) за изпълнение на конкретни изчислителни за...</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li><li><a href="/pages/python.html">Python</a><p>Python е високо ниво, интерпретируем език за програмиране, който се е превърнал в де факто стандарт за разработка в областта на изкуствения интелект и...</p></li><li><a href="/pages/cuda.html">CUDA</a><p>CUDA (Compute Unified Device Architecture) е паралелна изчислителна платформа и приложно-програмен интерфейс (API), разработени от NVIDIA.</p></li><li><a href="/pages/rtx-5090.html">NVIDIA RTX 5090</a><p>NVIDIA RTX 5090 е флагманският потребителски графичен процесор от серията Blackwell, пуснат на пазара през 2025 г.</p></li><li><a href="/pages/intel.html">Intel</a><p>Intel Corporation е американска технологична компания и един от най-големите производители на полупроводници в света.</p></li><li><a href="/pages/amd.html">AMD</a><p>Advanced Micro Devices (AMD) е американска мултинационална компания за полупроводници, която проектира компютърни процесори и графични технологии.</p></li><li><a href="/pages/apple.html">Apple</a><p>Apple Inc.</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2027<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

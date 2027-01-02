@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Илюстрация: Генерирано изображение чрез AI (Svetni.me)
+Изследователи от Университет „Цинхуа“ и Microsoft Research представиха TRELLIS.3 — унифициран 3D генеративен модел с 3.88 милиарда параметъра,..."><title>TRELLIS.3: Унифициран 3D генеративен модел без VAE за ерата на AI агентите - Светни.ме</title><meta property="og:title" content="TRELLIS.3: Унифициран 3D генеративен модел без VAE за ерата на AI агентите - Светни.ме"><meta property="og:description" content="Илюстрация: Генерирано изображение чрез AI (Svetni.me)
+Изследователи от Университет „Цинхуа“ и Microsoft Research представиха TRELLIS.3 — унифициран 3D генеративен модел с 3.88 милиарда параметъра,..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2027/01/02/trellis-3/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2027/01/02/trellis-3/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>TRELLIS.3: Унифициран 3D генеративен модел без VAE за ерата на AI агентите</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 януари 2027 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2027/01/02/trellis-3/hero.png" alt=""><br><small>Илюстрация: Генерирано изображение чрез AI (Svetni.me)</small></p>
+<p>Изследователи от <a href="/pages/tsinghua-university.html">Университет „Цинхуа“</a> и <a href="/pages/microsoft-research.html">Microsoft Research</a> представиха <strong>TRELLIS.3</strong> — унифициран 3D генеративен модел с 3.88 милиарда параметъра, проектиран специално за итеративна работа с автономни AI агенти [1]. За разлика от досегашните 3D системи, които разчитат на латентно кодиране и фиксирани конвейери за еднократна генерация, TRELLIS.3 премахва вариационния автоенкодер (<a href="/pages/vae.html">VAE</a>) и моделира геометрията директно чрез експлицитно поле на повърхностно отместване [1].</p>
+<p>Ключовата промяна в подхода на автора Дзянфън Сян е отделянето на обучението на модела от дизайна на работния поток [1]. По време на <a href="/pages/inference.html">инференция</a> един AI агент или 3D художник може да инспектира текущата геометрия, да избере конкретна област за промяна и да извика TRELLIS.3 само върху нея, без да преминава през загуба на детайл от многократно кодиране и декодиране [1].</p>
+<h2>Унифицирана генерация в целеви домейн (Ω)</h2>
+<p>Вместо да обучава отделни модели или адаптери за създаване на цял обект, локално редактиране, прецизиране на детайли и генериране на отделни части, TRELLIS.3 свежда всички тези операции до една обща математическа задача [1]. Тримерното пространство се разделя на вокселни блокове с размер 16³ [1]. Избраните за генериране блокове образуват целевия домейн <strong>Ω</strong>, а процесът на семплиране <code>GΩout = Gθ(Ω, Csem, Cspat, Cgeom)</code> записва нова геометрия единствено в рамките на Ω [1].</p>
+<p>Моделът приема три независими и опционални класа условия [1]:</p>
+<ul>
+<li><strong>Семантични референции (<code>Csem</code>)</strong>: текстови описания, фронтални и странични RGB изображения, clay рендери, близки планове и 2D маски за конкретни части [1]. Това позволява на агента например да подаде общ изглед на чаша заедно с маска и близък план на дръжката, за да генерира само нея [1].</li>
+<li><strong>Пространствени насоки (<code>Cspat</code>)</strong>: 3D-позиционирани визуални характеристики или пълни и частични облаци от точки (point clouds), които задават точното разположение и мащаб в пространството [1].</li>
+<li><strong>Геометричен контекст (<code>Cgeom</code>)</strong>: съседните непроменени блокове около Ω [1]. При локална редакция моделът чете граничната геометрия (околния „ореол“), за да слее новата повърхност безшевно със старата, докато при изграждане на отделна част контекстът може да бъде празен, така че скритите контактни повърхности да се затворят самостоятелно [1].</li>
+</ul>
+<p>Тъй като домейнът Ω и условията се задават динамично, едни и същи <a href="/pages/weights.html">тегла</a> на модела обслужват работа в различни мащаби — от грубо скициране на цяла сцена на едра мрежа до фино скулптиране на повърхностна обвивка при резолюция до 2048³ [1].</p>
+<h2>Експлицитно 3D моделиране без VAE</h2>
+<p>Традиционните латентни 3D модели компресират геометрията чрез <a href="/pages/vae.html">VAE</a>, което прави итеративното редактиране проблематично: всяка следваща стъпка изисква прекодиране на целия обект, натрупвайки артефакти и изкривявания върху непроменените зони. TRELLIS.3 избягва този проблем, като използва директно <strong>експлицитно поле на повърхностно отместване (explicit surface displacement field)</strong> както за генерираната геометрия, така и за съществуващия контекст [1].</p>
+<p>Всеки воксел съхранява вектора на отместване от своя център до най-близката повърхност [1]. Този подход не изисква бинарни етикети „вътре–вън“ (inside–outside), благодарение на което моделът представя естествено отворени повърхности и не-многообразна (non-manifold) геометрия [1]. Всяко отместване се кодира като четириизмерен вектор върху единичната сфера <code>S³</code>, а върху полето се прилага директно <a href="/pages/flow-matching.html">Flow Matching</a> [1].</p>
+<pre><code class="hljs language-plaintext">+-----------------------------------------------------------------------+
+|<span class="hljs-string">              ЕКСПЛИЦИТЕН ЦИКЪЛ НА РЕДАКЦИЯ В TRELLIS.3                </span>|
++-----------------------------------------------------------------------+
+|<span class="hljs-string">                                                                       </span>|
+|<span class="hljs-string">  [Съществуваща 3D мрежа] ---&gt; Избор на целеви блокове Ω (16³ воксела) </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string">                                     </span>|<span class="hljs-string">                       </span>|
+|<span class="hljs-string">         </span>|<span class="hljs-string"> (чист контекст t=0)                 v                       </span>|
+|<span class="hljs-string">         +-------------------------&gt; [Sparse DiT (3.88B)]              </span>|
+|<span class="hljs-string">                                               </span>|<span class="hljs-string">                       </span>|
+|<span class="hljs-string">                               Flow Matching върху поле на S³          </span>|
+|<span class="hljs-string">                                               v                       </span>|
+|<span class="hljs-string">  [Непроменени блокове] &lt;---- Запис само в Ω (без VAE прекодиране)     </span>|
+|<span class="hljs-string">                                                                       </span>|
++-----------------------------------------------------------------------+</code></pre><p>При фиксирана вокселна мрежа се обновяват единствено целевите блокове в Ω, а всички останали стойности в полето остават математически идентични и готови за следващо извикване на модела [1].</p>
+<h2>Архитектура на 3.88B Sparse DiT</h2>
+<p>Гръбнакът на TRELLIS.3 е еднопотоков разреден дифузионен <a href="/pages/transformer.html">Transformer</a> (Single-stream Sparse DiT) с 3.88 милиарда параметъра [1]. Вместо да обработва гъста 3D решетка, архитектурата прилага двуетапно локално пакетиране (2-stage local packing) на вокселните блокове, което драстично намалява броя на <a href="/pages/tokens.html">токените</a> в глобалния поток, докато локалните skip-връзки запазват фините геометрични детайли за декодера [1].</p>
+<p>Моделът интегрира три специализирани механизма за насочване и ускоряване [1]:</p>
+<ul>
+<li><strong>Семантичен клон (<code>Sem</code>)</strong>: комбинира замразени мултимодални и визуални енкодери — <a href="/pages/qwen3.html">Qwen3</a>-VL (VLM) и <a href="/pages/dinov3.html">DINOv3</a> (ViT) — обработени през семантичен енкодер без позиционни ембединги (NoPE), с gated attention и SwiGLU активация [1].</li>
+<li><strong>Пространствен клон (<code>Spat</code>)</strong>: съчетава 3D-позиционирани DINOv3 токени с вътрешноблоков PointNet за облаци от точки, преминаващи през пространствен енкодер с прозоречен 3D RoPE [1].</li>
+<li><strong>Вътрешно насочване (Internal Guidance Head)</strong>: специална глава за скорост на 4-тия слой, която подпомага запазването на остри ръбове и повърхностни релефи по време на декодирането [1].</li>
+</ul>
+<p>По време на работа чистите контекстни блокове (<code>t=0</code>) и зашумените целеви блокове преминават заедно през Gated Self-Attention с 3D RoPE и паралелно двойно кръстосано внимание (dual cross-attention) към семантичния и пространствения клон, след което контекстните токени се отхвърлят и се декодира само целевият домейн [1].</p>
+<h2>Композируеми работни потоци и визуални резултати</h2>
+<p>Тъй като всяка операция чете и записва в общ 3D формат, агентите могат да композират сложни многостъпкови процеси по време на инференция [1]:</p>
+<ol>
+<li><strong>От грубо към фино (Coarse-to-fine)</strong>: генериране на базов обем и последващо детайлизиране само в тънка обвивка около повърхността [1].</li>
+<li><strong>Локално прецизиране и поправка</strong>: използване на близък кадър за скулптиране на релеф (напр. орнамент върху чаша) или повторно генериране на дефектна част (като слети пръсти на статуя или прекъсната дръжка), докато останалата геометрия остава непокътната [1].</li>
+<li><strong>Пространствено разширяване (Outpainting)</strong>: доизграждане на архитектурни сцени (покриви, стени, пазарни улици) чрез последователно добавяне на съседни блокове по споделена граница [1].</li>
+<li><strong>Паралелно сглобяване на части</strong>: едновременно генериране на отделни компоненти (тяло и дръжка) с различни маски върху общ облак от точки и директното им сглобяване на място [1].</li>
+</ol>
+<p>Екипът публикува галерия с 210 генерирани 3D модела при резолюция 2048³ в 14 предметни области, както и директни сравнения по силует и clay рендери спрямо TRELLIS.2, Pixal3D, Hi3D 1.0 и UltraShape [1].</p>
+<h2>Системни, архитектурни и пазарни последици за 3D индустрията</h2>
+<p>Появата на TRELLIS.3 маркира преход от „еднократна 3D генерация“ към <strong>агентно-ориентирани 3D среди за редакция</strong>. Досегашните генеративни модели за тримерна графика — включително предходните поколения от екосистемата на <a href="/pages/microsoft.html">Microsoft</a> — страдаха от фундаментално ограничение в производствените пайплайни за игри, архитектура и индустриален дизайн: те функционираха като затворени кутии. Ако 90% от генерирания модел беше отличен, но 10% съдържаха топологичен дефект или грешен детайл, художникът трябваше или да изхвърли целия резултат, или да го пренесе ръчно в традиционен софтуер за скулптиране.</p>
+<p>Премахването на VAE слоя има дълбоки архитектурни последици. В двуизмерната генерация на изображения латентните пространства се наложиха като стандарт заради високата информационна плътност на пикселите. В тримерната геометрия обаче всяко преминаване през автоенкодер при итеративна редакция действа като нискочестотен филтър, който постепенно размива острите ръбове и разрушава геометричната приемственост на непроменените зони. С директното моделиране на полето на повърхностно отместване върху единичната сфера <code>S³</code> TRELLIS.3 демонстрира, че разредените трансформъри с йерархично пакетиране вече могат да мащабират до 2048³ воксела без нужда от загубна латентна компресия.</p>
+<p>В дългосрочен план унифицирането на генерацията, локалната поправка, outpainting-а и сглобяването на части под един набор от тегла променя икономиката на 3D софтуера. Вместо да поддържат десетки тясно специализирани инструменти за ремешинг, булеви операции и запълване на дупки, софтуерните платформи могат да изложат един унифициран геометричен примитив <code>Gθ(Ω, Csem, Cspat, Cgeom)</code> като API за мултимодални AI агенти. Това превръща 3D моделирането в итеративен диалог между визуално-езиков модел, който инспектира сцената от множество ъгли, и геометричен двигател, който прецизира само проблемните вокселни блокове — стъпка, която приближава автономното създаване на цели виртуални светове до индустриалната практика.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">TRELLIS.3: 3D ГЕНЕРАЦИЯ БЕЗ VAE                                     </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">         3.88B         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">         2048³         </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">          16³           </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Параметри на Sparse </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Макс. резолюция на  </span> <span class="ai-frame">│</span> <span class="ai-subtitle">Воксела в целеви блок </span> <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">         DiT         </span> <span class="ai-frame">│</span> <span class="ai-subtitle">       мрежата       </span> <span class="ai-frame">│</span> <span class="ai-subtitle">          Ω           </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Директно моделиране на повърхностно отместване без VAE              <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Композируеми локални редакции, части и доизграждане                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Едни и същи тегла за груба форма и фин детайл                       <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни архитектурни параметри и предимства на TRELLIS.3 (Svetni.me)</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://microsoft.github.io/TRELLIS.3/">TRELLIS.3: A Unified, VAE-Free 3D Generation Model for the Agent Era — Tsinghua University и Microsoft Research</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/tsinghua-university.html">Университет „Цинхуа“ (Tsinghua University)</a><p>Университетът „Цинхуа“, разположен в Пекин, е едно от най-елитните учебни заведения в Китай и редовно се класира сред най-добрите университети в света...</p></li><li><a href="/pages/microsoft-research.html">Microsoft Research (MSR)</a><p>Microsoft Research е създадена през 1991 г.</p></li><li><a href="/pages/microsoft.html">Microsoft</a><p>Microsoft е една от водещите технологични компании в света, която през 2026 г.</p></li><li><a href="/pages/qwen3.html">Qwen3</a><p>Qwen3 е фамилия от големи езикови и мултимодални модели, разработени от Alibaba Group.</p></li><li><a href="/pages/dinov3.html">DINOv3</a><p>Самообучаващ се модел за компютърно зрение от семейството DINO на Meta AI, способен да извлича богати визуални характеристики за сегментация, дълбочин...</p></li><li><a href="/pages/vae.html">Вариационен автоенкодер (VAE)</a><p>Вероятностна невронна архитектура за компресия и реконструкция на изображения и видео в нискоразмерно латентно пространство, фокусирано върху цвят, те...</p></li><li><a href="/pages/flow-matching.html">Flow Matching</a><p>Flow Matching е генеративна парадигма в машинното обучение, която моделира генерирането на данни като непрекъснато преобразуване на вероятностни разпр...</p></li><li><a href="/pages/transformer.html">Архитектурата Transformer</a><p>Трансформаторът (Transformer) е архитектура на невронни мрежи, представена за първи път от изследователи на Google през 2017 г.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/weights.html">Тегла (Weights)</a><p>Теглата са числените параметри вътре в невронната мрежа, които определят силата на връзката между два неврона.</p></li><li><a href="/pages/inference.html">Инференция</a><p>Инференция (Inference) е процесът на използване на вече обучен модел с изкуствен интелект за генериране на прогнози или извеждане на заключения от нов...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2027<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

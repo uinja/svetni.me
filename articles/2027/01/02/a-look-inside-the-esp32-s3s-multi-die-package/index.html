@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hackaday
+Микроконтролерът ESP32-S3 на Espressif Systems се превърна в един от най-достъпните начини за добавяне на сериозна изчислителна мощ, Wi-Fi и Bluetooth LE свързаност към вградени и ..."><title>Поглед под капака на ESP32-S3: три силициеви кристала в един корпус - Светни.ме</title><meta property="og:title" content="Поглед под капака на ESP32-S3: три силициеви кристала в един корпус - Светни.ме"><meta property="og:description" content="Снимка: Hackaday
+Микроконтролерът ESP32-S3 на Espressif Systems се превърна в един от най-достъпните начини за добавяне на сериозна изчислителна мощ, Wi-Fi и Bluetooth LE свързаност към вградени и ..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2027/01/02/a-look-inside-the-esp32-s3s-multi-die-package/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2027/01/02/a-look-inside-the-esp32-s3s-multi-die-package/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Поглед под капака на ESP32-S3: три силициеви кристала в един корпус</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 януари 2027 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2027/01/02/a-look-inside-the-esp32-s3s-multi-die-package/hero.png" alt=""><br><small>Снимка: Hackaday</small></p>
+<p>Микроконтролерът <a href="/pages/esp32.html">ESP32</a>-S3 на <a href="/pages/espressif.html">Espressif Systems</a> се превърна в един от най-достъпните начини за добавяне на сериозна изчислителна мощ, <a href="/pages/wi-fi.html">Wi-Fi</a> и <a href="/pages/bluetooth-le.html">Bluetooth LE</a> свързаност към вградени и периферни AI проекти. Както отбелязва <a href="/pages/hackaday.html">Hackaday</a> [1], ново хардуерно разглобяване и микроскопски анализ, публикуван в <a href="/pages/youtube.html">YouTube</a> от канала <em>electronupdate</em> [2], разкрива какво точно се крие под металния капак и пластмасовия корпус на популярния чип: не един монолитен силиций, а три отделни кристала, обединени в един пакет.</p>
+<p>Изследването включва и преглед на популярността на различните варианти в екосистемата с отворен код. По данни от анализ на проекти в <a href="/pages/github.html">GitHub</a>, приблизително три пъти повече хранилища са насочени към ESP32-S3 в сравнение с иначе широко използвания ESP32-C3, като S3 серията изпреварва значително и всички останали модификации в гамата на производителя [1].</p>
+<h2>Многокристалната архитектура вътре в корпуса</h2>
+<p>Разкриването на корпуса на изследвания ESP32-S3 показва конфигурация от три самостоятелни силициеви кристала (multi-die package), всеки със строго обособена функция:</p>
+<ol>
+<li><strong>Радиочестотен (RF) кристал</strong> – отговаря за безжичната комуникация в 2.4 GHz обхвата.</li>
+<li><strong>Процесорен и логически кристал</strong> – съдържа цифровата логика, изчислителните ядра и периферните контролери.</li>
+<li><strong>Интегрирана PSRAM памет</strong> – при конкретния анализиран вариант оперативната псевдостатична памет е разположена като трети кристал в същия корпус.</li>
+</ol>
+<p>На пазара съществуват и версии на ESP32-S3, които интегрират и Flash памет директно в пакета редом с PSRAM. Подобна промяна в конфигурацията на паметта обаче не налага препроектиране на процесорния или радиочестотния кристал – те остават архитектурно непроменени [1].</p>
+<pre><code class="hljs language-plaintext">+-------------------------------------------------------------------+
+|<span class="hljs-string">                   КОРПУС НА ESP32-S3 (MULTI-DIE)                  </span>|
+|<span class="hljs-string">                                                                   </span>|
+|<span class="hljs-string">  +-------------------+   Данни    +----------------------------+  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string">   RF кристал      </span>|<span class="hljs-string">&lt;==========&gt;</span>|<span class="hljs-string">  Процесор и цифрова логика </span>|<span class="hljs-string">  </span>|
+|<span class="hljs-string">  </span>|<span class="hljs-string"> (2.4 GHz / бобини)</span>|<span class="hljs-string">            +----------------------------+  </span>|
+|<span class="hljs-string">  +---------+---------+                          ^                 </span>|
+|<span class="hljs-string">            </span>|<span class="hljs-string">                                    </span>|<span class="hljs-string">                 </span>|
+|<span class="hljs-string">            v                                    v                 </span>|
+|<span class="hljs-string">     [Wi-Fi / BLE]                       +---------------+         </span>|
+|<span class="hljs-string">       Антена                            </span>|<span class="hljs-string">  PSRAM (die)  </span>|<span class="hljs-string">         </span>|
+|<span class="hljs-string">                                         +---------------+         </span>|
++-------------------------------------------------------------------+
+                                                  ^
+                                                  |<span class="hljs-string"> Външна шина
+                                                  v
+                                        +-------------------+
+                                        </span>|<span class="hljs-string"> Външна Flash (IC) </span>|
+                                        +-------------------+</code></pre><p>При модула от разглежданата развойна платка Flash паметта е изнесена извън основния корпус и е анализирана като отделен чип, заедно с регулатора на напрежение и USB-UART преобразувателя по платката [1].</p>
+<h2>Радиочестотен тракт и граници на оптичната микроскопия</h2>
+<p>Радиочестотният кристал на ESP32-S3 се разпознава мигновено под микроскоп по характерните интегрирани индуктивности (спираловидни метални бобини). Във видеоанализа [2] тази секция е съпоставена директно с принципна схема, за да се проследи как се генерира 2.4 GHz носещата честота за Wi-Fi и Bluetooth LE. Именно този кристал смесва изходящите цифрови данни от процесора към радиосигнала и извлича приетата информация от антената обратно към цифровата част [1].</p>
+<p>Любопитно техническо наблюдение от анализа на основния процесорен кристал е ограничението на методите за инспекция. Макар ESP32-S3 да не се произвежда по най-авангардните литографски възли в индустрията, плътността на елементите в цифровата логика вече е достатъчно висока, за да изправи стандартната оптична микроскопия пред физическата ѝ граница на разделителна способност [1].</p>
+<h2>Системни и икономически последици от модулното опаковане</h2>
+<p>Преминаването към многокристални корпуси (System-in-Package / Multi-Die) при евтини микроконтролери като ESP32-S3 не е случаен инженерен избор, а зряла производствена и икономическа стратегия с дългосрочни ефекти върху индустрията за вградени системи и периферен изкуствен интелект:</p>
+<ul>
+<li><strong>Преизползваемост на аналоговия силиций:</strong> Проектирането и валидирането на високочестотни RF схеми е бавно, скъпо и силно зависимо от конкретния производствен процес. Като отделя 2.4 GHz радиото на самостоятелен кристал, Espressif може да го преизползва без промени в множество различни модели от фамилията ESP32, концентрирайки развойния ресурс върху цифровата логика и ускорителите [1].</li>
+<li><strong>Гъвкавост на продуктовата матрица (SKU) при опаковане:</strong> Вместо да поддържа десетки скъпи фотомаски за монолитни чипове с различен обем памет, производителят може да комбинира един и същ процесорен и RF кристал с различни по обем PSRAM и Flash кристали едва на етапа на крайното корпусиране и тестване. Това намалява риска от презапасяване и позволява бърза реакция при колебания в цените на паметите.</li>
+<li><strong>Стимул за периферния AI (Edge AI):</strong> Наличието на вградена PSRAM в същия корпус намалява паразитния капацитет и опростява проектирането на печатни платки за разработчиците. В комбинация с векторните разширения на ESP32-S3, това обяснява доминацията му в GitHub – платформата се превръща в стандарт за гласови интерфейси, леки невронни мрежи и компютърно зрение на ниска цена.</li>
+<li><strong>Промяна в хардуерния одит и обратното инженерство:</strong> Фактът, че оптичната микроскопия вече трудно различава структурите дори на масови, икономични микроконтролери, означава, че независимите изследователи на сигурността и анализаторите на хардуер все по-често ще се нуждаят от електронна микроскопия (SEM) за физическа верификация на силиция.</li>
+</ul>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">АНАТОМИЯ НА ESP32-S3: МНОГОКРИСТАЛНА АРХИТЕКТУРА                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">      3 кристала       </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          ~3x          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">        2.4 GHz         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle">RF, процесор и PSRAM </span> <span class="ai-frame">│</span> <span class="ai-subtitle">GitHub проекти vs C3 </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Wi-Fi и BLE радио   </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Преизползваем RF кристал за цялата фамилия ESP32                    <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Гъвкава интеграция на PSRAM и Flash при асемблиране                 <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Оптичната микроскопия достига лимита си при логиката                <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Ключови архитектурни характеристики и пазарно присъствие на ESP32-S3. Източник: Svetni.me по данни на Hackaday и electronupdate.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://hackaday.com/2026/12/31/a-look-inside-the-esp32-s3s-multi-die-package/">A Look Inside the ESP32-S3’s Multi-Die Package — Hackaday</a></li>
+<li><a href="https://www.youtube.com/watch?v=lZCYytWGt7M">ESP32-S3 Die Analysis — electronupdate (YouTube)</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/esp32.html">ESP32</a><p>ESP32 е нискобюджетен, високоефективен микроконтролер с вградени Wi-Fi и Bluetooth модули, произведен от Espressif Systems.</p></li><li><a href="/pages/espressif.html">Espressif Systems</a><p>Китайска компания за полупроводници, създател на популярните фамилии безжични микроконтролери ESP8266 и ESP32.</p></li><li><a href="/pages/wi-fi.html">Wi-Fi</a><p>Технология и семейство стандарти IEEE 802.</p></li><li><a href="/pages/bluetooth-le.html">Bluetooth LE</a><p>Енергоспестяващ безжичен стандарт за комуникация на къси разстояния (Bluetooth Low Energy), широко използван в IoT устройства и носими технологии.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/hackaday.html">Hackaday</a><p>Hackaday е водещо международно онлайн издание и инженерна общност, посветени на хардуерния дизайн с отворен код, вградените системи, електрониката и о...</p></li><li><a href="/pages/youtube.html">YouTube</a><p>YouTube е глобална платформа за споделяне на видео съдържание и социална мрежа, собственост на Alphabet, която служи като основна инфраструктура за дъ...</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2027<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

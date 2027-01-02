@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Armin Ronacher&amp;#39;s Thoughts and Writings
+Твърдението, че „големите езикови модели (LLM) не стават за X“, отдавна се е превърнало в обичайно клише в софтуерната индустрия. Според софтуерни..."><title>Агентите не халюцинират: защо контекстното обучение и обратната връзка променят правилата - Светни.ме</title><meta property="og:title" content="Агентите не халюцинират: защо контекстното обучение и обратната връзка променят правилата - Светни.ме"><meta property="og:description" content="Снимка: Armin Ronacher&amp;#39;s Thoughts and Writings
+Твърдението, че „големите езикови модели (LLM) не стават за X“, отдавна се е превърнало в обичайно клише в софтуерната индустрия. Според софтуерни..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2027/01/02/agents-dont-hallucinate/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2027/01/02/agents-dont-hallucinate/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Агентите не халюцинират: защо контекстното обучение и обратната връзка променят правилата</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 януари 2027 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2027/01/02/agents-dont-hallucinate/hero.png" alt=""><br><small>Снимка: Armin Ronacher&#39;s Thoughts and Writings</small></p>
+<p>Твърдението, че „големите езикови модели (LLM) не стават за X“, отдавна се е превърнало в обичайно клише в софтуерната индустрия. Според софтуерния инженер и автор <a href="/pages/armin-ronacher.html">Армин Ронахер</a> обаче много по-точната формулировка е, че езиковите модели се справят отлично с всичко, което се поддава на <a href="/pages/in-context-learning.html">контекстно обучение (in-context learning)</a> — а това обхваща изненадващо широк спектър от задачи, включително работа със системи, които моделът никога не е виждал по време на обучението си [1].</p>
+<p>В своя анализ Ронахер демонстрира на практика как съвременен ИИ агент може да получи единствено бинарен <a href="/pages/compiler.html">компилатор</a> за напълно нов, непознат език за програмиране, да направи <a href="/pages/reverse-engineering.html">обратно инженерство</a> на синтаксиса и семантиката му за около пет минути и след това успешно да пише работещи програми на него [1].</p>
+<h2>Как агентът разгадава непознат компилатор</h2>
+<p>За експеримента Ронахер използва измисления език <code>mlang</code>, чийто код и документация са публикувани в <a href="/pages/github.html">GitHub</a> [2][3], но не са били част от обучителните данни на тествания модел [1]. Езикът умишлено смесва концепции от различни парадигми, без да съответства директно на нито един популярен език:</p>
+<ul>
+<li>Функциите се дефинират само чрез синтаксиса <code>let name = fn(...) -&gt; T { ... };</code>.</li>
+<li>Сумиращите типове (sum types) именуват полетата си, но се конструират и съпоставят позиционно.</li>
+<li>Паралелизмът се управлява чрез <code>scope</code>, <code>spawn</code> и <code>await</code>, а единственият цикъл е <code>while</code>.</li>
+<li>Съществуват „операции“ (<code>operations</code>) — функции без тяло, чиято реализация се инжектира динамично в текущия обхват (<code>scope</code>), както и специален синтаксис за подаване на остатъка от блока като callback аргумент (<code>let fn(book: Book) -&gt; i64 = with_book();</code>).</li>
+</ul>
+<p>Когато моделът <a href="/pages/claude-opus-5.html">Claude Opus 5</a> (конкретно версия 5.6, стартирана в средата <a href="https://pi.dev/">pi</a>) получава само бинарния файл на компилатора без документация, той преминава през систематичен цикъл на изследване [1][4]:</p>
+<pre><code class="hljs language-text">+-------------------------------------------------------------------+
+| 1. Инспекция на бинарния файл                                     |
+|    `--help`, извличане на низове, символи и съобщения за грешки    |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++---------------------------------+---------------------------------+
+| 2. Първоначални хипотези и проби                                  |
+|    Писане на малки тестови програми и скриптове за групови опити  |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++---------------------------------+---------------------------------+
+| 3. Отхвърляне чрез грешки от компилатора                          |
+|    Невалидният синтаксис (`let x &lt;- f()`) стеснява пространството |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++---------------------------------+---------------------------------+
+| 4. Синтез на документация (LANGUAGE.md) и проверка                |
+|    Нова сесия пише програми по документацията и коригира грешките |
++-------------------------------------------------------------------+</code></pre><p>На първата стъпка агентът извлича низовете и символите от бинарния файл. От съобщенията за грешки той веднага разпознава ключови думи и концепции като операции с манипулатори (наподобяващи алгебрични ефекти) и „callback binding“. Докато първата програма „Hello World“ се компилира веднага, по-необичайният синтаксис за callback обвързване изисква експериментиране. Моделът опитва <code>let x &lt;- f();</code>, <code>let x = &lt;- f();</code> и <code>let (x) = f();</code> — компилаторът отхвърля всички тях. В отговор агентът написва скрипт, който тества различни позиции на токени и групира върнатите грешки, докато не открива точната форма: <code>let fn(x: i64) -&gt; i64 = f(3);</code> [1].</p>
+<p>За около пет минути проби и грешки агентът успява да провери аритметиката, поведението при препълване на цели числа и рекурсивните извиквания на локални функции, след което генерира предварителна документация <code>LANGUAGE.md</code> [1].</p>
+<h2>Резултатите при два модела и скрита стандартна библиотека</h2>
+<p>Ронахер проверява подхода в няколко вариации, за да елиминира случайностите:</p>
+<ul>
+<li><strong>Втора независима сесия:</strong> Нова инстанция на Claude Opus 5.6 получава единствено генерирания файл <code>LANGUAGE.md</code> със задачата да напише програми на езика и да поправи документацията при несъответствия. Всички примери в документацията се компилират, а първоначални неточности (например твърдението, че типът <code>unit</code> няма литерал, макар <code>()</code> да работи) биват коригирани още при първия тест [1].</li>
+<li><strong>Сравнение с друг модел:</strong> Същият експеримент е повторен с <a href="/pages/deepseek-v4-1-flash.html">DeepSeek V4.1 Flash</a>. Въпреки че избира различна траектория на изследване, моделът завършва за приблизително същото време и също успешно създава документация и работещи програми [1].</li>
+<li><strong>Усложнен вариант без четим код:</strong> В основната демонстрация стандартната библиотека е била вградена като четим текст в бинарния файл. Ронахер повтаря опита с кодирана стандартна библиотека без коментари за документация — агентът отново успява, просто му отнема малко повече време [1].</li>
+</ul>
+<h2>Защо халюцинациите в агентния цикъл не са фатален дефект</h2>
+<p>Основният извод на Ронахер е насочен към разминаването между очакванията на много програмисти и реалността на агентните архитектури. Повечето скептици оценяват възможностите на езиковите модели през призмата на еднократните заявки (one-shot prompts), където всяка измислена конструкция проваля резултата [1].</p>
+<p>В затворен агентен цикъл с инструменти картината е коренно различна. В този режим халюцинациите не са проблем, който блокира решението, а просто потенциално изразходвани <a href="/pages/tokens.html">токени</a> по пътя към него [1]. Нещо повече — при непознати задачи известна доза „творческо измисляне“ е полезна: агентът изпробва несъществуващ синтаксис за callback обвързване, компилаторът го отхвърля и именно това отхвърляне стеснява пространството на търсене до правилната форма [1].</p>
+<p>Ключовият елемент е качеството на обратната връзка. Добрите компилатори, строгите валидатори на файлови формати и системите за <a href="/pages/formal-verification.html">формална верификация</a> като <a href="/pages/lean.html">Lean</a> дават достатъчно ясен отпор дори на по-слаби модели, така че първоначалните грешки се изчистват за няколко итерации [1][5]. Единствените грешки, които оцеляват, са тези, срещу които никой инструмент не е възразил — както показва случаят с <code>unit</code> и <code>()</code>, едно-единствено тестване е достатъчно за корекция [1].</p>
+<h2>Системни последици: от дизайн на инструменти до киберсигурност</h2>
+<p>Наблюденията от този експеримент имат далеч по-широко значение от писането на код на екзотични езици и очертават три важни тенденции за софтуерното инженерство и сигурността:</p>
+<ol>
+<li><strong>Информативните грешки като механизъм за прогресивно разкриване (Progressive Disclosure):</strong> Вместо да се изразходват хиляди токени в началния промпт за описване на всеки възможен сценарий и граничен случай, разработчиците на агентни системи могат да оставят инструментите да „обучават“ модела в движение. Когато извикването на инструмент върне ясно и структурирано съобщение за грешка, то насочва агента само в моментите, когато дадената функционалност реално му е нужна [1].</li>
+<li><strong>Свиване на „невъзможните“ задачи и преоценка на интуицията:</strong> Според Ронахер инженерите трябва спешно да преразгледат убежденията си за границите на ИИ. Позицията по подразбиране вече не бива да бъде „моделите не могат да направят това“ — особено ако оценката се базира на неуспех отпреди година. Наличието на подходящи инструменти и механизъм за проверка на грешките непрекъснато свива множеството от нерешими задачи [1].</li>
+<li><strong>Асиметричен ефект върху сигурността на затворения софтуер:</strong> Способността на агентите да провеждат самостоятелно обратно инженерство без достъп до изходния код означава, че защитата чрез неяснота (security through obscurity) губи ефективност. Моделите не се нуждаят единствено от код с <a href="/pages/open-source.html">отворен код</a> в обучителните си данни — те могат систематично да сондират затворени, проприетарни бинарни системи отвън, да изграждат работен модел на поведението им и да откриват уязвимости със скорост, която доскоро изискваше екипи от опитни анализатори [1].</li>
+</ol>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ЕДНОКРАТЕН ОПИТ СРЕЩУ АГЕНТЕН ЦИКЪЛ                                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">   ЕДНОКРАТЕН ОПИТ (ONE-SHOT)    </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    АГЕНТЕН ЦИКЪЛ (AGENT LOOP)    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Халюцинациите провалят крайния  <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Грешките се превръщат в полезен  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   резултат                        <span class="ai-frame">│</span>   сигнал за търсене                <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Разчита само на статични знания <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Контекстно обучение чрез         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   от обучението                   <span class="ai-frame">│</span>   инструменти и изходи             <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Липса на обратна връзка от      <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Компилаторът и верификаторът     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   реална среда                    <span class="ai-frame">│</span>   отхвърлят невалидното            <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Невъзможност за работа с        <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Успешно обратно инженерство на   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   непознат синтаксис              <span class="ai-frame">│</span>   непознати бинарни файлове        <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> В цикъл с обратна връзка халюцинациите са просто изразходвани  <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">токени, а не фатална пречка.                                        </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение между еднократното генериране и итеративния агентен цикъл с обратна връзка от компилатор или верификатор.</small></p>
+<p>В крайна сметка успехът на ИИ агентите при непознати задачи не се дължи на безпогрешност, а на комбинацията от контекстно обучение и детерминистични инструменти, които превръщат всяка грешка в стъпка към вярното решение [1].</p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://lucumr.pocoo.org/2027/1/1/agents-dont-hallucinate/">Agents Don’t Hallucinate — Armin Ronacher&#39;s Thoughts and Writings</a></li>
+<li><a href="https://github.com/mitsuhiko/mlang">mitsuhiko/mlang — GitHub</a></li>
+<li><a href="https://mitsuhiko.github.io/mlang/">mlang Documentation — GitHub Pages</a></li>
+<li><a href="https://pi.dev/">pi — Agent Harness</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Lean_%28proof_assistant%29">Lean (proof assistant) — Wikipedia</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/armin-ronacher.html">Armin Ronacher</a><p>Армин Ронахер (Armin Ronacher) е австрийски софтуерен разработчик и значима фигура в общността за софтуер с отворен код.</p></li><li><a href="/pages/in-context-learning.html">Контекстно обучение (In-Context Learning)</a><p>Способността на големите езикови модели да адаптират поведението си в реално време въз основа на информацията в текущия входен промпт и историята на и...</p></li><li><a href="/pages/claude-opus-5.html">Claude Opus 5</a><p>Висок клас автономен и аналитичен езиков модел от серията Claude Opus на Anthropic, проектиран за сложни многоетапни задачи и програмиране.</p></li><li><a href="/pages/deepseek-v4-1-flash.html">DeepSeek V4.1 Flash</a><p>Бърз и икономически ефективен голям езиков модел на DeepSeek, оптимизиран за високопроизводителни моделни изводи (inference) в мащабни производствени ...</p></li><li><a href="/pages/compiler.html">Компилатор (Compiler)</a><p>Компилаторът е специализирана компютърна програма, която транслира софтуерен код, написан на език от високо ниво, в машинен код, байткод или междинно ...</p></li><li><a href="/pages/reverse-engineering.html">Обратно инженерство</a><p>Обратното инженерство в софтуера включва анализ на изпълним код за извличане на дизайн и логика.</p></li><li><a href="/pages/formal-verification.html">Формална верификация (Formal Verification)</a><p>Формалната верификация (Formal Verification) е математически метод за строго доказване на коректността на алгоритми, софтуерни програми или хардуерни ...</p></li><li><a href="/pages/lean.html">Lean</a><p>Lean е функционален език за програмиране и интерактивен доказател на теореми (proof assistant), разработен първоначално от Леонардо де Моура в Microso...</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/tokens.html">Токени (Tokens)</a><p>При обработката на естествен език, токенът е основната единица текст, която моделът на ИИ чете и пише.</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2027<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: Hackaday
+Експеримент, представен в Hackaday, демонстрира как независим предавател на метеорологичен радар може да бъде използван като източник на осветяване за пасивен радар, способен да за..."><title>Пасивно откриване на самолети с метеорологичен радар и SDR приемник - Светни.ме</title><meta property="og:title" content="Пасивно откриване на самолети с метеорологичен радар и SDR приемник - Светни.ме"><meta property="og:description" content="Снимка: Hackaday
+Експеримент, представен в Hackaday, демонстрира как независим предавател на метеорологичен радар може да бъде използван като източник на осветяване за пасивен радар, способен да за..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2027/01/02/passively-detecting-airplanes-with-weather-radar/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2027/01/02/passively-detecting-airplanes-with-weather-radar/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="">Изкуствен интелект</a><a href="/category/defence.html" class="active">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>Пасивно откриване на самолети с метеорологичен радар и SDR приемник</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 януари 2027 г.<!-- --> в <a href="/category/defence.html" class="category-pill">Отбрана</a></p><div><p><img src="/articles/2027/01/02/passively-detecting-airplanes-with-weather-radar/hero.png" alt=""><br><small>Снимка: Hackaday</small></p>
+<p>Експеримент, представен в <a href="/pages/hackaday.html">Hackaday</a>, демонстрира как независим предавател на метеорологичен <a href="/pages/radar.html">радар</a> може да бъде използван като източник на осветяване за <a href="/pages/passive-radar.html">пасивен радар</a>, способен да засича пътнически самолети в реално време [1]. Авторът на проекта Алекс Бийл използва приемник тип <a href="/pages/sdr.html">софтуерно дефинирано радио (SDR)</a> QuadRF, за да улавя отразените радиоимпулси на честота 5.6 GHz от метеорологична станция, обслужваща района около летище [1][2].</p>
+<p>При тестовете системата успява да възстанови надежден сигнал в сектор от 82 градуса от пълния оборот на радарната антена, като засечените въздушни цели съвпадат с предаваните от самолетите данни по протокола <a href="/pages/ads-b.html">ADS-B</a> в приблизително 84% от случаите [1].</p>
+<h2>Бистатична геометрия при 5.6 GHz</h2>
+<p>За разлика от класическия моностатичен радар, при който предавателят и приемникът са разположени на едно и също място, пасивната конфигурация разделя двете функции в пространството. Тъй като метеорологичната станция излъчва мощни импулси на 5.6 GHz — честота, която попада в работния обхват на QuadRF SDR — приемникът на земята регистрира както момента на засичане на директния или опорния импулс, така и момента на пристигане на отразеното от самолета ехо [1].</p>
+<p>Разликата във времето на пристигане определя разликата в дължината на пътя на радиовълната между предавателя, целта и приемника. В двуизмерната и триизмерната геометрия всяко фиксирано закъснение дефинира елипса от възможни координати на целта, в чиито фокуси стоят предавателят и приемникът. Пресичането на тази елипса с текущия азимут, към който е насочен въртящият се лъч на метеорологичния радар, позволява еднозначно изчисляване на точното местоположение на самолета [1].</p>
+<pre><code class="hljs language-plaintext">+------------------------+         Отразен импулс (f + Δf)
+|<span class="hljs-string">  Метеорологичен радар  </span>|<span class="hljs-string">-----------------------------------+
+</span>|<span class="hljs-string">       (5.6 GHz)        </span>|<span class="hljs-string">                                   </span>|
++------------------------+                                   v
+            |<span class="hljs-string">                                        +---------------+
+            </span>|<span class="hljs-string"> Директен / планински                   </span>|<span class="hljs-string">    Самолет    </span>|
+            |<span class="hljs-string"> опорен импулс                          +---------------+
+            v                                                </span>|
++------------------------+         Ехо от целта              |<span class="hljs-string">
+</span>|<span class="hljs-string">  Околни планини / релеф</span>|<span class="hljs-string">-----------------------------------+
+</span>|<span class="hljs-string">  (синхронизация t0)    </span>|<span class="hljs-string">                                   </span>|
++------------------------+                                   v
+            |<span class="hljs-string">                                        +---------------+
+            +---------------------------------------&gt;</span>|<span class="hljs-string">  QuadRF SDR   </span>|
+                                                     |<span class="hljs-string">   Приемник    </span>|
+                                                     +---------------+</code></pre><h2>Синхронизация чрез планински ехота</h2>
+<p>Едно от основните инженерни предизвикателства пред подобен тип пасивно наблюдение е точното определяне на момента на излъчване на всеки импулс. Когато антената на метеорологичния радар е обърната в посока, противоположна на приемника, директният сигнал не може да бъде приет с достатъчна сила. Освен това метеорологичните радари понякога променят схемата и честотата на излъчваните импулси по средата на завъртането си [1].</p>
+<p>В конкретната установка този проблем е решен чрез използване на естествения релеф. Околните планини отразяват част от енергията на предавателя обратно към приемника, създавайки стационарни наземни ехота. Чрез проследяване на тези предвидими отражения софтуерът успява да поддържа точна времева синхронизация и да следи промените в импулсната последователност дори когато основният лъч не сочи директно към антената на приемника [1].</p>
+<h2>Неопределеността на Фурие и Доплеровата скорост</h2>
+<p>Изчисляването на скоростта на движещите се самолети изисква измерване на Доплеровото честотно отместване на отразения сигнал. Тук обаче възниква фундаментално физическо ограничение, свързано с принципа на неопределеност на <a href="/pages/fourier.html">Фурие</a>. Тъй като метеорологичният радар излъчва изключително кратки импулси с продължителност около 1.1 микросекунди (µs), всяко отделно ехо заема широка честотна лента от порядъка на 1 MHz [1].</p>
+<p>На фона на честотна лента от един мегахерц директното измерване на Доплерово отместване от едва няколкостотин или няколко хиляди херца от единичен импулс е практически невъзможно. За да преодолее това ограничение, системата комбинира кохерентно или последователно поредица от множество ехота, отразени от един и същ самолет по време на преминаването на лъча. Сумирането на информацията от серията импулси стеснява ефективната честотна разделителна способност и позволява възстановяването на реалното Доплерово отместване и скоростта на целта [1]. При анализа на данните са забелязани и необичайни спектрални характеристики, които вероятно отразяват скоростта на въртене на витлата при витловите самолети, макар това предположение все още да не е окончателно потвърдено [1].</p>
+<h2>Системни и отбранителни измерения на пасивната радиолокация</h2>
+<p>Експериментът с 5.6-гигахерцов метеорологичен радар и търговски достъпен SDR хардуер илюстрира по-широка трансформация в областта на въздушното наблюдение и отбранителните сензорни мрежи. Традиционно пасивните бистатични и мултистатични радари разчитат на непрекъснати широколентови излъчвания като FM радио, цифрова телевизия (DVB-T), базови станции за мобилни мрежи или сателитни сигнали от GNSS [1]. Използването на импулсни метеорологични радари разширява набора от налични „осветители по съвместителство“ (illuminators of opportunity), като добавя високомощни предаватели в C-обхвата, чиято основна роля е гражданската авиационна безопасност.</p>
+<p>От архитектурна гледна точка подобни системи притежават две ключови предимства: нулева собствена радиочестотна емисия и ниска капиталова стойност. Приемният възел остава напълно незабележим за средствата за радиоелектронно разузнаване, тъй като не излъчва енергия. В същото време изчислителната тежест се премества изцяло в софтуерната обработка на сигналите, където алгоритми за корелация, фазово проследяване и Доплерово интегриране компенсират липсата на хардуерен контрол върху предавателя.</p>
+<p>Въпреки показаните 84% съвпадение с ADS-B данните, проектът ясно очертава и системните граници на единичния пасивен приемник [1]. Покритието от 82 градуса демонстрира силната зависимост от локалния терен, видимостта към опорни отражатели като планини и геометричното разположение спрямо предавателя. Извън благоприятните ъгли загубата на синхронизация с променящите се импулсни режими или неблагоприятната бистатична геометрия (например по базовата линия между предавателя и приемника) рязко намаляват вероятността за откриване.</p>
+<p>В дългосрочен план преодоляването на тези ограничения води към разпределени мрежи от географски разнесени SDR приемници, обединени в общ изчислителен модел. Когато множество евтини приемни възли наблюдават едновременно няколко граждански източника — метеорологични радари, комуникационни кули и навигационни предаватели — локалните слепи зони от 82-градусовия сектор могат да бъдат запълнени чрез мултистатично сливане на данни. За гражданската авиация това предлага независим механизъм за верификация на транспондерните данни от ADS-B [4], а за отбранителните системи — устойчив, децентрализиран слой за ранно предупреждение, който функционира дори при заглушаване или унищожаване на специализираните активни военни радари.</p>
+<pre class="ascii-infographic ascii-infographic--kpi"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">ПАСИВЕН РАДАР С МЕТЕОРОЛОГИЧЕН ПРЕДАВАТЕЛ (5.6 GHZ)                 </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┬───────────────────────┬────────────────────────┤</span>
+<span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-1">          84%          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-2">          82°          </span><span class="ai-frame">│</span><span class="ai-kpi-val ai-accent-3">         1.1 µs         </span><span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-subtitle"> Съвпадение с ADS-B  </span> <span class="ai-frame">│</span> <span class="ai-subtitle"> Покритие от оборота </span> <span class="ai-frame">│</span> <span class="ai-subtitle">  Дължина на импулса  </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────┴───────────────────────┴────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Синхронизация на импулсите чрез планински ехота при 5.6 GHz         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    (QuadRF SDR)                                                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Елиптична бистатична геометрия: пресичане на елипса и азимут на     <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>    лъча                                                                <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-accent-2">•</span> Възстановяване на Доплеровото отместване от поредица кратки ехота   <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Ключови числа и изводи                                  </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Инфографика: Основни параметри и механизми на пасивното засичане с метеорологичен радар при 5.6 GHz.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://hackaday.com/2027/01/01/passively-detecting-airplanes-with-weather-radar/">Hackaday: Passively Detecting Airplanes with Weather Radar</a></li>
+<li><a href="https://beala.substack.com/p/my-250-kilowatt-home-radar-system">Alex Beal (Substack): My 250-Kilowatt Home Radar System</a></li>
+<li><a href="https://hackaday.com/2026/04/12/passive-radar-explained/">Hackaday: Passive Radar Explained</a></li>
+<li><a href="https://hackaday.com/2024/04/29/diy-passive-radar-system-verifies-ads-b-transmissions/">Hackaday: DIY Passive Radar System Verifies ADS-B Transmissions</a></li>
+<li><a href="https://hackaday.com/2026/06/20/seeing-the-world-in-radio-waves-with-the-quadrf/">Hackaday: Seeing The World In Radio Waves With The QuadRF</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/hackaday.html">Hackaday</a><p>Hackaday е водещо международно онлайн издание и инженерна общност, посветени на хардуерния дизайн с отворен код, вградените системи, електрониката и о...</p></li><li><a href="/pages/radar.html">Radar</a><p>Radar е базирана на машинно обучение система за предотвратяване на измами, интегрирана в платежната платформа на Stripe.</p></li><li><a href="/pages/passive-radar.html">Пасивен радар</a><p>Радиолокационна система без собствен предавател, която засича цели чрез отражения от външни радиоизточници.</p></li><li><a href="/pages/sdr.html">Софтуерно дефинирано радио (SDR)</a><p>Радиокомуникационна система, при която обработката на сигналите се извършва софтуерно вместо чрез фиксиран хардуер.</p></li><li><a href="/pages/ads-b.html">ADS-B</a><p>Автоматична система за зависимо наблюдение и излъчване на полетни данни от въздухоплавателни средства.</p></li><li><a href="/pages/fourier.html">Fourier</a><p>Китайски производител на хуманоидни и рехабилитационни роботи, фокусиран върху интегрирането на изкуствен интелект във физически машини.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2027<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>

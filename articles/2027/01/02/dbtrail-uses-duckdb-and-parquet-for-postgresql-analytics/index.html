@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="bg"><head><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-4KYQTJ12NS"></script><script>
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+
+              gtag('config', 'G-4KYQTJ12NS');
+            </script><meta charSet="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="viewport" content="width=device-width"><meta name="description" content="Снимка: InfoQ
+Проектът с отворен код DBTrail добави поддръжка за PostgreSQL към своя инструмент за генериране на отчети, като използва логическа репликация, колонния формат Apache Parquet и аналити..."><title>DBTrail ускорява аналитичните заявки в PostgreSQL 10.5 пъти чрез DuckDB и Parquet - Светни.ме</title><meta property="og:title" content="DBTrail ускорява аналитичните заявки в PostgreSQL 10.5 пъти чрез DuckDB и Parquet - Светни.ме"><meta property="og:description" content="Снимка: InfoQ
+Проектът с отворен код DBTrail добави поддръжка за PostgreSQL към своя инструмент за генериране на отчети, като използва логическа репликация, колонния формат Apache Parquet и аналити..."><meta property="og:type" content="article"><meta property="og:url" content="https://svetni.me/articles/2027/01/02/dbtrail-uses-duckdb-and-parquet-for-postgresql-analytics/"><meta property="og:site_name" content="Светни.ме"><meta property="og:locale" content="bg_BG"><meta property="og:image" content="https://svetni.me/articles/2027/01/02/dbtrail-uses-duckdb-and-parquet-for-postgresql-analytics/hero.png"><link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Технологии и наука"><link rel="preload" href="/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-cyrillic.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="/fonts/source-code-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="stylesheet" href="/css/main.css"></head><body class="article-detail"><header class="header"><div class="content-wrap"><div class="header-flex"><div class="header-left"><div class="logo"><div class="site-name"><a href="/">Светни.ме</a></div><p class="description">Технологии и наука</p></div><nav class="category-nav" aria-label="Категории"><a href="/category/ai.html" class="active">Изкуствен интелект</a><a href="/category/defence.html" class="">Отбрана</a><a href="/category/energy.html" class="">Енергетика</a><a href="/category/electric-vehicles.html" class="">Електромобили</a></nav></div><nav class="header-nav"><a href="/archive.html">Архив</a><a href="/pages/">Страници</a></nav></div></div></header><main id="content"><div class="content-wrap"><div class="main-layout"><section class="main-content"><article class="article"><h1>DBTrail ускорява аналитичните заявки в PostgreSQL 10.5 пъти чрез DuckDB и Parquet</h1><section class="content"><p class="author">Публикувано от <span>Svetni.me Editorial</span> на<!-- --> <!-- -->2 януари 2027 г.<!-- --> в <a href="/category/ai.html" class="category-pill">Изкуствен интелект</a></p><div><p><img src="/articles/2027/01/02/dbtrail-uses-duckdb-and-parquet-for-postgresql-analytics/hero.png" alt=""><br><small>Снимка: InfoQ</small></p>
+<p>Проектът с <a href="/pages/open-source.html">отворен код</a> <a href="/pages/dbtrail.html">DBTrail</a> добави поддръжка за <a href="/pages/postgresql.html">PostgreSQL</a> към своя инструмент за генериране на отчети, като използва логическа репликация, колонния формат <a href="/pages/parquet.html">Apache Parquet</a> и аналитичния двигател <a href="/pages/duckdb.html">DuckDB</a>, съобщава <a href="/pages/infoq.html">InfoQ</a> [1]. Системата поддържа почти актуално копие на производствените данни с типично забавяне от няколко секунди и предоставя крайна точка, съвместима с PostgreSQL, през която инструментите за отчитане могат да изпълняват тежки заявки без да натоварват основната трансакционна <a href="/pages/database.html">база данни</a> [1].</p>
+<p>Решението е насочено към един от най-често срещаните проблеми при оперативните бази данни: смесването на трансакционно натоварване (OLTP) и <a href="/pages/olap.html">онлайн аналитична обработка (OLAP)</a> върху една и съща инстанция. Както обяснява специалистът по бази данни Даниел Гузман-Бургос, когато годишен отчет за поръчките се изпълнява върху същия сървър, който приема новите поръчки, продажбите чакат за ресурси на <a href="/pages/cpu.html">CPU</a> и диска, а прехвърлянето на отчета към стандартна реплика за четене не решава бавното му изпълнение, тъй като тя запазва същата редово ориентирана архитектура [1].</p>
+<h2>Архитектура на репликацията и възстановяване на версии</h2>
+<p>Според техническата документация на проекта DBTrail разчита изцяло на вградената логическа репликация на PostgreSQL, без да изисква инсталиране на допълнителни разширения или промени по схемата на таблиците [2]. Инструментът поддържа версии на PostgreSQL от 15 до 18, включително управлявани облачни услуги като <a href="/pages/amazon.html">Amazon</a> RDS и Amazon Aurora [1]. Освен че пренася промените в колонни Parquet файлове, DBTrail запазва предишните версии на редовете, което позволява възстановяване след случайни операции <code>UPDATE</code> или <code>DELETE</code>, без да се налага пълно връщане от архивно копие [2].</p>
+<pre><code class="hljs language-plaintext">+-------------------+      Логическа       +------------------------+
+|<span class="hljs-string"> PostgreSQL (OLTP) </span>|<span class="hljs-string">  --  репликация  --&gt; </span>|<span class="hljs-string">    DBTrail процес      </span>|
+|<span class="hljs-string"> wal_level=logical </span>|<span class="hljs-string">     (WAL слот)       </span>|<span class="hljs-string"> (съхранява стари версии)</span>|
++-------------------+                      +------------------------+
+                                                       |<span class="hljs-string">
+                                                       v
++-------------------+      PostgreSQL      +------------------------+
+</span>|<span class="hljs-string">  BI и отчетни     </span>|<span class="hljs-string"> &lt;--  съвместим   --  </span>|<span class="hljs-string"> DuckDB двигател върху  </span>|
+|<span class="hljs-string">   инструменти     </span>|<span class="hljs-string">      протокол        </span>|<span class="hljs-string"> Apache Parquet файлове </span>|
++-------------------+                      +------------------------+</code></pre><p>Въпреки че не променя схемата, внедряването на DBTrail изисква активиране на параметъра <code>wal_level = logical</code> в конфигурацията на PostgreSQL — настройка, която налага рестартиране на сървъра — както и създаване на публикация (publication) и слот за репликация [2]. Тъй като слотът за репликация задържа журнала за предварителен запис (WAL), докато DBTrail не обработи промените, администраторите трябва активно да следят заетото дисково пространство на основния сървър [2].</p>
+<h2>Резултати от тестовете CH-benCHmark</h2>
+<p>Производителността на новия подход е оценена чрез теста CH-benCHmark, който обединява спецификациите на TPC-C и TPC-H, за да измери поведението на базата данни при едновременно изпълнение на аналитични и трансакционни заявки [3]. В рамките на 22 аналитични заявки DBTrail изпълнява отчетите средно 10.5 пъти по-бързо от стандартна <a href="/pages/streaming.html">стрийминг</a> реплика на PostgreSQL със същия размер, като данните изостават типично с 5 секунди и не повече от 10 секунди при шест часа непрекъснат запис [1]. Допълнителна настройка за максимална възраст на данните позволява автоматично пренасочване на заявката към основната база, ако аналитичното копие изостане над зададения праг [1].</p>
+<p>Основателят на HammerDB Стив Шоу коментира резултатите в публикация в <a href="/pages/linkedin.html">LinkedIn</a>, отбелязвайки, че при тест с 200 склада и шест часа постоянна трансакционна активност върху идентични инстанции AWS Graviton3, аналитичната реплика с DuckDB съкращава общото време за изпълнение на заявките от 18 минути до едва 1 минута спрямо стрийминг реплика на PostgreSQL [4]. От InfoQ уточняват, че макар CH-benCHmark да стъпва на TPC спецификациите, представените измервания не представляват официално одитирани TPC резултати [1].</p>
+<h2>Място в екосистемата и алтернативни подходи</h2>
+<p>DBTrail разширява предишната работа на екипа по инструмента Bintrail, представен през май 2026 г. за MySQL, който осигурява заявки във времето (time-travel queries) и преглед на историята на редовете чрез индексирани бинарни логове [1]. При PostgreSQL фокусът се измества директно към аналитичното ускоряване, като проектът се разпространява под лиценза <a href="/pages/apache-2-0.html">Apache 2.0</a> в <a href="/pages/github.html">GitHub</a> [5].</p>
+<p>На пазара вече съществуват и други решения с отворен код за отделяне на аналитиката от PostgreSQL — например репликация към специализирани колонни бази данни като <a href="/pages/clickhouse.html">ClickHouse</a> или периодичен експорт към DuckDB [1]. Тези подходи обаче се различават съществено по отношение на актуалността на данните, изискванията към инфраструктурата за поглъщане на потоци (ingestion) и оперативната сложност при поддръжка.</p>
+<h2>Системни и икономически последици за съвременните архитектури на данни</h2>
+<p>Появата на инструменти като DBTrail отразява по-дълбока структурна промяна в начина, по който инженерните екипи изграждат хибридни трансакционно-аналитични системи (HTAP). В продължение на десетилетия стандартният отговор на забавящите се отчети в релационните бази данни беше или вертикално мащабиране на хардуера, или изграждане на сложни ETL канали към отделни хранилища за данни (data warehouses). Първият подход удря тавана на цената и физическите ограничения на редовото съхранение, докато вторият въвежда висока латентност, дублиране на инфраструктурата и значителни оперативни разходи за поддръжка на тръбопроводите.</p>
+<p>Комбинацията от логическа репликация, отворения формат Apache Parquet и вградения векторен двигател DuckDB предлага лека алтернатива, която преосмисля границата между оперативните и аналитичните данни. Тъй като Parquet съхранява данните по колони с висока степен на компресия, аналитичните заявки четат само необходимите полета, а векторизираното изпълнение в DuckDB оползотворява максимално кеша на процесора и SIMD инструкциите. Резултатът — десетократно ускорение на идентичен хардуер като AWS Graviton3 — има директно макроикономическо измерение: организациите могат да избегнат скъпи облачни клъстери за аналитика при средни по обем натоварвания и да запазят съвместимостта с вече съществуващите си BI инструменти благодарение на PostgreSQL протокола.</p>
+<p>В същото време архитектурната простота не елиминира напълно оперативните рискове. Зависимостта от слотовете за логическа репликация в PostgreSQL прехвърля критичната точка на внимание към управлението на WAL журнала. При евентуално прекъсване или забавяне на репликационния потребител, натрупването на неконсумирани WAL файлове може бързо да изчерпи дисковото пространство на основния трансакционен сървър — класически сценарий за отказ в продукционна среда. Затова решения от типа на DBTrail са особено подходящи за екипи, които искат бърз аналитичен ефект и защита от случайни модификации на данни, но разполагат с надежден мониторинг на репликационното изоставане и капацитета за съхранение.</p>
+<pre class="ascii-infographic ascii-infographic--comparison"><code><span class="ai-frame">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="ai-frame">│</span>  <span class="ai-title">POSTGRESQL РЕПЛИКА VS DBTRAIL (DUCKDB + PARQUET)                    </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┬────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-col-head ai-accent-3">  POSTGRESQL СТРИЙМИНГ РЕПЛИКА   </span> <span class="ai-frame">│</span> <span class="ai-col-head ai-accent-2">    DBTRAIL АНАЛИТИЧНА РЕПЛИКА    </span> <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┼────────────────────────────────────┤</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> 18 мин. общо време (200 склада) <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 1 мин. общо време (10.5x         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Редово ориентирано съхранение   <span class="ai-frame">│</span>   по-бързо)                        <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Конкуренция за CPU и диск при   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Колонни Parquet файлове + DuckDB <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>   OLAP                            <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> 5 сек. типично забавяне (макс.   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span> <span class="ai-accent-3">•</span> Бавни тежки отчети и агрегации  <span class="ai-frame">│</span>   10 сек.)                         <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span> <span class="ai-accent-2">•</span> Без разширения и промени по      <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>                                   <span class="ai-frame">│</span>   схемата                          <span class="ai-frame">│</span>
+<span class="ai-frame">├───────────────────────────────────┴────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict">ИЗВОД:</span> 10.5x по-бързи аналитични заявки без натоварване на основния   <span class="ai-frame">│</span>
+<span class="ai-frame">│</span>  <span class="ai-verdict-body">PostgreSQL                                                          </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">├────────────────────────────────────────────────────────────────────────┤</span>
+<span class="ai-frame">│</span>  <span class="ai-footer">Svetni.me • Сравнителен анализ                                      </span>  <span class="ai-frame">│</span>
+<span class="ai-frame">└────────────────────────────────────────────────────────────────────────┘</span></code></pre>
+<p><small>Сравнение на производителността и архитектурата между стандартна PostgreSQL стрийминг реплика и DBTrail при CH-benCHmark тестовете.</small></p>
+<h2>Източници</h2>
+<ol>
+<li><a href="https://www.infoq.com/news/2026/12/dbtrail-postgresql-analytics/">DBTrail Uses DuckDB and Parquet for PostgreSQL Analytics — InfoQ</a></li>
+<li><a href="https://dbtrail.com/docs/postgresql/quickstart/">DBTrail PostgreSQL Quickstart Documentation</a></li>
+<li><a href="https://github.com/cmu-db/benchbase/wiki/CH-benCHmark">CH-benCHmark Specification — CMU-DB BenchBase Wiki</a></li>
+<li><a href="https://www.linkedin.com/posts/steve-shaw-80b6aa20_run-your-heaviest-postgresql-reports-without-activity-7534190098435997696-BKXv/">Steve Shaw on DBTrail Benchmark Results — LinkedIn</a></li>
+<li><a href="https://github.com/dbtrail/dbtrail">DBTrail Open Source Repository — GitHub</a></li>
+</ol>
+</div></section></article><nav class="nav"><div class="article-nav"><a href="/" class="archive">« Всички статии</a></div></nav></section><aside class="sidebar"><div class="sidebar-section"><h3>Интелигентен контекст</h3><ul class="related-entities"><li><a href="/pages/dbtrail.html">DBTrail</a><p>Инструмент с отворен код за отчети и аналитика, който поддържа почти актуално копие на данните от бази данни в Parquet файлове за заявки чрез DuckDB.</p></li><li><a href="/pages/postgresql.html">PostgreSQL</a><p>PostgreSQL (често наричана просто Postgres) е мощна система за управление на релационни бази данни (RDBMS) с отворен код.</p></li><li><a href="/pages/duckdb.html">DuckDB</a><p>DuckDB е вградена релационна колоно-ориентирана система за управление на бази данни, оптимизирана за аналитична обработка на данни (OLAP).</p></li><li><a href="/pages/parquet.html">Apache Parquet</a><p>Apache Parquet е свободен колонен формат за съхранение на данни, оптимизиран за висока компресия, паралелна обработка и ефективно изпълнение на компле...</p></li><li><a href="/pages/olap.html">OLAP (Онлайн аналитична обработка)</a><p>Категория софтуерни технологии и архитектури за бързо изпълнение на сложни аналитични заявки и агрегации върху големи обеми от данни.</p></li><li><a href="/pages/clickhouse.html">ClickHouse</a><p>Високопроизводителна колонна система за управление на бази данни с отворен код, оптимизирана за онлайн аналитична обработка (OLAP).</p></li><li><a href="/pages/apache-2-0.html">Apache 2.0</a><p>Пермисивен лиценз за софтуер и модели с отворен код на Apache Software Foundation, позволяващ свободна търговска употреба, модификация и дистрибуция с...</p></li><li><a href="/pages/github.html">GitHub</a><p>GitHub е най-голямата платформа в света за хостване на сорс код и съвместна разработка на софтуер.</p></li><li><a href="/pages/open-source.html">Отворен код (Open Source)</a><p>Софтуерът с отворен код (Open Source) е модел на разработка, при който изходният код е достъпен за всеки за преглед, модификация и разпространение.</p></li><li><a href="/pages/amazon.html">Amazon</a><p>Amazon е глобален лидер в електронната търговия и облачните изчисления чрез своето подразделение Amazon Web Services (AWS).</p></li><li><a href="/pages/cpu.html">CPU</a><p>CPU (Централен процесор) е основният чип в компютърните системи, отговорен за изпълнението на инструкции и управлението на задачи.</p></li><li><a href="/pages/streaming.html">Стрийминг</a><p>Стриймингът е технология за предаване на аудио и видео данни в реално време през интернет, без необходимост от предварително изтегляне на целия файл.</p></li><li><a href="/pages/database.html">База данни</a><p>Базата данни (Database) е организирана колекция от структурирани данни, съхранявани по начин, който позволява лесен достъп, управление и актуализиране...</p></li><li><a href="/pages/linkedin.html">LinkedIn</a><p>LinkedIn е най-голямата социална мрежа в света, насочена към професионални контакти и кариерно развитие.</p></li><li><a href="/pages/infoq.html">InfoQ</a><p>InfoQ е водеща независима онлайн общност и издателска платформа за професионалисти в областта на софтуерната разработка.</p></li></ul></div></aside></div></div></main><footer class="footer"><div class="content-wrap"><div class="footer-content"><nav class="footer-nav"><a href="/about.html">За проекта</a><a href="/editorial.html">Редакционна политика</a><a href="/feed.xml">RSS емисия</a></nav><div class="copy">© <!-- -->2027<!-- --> <!-- -->Svetni.me</div></div></div></footer><script>
+              document.addEventListener('DOMContentLoaded', () => {
+                const infographics = document.querySelectorAll('.article img[src*="infographic."]');
+                if (infographics.length === 0) return;
+
+                const overlay = document.createElement('div');
+                overlay.id = 'lightbox-overlay';
+                
+                const closeBtn = document.createElement('div');
+                closeBtn.id = 'lightbox-close';
+                closeBtn.innerHTML = '&times;';
+                overlay.appendChild(closeBtn);
+
+                const img = document.createElement('img');
+                img.alt = 'Zoomed Infographic';
+                overlay.appendChild(img);
+                document.body.appendChild(overlay);
+
+                const open = (src) => {
+                  img.src = src;
+                  overlay.classList.add('active');
+                  document.body.style.overflow = 'hidden';
+                };
+
+                const close = () => {
+                  overlay.classList.remove('active');
+                  document.body.style.overflow = '';
+                };
+
+                overlay.addEventListener('click', close);
+
+                infographics.forEach(el => {
+                  el.setAttribute('tabindex', '0');
+                  el.addEventListener('click', () => open(el.src));
+                  el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      open(el.src);
+                    }
+                  });
+                });
+
+                window.addEventListener('keydown', (e) => {
+                  if (overlay.classList.contains('active')) {
+                    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      close();
+                    }
+                  }
+                });
+              });
+            </script></body></html>
